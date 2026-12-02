@@ -51,3 +51,14 @@ Next slices reuse the same pattern: site pages, projects (cost lines, tiers, obj
 - Verified in a browser on local Supabase: ₹2,500.50 × 4 = ₹10,002; 2-unit tier ₹5,001; publish → objective locked and add-objective form replaced by dated additions; admin adjustment → `giving_tiers_public.is_adjusted` with reason; marking the published project completed without outcomes refused with a plain message; site page published into `pages_public`.
 
 Not applied to the live database: migrations 0008 and 0009.
+
+## 2026-12-03 · Client accepted the foundation; Part B operations modules
+
+The user reported the client accepts the foundation; small foundation fixes (Part A: public pages reading data, remaining forms, Hindi, real-phone check, template audit) are deferred to the end, before Final Delivery.
+
+- `lib/csv.ts` (+ test): every cell quoted; spreadsheet formula injection defused (`= + - @` tab/CR prefixed with `'`). Exports carry a UTF-8 byte-order mark so Excel shows Hindi correctly.
+- Enquiries (`/admin/enquiries`, staff): filter by status and type, detail with contact links and consent-notice version, assign owner, status new → in progress → closed, CSV export of the filtered list (`/admin/enquiries/export`).
+- Subscribers (`/admin/subscribers`, administrators): newsletter and alert lists with confirmed counts, addresses masked on screen, delete on request behind a confirmation tick (DPDP).
+- Donations (`/admin/donations`, administrators): record Razorpay or offline gifts (offline needs an audit note), per-project "raised so far" shown in the picker, refunds recorded with a note and capped at the amount given (database also checks).
+- `.sr-only` utility added to `globals.css` (screen-reader-only labels in admin tables).
+- Verified in a browser on local Supabase: public Contact form → enquiry in admin → assigned and moved to in progress → CSV export with the injected formula neutralised; offline ₹1,000 gift → raised ₹1,000; ₹200 refund → raised ₹800; ₹900 refund refused; test subscriber masked, deleted on request.
