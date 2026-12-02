@@ -4,11 +4,13 @@ import { expect, test } from "@playwright/test";
 // Admin shell (TDD §9.2, §12). These need no staff credentials: signed-in
 // flows are checked against a local Supabase (supabase/README.md).
 
-test("a visitor opening /admin is sent to sign-in, not to a locale", async ({ page }) => {
-  await page.goto("/admin");
-  await expect(page).toHaveURL(/\/admin\/sign-in$/);
-  await expect(page.locator("html")).toHaveAttribute("lang", "en");
-});
+for (const path of ["/admin", "/admin/articles", "/admin/articles/new"]) {
+  test(`a visitor opening ${path} is sent to sign-in, not to a locale`, async ({ page }) => {
+    await page.goto(path);
+    await expect(page).toHaveURL(/\/admin\/sign-in$/);
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  });
+}
 
 test("admin pages are never indexed or cached and carry a nonce CSP", async ({ request }) => {
   const res = await request.get("/admin/sign-in");
