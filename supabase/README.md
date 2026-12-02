@@ -20,3 +20,20 @@ against any environment.
 - The public site reads only the `*_public` views. A new view must be granted
   in the same migration that creates it; the lockout test fails otherwise.
 - The service-role key belongs to the background service only, never the web app.
+
+## Local Supabase (Docker)
+
+`supabase/config.toml` runs a full local Supabase (database, auth with TOTP two-step sign-in, storage, Studio) and applies every migration plus `seed.sql`. Public sign-up is off; staff are created by an administrator.
+
+```bash
+npx supabase@3.2.0 start      # needs Docker Desktop running; first run downloads images
+npx supabase@3.2.0 stop
+```
+
+Ports are in the 561xx range (API 56121, database 56122, Studio 56123, mail 56124) so they do not clash with another local Supabase on the default 543xx ports or with the ranges Windows reserves for Hyper-V. Run a database test against it with:
+
+```bash
+docker exec -i supabase_db_tanmaysaachi psql -U postgres -v ON_ERROR_STOP=1 < supabase/tests/0003_admin_access.sql
+```
+
+The keys `supabase start` prints are Supabase's fixed local demo keys; never use them anywhere else.
