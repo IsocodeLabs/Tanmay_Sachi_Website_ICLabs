@@ -17,3 +17,14 @@ Added `supabase/tests/0003_admin_access.sql` (editor / administrator / inactive 
 Deferred from Stage 1, deliberately: storage buckets and policies (with Stage 5, where uploads are built), helper views for the dashboard (the admin can query the tables), `bump_rate_limit` (forms, Part A A3), the last-administrator rule (with the Users module).
 
 Not applied to any live database. Blocking decisions before Stage 2 (admin sign-in): D1 (a separate test Supabase project) and D3 (how staff accounts are invited).
+
+## 2026-12-03 · Part B, Stage 2: admin sign-in and shell
+
+- `/admin` is its own English-only area (`app/admin/`, own root layout); `middleware.ts` routes it away from next-intl and adds a per-request CSP nonce (`strict-dynamic`), `x-robots-tag: noindex, nofollow`, `cache-control: no-store`, referrer and permissions policies, and refreshes the Supabase session cookie.
+- Sign-in (`/admin/sign-in`, email + password), two-step (`/admin/two-step`: enrol a TOTP authenticator with QR/key, or enter the current code), `/admin/no-access`, sign-out. `requireStaff()` in `lib/supabase/admin.ts` guards every page under `app/admin/(app)/`; the database independently refuses non-`aal2` sessions (0008).
+- Uses `@supabase/ssr` 0.12.7 with the publishable key only; URL and key are read at run time and passed to the browser forms, so Cloud Run builds need no build-time env.
+- Local dev: `apps/web/.env.local` points at the local Supabase; two test staff (administrator, editor) were created there, credentials in `supabase/.env.local` (gitignored). The local stack runs only db, auth, REST and gateway (Studio, storage, realtime, mail, edge functions, analytics switched off in `config.toml` to fit memory).
+- Verified in a browser against local Supabase: `/admin` → sign-in; password-only session is held at two-step; QR enrolment and code verification → dashboard showing name and role; sign-out → sign-in. No console or CSP errors.
+- `tests/e2e/admin.spec.ts`: redirect without a locale, headers, no public page links to `/admin`, axe on sign-in and no-access. i18n specs still pass.
+
+Deferred: admin hostname (`admin.<domain>`, a DNS/Firebase change), session-length settings, navigation for modules not yet built.

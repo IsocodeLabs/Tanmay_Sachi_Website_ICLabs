@@ -15,11 +15,17 @@ let client: SupabaseClient | null | undefined;
 // supplies its own project (TDD App. C names).
 const runtimeEnv = (name: string) => process.env[name];
 
+/** This environment's project URL and publishable key, or null when none is configured. */
+export function supabaseConfig(): { url: string; key: string } | null {
+  const url = runtimeEnv("NEXT_PUBLIC_SUPABASE_URL");
+  const key = runtimeEnv("NEXT_PUBLIC_SUPABASE_ANON_KEY");
+  return url && key ? { url, key } : null;
+}
+
 /** The public database client, or null when this environment has no database configured. */
 export function publicDb(): SupabaseClient | null {
   if (client !== undefined) return client;
-  const url = runtimeEnv("NEXT_PUBLIC_SUPABASE_URL");
-  const key = runtimeEnv("NEXT_PUBLIC_SUPABASE_ANON_KEY");
-  client = url && key ? createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } }) : null;
+  const config = supabaseConfig();
+  client = config ? createClient(config.url, config.key, { auth: { persistSession: false, autoRefreshToken: false } }) : null;
   return client;
 }
