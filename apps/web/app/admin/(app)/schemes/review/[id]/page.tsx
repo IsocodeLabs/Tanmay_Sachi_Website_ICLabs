@@ -1,0 +1,102 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { Button } from "@/components/ui/primitives";
+import { adminDb, requireStaff } from "@/lib/supabase/admin";
+import { approveSignal, dismissSignal } from "../../actions";
+import { REVIEWABLE } from "../../fields";
+
+export const metadata: Metadata = { title: "Review a change" };
+
+const show = (v: unknown) => (v === null || v === undefined || v === "" ? "—" : typeof v === "object" ? JSON.stringify(v) : String(v));
+
+export default async function ReviewSignalPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ error?: string }> }) {
+  await requireStaff();
+  const { id } = await params;
+  const { error } = await searchParams;
+  const db = await adminDb();
+  const { data: sig } = await db.from("change_signals").select("id, scheme_id, kind, detail, status, detected_at").eq("id", id).maybeSingle();
+  if (!sig) notFound();
+  const { data: s } = sig.scheme_id
+    ? await db.from("schemes").select("*, scheme_translations(locale, title, summary)").eq("id", sig.scheme_id).maybeSingle()
+    : { data: null };
+
+  const proposed = ((sig.detail as { proposed?: Record<string, unknown> })?.proposed ?? {}) as Record<string, unknown>;
+  const current = (s ?? {}) as Record<string, unknown>;
+  const hi = (s?.scheme_translations as { locale: string; title: string; summary: string | null }[] | undefined)?.find((t) => t.locale === "hi");
+  const keys = REVIEWABLE.filter((k) => k in proposed || (s && current[k] != null));
+  const official = (proposed.source_url ?? current.source_url) as string | undefined;
+  const open = sig.status === "open";
+
+  return (
+    <>
+      <h1 className="h-xl">{show(proposed.title ?? current.title)}</h1>
+      <p className="small" style={{ margin: "8px 0 20px" }}>
+        {sig.kind === "new" ? "A new scheme found at the source." : "The source differs from what the site shows."} Detected {new Date(sig.detected_at).toLocaleString("en-IN")}.
+        {!open && ` Already ${sig.status}.`}
+      </p>
+      {error && <p className="small" role="alert" style={{ color: "var(--coral-ink)" }}>{error}</p>}
+      {official && (
+        <p style={{ marginBottom: "20px" }}>
+          <a href={official} target="_blank" rel="noopener noreferrer">Check the official page</a> before approving.
+        </p>
+      )}
+
+      <table style={{ width: "100%", borderCollapse: "collapse", marginBottom: "32px" }}>
+        <caption className="sr-only">Published value and proposed value for each field</caption>
+        <thead>
+          <tr style={{ textAlign: "left", borderBottom: "1px solid var(--rule)" }}>
+            <th scope="col" style={{ padding: "8px 8px 8px 0" }}>Field</th>
+            <th scope="col" style={{ padding: "8px" }}>On the site now</th>
+            <th scope="col" style={{ padding: "8px" }}>Proposed</th>
+          </tr>
+        </thead>
+        <tbody>
+          {keys.map((k) => {
+            const changed = k in proposed && show(proposed[k]) !== show(current[k]);
+            return (
+              <tr key={k} style={{ borderBottom: "1px solid var(--rule)", background: changed ? "var(--coral-soft, rgba(255,120,90,.08))" : undefined }}>
+                <th scope="row" style={{ padding: "8px 8px 8px 0", textAlign: "left", fontWeight: changed ? 700 : 400 }}>
+                  {k.replace("_", " ")}{changed && <span className="small"> (changed)</span>}
+                </th>
+                <td style={{ padding: "8px", overflowWrap: "anywhere" }}>{show(current[k])}</td>
+                <td style={{ padding: "8px", overflowWrap: "anywhere" }}>{k in proposed ? show(proposed[k]) : "unchanged"}</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+
+      {open && (
+        <div style={{ display: "grid", gap: "32px", maxWidth: "760px" }}>
+          <form action={approveSignal.bind(null, sig.id)}>
+            <h2 className="h-sm">Approve and publish</h2>
+            <p className="small" style={{ margin: "4px 0 12px" }}>Approving applies the proposed values, records you as the verifier with today&apos;s date, and publishes.</p>
+            <div className="field">
+              <label htmlFor="r-en">Plain-language summary (English)</label>
+              <textarea id="r-en" name="en_summary" rows={4} defaultValue={show(proposed.summary ?? current.summary).replace(/^—$/, "")} aria-describedby="r-en-hint" />
+              <div className="hint" id="r-en-hint">Say who it is for; never tell the reader they are eligible.</div>
+            </div>
+            <div className="field">
+              <label htmlFor="r-hi-title">Name (Hindi, optional)</label>
+              <input id="r-hi-title" name="hi_title" lang="hi" defaultValue={hi?.title ?? ""} />
+            </div>
+            <div className="field">
+              <label htmlFor="r-hi">Summary (Hindi, optional; written or checked by a person)</label>
+              <textarea id="r-hi" name="hi_summary" lang="hi" rows={4} defaultValue={hi?.summary ?? ""} />
+            </div>
+            <Button type="submit">Approve and publish</Button>
+          </form>
+
+          <form action={dismissSignal.bind(null, sig.id)} style={{ borderTop: "1px solid var(--rule)", paddingTop: "24px" }}>
+            <h2 className="h-sm">Reject</h2>
+            <div className="field">
+              <label htmlFor="r-reason">Reason</label>
+              <input id="r-reason" name="reason" required maxLength={1000} />
+            </div>
+            <Button type="submit" ghost>Reject change</Button>
+          </form>
+        </div>
+      )}
+    </>
+  );
+}
