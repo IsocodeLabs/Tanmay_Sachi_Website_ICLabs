@@ -10,7 +10,8 @@
     "typecheck": "tsc --noEmit",
     "test:e2e": "playwright test",
     "i18n:check": "node scripts/check-i18n.mjs",
-    "licences:check": "node scripts/check-licences.mjs"
+    "licences:check": "node scripts/check-licences.mjs",
+    "test:unit": "node --test \"lib/**/*.test.ts\""
   },
   "dependencies": {
     "@supabase/ssr": "0.12.7",

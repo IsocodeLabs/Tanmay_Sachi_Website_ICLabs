@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { ArticleForm } from "@/components/admin/article-form";
+import { ContentForm } from "@/components/admin/content-form";
+import { ARTICLE_FIELDS, ARTICLE_TRANSLATED } from "../fields";
 import { requireStaff } from "@/lib/supabase/admin";
 import { saveArticle } from "../actions";
 
@@ -10,7 +11,7 @@ export default async function NewArticlePage() {
   return (
     <>
       <h1 className="h-xl" style={{ marginBottom: "24px" }}>New article</h1>
-      <ArticleForm action={saveArticle.bind(null, null)} initial={{}} />
+      <ContentForm action={saveArticle.bind(null, null)} initial={{ kind: "guide" }} fields={ARTICLE_FIELDS} translated={ARTICLE_TRANSLATED} />
     </>
   );
 }
