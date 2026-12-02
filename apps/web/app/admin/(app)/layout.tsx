@@ -16,6 +16,7 @@ export default async function AdminAppLayout({ children }: { children: React.Rea
           <nav aria-label="Admin" style={{ display: "flex", alignItems: "center", gap: "8px 20px", flexWrap: "wrap" }}>
             <strong>Tanmaysaachi admin</strong>
             <Link href="/admin">Dashboard</Link>
+            <Link href="/admin/schemes">Schemes</Link>
             <Link href="/admin/articles">Articles</Link>
             <Link href="/admin/pages">Site pages</Link>
             <Link href="/admin/projects">Projects</Link>

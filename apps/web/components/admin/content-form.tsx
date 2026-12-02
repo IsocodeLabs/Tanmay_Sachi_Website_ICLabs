@@ -45,7 +45,7 @@ export function ContentForm({ action, initial, fields, translated, submitLabel =
       {fields.map((f) => (
         <Input key={f.name} field={f} value={v[f.name]} />
       ))}
-      {(["en", "hi"] as const).map((locale) => (
+      {translated.length > 0 && (["en", "hi"] as const).map((locale) => (
         <fieldset key={locale} lang={locale} style={{ border: "1px solid var(--rule)", padding: "20px", margin: "24px 0" }}>
           <legend className="h-sm" style={{ padding: "0 8px" }}>
             {locale === "en" ? "English" : "Hindi (optional)"}

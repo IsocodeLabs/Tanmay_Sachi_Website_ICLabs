@@ -62,3 +62,17 @@ The user reported the client accepts the foundation; small foundation fixes (Par
 - Donations (`/admin/donations`, administrators): record Razorpay or offline gifts (offline needs an audit note), per-project "raised so far" shown in the picker, refunds recorded with a note and capped at the amount given (database also checks).
 - `.sr-only` utility added to `globals.css` (screen-reader-only labels in admin tables).
 - Verified in a browser on local Supabase: public Contact form → enquiry in admin → assigned and moved to in progress → CSV export with the injected formula neutralised; offline ₹1,000 gift → raised ₹1,000; ₹200 refund → raised ₹800; ₹900 refund refused; test subscriber masked, deleted on request.
+
+## 2026-12-03 · Organisation record, curated questions, schemes
+
+- Organisation record (`/admin/organisation`): administrators edit legal name/address (EN + HI), legal form, grievance officer (picked from team members) and contact points; editors read only.
+- Curated questions (`/admin/curated`): add (EN, optional HI typed by a person), reorder, publish/withdraw, delete; visitors see only published ones.
+- Schemes (`/admin/schemes`), migration **0010_scheme_admin.sql** + `supabase/tests/0004_scheme_admin.sql`:
+  - Commitment 6 in the database: a trigger refuses scheme or Hindi text with eligibility language ("you are eligible", "you qualify", "you are entitled", "आप पात्र/योग्य/हकदार"); the admin shows the database's message.
+  - `public.save_scheme(id, row)`: create/edit plus a `scheme_revisions` row in the same transaction; only material fields are taken. Amount-band changes write a revision by trigger.
+  - List with status badges, days since verified (75 = check soon, 90 = stale, never verified), filters by state, category, due/stale. Editor: all fields, Hindi name/summary, "Mark verified" (needs a confirmation tick), per-language publish (blocked with the reason until source, link and verifier exist), amount bands (₹ in, paise stored, source wording fallback), read-only revisions.
+  - Review queue (`/admin/schemes/review`): open `change_signals` oldest first; side-by-side diff with changed fields highlighted, link to the official page, edit EN summary + HI, **approve** (`public.approve_change_signal`: applies proposed values, stamps verifier + date, publishes, writes revision, resolves, one transaction) or **reject** with a required reason (`public.dismiss_change_signal`). The engine will write `detail.proposed` with the scheme's field names.
+  - Manual import (`/admin/schemes/import`): pasted JSON validated with Zod, saved as drafts through `save_scheme`.
+  - Verified in a browser on local Supabase: eligibility wording refused; create → verify → publish → visible in `schemes_public`; band ₹0–₹50,000 in `scheme_tranches_public`; change approved (status and summary applied, revision "Source change"); second change rejected with reason; import of a bad slug refused, a good one saved as draft; filters.
+
+Not applied to the live database: migrations 0008, 0009 and 0010.
