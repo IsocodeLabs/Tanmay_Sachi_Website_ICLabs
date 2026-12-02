@@ -28,3 +28,16 @@ Not applied to any live database. Blocking decisions before Stage 2 (admin sign-
 - `tests/e2e/admin.spec.ts`: redirect without a locale, headers, no public page links to `/admin`, axe on sign-in and no-access. i18n specs still pass.
 
 Deferred: admin hostname (`admin.<domain>`, a DNS/Firebase change), session-length settings, navigation for modules not yet built.
+
+## 2026-12-03 · Part B, Stages 3-4 (first slice): Articles
+
+Stage 3's "build the whole editing kit first" was replaced by one complete module, adding shared pieces only as it needs them:
+- `lib/admin/db-errors.ts`: plain-language messages for database refusals (unique slug, rule checks, permission, trigger messages).
+- `components/admin/publish-controls.tsx`: per-language Publish / Withdraw with a stated reason whenever a button is disabled.
+- Admin header navigation (Dashboard, Articles).
+
+Articles (`/admin/articles`, `/new`, `/[id]`): list with English/Hindi state; create and edit slug, kind, reading time, and English + optional Hindi title, summary and body; publishing English publishes the article (sets `published_at` once), Hindi publishes separately and only after English; approver and time are stamped from the signed-in staff member; publishing refreshes `/{en,hi}/knowledge` and the article path. Body is stored as `{"text": ...}` until the public article page renders structured content (Part A, A2).
+
+Verified in a browser against local Supabase as the test administrator: create → saved draft (not public), publish English → row in `articles_public`, Hindi publish shows "Write the Hindi version first.", withdraw → gone from `articles_public`; the publishable key still cannot read `articles`.
+
+Next slices reuse the same pattern: site pages, projects (cost lines, tiers, objectives, completion), schemes (with revisions and review queue), organisation record, curated questions.

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { SignOutButton } from "@/components/admin/auth-forms";
 import { requireStaff } from "@/lib/supabase/admin";
 import { supabaseConfig } from "@/lib/supabase/public";
@@ -12,7 +13,11 @@ export default async function AdminAppLayout({ children }: { children: React.Rea
     <>
       <header style={{ borderBottom: "1px solid var(--rule)" }}>
         <div className="wrap" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "16px", paddingTop: "16px", paddingBottom: "16px", flexWrap: "wrap" }}>
-          <strong>Tanmaysaachi admin</strong>
+          <nav aria-label="Admin" style={{ display: "flex", alignItems: "center", gap: "20px" }}>
+            <strong>Tanmaysaachi admin</strong>
+            <Link href="/admin">Dashboard</Link>
+            <Link href="/admin/articles">Articles</Link>
+          </nav>
           <span className="small" style={{ display: "flex", alignItems: "center", gap: "12px" }}>
             {staff.displayName} · {ROLE_LABEL[staff.role]}
             <SignOutButton config={config} />
