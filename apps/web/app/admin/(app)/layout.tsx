@@ -20,6 +20,8 @@ export default async function AdminAppLayout({ children }: { children: React.Rea
             <Link href="/admin/pages">Site pages</Link>
             <Link href="/admin/projects">Projects</Link>
             <Link href="/admin/enquiries">Enquiries</Link>
+            <Link href="/admin/curated">Questions</Link>
+            <Link href="/admin/organisation">Organisation</Link>
             {/* Subscribers and donations are administrator-only (TDD §7.5); the database also refuses editors. */}
             {staff.role === "administrator" && <Link href="/admin/subscribers">Subscribers</Link>}
             {staff.role === "administrator" && <Link href="/admin/donations">Donations</Link>}
