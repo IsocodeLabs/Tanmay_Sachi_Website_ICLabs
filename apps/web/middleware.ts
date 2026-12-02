@@ -1,8 +1,62 @@
+import { createServerClient } from "@supabase/ssr";
 import createMiddleware from "next-intl/middleware";
+import { NextResponse, type NextRequest } from "next/server";
 import { routing } from "./i18n/routing";
+import { supabaseConfig } from "./lib/supabase/public";
 
 // Adds the locale prefix: "/" → "/en", "/work" → "/en/work".
-export default createMiddleware(routing);
+const intl = createMiddleware(routing);
+
+export default function middleware(request: NextRequest) {
+  const { pathname } = request.nextUrl;
+  return pathname === "/admin" || pathname.startsWith("/admin/") ? admin(request) : intl(request);
+}
+
+// Admin area (TDD §9.2, §12): English only, never indexed or cached, a
+// per-request CSP nonce, and the staff session refreshed on every request.
+async function admin(request: NextRequest) {
+  const nonce = btoa(crypto.randomUUID());
+  const config = supabaseConfig();
+  const csp = [
+    "default-src 'self'",
+    // Next adds the nonce to its own scripts when it sees it in the request's CSP header.
+    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : ""}`,
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data:",
+    "font-src 'self'",
+    `connect-src 'self' ${config?.url ?? ""}`.trim(),
+    "frame-ancestors 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+    "object-src 'none'",
+  ].join("; ");
+
+  const headers = new Headers(request.headers);
+  headers.set("content-security-policy", csp);
+  let response = NextResponse.next({ request: { headers } });
+
+  if (config) {
+    const db = createServerClient(config.url, config.key, {
+      cookies: {
+        getAll: () => request.cookies.getAll(),
+        setAll: (list) => {
+          for (const { name, value } of list) request.cookies.set(name, value);
+          headers.set("cookie", request.headers.get("cookie") ?? "");
+          response = NextResponse.next({ request: { headers } });
+          for (const { name, value, options } of list) response.cookies.set(name, value, options);
+        },
+      },
+    });
+    await db.auth.getUser();
+  }
+
+  response.headers.set("content-security-policy", csp);
+  response.headers.set("x-robots-tag", "noindex, nofollow");
+  response.headers.set("cache-control", "no-store");
+  response.headers.set("referrer-policy", "same-origin");
+  response.headers.set("permissions-policy", "camera=(), microphone=(), geolocation=()");
+  return response;
+}
 
 export const config = {
   // Skip Next internals, API routes and files with an extension (icons, brand assets).
