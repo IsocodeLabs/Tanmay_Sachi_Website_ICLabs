@@ -13,6 +13,7 @@
     "licences:check": "node scripts/check-licences.mjs"
   },
   "dependencies": {
+    "@supabase/ssr": "0.12.7",
     "@supabase/supabase-js": "2.117.0",
     "next": "15.5.28",
     "next-intl": "4.4.0",

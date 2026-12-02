@@ -1,0 +1,35 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test } from "@playwright/test";
+
+// Admin shell (TDD §9.2, §12). These need no staff credentials: signed-in
+// flows are checked against a local Supabase (supabase/README.md).
+
+test("a visitor opening /admin is sent to sign-in, not to a locale", async ({ page }) => {
+  await page.goto("/admin");
+  await expect(page).toHaveURL(/\/admin\/sign-in$/);
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+});
+
+test("admin pages are never indexed or cached and carry a nonce CSP", async ({ request }) => {
+  const res = await request.get("/admin/sign-in");
+  const headers = res.headers();
+  expect(headers["x-robots-tag"]).toBe("noindex, nofollow");
+  expect(headers["cache-control"]).toContain("no-store");
+  expect(headers["content-security-policy"]).toMatch(/script-src 'self' 'nonce-[^']+' 'strict-dynamic'/);
+  expect(headers["content-security-policy"]).toContain("frame-ancestors 'none'");
+});
+
+test("no public page links to the admin", async ({ page }) => {
+  for (const route of ["/en", "/hi", "/en/contact"]) {
+    await page.goto(route);
+    await expect(page.locator('a[href^="/admin"]')).toHaveCount(0);
+  }
+});
+
+for (const route of ["/admin/sign-in", "/admin/no-access"]) {
+  test(`${route} has no serious accessibility violations`, async ({ page }) => {
+    await page.goto(route);
+    const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
+    expect(results.violations.filter((v) => v.impact === "critical" || v.impact === "serious")).toEqual([]);
+  });
+}
