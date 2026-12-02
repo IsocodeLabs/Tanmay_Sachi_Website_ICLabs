@@ -17,6 +17,8 @@ export default async function AdminAppLayout({ children }: { children: React.Rea
             <strong>Tanmaysaachi admin</strong>
             <Link href="/admin">Dashboard</Link>
             <Link href="/admin/articles">Articles</Link>
+            <Link href="/admin/pages">Site pages</Link>
+            <Link href="/admin/projects">Projects</Link>
           </nav>
           <span className="small" style={{ display: "flex", alignItems: "center", gap: "12px" }}>
             {staff.displayName} · {ROLE_LABEL[staff.role]}

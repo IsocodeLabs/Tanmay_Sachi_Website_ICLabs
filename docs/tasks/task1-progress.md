@@ -41,3 +41,13 @@ Articles (`/admin/articles`, `/new`, `/[id]`): list with English/Hindi state; cr
 Verified in a browser against local Supabase as the test administrator: create → saved draft (not public), publish English → row in `articles_public`, Hindi publish shows "Write the Hindi version first.", withdraw → gone from `articles_public`; the publishable key still cannot read `articles`.
 
 Next slices reuse the same pattern: site pages, projects (cost lines, tiers, objectives, completion), schemes (with revisions and review queue), organisation record, curated questions.
+
+## 2026-12-03 · Part B, Stage 4: site pages and projects
+
+- Shared: `components/admin/content-form.tsx` (one bilingual form driven by a field list; Articles moved onto it), `lib/admin/translated.ts` (save translations; publish/withdraw per language, English publishes the base row and is rolled back if the base row is refused).
+- Money: `lib/money.ts` (rupees ↔ whole paise with string arithmetic, Indian grouping) with `lib/money.test.ts` on Node's built-in test runner; `npm run test:unit` added to CI.
+- Site pages (`/admin/pages`): key, English/Hindi title and body, per-language publish, refreshes `/{locale}/{key}`.
+- Projects (`/admin/projects`): details incl. pillar, status, progress, location, featured, English/Hindi title/summary/body/unknowns and completion fields (outcomes, utilisation, shortfall note); per-language publish (publishing locks objectives in the database); cost lines (₹ in, paise stored); giving tiers derived from cost lines, adjustment administrator-only with amount + reason, shown as "adjusted from … on … : reason"; objectives editable until publish, then dated additions only; raised figure for administrators via `public.project_raised_paise` (migration 0009, not callable by visitors). Refreshes `/{locale}/projects`, the project page and `/{locale}/give`.
+- Verified in a browser on local Supabase: ₹2,500.50 × 4 = ₹10,002; 2-unit tier ₹5,001; publish → objective locked and add-objective form replaced by dated additions; admin adjustment → `giving_tiers_public.is_adjusted` with reason; marking the published project completed without outcomes refused with a plain message; site page published into `pages_public`.
+
+Not applied to the live database: migrations 0008 and 0009.
