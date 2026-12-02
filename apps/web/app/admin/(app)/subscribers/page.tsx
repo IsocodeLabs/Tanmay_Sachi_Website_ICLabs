@@ -1,0 +1,74 @@
+import type { Metadata } from "next";
+import { Button } from "@/components/ui/primitives";
+import { adminDb, requireStaff } from "@/lib/supabase/admin";
+import { deleteSubscriber } from "./actions";
+
+export const metadata: Metadata = { title: "Subscribers" };
+
+type Sub = { id: string; address: string; created_at: string; confirmed: boolean; detail: string };
+
+// Addresses are partly hidden on screen; the full address is only needed to send, which the background service does.
+const mask = (a: string) => (a.includes("@") ? a.replace(/^(.).*(@.*)$/, "$1•••$2") : a.replace(/.(?=.{3})/g, "•"));
+const cell = { padding: "8px 8px 8px 0", borderBottom: "1px solid var(--rule)", verticalAlign: "top" } as const;
+
+export default async function SubscribersPage({ searchParams }: { searchParams: Promise<{ error?: string; deleted?: string }> }) {
+  await requireStaff("administrator");
+  const { error, deleted } = await searchParams;
+  const db = await adminDb();
+  const [news, alerts] = await Promise.all([
+    db.from("newsletter_subscribers").select("id, email, locale, confirmed_at, unsubscribed_at, created_at").order("created_at", { ascending: false }),
+    db.from("alert_subscriptions").select("id, channel, address, states, categories, double_opt_in_confirmed, unsubscribed_at, created_at").order("created_at", { ascending: false }),
+  ]);
+  const lists: Array<[string, "newsletter" | "alerts", Sub[]]> = [
+    ["Newsletter", "newsletter", (news.data ?? []).map((n) => ({ id: n.id, address: n.email, created_at: n.created_at, confirmed: Boolean(n.confirmed_at) && !n.unsubscribed_at, detail: n.locale }))],
+    ["Scheme alerts", "alerts", (alerts.data ?? []).map((a) => ({ id: a.id, address: a.address, created_at: a.created_at, confirmed: a.double_opt_in_confirmed && !a.unsubscribed_at, detail: [a.channel, ...(a.states ?? []), ...(a.categories ?? [])].join(", ") }))],
+  ];
+
+  return (
+    <>
+      <h1 className="h-xl">Subscribers</h1>
+      <p className="small" style={{ margin: "8px 0 20px" }}>Visible to administrators only. Delete a person here when they ask (DPDP Act, TDD §12).</p>
+      {deleted && <p className="small" role="status">Deleted.</p>}
+      {error && <p className="small" role="alert" style={{ color: "var(--coral-ink)" }}>{error}</p>}
+      {lists.map(([title, kind, rows]) => (
+        <section key={kind} aria-labelledby={kind} style={{ marginTop: "28px" }}>
+          <h2 id={kind} className="h-sm">{title} ({rows.filter((r) => r.confirmed).length} confirmed of {rows.length})</h2>
+          {rows.length === 0 ? (
+            <p className="small">Nobody yet.</p>
+          ) : (
+            <table style={{ width: "100%", borderCollapse: "collapse", marginTop: "8px" }}>
+              <thead>
+                <tr style={{ textAlign: "left" }}>
+                  <th scope="col" style={cell}>Address</th>
+                  <th scope="col" style={cell}>Details</th>
+                  <th scope="col" style={cell}>Since</th>
+                  <th scope="col" style={cell}>Confirmed</th>
+                  <th scope="col" style={cell}><span className="sr-only">Delete on request</span></th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((r) => (
+                  <tr key={r.id}>
+                    <td style={cell}>{mask(r.address)}</td>
+                    <td style={cell}>{r.detail}</td>
+                    <td style={cell}>{new Date(r.created_at).toLocaleDateString("en-IN")}</td>
+                    <td style={cell}>{r.confirmed ? "Yes" : "No"}</td>
+                    <td style={cell}>
+                      <form action={deleteSubscriber.bind(null, kind, r.id)} style={{ display: "flex", gap: "8px", alignItems: "center" }}>
+                        <label className="small" style={{ display: "flex", gap: "6px", alignItems: "center" }}>
+                          <input type="checkbox" name="confirm" required style={{ width: "auto" }} />
+                          They asked to be deleted
+                        </label>
+                        <Button type="submit" ghost sm>Delete</Button>
+                      </form>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </section>
+      ))}
+    </>
+  );
+}

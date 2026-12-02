@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { ArticleForm } from "@/components/admin/article-form";
+import { ContentForm } from "@/components/admin/content-form";
+import { ARTICLE_FIELDS, ARTICLE_TRANSLATED } from "../fields";
 import { PublishControls } from "@/components/admin/publish-controls";
 import { adminDb, requireStaff } from "@/lib/supabase/admin";
 import { saveArticle, setArticlePublished } from "../actions";
@@ -43,7 +44,7 @@ export default async function EditArticlePage({ params, searchParams }: { params
         }))}
         action={setArticlePublished.bind(null, a.id)}
       />
-      <ArticleForm action={saveArticle.bind(null, a.id)} initial={initial} />
+      <ContentForm action={saveArticle.bind(null, a.id)} initial={initial} fields={ARTICLE_FIELDS} translated={ARTICLE_TRANSLATED} />
     </>
   );
 }

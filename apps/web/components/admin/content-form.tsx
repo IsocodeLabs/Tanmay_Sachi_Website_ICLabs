@@ -1,0 +1,110 @@
+"use client";
+
+import { startTransition, useActionState, type FormEvent } from "react";
+import { Button } from "@/components/ui/primitives";
+
+/*
+ * One form for every bilingual content type (articles, site pages, projects).
+ * Plain fields first, then an English and an optional Hindi fieldset with the
+ * same translated fields. A refused save keeps what was typed.
+ */
+
+export type FormState = { status: "idle" } | { status: "error"; message: string; values: Record<string, string> };
+
+export type Field = {
+  name: string;
+  label: string;
+  type?: "text" | "textarea" | "select" | "checkbox";
+  options?: ReadonlyArray<readonly [string, string]>;
+  hint?: string;
+  rows?: number;
+  required?: boolean;
+  inputMode?: "numeric" | "decimal";
+};
+
+type Props = {
+  action: (prev: FormState, form: FormData) => Promise<FormState>;
+  initial: Record<string, string>;
+  fields: Field[];
+  translated: Field[];
+  submitLabel?: string;
+};
+
+export function ContentForm({ action, initial, fields, translated, submitLabel = "Save draft" }: Props) {
+  const [state, run, pending] = useActionState(action, { status: "idle" });
+  const v = state.status === "error" ? state.values : initial;
+
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    startTransition(() => run(data));
+  }
+
+  return (
+    <form action={run} onSubmit={submit} noValidate style={{ maxWidth: "760px" }}>
+      {fields.map((f) => (
+        <Input key={f.name} field={f} value={v[f.name]} />
+      ))}
+      {(["en", "hi"] as const).map((locale) => (
+        <fieldset key={locale} lang={locale} style={{ border: "1px solid var(--rule)", padding: "20px", margin: "24px 0" }}>
+          <legend className="h-sm" style={{ padding: "0 8px" }}>
+            {locale === "en" ? "English" : "Hindi (optional)"}
+          </legend>
+          {translated.map((f) => (
+            <Input
+              key={f.name}
+              field={{ ...f, name: `${locale}_${f.name}`, required: locale === "en" && f.required }}
+              value={v[`${locale}_${f.name}`]}
+            />
+          ))}
+        </fieldset>
+      ))}
+      {state.status === "error" && (
+        <p className="small" role="alert" style={{ marginBottom: "16px", color: "var(--coral-ink)" }}>
+          {state.message}
+        </p>
+      )}
+      <Button type="submit" disabled={pending}>
+        {submitLabel}
+      </Button>
+    </form>
+  );
+}
+
+function Input({ field: f, value }: { field: Field; value?: string }) {
+  const hintId = f.hint ? `${f.name}-hint` : undefined;
+  const common = { id: f.name, name: f.name, defaultValue: value, required: f.required, "aria-describedby": hintId };
+  if (f.type === "checkbox") {
+    return (
+      <div className="field">
+        <label style={{ display: "flex", gap: "8px", alignItems: "center" }}>
+          <input type="checkbox" name={f.name} defaultChecked={value === "on"} style={{ width: "auto" }} />
+          {f.label}
+        </label>
+      </div>
+    );
+  }
+  return (
+    <div className="field">
+      <label htmlFor={f.name}>{f.label}</label>
+      {f.type === "textarea" ? (
+        <textarea {...common} rows={f.rows ?? 4} />
+      ) : f.type === "select" ? (
+        <select {...common}>
+          {f.options?.map(([val, label]) => (
+            <option key={val} value={val}>
+              {label}
+            </option>
+          ))}
+        </select>
+      ) : (
+        <input {...common} inputMode={f.inputMode} />
+      )}
+      {f.hint && (
+        <div className="hint" id={hintId}>
+          {f.hint}
+        </div>
+      )}
+    </div>
+  );
+}

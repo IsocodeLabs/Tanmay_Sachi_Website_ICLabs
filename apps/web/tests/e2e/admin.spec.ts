@@ -4,7 +4,7 @@ import { expect, test } from "@playwright/test";
 // Admin shell (TDD §9.2, §12). These need no staff credentials: signed-in
 // flows are checked against a local Supabase (supabase/README.md).
 
-for (const path of ["/admin", "/admin/articles", "/admin/articles/new"]) {
+for (const path of ["/admin", "/admin/articles", "/admin/articles/new", "/admin/pages", "/admin/projects", "/admin/enquiries", "/admin/enquiries/export", "/admin/donations", "/admin/subscribers"]) {
   test(`a visitor opening ${path} is sent to sign-in, not to a locale`, async ({ page }) => {
     await page.goto(path);
     await expect(page).toHaveURL(/\/admin\/sign-in$/);
