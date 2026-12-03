@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { RaisedPreview } from "@/components/admin/raised-preview";
 import { Button } from "@/components/ui/primitives";
-import { formatPaise } from "@/lib/money";
+import { formatPaise } from "@/lib/format/money";
 import { adminDb, requireStaff } from "@/lib/supabase/admin";
 import { recordDonation, recordRefund } from "./actions";
 

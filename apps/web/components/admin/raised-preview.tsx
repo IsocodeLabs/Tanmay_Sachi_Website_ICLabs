@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { formatPaise, rupeesToPaise } from "@/lib/money";
+import { formatPaise, rupeesToPaise } from "@/lib/format/money";
 
 /**
  * Live effect of a gift (sign 1) or refund (sign -1) on a project's raised

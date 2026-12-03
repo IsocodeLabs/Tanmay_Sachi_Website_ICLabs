@@ -1,0 +1,104 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { getArticleBySlug, getArticles, getCredentials, getMetrics, getProjectBySlug, getSchemes, getTeam, type Db } from "./queries.ts";
+
+type Row = Record<string, unknown>;
+
+/** A stand-in for the Supabase client: applies eq/in filters to canned view rows, ignores ordering. */
+function stub(views: Record<string, Row[] | { error: { code: string } }>): Db {
+  return {
+    from(view: string) {
+      const source = views[view] ?? [];
+      const filters: Array<(r: Row) => boolean> = [];
+      const builder = {
+        select: () => builder,
+        order: () => builder,
+        eq: (col: string, v: unknown) => (filters.push((r) => r[col] === v), builder),
+        in: (col: string, vs: unknown[]) => (filters.push((r) => vs.includes(r[col])), builder),
+        then: (ok: (v: unknown) => unknown) =>
+          Promise.resolve(Array.isArray(source) ? { data: source.filter((r) => filters.every((f) => f(r))), error: null } : { data: null, ...source }).then(ok),
+      };
+      return builder;
+    },
+  } as unknown as Db;
+}
+
+const article = (locale: string, title: string) => ({
+  id: "a1", slug: "project-report", kind: "guide", read_minutes: 12, related_article_ids: [], published_at: "2026-08-14T00:00:00Z",
+  locale, title, summary: null, body: { text: "…" }, toc: null, sources: null,
+});
+
+test("a Hindi page uses the published Hindi translation", async () => {
+  const db = stub({ articles_public: [article("en", "EN title"), article("hi", "HI title")] });
+  const [a] = await getArticles(db, "hi");
+  assert.equal(a?.title, "HI title");
+  assert.equal(a?.fellBack, false);
+});
+
+test("a Hindi page falls back to English and says so", async () => {
+  const db = stub({ articles_public: [article("en", "EN title")] });
+  const a = await getArticleBySlug(db, "project-report", "hi");
+  assert.equal(a?.title, "EN title");
+  assert.equal(a?.fellBack, true);
+});
+
+test("an English page never shows Hindi, and an unknown slug is null", async () => {
+  const db = stub({ articles_public: [article("en", "EN title"), article("hi", "HI title")] });
+  assert.equal((await getArticleBySlug(db, "project-report", "en"))?.title, "EN title");
+  assert.equal(await getArticleBySlug(db, "nope", "en"), null);
+});
+
+test("bilingual fields fall back per value", async () => {
+  const member = { id: "t1", name: "A", is_grievance_officer: false, position: 0, photo_path: null, photo_alt: null, credential_line: null, declared_interests: null };
+  const db = stub({ team_members_public: [{ ...member, role: { en: "Director", hi: "  " } }, { ...member, id: "t2", role: { en: "Director", hi: "HI role" } }] });
+  const [blank, translated] = await getTeam(db, "hi");
+  assert.deepEqual([blank?.role, blank?.fellBack], ["Director", true]);
+  assert.deepEqual([translated?.role, translated?.fellBack], ["HI role", false]);
+});
+
+test("rows that fail validation are dropped, the rest kept", async () => {
+  const db = stub({ articles_public: [article("en", "ok"), { ...article("en", "bad"), id: "a2", kind: "advert" }] });
+  const rows = await getArticles(db, "en");
+  assert.deepEqual(rows.map((r) => r.title), ["ok"]);
+});
+
+test("no database, or a failed read, gives empty results", async () => {
+  assert.deepEqual(await getArticles(null, "en"), []);
+  assert.equal(await getProjectBySlug(null, "x", "en"), null);
+  assert.deepEqual(await getSchemes(stub({ schemes_public: { error: { code: "42P01" } } }), "en"), []);
+});
+
+test("a metric without a verified row has a null value, so the page shows —", async () => {
+  const db = stub({ metrics_public: [{ key: "districts", label: { en: "Districts" }, value: "3", unit: null, source_name: "Register", source_url: "https://example.org", verified_at: "2026-08-01T00:00:00Z" }] });
+  const [women, districts] = await getMetrics(db, "en", ["women_supported", "districts"]);
+  assert.equal(women?.value, null);
+  assert.equal(districts?.value, 3);
+});
+
+test("every credential is present; one without a row is not held", async () => {
+  const db = stub({ credentials_public: [{ key: "80g", is_granted: false, public_note: { en: "Applied" }, value: null, granted_at: null, certificate_path: null }] });
+  const creds = await getCredentials(db, "hi");
+  assert.equal(creds["12ab"].is_granted, false);
+  assert.equal(creds["80g"].public_note, "Applied");
+  assert.equal(creds["80g"].fellBack, true);
+  assert.equal((await getCredentials(null, "en")).fcra.is_granted, false);
+});
+
+test("schemes take Hindi from scheme translations and carry their amount bands", async () => {
+  const scheme = {
+    id: "s1", slug: "mudra", title: "Mudra", summary: "EN summary", status: "open", state: "central", category: null, fields: {},
+    source_name: "mudra.org.in", source_url: "https://mudra.org.in", licence: "GODL", fetched_at: null, verified_at: "2026-08-28T00:00:00Z",
+    women_relevance: null, is_stale: false,
+  };
+  const db = stub({
+    schemes_public: [scheme, { ...scheme, id: "s2", slug: "pmegp", title: "PMEGP" }],
+    scheme_translations_public: [{ scheme_id: "s1", locale: "hi", title: "HI Mudra", summary: null, body: null }],
+    scheme_tranches_public: [{ id: "b1", scheme_id: "s1", position: 0, label: { en: "Shishu" }, min_paise: null, max_paise: 5_000_000, raw_text: null }],
+  });
+  const [mudra, pmegp] = await getSchemes(db, "hi");
+  assert.equal(mudra?.title, "HI Mudra");
+  assert.equal(mudra?.summary, "EN summary");
+  assert.deepEqual(mudra?.tranches.map((b) => [b.label, b.max_paise]), [["Shishu", 5_000_000]]);
+  assert.equal(mudra?.fellBack, true); // the band label is English
+  assert.deepEqual([pmegp?.title, pmegp?.fellBack, pmegp?.tranches.length], ["PMEGP", true, 0]);
+});

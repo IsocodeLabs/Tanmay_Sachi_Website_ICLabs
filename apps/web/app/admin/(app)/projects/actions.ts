@@ -6,7 +6,7 @@ import { z } from "zod";
 import type { FormState } from "@/components/admin/content-form";
 import { dbErrorMessage } from "@/lib/admin/db-errors";
 import { PROJECTS, saveTranslations, setPublished } from "@/lib/admin/translated";
-import { rupeesToPaise } from "@/lib/money";
+import { rupeesToPaise } from "@/lib/format/money";
 import { adminDb, requireStaff } from "@/lib/supabase/admin";
 
 /*
