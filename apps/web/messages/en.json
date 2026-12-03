@@ -102,6 +102,25 @@
       "email": "That email address does not look right.",
       "message": "Please tell us what you would like to discuss.",
       "contact": "Please give an email address or a phone number so we can reply."
+    },
+    "limited": "You have sent several enquiries in a short while. Please try again in an hour."
+  },
+  "Give": {
+    "otherAmount": "Amount in ₹",
+    "savedTitle": "Thank you. Online giving opens soon.",
+    "savedBody": "We have kept your details, and nothing has been charged. We will email you when you can complete your gift.",
+    "error": "We could not save your details just now. Please try again in a moment.",
+    "limited": "You have sent this form several times in a short while. Please try again in an hour.",
+    "invalid": {
+      "amount": "Please enter an amount in rupees.",
+      "name": "Please tell us your full name.",
+      "email": "Please give an email address for your receipt.",
+      "address": "Please give your address."
     }
+  },
+  "Feedback": {
+    "sent": "Thank you. Feedback decides what we write next.",
+    "error": "We could not record your answer just now. Please try again in a moment.",
+    "limited": "You have answered several times in a short while. Please try again later."
   }
 }
