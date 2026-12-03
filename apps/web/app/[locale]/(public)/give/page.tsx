@@ -1,15 +1,28 @@
 import { Link } from "@/i18n/navigation";
 import type { Metadata } from "next";
-import { AmountPicker } from "@/components/give/amount-picker";
+import { AmountPicker, type GivingTier } from "@/components/give/amount-picker";
 import { ToggleGroup } from "@/components/ui/toggle-group";
 import { Button, TextLink } from "@/components/ui/primitives";
+import { getGivingTiers, type Locale } from "@/lib/content";
+import { formatPaise } from "@/lib/format/money";
 
 // Ported verbatim from the Approved Design, page #p-give.
 // Pass 1 (BUILD_GUIDE §0): static copy from the mockup; data comes in pass 2.
+// The amount tiers come from giving_tiers_public; the picker's mockup tiers show while none is published.
 
 export const metadata: Metadata = { title: "Give" };
 
-export default function GivePage() {
+export default async function GivePage({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params;
+  const rows = await getGivingTiers(locale as Locale);
+  const tiers: GivingTier[] = [];
+  for (const g of rows) {
+    const label = formatPaise(g.amount_paise, locale as Locale);
+    // The picker keys buttons by amount, so the first tier at an amount wins.
+    if (g.label && !tiers.some((t) => t.label === label)) {
+      tiers.push({ label, funds: `${g.units} × ${g.label}${g.is_adjusted ? " (adjusted)" : ""}` });
+    }
+  }
   return (
     <>
       <div className="pagehead">
@@ -40,7 +53,7 @@ export default function GivePage() {
               <h4 className="h-sm" style={{ marginTop: "26px" }}>
                 How much?
               </h4>
-              <AmountPicker />
+              {tiers.length ? <AmountPicker tiers={[...tiers, { label: "Other", funds: "an amount you choose" }]} defaultIndex={0} /> : <AmountPicker />}
               <h4 className="h-sm" style={{ marginTop: "26px" }}>
                 How often?
               </h4>
