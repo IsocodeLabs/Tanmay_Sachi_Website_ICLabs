@@ -106,3 +106,15 @@ Not applied to the live database: migrations 0008-0013.
 - Dashboard (`/admin`, all staff): counts of scheme changes waiting for review, published schemes due (75 days) or stale (90), new enquiries; the schemes to check (oldest first); five most recent enquiries; scheme source health with an honest empty state while no sources exist. The scheme-age rule now lives once in `schemes/fields.ts`.
 - Analytics (`/admin/analytics`, all staff): enquiries per week for the last 12 weeks, "was this helpful" answers per article, and a Google Analytics card that says "Not connected" and estimates nothing (D6).
 - Verified in a browser on local Supabase with temporary data: an 80-day-old scheme listed as "check soon"; 2 yes / 1 no shown as 67%; data removed afterwards.
+
+## 2026-12-03 · Admin gaps against Stages 5-6
+
+- Migration **0015_admin_gaps.sql** + `supabase/tests/0007_admin_gaps.sql`: `app.withdraw_media_consent` (and so `public.withdraw_media_consent`) refuses anyone but an administrator (errcode 42501); deleting a row of `leads` is now administrator-only (the `leads_delete` policy uses `app.is_admin()`; editors still read, assign and update).
+- Media detail: withdrawal is shown to administrators only; editors see "Only an administrator can withdraw consent". The action calls `requireStaff("administrator")`.
+- Enquiry detail: "Delete on request" (DPDP Act) for administrators with a confirm tick, then back to the list with "Enquiry deleted."; editors are told to ask an administrator. Decision: administrators only, matching Subscribers and the grievance route on the Contact page (deletion is a data-principal request, not day-to-day enquiry handling).
+- Subscribers: `/admin/subscribers/export` (administrators) downloads both lists as one CSV with full addresses, via `toCsv`; the screen stays masked.
+- Donations: a live "Raised figure ₹X → ₹Y" preview under the gift form (for the chosen project) and under each refund form, from the figures `project_raised_paise` already gives the page (`components/admin/raised-preview.tsx`). A refund on an online gift linked to its project only through the intent shows no preview (the row has no `project_id`).
+- `docs/admin-manual.md` does not exist yet, so there was nothing to update.
+- Checks: `tsc`, ESLint on the changed files and the PGlite dry run (all migrations and tests) pass. Not exercised in a browser or on local Supabase.
+
+Not applied to the live database: migrations 0008-0013 and 0015.
