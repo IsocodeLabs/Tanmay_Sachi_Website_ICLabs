@@ -1,16 +1,42 @@
 import { Link } from "@/i18n/navigation";
 import type { Metadata } from "next";
 import { AskPanel } from "@/components/ask/ask-panel";
+import { FallbackNotice } from "@/components/shell/fallback-notice";
 import { Badge, Button, Led, Plane, Sheet, Shot, Source, TextLink } from "@/components/ui/primitives";
+import { getCredentials, getMetrics, getOrganisation, type Locale } from "@/lib/content";
+import type { Credential } from "@/lib/content/queries";
+import { formatDate } from "@/lib/format/date";
+import { hasPublishedContent } from "@/lib/i18n/content";
 
 // Ported verbatim from the Approved Design, page #p-home.
-// Pass 1 (BUILD_GUIDE §0): static copy from the mockup; data comes in pass 2.
+// Trust strip and impact figures read published content (mockup copy as the fallback); the rest is still pass-1 copy.
 
 export const metadata: Metadata = {};
 
-export default function HomePage() {
+// content-gap: metric keys are not agreed yet (content map GAP 9); these are the proposed keys
+const METRICS = [
+  ["women_supported", "Women supported"],
+  ["people_trained", "People trained"],
+  ["districts", "Districts"],
+  ["projects_completed", "Projects completed"],
+] as const;
+
+export default async function HomePage({ params }: { params: Promise<{ locale: string }> }) {
+  const locale = (await params).locale as Locale;
+  const [org, creds, metrics] = await Promise.all([
+    getOrganisation(locale),
+    getCredentials(locale),
+    getMetrics(locale, METRICS.map(([key]) => key)),
+  ]);
+  // Only a granted credential shows its number (commitment 5).
+  const held = (c: Credential) => (c.is_granted ? c.value ?? "Granted" : null);
+  const ab = held(creds["12ab"]);
+  const g80 = held(creds["80g"]);
+  const fellBack = Boolean(org?.fellBack) || metrics.some((m) => m.fellBack);
   return (
     <>
+      {/* The layout shows the notice while the whole locale is unpublished; this covers single records. */}
+      {fellBack && hasPublishedContent(locale) && <FallbackNotice />}
       <section style={{ padding: "44px 0 0" }}>
         <div className="wrap">
           <Plane>
@@ -179,34 +205,31 @@ export default function HomePage() {
                 Legal form
               </dt>
               <dd className="h-sm" style={{ marginTop: "4px" }}>
-                Section 8 non-profit
+                {org?.legal_form || "Section 8 non-profit"}
               </dd>
             </div>
             <div>
               <dt className="small">
                 CIN
               </dt>
-              <dd className="h-sm ph" style={{ marginTop: "4px" }}>
-                U—————
-                {/* cms: org.cin */}
+              <dd className={held(creds.cin) ? "h-sm" : "h-sm ph"} style={{ marginTop: "4px" }}>
+                {held(creds.cin) ?? "U—————"}
               </dd>
             </div>
             <div>
               <dt className="small">
                 12AB · 80G
               </dt>
-              <dd className="h-sm ph" style={{ marginTop: "4px" }}>
-                —— · ——
-                {/* cms: shows only if granted */}
+              <dd className={ab || g80 ? "h-sm" : "h-sm ph"} style={{ marginTop: "4px" }}>
+                {ab ?? "——"} · {g80 ?? "——"}
               </dd>
             </div>
             <div>
               <dt className="small">
                 CSR-1
               </dt>
-              <dd className="h-sm ph" style={{ marginTop: "4px" }}>
-                ——
-                {/* cms: credential[csr1] */}
+              <dd className={held(creds.csr1) ? "h-sm" : "h-sm ph"} style={{ marginTop: "4px" }}>
+                {held(creds.csr1) ?? "——"}
               </dd>
             </div>
           </dl>
@@ -628,51 +651,26 @@ export default function HomePage() {
             </p>
           </div>
           <div className="nums">
-            <div>
-              <div className="fig">
-                —
-              </div>
-              <div className="lab">
-                Women supported
-                <div className="small">
-                  Awaiting verified figure
-                  {/* cms: metric.verified=false */}
+            {METRICS.map(([key, label], i) => {
+              // "—" until a verified, published figure exists (commitment 1).
+              const m = metrics[i];
+              const value = m?.value;
+              const verified = m?.verified_at;
+              const shown = value != null && verified;
+              return (
+                <div key={key}>
+                  <div className="fig">
+                    {shown ? `${new Intl.NumberFormat(`${locale}-IN`).format(value)}${m?.unit ? ` ${m.unit}` : ""}` : "—"}
+                  </div>
+                  <div className="lab">
+                    {m?.label || label}
+                    <div className="small">
+                      {shown ? [m?.source_name, formatDate(verified, locale)].filter(Boolean).join(" · ") : "Awaiting verified figure"}
+                    </div>
+                  </div>
                 </div>
-              </div>
-            </div>
-            <div>
-              <div className="fig">
-                —
-              </div>
-              <div className="lab">
-                People trained
-                <div className="small">
-                  Awaiting verified figure
-                </div>
-              </div>
-            </div>
-            <div>
-              <div className="fig">
-                —
-              </div>
-              <div className="lab">
-                Districts
-                <div className="small">
-                  Awaiting verified figure
-                </div>
-              </div>
-            </div>
-            <div>
-              <div className="fig">
-                —
-              </div>
-              <div className="lab">
-                Projects completed
-                <div className="small">
-                  Awaiting verified figure
-                </div>
-              </div>
-            </div>
+              );
+            })}
           </div>
         </div>
       </section>
