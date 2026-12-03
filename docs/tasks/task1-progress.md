@@ -114,6 +114,17 @@ Not applied to the live database: migrations 0008-0013.
 - Credentials list every key the schema knows; a key with no granted row says "Not held".
 - Metrics show source (linked), verified date (IST) and verifier; a metric without verification shows "—", never a number (commitment 1).
 - Playwright: `/admin/content` added to the unauthenticated-redirect list. Checked with `tsc --noEmit` and ESLint only (no browser run).
+## 2026-12-03 · Admin gaps against Stages 5-6
+
+- Migration **0015_admin_gaps.sql** + `supabase/tests/0007_admin_gaps.sql`: `app.withdraw_media_consent` (and so `public.withdraw_media_consent`) refuses anyone but an administrator (errcode 42501); deleting a row of `leads` is now administrator-only (the `leads_delete` policy uses `app.is_admin()`; editors still read, assign and update).
+- Media detail: withdrawal is shown to administrators only; editors see "Only an administrator can withdraw consent". The action calls `requireStaff("administrator")`.
+- Enquiry detail: "Delete on request" (DPDP Act) for administrators with a confirm tick, then back to the list with "Enquiry deleted."; editors are told to ask an administrator. Decision: administrators only, matching Subscribers and the grievance route on the Contact page (deletion is a data-principal request, not day-to-day enquiry handling).
+- Subscribers: `/admin/subscribers/export` (administrators) downloads both lists as one CSV with full addresses, via `toCsv`; the screen stays masked.
+- Donations: a live "Raised figure ₹X → ₹Y" preview under the gift form (for the chosen project) and under each refund form, from the figures `project_raised_paise` already gives the page (`components/admin/raised-preview.tsx`). A refund on an online gift linked to its project only through the intent shows no preview (the row has no `project_id`).
+- `docs/admin-manual.md` does not exist yet, so there was nothing to update.
+- Checks: `tsc`, ESLint on the changed files and the PGlite dry run (all migrations and tests) pass. Not exercised in a browser or on local Supabase.
+
+Not applied to the live database: migrations 0008-0013 and 0015.
 ## 2026-12-03 · A5 device floor and A6 template coverage
 
 - A5: `browserslist` unchanged and matches `COMPATIBILITY.md`; floor lint (`eslint app components lib`) passes. `COMPATIBILITY.md` now records Next.js's built-in client polyfills and a "known gaps" table: `app/globals.css` uses `inset` (Chrome 87 / Safari 14.1), flexbox `gap` (84 / 14.1), `clamp()` (79 / 13.1), `:focus-visible` and `env()` above the stated floor. **Real problem, not fixed (report only):** `.drawer{position:fixed;inset:0}` collapses the mobile menu on iOS 14.0-14.4 and on Chrome/WebView below 87.
