@@ -1,15 +1,42 @@
 import { Link } from "@/i18n/navigation";
 import type { Metadata } from "next";
+import { FallbackNotice } from "@/components/shell/fallback-notice";
 import { Led, Shot } from "@/components/ui/primitives";
+import { getCredentials, getDocuments, getOrganisation, getTeam, getUnproven, type Locale } from "@/lib/content";
+import type { Credential } from "@/lib/content/queries";
+import { formatDate } from "@/lib/format/date";
+import { hasPublishedContent } from "@/lib/i18n/content";
 
 // Ported verbatim from the Approved Design, page #p-accountability.
-// Pass 1 (BUILD_GUIDE §0): static copy from the mockup; data comes in pass 2.
+// Published content replaces the mockup copy; the mockup copy stays wherever nothing is published.
 
 export const metadata: Metadata = { title: "Accountability" };
 
-export default function AccountabilityPage() {
+const rowStyle = { padding: "11px 0", borderBottom: "1px solid var(--rule)" };
+
+export default async function AccountabilityPage({ params }: { params: Promise<{ locale: string }> }) {
+  const locale = (await params).locale as Locale;
+  const [org, creds, team, documents, unproven] = await Promise.all([
+    getOrganisation(locale),
+    getCredentials(locale),
+    getTeam(locale),
+    getDocuments(locale),
+    getUnproven(locale),
+  ]);
+  // A granted credential shows its number and date; one not held shows its note, or a dash (commitment 5).
+  const held = (c: Credential) =>
+    c.is_granted ? `${c.value ?? "Granted"}${c.granted_at ? ` · granted ${formatDate(c.granted_at, locale)}` : ""}` : c.public_note;
+  const cell = (text: string | null | undefined, fallback = "——") => <td className={text ? undefined : "ph"}>{text || fallback}</td>;
+  const financial = documents.filter((d) => d.title && d.kind !== "policy" && d.kind !== "registration");
+  const policies = documents.filter((d) => d.title && d.kind === "policy");
+  const fellBack =
+    Boolean(org?.fellBack) ||
+    Object.values(creds).some((c) => c.fellBack) ||
+    [...team, ...documents, ...unproven].some((r) => r.fellBack);
   return (
     <>
+      {/* The layout shows the notice while the whole locale is unpublished; this covers single records. */}
+      {fellBack && hasPublishedContent(locale) && <FallbackNotice />}
       <div className="pagehead">
         <div className="wrap">
           <div className="crumb">
@@ -46,47 +73,37 @@ export default function AccountabilityPage() {
                 <td>
                   Registered name
                 </td>
-                <td>
-                  Tanmaysaachi Mahila Empower Foundation
-                </td>
+                {cell(org?.legal_name, "Tanmaysaachi Mahila Empower Foundation")}
               </tr>
               <tr>
                 <td>
                   Legal form
                 </td>
-                <td>
-                  Section 8 company
-                </td>
+                {cell(org?.legal_form, "Section 8 company")}
               </tr>
               <tr>
                 <td>
                   CIN
                 </td>
-                <td className="ph">
-                  ——
-                  {/* cms: org.cin */}
-                </td>
+                {cell(held(creds.cin))}
               </tr>
               <tr>
                 <td>
                   PAN
                 </td>
-                <td className="ph">
-                  ——
-                </td>
+                {cell(held(creds.pan))}
               </tr>
               <tr>
                 <td>
                   Registered office
                 </td>
-                <td className="ph">
-                  ——
-                </td>
+                {cell(org?.registered_address)}
               </tr>
               <tr>
                 <td>
                   NGO Darpan ID
                 </td>
+                {/* content-gap: NGO Darpan ID is neither a credential key nor on organisation_record */}
                 <td className="ph">
                   ——
                 </td>
@@ -95,33 +112,26 @@ export default function AccountabilityPage() {
                 <td>
                   12AB
                 </td>
-                <td className="ph">
-                  ——
-                  {/* cms: renders only if granted */}
-                </td>
+                {cell(held(creds["12ab"]))}
               </tr>
               <tr>
                 <td>
                   80G
                 </td>
-                <td className="ph">
-                  ——
-                </td>
+                {cell(held(creds["80g"]))}
               </tr>
               <tr>
                 <td>
                   CSR-1
                 </td>
-                <td className="ph">
-                  ——
-                </td>
+                {cell(held(creds.csr1))}
               </tr>
               <tr>
                 <td>
                   FCRA
                 </td>
                 <td>
-                  Not registered. We do not accept foreign contributions.
+                  {held(creds.fcra) || "Not registered. We do not accept foreign contributions."}
                 </td>
               </tr>
             </tbody>
@@ -143,59 +153,46 @@ export default function AccountabilityPage() {
             </p>
           </div>
           <div className="four">
-            <div>
-              <Shot style={{ minHeight: "150px" }}>
-                <p>
-                  Board portrait
-                  {/* cms: person.photo */}
-                </p>
-              </Shot>
-              <h4 className="h-sm ph" style={{ marginTop: "12px" }}>
-                Name
-              </h4>
-              <p className="small ph">
-                Designation · one-line credential
-              </p>
-            </div>
-            <div>
-              <Shot style={{ minHeight: "150px" }}>
-                <p>
-                  Board portrait
-                </p>
-              </Shot>
-              <h4 className="h-sm ph" style={{ marginTop: "12px" }}>
-                Name
-              </h4>
-              <p className="small ph">
-                Designation · one-line credential
-              </p>
-            </div>
-            <div>
-              <Shot style={{ minHeight: "150px" }}>
-                <p>
-                  Board portrait
-                </p>
-              </Shot>
-              <h4 className="h-sm ph" style={{ marginTop: "12px" }}>
-                Name
-              </h4>
-              <p className="small ph">
-                Designation · one-line credential
-              </p>
-            </div>
-            <div>
-              <Shot style={{ minHeight: "150px" }}>
-                <p>
-                  Board portrait
-                </p>
-              </Shot>
-              <h4 className="h-sm ph" style={{ marginTop: "12px" }}>
-                Name
-              </h4>
-              <p className="small ph">
-                Designation · one-line credential
-              </p>
-            </div>
+            {team.length ? (
+              team.map((m) => (
+                <div key={m.id}>
+                  {/* content-gap: photo URL needs a variant width that team_members_public does not expose */}
+                  <Shot style={{ minHeight: "150px" }}>
+                    <p>
+                      Board portrait
+                    </p>
+                  </Shot>
+                  <h4 className="h-sm" style={{ marginTop: "12px" }}>
+                    {m.name}
+                  </h4>
+                  <p className="small">
+                    {[m.role, m.credential_line].filter(Boolean).join(" · ")}
+                  </p>
+                  {m.declared_interests && (
+                    <p className="small" style={{ marginTop: "6px" }}>
+                      Declared interests: {m.declared_interests}
+                    </p>
+                  )}
+                </div>
+              ))
+            ) : (
+              [0, 1, 2, 3].map((i) => (
+                <div key={i}>
+                  <Shot style={{ minHeight: "150px" }}>
+                    <p>
+                      Board portrait
+                      {/* cms: person.photo */}
+                    </p>
+                  </Shot>
+                  <h4 className="h-sm ph" style={{ marginTop: "12px" }}>
+                    Name
+                  </h4>
+                  <p className="small ph">
+                    Designation · one-line credential
+                  </p>
+                </div>
+              ))
+            )}
           </div>
         </div>
       </section>
@@ -204,43 +201,65 @@ export default function AccountabilityPage() {
           <div className="two">
             <div>
               <Led>Financial reports</Led>
+              {/* content-gap: document file URL (no public route for document files yet); utilisation and tax filings share kind "other" */}
               <ul>
-                <li className="small ph" style={{ padding: "11px 0", borderBottom: "1px solid var(--rule)" }}>
-                  Annual report — awaiting upload
-                  {/* cms: report[annual] */}
-                </li>
-                <li className="small ph" style={{ padding: "11px 0", borderBottom: "1px solid var(--rule)" }}>
-                  Audited financial statements — awaiting upload
-                </li>
-                <li className="small ph" style={{ padding: "11px 0", borderBottom: "1px solid var(--rule)" }}>
-                  Project utilisation statements — awaiting upload
-                </li>
-                <li className="small ph" style={{ padding: "11px 0", borderBottom: "1px solid var(--rule)" }}>
-                  Income tax filings — awaiting upload
-                </li>
+                {financial.length ? (
+                  financial.map((d) => (
+                    <li key={d.id} className="small" style={rowStyle}>
+                      {d.title}
+                      {d.period ? ` · ${d.period}` : ""}
+                    </li>
+                  ))
+                ) : (
+                  <>
+                    <li className="small ph" style={rowStyle}>
+                      Annual report — awaiting upload
+                      {/* cms: report[annual] */}
+                    </li>
+                    <li className="small ph" style={rowStyle}>
+                      Audited financial statements — awaiting upload
+                    </li>
+                    <li className="small ph" style={rowStyle}>
+                      Project utilisation statements — awaiting upload
+                    </li>
+                    <li className="small ph" style={rowStyle}>
+                      Income tax filings — awaiting upload
+                    </li>
+                  </>
+                )}
               </ul>
             </div>
             <div>
               <Led>Policies</Led>
               <ul>
-                <li className="small ph" style={{ padding: "11px 0", borderBottom: "1px solid var(--rule)" }}>
-                  Child safeguarding policy
-                </li>
-                <li className="small ph" style={{ padding: "11px 0", borderBottom: "1px solid var(--rule)" }}>
-                  POSH policy
-                </li>
-                <li className="small ph" style={{ padding: "11px 0", borderBottom: "1px solid var(--rule)" }}>
-                  Finance and procurement policy
-                </li>
-                <li className="small ph" style={{ padding: "11px 0", borderBottom: "1px solid var(--rule)" }}>
-                  Conflict of interest policy
-                </li>
-                <li className="small ph" style={{ padding: "11px 0", borderBottom: "1px solid var(--rule)" }}>
-                  Whistleblower policy
-                </li>
-                <li className="small ph" style={{ padding: "11px 0", borderBottom: "1px solid var(--rule)" }}>
-                  Privacy notice and grievance redressal
-                </li>
+                {policies.length ? (
+                  policies.map((d) => (
+                    <li key={d.id} className="small" style={rowStyle}>
+                      {d.title}
+                    </li>
+                  ))
+                ) : (
+                  <>
+                    <li className="small ph" style={rowStyle}>
+                      Child safeguarding policy
+                    </li>
+                    <li className="small ph" style={rowStyle}>
+                      POSH policy
+                    </li>
+                    <li className="small ph" style={rowStyle}>
+                      Finance and procurement policy
+                    </li>
+                    <li className="small ph" style={rowStyle}>
+                      Conflict of interest policy
+                    </li>
+                    <li className="small ph" style={rowStyle}>
+                      Whistleblower policy
+                    </li>
+                    <li className="small ph" style={rowStyle}>
+                      Privacy notice and grievance redressal
+                    </li>
+                  </>
+                )}
               </ul>
             </div>
           </div>
@@ -257,16 +276,21 @@ export default function AccountabilityPage() {
               Claims we cannot yet support with evidence, and what would settle each one. This page is reviewed every quarter and items move off it only when the evidence exists, never because they became inconvenient.
             </p>
             <ul style={{ marginTop: "20px" }}>
-              <li className="small ph" style={{ padding: "12px 0", borderBottom: "1px solid var(--rule)" }}>
-                Claim · what evidence would settle it · when we expect to have it
-                {/* cms: unproven[] */}
-              </li>
-              <li className="small ph" style={{ padding: "12px 0", borderBottom: "1px solid var(--rule)" }}>
-                Claim · what evidence would settle it · when we expect to have it
-              </li>
-              <li className="small ph" style={{ padding: "12px 0", borderBottom: "1px solid var(--rule)" }}>
-                Claim · what evidence would settle it · when we expect to have it
-              </li>
+              {unproven.length ? (
+                // content-gap: "when we expect to have it" has no column in unproven_claims_public
+                unproven.map((u) => (
+                  <li key={u.id} className="small" style={{ padding: "12px 0", borderBottom: "1px solid var(--rule)" }}>
+                    {[u.claim, u.why].filter(Boolean).join(" · ")}
+                  </li>
+                ))
+              ) : (
+                [0, 1, 2].map((i) => (
+                  <li key={i} className="small ph" style={{ padding: "12px 0", borderBottom: "1px solid var(--rule)" }}>
+                    Claim · what evidence would settle it · when we expect to have it
+                    {/* cms: unproven[] */}
+                  </li>
+                ))
+              )}
             </ul>
           </div>
         </div>

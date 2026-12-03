@@ -1,19 +1,48 @@
 import { Link } from "@/i18n/navigation";
 import type { Metadata } from "next";
-import { Badge, Button, Sheet } from "@/components/ui/primitives";
+import { notFound } from "next/navigation";
+import { Badge, Button, Sheet, type BadgeVariant } from "@/components/ui/primitives";
+import { getProjectBySlug, getProjects, type Locale } from "@/lib/content";
+import { formatDate } from "@/lib/format/date";
+import { formatPaise } from "@/lib/format/money";
 
-// Ported verbatim from the Approved Design, page #p-project.
-// Pass 1 (BUILD_GUIDE §0): static copy from the mockup; data comes in pass 2.
+// Ported from the Approved Design, page #p-project. The project, its objectives,
+// cost lines and giving tiers come from the *_public views; the mockup's
+// placeholders show for the seeded slug while nothing is published.
 
-export const metadata: Metadata = { title: "Project" };
+type Props = { params: Promise<{ locale: string; slug: string }> };
 
-// One seeded record until the content tables exist (pass 2).
-export const dynamicParams = false;
-export function generateStaticParams() {
-  return [{ slug: "featured" }];
+// Shown from the mockup when the database has no row for it yet.
+const SEEDED = "featured";
+const STATUS: Record<"upcoming" | "active" | "completed", { variant: BadgeVariant; label: string }> = {
+  upcoming: { variant: "soon", label: "Upcoming" },
+  active: { variant: "on", label: "Active" },
+  completed: { variant: "shut", label: "Completed" },
+};
+
+// Published slugs prerender; any other slug renders on request and 404s unless found (or seeded).
+export const dynamicParams = true;
+export async function generateStaticParams() {
+  return (await getProjects("en")).map((p) => ({ slug: p.slug }));
 }
 
-export default function ProjectPage() {
+async function load({ params }: Props) {
+  const { locale, slug } = await params;
+  const project = await getProjectBySlug(slug, locale as Locale);
+  if (!project && slug !== SEEDED) notFound();
+  return { locale: locale as Locale, project };
+}
+
+export async function generateMetadata(props: Props): Promise<Metadata> {
+  const { project } = await load(props);
+  return { title: project?.title ?? "Project" };
+}
+
+export default async function ProjectPage(props: Props) {
+  const { locale, project: p } = await load(props);
+  const status = STATUS[p?.status ?? "active"];
+  const lines = p?.cost_lines ?? [];
+  const required = lines.reduce((sum, c) => sum + c.unit_cost_paise * c.quantity, 0);
   return (
     <>
       <div className="pagehead">
@@ -29,40 +58,67 @@ export default function ProjectPage() {
               Projects
             </Link>
             {" "}
-            / Project
+            / {p?.title ?? "Project"}
           </div>
-          <Badge variant="on">
-            Active
-          </Badge>
-          <h1 className="h-xl ph" style={{ maxWidth: "20ch", marginTop: "12px" }}>
-            Project name
-            {/* cms: project.name */}
-          </h1>
-          <p className="lede ph" style={{ marginTop: "14px" }}>
-            One-line impact statement.
-          </p>
+          <Badge variant={status.variant}>{status.label}</Badge>
+          {p ? (
+            <>
+              <h1 className="h-xl" style={{ maxWidth: "20ch", marginTop: "12px" }}>
+                {p.title}
+              </h1>
+              {p.summary && (
+                <p className="lede" style={{ marginTop: "14px" }}>
+                  {p.summary}
+                </p>
+              )}
+            </>
+          ) : (
+            <>
+              <h1 className="h-xl ph" style={{ maxWidth: "20ch", marginTop: "12px" }}>
+                Project name
+              </h1>
+              <p className="lede ph" style={{ marginTop: "14px" }}>
+                One-line impact statement.
+              </p>
+            </>
+          )}
         </div>
       </div>
       <section>
         <div className="wrap">
           <Sheet>
             <dl className="meta" style={{ borderTop: "0", paddingTop: "0", marginTop: "0" }}>
-              <div>
-                <dt>
-                  State
-                </dt>
-                <dd className="ph">
-                  ——
-                </dd>
-              </div>
-              <div>
-                <dt>
-                  District
-                </dt>
-                <dd className="ph">
-                  ——
-                </dd>
-              </div>
+              {p?.location ? (
+                // content-gap: location is one free-text field, no state/district split (GAP 3)
+                <div>
+                  <dt>
+                    Location
+                  </dt>
+                  <dd>
+                    {p.location}
+                  </dd>
+                </div>
+              ) : (
+                <>
+                  <div>
+                    <dt>
+                      State
+                    </dt>
+                    <dd className="ph">
+                      ——
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>
+                      District
+                    </dt>
+                    <dd className="ph">
+                      ——
+                    </dd>
+                  </div>
+                </>
+              )}
+              {/* content-gap: community, participants, start date and delivery partner have no column (GAP 3) */}
               <div>
                 <dt>
                   Community
@@ -101,10 +157,16 @@ export default function ProjectPage() {
                 <h4 className="h-sm">
                   The problem
                 </h4>
-                <p className="body ph" style={{ marginTop: "7px" }}>
-                  80 to 120 words, specific to this place, with a source for any statistic quoted.
-                  {/* cms: project.problem_statement */}
-                </p>
+                {p?.body ? (
+                  <p className="body" style={{ marginTop: "7px", whiteSpace: "pre-line" }}>
+                    {p.body}
+                  </p>
+                ) : (
+                  <p className="body ph" style={{ marginTop: "7px" }}>
+                    80 to 120 words, specific to this place, with a source for any statistic quoted.
+                  </p>
+                )}
+                {/* content-gap: problem and intervention share one body field, so "What we will do" stays a placeholder */}
                 <h4 className="h-sm" style={{ marginTop: "24px" }}>
                   What we will do
                 </h4>
@@ -116,8 +178,20 @@ export default function ProjectPage() {
                 </h4>
                 <p className="small" style={{ marginTop: "7px" }}>
                   Locked at publication. Additions are dated and versioned; nothing is silently edited.
-                  {/* cms: 🔒 locked_at_publish */}
                 </p>
+                {p && (p.objectives.length > 0 || p.additions.length > 0) && (
+                  <ul className="small" style={{ marginTop: "7px", listStyle: "disc", paddingLeft: "18px" }}>
+                    {p.objectives.map((o) => (
+                      <li key={o.id}>{o.body}</li>
+                    ))}
+                    {p.additions.map((a) => (
+                      <li key={a.id}>
+                        {a.body} (added {formatDate(a.added_at, locale)})
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                {/* content-gap: no "What we will measure" list for projects (GAP 5) */}
                 <h4 className="h-sm" style={{ marginTop: "24px" }}>
                   What we will measure
                 </h4>
@@ -141,8 +215,9 @@ export default function ProjectPage() {
                   Funding
                 </h4>
                 <div className="bar">
-                  <i />
+                  <i style={p?.progress_percent == null ? undefined : { width: `${p.progress_percent}%` }} />
                 </div>
+                {/* content-gap: raised (and so gap) is not readable by visitors (GAP 4) */}
                 <p className="small">
                   <span className="ph">
                     ₹——
@@ -150,9 +225,7 @@ export default function ProjectPage() {
                   {" "}
                   raised ·
                   {" "}
-                  <span className="ph">
-                    ₹——
-                  </span>
+                  {lines.length ? formatPaise(required, locale) : <span className="ph">₹——</span>}
                   {" "}
                   required · gap
                   {" "}
@@ -172,88 +245,120 @@ export default function ProjectPage() {
                     </tr>
                   </thead>
                   <tbody>
-                    <tr>
-                      <td className="ph">
-                        Trainer fees
-                      </td>
-                      <td className="ph">
-                        ₹——
-                      </td>
-                    </tr>
-                    <tr>
-                      <td className="ph">
-                        Devices and connectivity
-                      </td>
-                      <td className="ph">
-                        ₹——
-                      </td>
-                    </tr>
-                    <tr>
-                      <td className="ph">
-                        Materials, per participant
-                      </td>
-                      <td className="ph">
-                        ₹——
-                      </td>
-                    </tr>
-                    <tr>
-                      <td className="ph">
-                        Venue and logistics
-                      </td>
-                      <td className="ph">
-                        ₹——
-                      </td>
-                    </tr>
-                    <tr>
-                      <td className="ph">
-                        Monitoring and follow-up
-                      </td>
-                      <td className="ph">
-                        ₹——
-                      </td>
-                    </tr>
-                    <tr>
-                      <td>
-                        Total
-                      </td>
-                      <td className="ph">
-                        ₹——
-                      </td>
-                    </tr>
+                    {lines.length ? (
+                      <>
+                        {lines.map((c) => (
+                          <tr key={c.id}>
+                            <td>{c.label}</td>
+                            <td>{formatPaise(c.unit_cost_paise * c.quantity, locale)}</td>
+                          </tr>
+                        ))}
+                        <tr>
+                          <td>
+                            Total
+                          </td>
+                          <td>{formatPaise(required, locale)}</td>
+                        </tr>
+                      </>
+                    ) : (
+                      <>
+                        <tr>
+                          <td className="ph">
+                            Trainer fees
+                          </td>
+                          <td className="ph">
+                            ₹——
+                          </td>
+                        </tr>
+                        <tr>
+                          <td className="ph">
+                            Devices and connectivity
+                          </td>
+                          <td className="ph">
+                            ₹——
+                          </td>
+                        </tr>
+                        <tr>
+                          <td className="ph">
+                            Materials, per participant
+                          </td>
+                          <td className="ph">
+                            ₹——
+                          </td>
+                        </tr>
+                        <tr>
+                          <td className="ph">
+                            Venue and logistics
+                          </td>
+                          <td className="ph">
+                            ₹——
+                          </td>
+                        </tr>
+                        <tr>
+                          <td className="ph">
+                            Monitoring and follow-up
+                          </td>
+                          <td className="ph">
+                            ₹——
+                          </td>
+                        </tr>
+                        <tr>
+                          <td>
+                            Total
+                          </td>
+                          <td className="ph">
+                            ₹——
+                          </td>
+                        </tr>
+                      </>
+                    )}
                   </tbody>
                 </table>
                 <h4 className="h-sm" style={{ marginTop: "26px" }}>
                   What your contribution funds
                 </h4>
                 <ul className="tiers" style={{ marginTop: "9px" }}>
-                  <li>
-                    <b>
-                      ₹500
-                    </b>
-                    <span className="ph">
-                      from cost line 3
-                    </span>
-                  </li>
-                  <li>
-                    <b>
-                      ₹2,500
-                    </b>
-                    <span className="ph">
-                      from cost line 2
-                    </span>
-                  </li>
-                  <li>
-                    <b>
-                      ₹10,000
-                    </b>
-                    <span className="ph">
-                      from cost line 1
-                    </span>
-                  </li>
+                  {p?.giving_tiers.length ? (
+                    p.giving_tiers.map((g) => (
+                      <li key={g.id}>
+                        <b>{formatPaise(g.amount_paise, locale)}</b>
+                        <span>
+                          {g.units} × {g.label}
+                          {g.is_adjusted && ` · adjusted${g.adjustment_reason ? `: ${g.adjustment_reason}` : ""}`}
+                        </span>
+                      </li>
+                    ))
+                  ) : (
+                    <>
+                      <li>
+                        <b>
+                          ₹500
+                        </b>
+                        <span className="ph">
+                          from cost line 3
+                        </span>
+                      </li>
+                      <li>
+                        <b>
+                          ₹2,500
+                        </b>
+                        <span className="ph">
+                          from cost line 2
+                        </span>
+                      </li>
+                      <li>
+                        <b>
+                          ₹10,000
+                        </b>
+                        <span className="ph">
+                          from cost line 1
+                        </span>
+                      </li>
+                    </>
+                  )}
                 </ul>
                 <p className="small" style={{ marginTop: "10px" }}>
                   Tiers are generated from the budget above. They cannot be typed by hand, which is how we know they are true.
-                  {/* cms: giving_tiers ← cost_breakdown */}
                 </p>
                 <div className="cta">
                   <Button href="/give">
@@ -269,10 +374,15 @@ export default function ProjectPage() {
               <h4 className="h-sm">
                 What we don&apos;t know yet
               </h4>
-              <p className="body ph" style={{ marginTop: "6px" }}>
-                One honest paragraph: what this intervention has not yet demonstrated, and what evidence would settle it.
-                {/* cms: project.what_we_dont_know_yet */}
-              </p>
+              {p?.unknowns ? (
+                <p className="body" style={{ marginTop: "6px", whiteSpace: "pre-line" }}>
+                  {p.unknowns}
+                </p>
+              ) : (
+                <p className="body ph" style={{ marginTop: "6px" }}>
+                  One honest paragraph: what this intervention has not yet demonstrated, and what evidence would settle it.
+                </p>
+              )}
             </div>
           </Sheet>
         </div>

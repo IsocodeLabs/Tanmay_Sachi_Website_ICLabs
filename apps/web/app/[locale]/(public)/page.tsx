@@ -1,16 +1,66 @@
 import { Link } from "@/i18n/navigation";
 import type { Metadata } from "next";
 import { AskPanel } from "@/components/ask/ask-panel";
-import { Badge, Button, Led, Plane, Sheet, Shot, Source, TextLink } from "@/components/ui/primitives";
+import { FallbackNotice } from "@/components/shell/fallback-notice";
+import { Badge, Button, Led, Plane, Sheet, Shot, Source, TextLink, type BadgeVariant } from "@/components/ui/primitives";
+import { getArticles, getCredentials, getGivingTiers, getMetrics, getOrganisation, getPillars, getProjects, getSchemes, type Locale } from "@/lib/content";
+import type { Credential } from "@/lib/content/queries";
+import { formatDate } from "@/lib/format/date";
+import { formatPaise } from "@/lib/format/money";
+import { hasPublishedContent } from "@/lib/i18n/content";
+import { STATUS as SCHEME_STATUS, bandText } from "@/components/schemes/scheme-meta";
 
 // Ported verbatim from the Approved Design, page #p-home.
-// Pass 1 (BUILD_GUIDE §0): static copy from the mockup; data comes in pass 2.
+// Trust strip, schemes, pillars, impact figures, featured project and articles read
+// published content; each keeps the mockup copy as the fallback while its read is empty.
 
 export const metadata: Metadata = {};
 
-export default function HomePage() {
+const PILLAR_STATUS: Record<"active" | "design" | "planned", [string, BadgeVariant]> = {
+  active: ["Active", "on"],
+  design: ["In design", "des"],
+  planned: ["Planned", "pl"],
+};
+const PROJECT_STATUS = { upcoming: "Upcoming", active: "Active", completed: "Completed" } as const;
+const KIND = { guide: "Guide", research: "Research", field_note: "Field note" } as const;
+
+// content-gap: metric keys are not agreed yet (content map GAP 9); these are the proposed keys
+const METRICS = [
+  ["women_supported", "Women supported"],
+  ["people_trained", "People trained"],
+  ["districts", "Districts"],
+  ["projects_completed", "Projects completed"],
+] as const;
+
+export default async function HomePage({ params }: { params: Promise<{ locale: string }> }) {
+  const locale = (await params).locale as Locale;
+  const [org, creds, metrics, allSchemes, pillars, projects, allArticles] = await Promise.all([
+    getOrganisation(locale),
+    getCredentials(locale),
+    getMetrics(locale, METRICS.map(([key]) => key)),
+    getSchemes(locale),
+    getPillars(locale),
+    getProjects(locale),
+    getArticles(locale),
+  ]);
+  // Most recently verified first; ISO dates compare as strings, unverified last.
+  const schemes = [...allSchemes].sort((a, b) => (b.verified_at ?? "").localeCompare(a.verified_at ?? "")).slice(0, 4);
+  const articles = allArticles.slice(0, 3);
+  // content-gap: no featured_project setting in the layer; getProjects lists is_featured first, then newest.
+  const featured = projects[0];
+  const tiers = featured ? await getGivingTiers(locale, featured.id) : [];
+  // Only a granted credential shows its number (commitment 5).
+  const held = (c: Credential) => (c.is_granted ? c.value ?? "Granted" : null);
+  const ab = held(creds["12ab"]);
+  const g80 = held(creds["80g"]);
+  const fellBack =
+    Boolean(org?.fellBack) ||
+    [...metrics, ...schemes, ...pillars, ...articles, ...tiers].some((r) => r.fellBack) ||
+    Boolean(featured?.fellBack);
   return (
     <>
+      {/* The layout shows the notice while the whole locale is unpublished; this covers single records. */}
+      {fellBack && hasPublishedContent(locale) && <FallbackNotice />}
       <section style={{ padding: "44px 0 0" }}>
         <div className="wrap">
           <Plane>
@@ -39,7 +89,7 @@ export default function HomePage() {
               <Shot style={{ minHeight: "330px" }}>
                 <p>
                   Hero photograph — one participant at her work, eye level, natural light, environment visible.
-                  {/* cms: home.hero_image */}
+                  {/* content-gap: home.hero_image, no public page-slot image (GAP 1) */}
                 </p>
               </Shot>
             </div>
@@ -179,34 +229,31 @@ export default function HomePage() {
                 Legal form
               </dt>
               <dd className="h-sm" style={{ marginTop: "4px" }}>
-                Section 8 non-profit
+                {org?.legal_form || "Section 8 non-profit"}
               </dd>
             </div>
             <div>
               <dt className="small">
                 CIN
               </dt>
-              <dd className="h-sm ph" style={{ marginTop: "4px" }}>
-                U—————
-                {/* cms: org.cin */}
+              <dd className={held(creds.cin) ? "h-sm" : "h-sm ph"} style={{ marginTop: "4px" }}>
+                {held(creds.cin) ?? "U—————"}
               </dd>
             </div>
             <div>
               <dt className="small">
                 12AB · 80G
               </dt>
-              <dd className="h-sm ph" style={{ marginTop: "4px" }}>
-                —— · ——
-                {/* cms: shows only if granted */}
+              <dd className={ab || g80 ? "h-sm" : "h-sm ph"} style={{ marginTop: "4px" }}>
+                {ab ?? "——"} · {g80 ?? "——"}
               </dd>
             </div>
             <div>
               <dt className="small">
                 CSR-1
               </dt>
-              <dd className="h-sm ph" style={{ marginTop: "4px" }}>
-                ——
-                {/* cms: credential[csr1] */}
+              <dd className={held(creds.csr1) ? "h-sm" : "h-sm ph"} style={{ marginTop: "4px" }}>
+                {held(creds.csr1) ?? "——"}
               </dd>
             </div>
           </dl>
@@ -231,15 +278,72 @@ export default function HomePage() {
               Synced from myScheme, MSME, Startup India and NITI Aayog WEP
             </span>
             {" "}
-            <span>
-              Last sync: today, 06:00 IST
-            </span>
-            {" "}
-            <span>
-              4 changes reviewed and published · 1 awaiting review
-              {/* cms: feed.review_queue */}
-            </span>
+            {/* content-gap: last sync time and review queue live in staff-only source_runs / change_signals (GAP 2); the mockup figures show only while there is no real data */}
+            {!allSchemes.length && (
+              <>
+                <span>
+                  Last sync: today, 06:00 IST
+                </span>
+                {" "}
+                <span>
+                  4 changes reviewed and published · 1 awaiting review
+                </span>
+              </>
+            )}
           </div>
+          {schemes.length ? (
+            <>
+              <div className="schemegrid deskonly" style={{ marginTop: "2px" }}>
+                {schemes.map((s) => (
+                  <article key={s.id} className="scheme" lang={s.fellBack ? "en" : undefined}>
+                    <div className="top">
+                      <h4>{s.title}</h4>
+                      <Badge variant={SCHEME_STATUS[s.status][1]}>{SCHEME_STATUS[s.status][0]}</Badge>
+                    </div>
+                    {s.summary && <p className="what">{s.summary}</p>}
+                    {s.is_stale && (
+                      <p className="small" style={{ background: "var(--coral-wash)", borderLeft: "2px solid var(--coral)", padding: "10px 12px" }}>
+                        Not checked by a person in over 90 days. Confirm every detail on the official page before you act on it.
+                      </p>
+                    )}
+                    {s.tranches.length > 0 && (
+                      <dl>
+                        {s.tranches.map((b) => (
+                          <div key={b.id}>
+                            <dt>{b.label}</dt>
+                            <dd>{bandText(b, locale)}</dd>
+                          </div>
+                        ))}
+                      </dl>
+                    )}
+                    <div className="foot">
+                      <Source dot>
+                        {[s.source_name, s.verified_at ? `verified ${formatDate(s.verified_at, locale)}` : "not yet verified"].filter(Boolean).join(" · ")}
+                      </Source>
+                      <TextLink href={`/schemes/${s.slug}`}>
+                        Details
+                      </TextLink>
+                    </div>
+                  </article>
+                ))}
+              </div>
+              <div className="carousel" tabIndex={0} role="region" aria-label="Scheme updates">
+                {schemes.map((s) => (
+                  <article key={s.id} className="card wide" lang={s.fellBack ? "en" : undefined}>
+                    <Badge variant={SCHEME_STATUS[s.status][1]} style={{ alignSelf: "flex-start" }}>
+                      {SCHEME_STATUS[s.status][0]}
+                    </Badge>
+                    <h4>{s.title}</h4>
+                    {s.summary && <p>{s.summary}</p>}
+                    <Source dot>
+                      {s.verified_at ? `verified ${formatDate(s.verified_at, locale)}` : "not yet verified"}
+                    </Source>
+                  </article>
+                ))}
+              </div>
+            </>
+          ) : (
+          <>
           <div className="schemegrid deskonly" style={{ marginTop: "2px" }}>
             <article className="scheme">
               <div className="top">
@@ -424,6 +528,8 @@ export default function HomePage() {
               </Source>
             </article>
           </div>
+          </>
+          )}
           <div style={{ marginTop: "22px", display: "flex", gap: "12px", flexWrap: "wrap", alignItems: "center" }}>
             <Button href="/schemes">
               See all schemes and deadlines
@@ -454,7 +560,7 @@ export default function HomePage() {
             <Shot>
               <p>
                 Place photograph — the community where we work. Establishes geography.
-                {/* cms: home.why_image */}
+                {/* content-gap: home.why_image, no public page-slot image (GAP 1) */}
               </p>
             </Shot>
           </div>
@@ -467,6 +573,39 @@ export default function HomePage() {
           <h2 className="h-lg" style={{ maxWidth: "22ch", marginBottom: "34px" }}>
             Four pillars, one route through all of them.
           </h2>
+          {pillars.length ? (
+            <>
+              <div className="rowlist deskonly">
+                {pillars.map((p) => (
+                  <Link key={p.id} className="row" href={`/work/${p.slug}`} lang={p.fellBack ? "en" : undefined}>
+                    <h3>
+                      {p.title}
+                      {p.spine && <div className="spine">{p.spine}</div>}
+                    </h3>
+                    <div>
+                      <p>{p.summary}</p>
+                    </div>
+                    <div>
+                      <Badge variant={PILLAR_STATUS[p.status][1]}>{PILLAR_STATUS[p.status][0]}</Badge>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+              <div className="mobonly" style={{ marginTop: "16px" }}>
+                {pillars.map((p, i) => (
+                  <Link key={p.id} className="mtile" href={`/work/${p.slug}`} lang={p.fellBack ? "en" : undefined}>
+                    <span className="ic">{i + 1}</span>
+                    <div>
+                      <h4>{p.title}</h4>
+                      {p.spine && <p>{p.spine}</p>}
+                    </div>
+                    <Badge variant={PILLAR_STATUS[p.status][1]}>{PILLAR_STATUS[p.status][0]}</Badge>
+                  </Link>
+                ))}
+              </div>
+            </>
+          ) : (
+          <>
           <div className="rowlist deskonly">
             <Link className="row" href="/work/womens-economic-independence">
               <h3>
@@ -613,6 +752,8 @@ export default function HomePage() {
               </Badge>
             </Link>
           </div>
+          </>
+          )}
         </div>
       </section>
       {/* ===== NUMBERS ===== */}
@@ -628,51 +769,26 @@ export default function HomePage() {
             </p>
           </div>
           <div className="nums">
-            <div>
-              <div className="fig">
-                —
-              </div>
-              <div className="lab">
-                Women supported
-                <div className="small">
-                  Awaiting verified figure
-                  {/* cms: metric.verified=false */}
+            {METRICS.map(([key, label], i) => {
+              // "—" until a verified, published figure exists (commitment 1).
+              const m = metrics[i];
+              const value = m?.value;
+              const verified = m?.verified_at;
+              const shown = value != null && verified;
+              return (
+                <div key={key}>
+                  <div className="fig">
+                    {shown ? `${new Intl.NumberFormat(`${locale}-IN`).format(value)}${m?.unit ? ` ${m.unit}` : ""}` : "—"}
+                  </div>
+                  <div className="lab">
+                    {m?.label || label}
+                    <div className="small">
+                      {shown ? [m?.source_name, formatDate(verified, locale)].filter(Boolean).join(" · ") : "Awaiting verified figure"}
+                    </div>
+                  </div>
                 </div>
-              </div>
-            </div>
-            <div>
-              <div className="fig">
-                —
-              </div>
-              <div className="lab">
-                People trained
-                <div className="small">
-                  Awaiting verified figure
-                </div>
-              </div>
-            </div>
-            <div>
-              <div className="fig">
-                —
-              </div>
-              <div className="lab">
-                Districts
-                <div className="small">
-                  Awaiting verified figure
-                </div>
-              </div>
-            </div>
-            <div>
-              <div className="fig">
-                —
-              </div>
-              <div className="lab">
-                Projects completed
-                <div className="small">
-                  Awaiting verified figure
-                </div>
-              </div>
-            </div>
+              );
+            })}
           </div>
         </div>
       </section>
@@ -752,9 +868,8 @@ export default function HomePage() {
         <div className="wrap">
           <Led>Featured project</Led>
           <Sheet>
-            <h3 className="h-md ph">
-              Project name
-              {/* cms: project.name */}
+            <h3 className={featured ? "h-md" : "h-md ph"} lang={featured?.fellBack ? "en" : undefined}>
+              {featured?.title ?? "Project name"}
             </h3>
             <dl className="meta">
               <div>
@@ -762,17 +877,19 @@ export default function HomePage() {
                   Status
                 </dt>
                 <dd>
-                  Active
+                  {featured ? PROJECT_STATUS[featured.status] : "Active"}
                 </dd>
               </div>
               <div>
                 <dt>
                   District
                 </dt>
-                <dd className="ph">
-                  ——
+                {/* content-gap: only a free-text location, no district field (GAP 3) */}
+                <dd className={featured?.location ? undefined : "ph"}>
+                  {featured?.location ?? "——"}
                 </dd>
               </div>
+              {/* content-gap: participants and start date have no column (GAP 3) */}
               <div>
                 <dt>
                   Participants
@@ -796,8 +913,9 @@ export default function HomePage() {
                   Funding
                 </h4>
                 <div className="bar">
-                  <i />
+                  <i style={featured?.progress_percent == null ? undefined : { width: `${featured.progress_percent}%` }} />
                 </div>
+                {/* content-gap: raised is not public (GAP 4); required is not on the list read */}
                 <p className="small">
                   <span className="ph">
                     ₹——
@@ -810,7 +928,6 @@ export default function HomePage() {
                   </span>
                   {" "}
                   required
-                  {/* cms: computed */}
                 </p>
               </div>
               <div>
@@ -818,6 +935,18 @@ export default function HomePage() {
                   What your contribution funds
                 </h4>
                 <ul className="tiers" style={{ marginTop: "10px" }}>
+                  {tiers.length ? (
+                    tiers.map((g) => (
+                      <li key={g.id}>
+                        <b>{formatPaise(g.amount_paise, locale)}</b>
+                        <span>
+                          {g.units} × {g.label}
+                          {g.is_adjusted && ` · adjusted${g.adjustment_reason ? `: ${g.adjustment_reason}` : ""}`}
+                        </span>
+                      </li>
+                    ))
+                  ) : (
+                  <>
                   <li>
                     <b>
                       ₹500
@@ -842,8 +971,10 @@ export default function HomePage() {
                       derived from a cost line
                     </span>
                   </li>
+                  </>
+                  )}
                 </ul>
-                <Button style={{ marginTop: "18px" }} href="/projects/featured">
+                <Button style={{ marginTop: "18px" }} href={featured ? `/projects/${featured.slug}` : "/projects/featured"}>
                   Open the project
                 </Button>
               </div>
@@ -863,6 +994,37 @@ export default function HomePage() {
               Two kinds of writing, one library. Both free, both in Hindi and English.
             </p>
           </div>
+          {articles.length ? (
+            <>
+              <div className="three deskonly">
+                {articles.map((a) => (
+                  <Link key={a.id} href={`/knowledge/${a.slug}`} lang={a.fellBack ? "en" : undefined}>
+                    <div className="small" style={{ color: "var(--coral-ink)", fontWeight: "500" }}>
+                      {KIND[a.kind]}
+                    </div>
+                    <h3 className="h-md" style={{ marginTop: "8px" }}>
+                      {a.title}
+                    </h3>
+                    <p className="small" style={{ marginTop: "8px" }}>
+                      {[a.read_minutes !== null ? `${a.read_minutes} min` : null, locale === "hi" && !a.fellBack ? "Hindi and English" : null].filter(Boolean).join(" · ")}
+                    </p>
+                  </Link>
+                ))}
+              </div>
+              <div className="carousel">
+                {articles.map((a) => (
+                  <Link key={a.id} className="card" href={`/knowledge/${a.slug}`} lang={a.fellBack ? "en" : undefined}>
+                    <span className="small" style={{ color: "var(--coral-ink)" }}>
+                      {KIND[a.kind]}
+                    </span>
+                    <h4>{a.title}</h4>
+                    {a.read_minutes !== null && <p>{a.read_minutes} min</p>}
+                  </Link>
+                ))}
+              </div>
+            </>
+          ) : (
+          <>
           <div className="three deskonly">
             <Link href="/knowledge/writing-a-project-report-a-bank-will-accept">
               <div className="small" style={{ color: "var(--coral-ink)", fontWeight: "500" }}>
@@ -937,6 +1099,8 @@ export default function HomePage() {
               </p>
             </Link>
           </div>
+          </>
+          )}
           <div style={{ marginTop: "22px" }}>
             <Button ghost href="/knowledge">
               Open the knowledge base

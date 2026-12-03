@@ -32,6 +32,20 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       const { data } = await db.from(view).select("slug, locale");
       pages.push(...pagesFromRows(base, data ?? [], locales));
     }
+    // Schemes keep English on the base row and other languages in a translations view.
+    const [{ data: schemes }, { data: translations }] = await Promise.all([
+      db.from("schemes_public").select("id, slug"),
+      db.from("scheme_translations_public").select("scheme_id, locale"),
+    ]);
+    const slugOf = new Map<string, string>((schemes ?? []).map((s: { id: string; slug: string }) => [s.id, s.slug]));
+    const schemeRows = [
+      ...Array.from(slugOf.values(), (slug) => ({ slug, locale: "en" })),
+      ...(translations ?? []).flatMap((t: { scheme_id: string; locale: string }) => {
+        const slug = slugOf.get(t.scheme_id);
+        return slug ? [{ slug, locale: t.locale }] : [];
+      }),
+    ];
+    pages.push(...pagesFromRows("/schemes", schemeRows, locales));
     const { data } = await db.from("seo_fields_public").select("path, locale").eq("noindex", true);
     for (const row of data ?? []) hidden.add(`${row.locale}:${row.path}`);
   }

@@ -1,15 +1,31 @@
 import { Link } from "@/i18n/navigation";
 import type { Metadata } from "next";
+import { FallbackNotice } from "@/components/shell/fallback-notice";
 import { Button, Led, TextLink } from "@/components/ui/primitives";
+import { getCredentials, getMetrics, getOrganisation, type Locale } from "@/lib/content";
+import type { Credential } from "@/lib/content/queries";
+import { hasPublishedContent } from "@/lib/i18n/content";
 
 // Ported verbatim from the Approved Design, page #p-partner.
-// Pass 1 (BUILD_GUIDE §0): static copy from the mockup; data comes in pass 2.
+// Published content replaces the mockup copy; the mockup copy stays wherever nothing is published.
 
 export const metadata: Metadata = { title: "Partner with us" };
 
-export default function PartnerPage() {
+export default async function PartnerPage({ params }: { params: Promise<{ locale: string }> }) {
+  const locale = (await params).locale as Locale;
+  // content-gap: metric keys are not agreed yet (content map GAP 9); "districts" is the proposed key
+  const [org, creds, [districts]] = await Promise.all([getOrganisation(locale), getCredentials(locale), getMetrics(locale, ["districts"])]);
+  // A granted credential shows its number; one not held shows its note, or a dash (commitment 5).
+  const held = (c: Credential) => (c.is_granted ? c.value ?? "Granted" : c.public_note);
+  const contact = org?.contacts.find((c) => /partner/i.test(c.role)) ?? org?.contacts[0];
+  const districtCount = districts?.value != null ? new Intl.NumberFormat(`${locale}-IN`).format(districts.value) : null;
+  const fact = (text: string | null | undefined) => <td className={text ? undefined : "ph"}>{text || "——"}</td>;
+  const status = (text: string | null) => <dd className={text ? "h-sm" : "h-sm ph"}>{text || "——"}</dd>;
+  const fellBack = Boolean(org?.fellBack) || Object.values(creds).some((c) => c.fellBack) || Boolean(districts?.fellBack);
   return (
     <>
+      {/* The layout shows the notice while the whole locale is unpublished; this covers single records. */}
+      {fellBack && hasPublishedContent(locale) && <FallbackNotice />}
       <div className="pagehead">
         <div className="wrap">
           <div className="crumb">
@@ -46,31 +62,25 @@ export default function PartnerPage() {
                   <dt className="small">
                     12A
                   </dt>
-                  <dd className="h-sm ph">
-                    ——
-                    {/* cms: credential[12ab].status */}
-                  </dd>
+                  {status(held(creds["12ab"]))}
                 </div>
                 <div>
                   <dt className="small">
                     80G
                   </dt>
-                  <dd className="h-sm ph">
-                    ——
-                  </dd>
+                  {status(held(creds["80g"]))}
                 </div>
                 <div>
                   <dt className="small">
                     CSR-1
                   </dt>
-                  <dd className="h-sm ph">
-                    ——
-                  </dd>
+                  {status(held(creds.csr1))}
                 </div>
                 <div>
                   <dt className="small">
                     Track record
                   </dt>
+                  {/* content-gap: track record years have no column */}
                   <dd className="h-sm ph">
                     year — of 3
                   </dd>
@@ -180,6 +190,7 @@ export default function PartnerPage() {
                 Explore institutional partnership
               </Button>
               <p className="small" style={{ marginTop: "12px" }}>
+                {/* content-gap: no public route for document files, so the profile PDF cannot be linked yet */}
                 <TextLink href="#">
                   Download the one-page organisational profile (PDF)
                 </TextLink>
@@ -193,21 +204,20 @@ export default function PartnerPage() {
                       Legal status
                     </td>
                     <td>
-                      Section 8 non-profit
+                      {org?.legal_form || "Section 8 non-profit"}
                     </td>
                   </tr>
                   <tr>
                     <td>
                       CIN
                     </td>
-                    <td className="ph">
-                      ——
-                    </td>
+                    {fact(held(creds.cin))}
                   </tr>
                   <tr>
                     <td>
                       NGO Darpan
                     </td>
+                    {/* content-gap: NGO Darpan ID is neither a credential key nor on organisation_record */}
                     <td className="ph">
                       ——
                     </td>
@@ -216,6 +226,7 @@ export default function PartnerPage() {
                     <td>
                       States of operation
                     </td>
+                    {/* content-gap: states of operation have no column */}
                     <td className="ph">
                       ——
                     </td>
@@ -224,17 +235,13 @@ export default function PartnerPage() {
                     <td>
                       Districts
                     </td>
-                    <td className="ph">
-                      ——
-                    </td>
+                    {fact(districtCount)}
                   </tr>
                   <tr>
                     <td>
                       Named contact
                     </td>
-                    <td className="ph">
-                      ——
-                    </td>
+                    {fact(contact && [contact.name, contact.email].filter(Boolean).join(", "))}
                   </tr>
                 </tbody>
               </table>

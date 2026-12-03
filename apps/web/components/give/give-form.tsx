@@ -3,7 +3,7 @@
 import { startTransition, useActionState, useState, type FormEvent } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { submitDonationIntent } from "@/app/[locale]/(public)/give/actions";
-import { AmountPicker } from "@/components/give/amount-picker";
+import { AmountPicker, type GivingTier } from "@/components/give/amount-picker";
 import { Button } from "@/components/ui/primitives";
 import { ToggleGroup } from "@/components/ui/toggle-group";
 import type { DonationState } from "@/lib/forms/donation";
@@ -14,7 +14,8 @@ import { DESIGNATIONS, FREQUENCIES, HONEYPOT_FIELD, PAN_COLLECTION_ENABLED } fro
  * Design, now saved as a donation intent through a server action. Works without
  * JavaScript: the choices travel in hidden inputs holding the mockup's defaults.
  */
-export function GiveForm() {
+// Published tiers from the page; with none, the picker keeps its mockup tiers.
+export function GiveForm({ tiers = [] }: { tiers?: GivingTier[] }) {
   const locale = useLocale();
   const t = useTranslations("Give");
   const [state, action, pending] = useActionState<DonationState, FormData>(submitDonationIntent, { status: "idle" });
@@ -64,7 +65,7 @@ export function GiveForm() {
       <h4 className="h-sm" style={{ marginTop: "26px" }}>
         How much?
       </h4>
-      <AmountPicker defaultAmount={values.amount} invalid={invalid.includes("amount")} />
+      <AmountPicker {...(tiers.length ? { tiers: [...tiers, { label: "Other", funds: "an amount you choose" }], defaultIndex: 0 } : {})} defaultAmount={values.amount} invalid={invalid.includes("amount")} />
       <h4 className="h-sm" style={{ marginTop: "26px" }}>
         How often?
       </h4>

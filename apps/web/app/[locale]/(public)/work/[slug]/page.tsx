@@ -1,19 +1,46 @@
 import { Link } from "@/i18n/navigation";
 import type { Metadata } from "next";
-import { Badge, Button, Chip, Shot } from "@/components/ui/primitives";
+import { notFound } from "next/navigation";
+import { Badge, Button, Chip, Shot, type BadgeVariant } from "@/components/ui/primitives";
+import { getPillarBySlug, getPillars, getProjects, type Locale } from "@/lib/content";
 
-// Ported verbatim from the Approved Design, page #p-pillar.
-// Pass 1 (BUILD_GUIDE §0): static copy from the mockup; data comes in pass 2.
+// Ported from the Approved Design, page #p-pillar. The pillar comes from
+// pillars_public; the mockup's copy below is the seeded slug's fallback while
+// nothing is published.
 
-export const metadata: Metadata = { title: "Women's economic independence" };
+type Props = { params: Promise<{ locale: string; slug: string }> };
 
-// One seeded record until the content tables exist (pass 2).
-export const dynamicParams = false;
-export function generateStaticParams() {
-  return [{ slug: "womens-economic-independence" }];
+// Shown from the mockup when the database has no row for it yet.
+const SEEDED = "womens-economic-independence";
+const STATUS: Record<"active" | "design" | "planned", { variant: BadgeVariant; label: string }> = {
+  active: { variant: "on", label: "Active" },
+  design: { variant: "des", label: "In design" },
+  planned: { variant: "pl", label: "Planned" },
+};
+
+// Published slugs prerender; any other slug renders on request and 404s unless found (or seeded).
+export const dynamicParams = true;
+export async function generateStaticParams() {
+  return (await getPillars("en")).map((p) => ({ slug: p.slug }));
 }
 
-export default function PillarPage() {
+async function load({ params }: Props) {
+  const { locale, slug } = await params;
+  const pillar = await getPillarBySlug(slug, locale as Locale);
+  if (!pillar && slug !== SEEDED) notFound();
+  return { locale: locale as Locale, slug, pillar };
+}
+
+export async function generateMetadata(props: Props): Promise<Metadata> {
+  const { pillar } = await load(props);
+  return { title: pillar?.title ?? "Women's economic independence" };
+}
+
+export default async function PillarPage(props: Props) {
+  const { locale, slug, pillar } = await load(props);
+  const projects = await getProjects(locale, slug);
+  const title = pillar?.title ?? "Women's economic independence";
+  const status = STATUS[pillar?.status ?? "active"];
   return (
     <>
       <div className="pagehead">
@@ -29,22 +56,25 @@ export default function PillarPage() {
               Our work
             </Link>
             {" "}
-            / Women&apos;s economic independence
+            / {title}
           </div>
-          <Badge variant="on">
-            Active
-          </Badge>
+          <Badge variant={status.variant}>{status.label}</Badge>
           <h1 className="h-xl" style={{ maxWidth: "16ch", marginTop: "12px" }}>
-            Women&apos;s economic independence
+            {title}
           </h1>
           <p className="lede" style={{ marginTop: "16px", maxWidth: "58ch" }}>
-            Skill → Income → Ownership → Independence. Four stages, and most programmes stop after the first.
+            {pillar ? pillar.spine : "Skill → Income → Ownership → Independence. Four stages, and most programmes stop after the first."}
           </p>
         </div>
       </div>
       <section>
         <div className="wrap">
           <div className="two lean">
+            {pillar ? (
+              <div className="artbody" style={{ maxWidth: "64ch" }}>
+                <p style={{ whiteSpace: "pre-line" }}>{pillar.body ?? pillar.summary}</p>
+              </div>
+            ) : (
             <div className="artbody" style={{ maxWidth: "64ch" }}>
               <p>
                 Training is the cheap part. A three-week tailoring course costs a few thousand rupees a head and produces a certificate. What it does not produce is income, because the distance between knowing a trade and earning from it is made of things a course does not touch: a machine, working capital, a first buyer, a bank account in her own name, and the confidence to walk into a branch.
@@ -102,13 +132,15 @@ export default function PillarPage() {
                 We do not claim to have changed household decision-making, or confidence, or status. Those things may well change. We have no instrument that measures them credibly at our scale, so we do not put them in a report.
               </p>
             </div>
+            )}
             <aside>
               <Shot className="tall" style={{ minHeight: "300px" }}>
                 <p>
                   Photograph — hands at work. A skill being performed. Faces optional.
-                  {/* cms: pillar.image */}
+                  {/* content-gap: pillar.image has no public page-slot image (GAP 1) */}
                 </p>
               </Shot>
+              {/* content-gap: no pillar ↔ scheme link, so related schemes stay the mockup's (GAP 6) */}
               <div style={{ marginTop: "22px", border: "1px solid var(--rule)", padding: "20px" }}>
                 <h4 className="h-sm">
                   Related schemes
@@ -136,10 +168,19 @@ export default function PillarPage() {
                 <h4 className="h-sm">
                   Projects in this pillar
                 </h4>
-                <p className="small ph" style={{ marginTop: "6px" }}>
-                  Filled from the projects collection.
-                  {/* cms: project.pillar = women */}
-                </p>
+                {projects.length ? (
+                  <ul className="small" style={{ marginTop: "6px" }}>
+                    {projects.map((p) => (
+                      <li key={p.id}>
+                        <Link href={`/projects/${p.slug}`}>{p.title}</Link>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="small ph" style={{ marginTop: "6px" }}>
+                    Filled from the projects collection.
+                  </p>
+                )}
                 <Button ghost sm style={{ marginTop: "12px" }} href="/projects">
                   See projects
                 </Button>

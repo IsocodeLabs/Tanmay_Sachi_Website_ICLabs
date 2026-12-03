@@ -2,13 +2,19 @@ import { Link } from "@/i18n/navigation";
 import type { Metadata } from "next";
 import { ToggleGroup } from "@/components/ui/toggle-group";
 import { Button } from "@/components/ui/primitives";
+import { getArticles, type Locale } from "@/lib/content";
+import { formatDate } from "@/lib/format/date";
 
-// Ported verbatim from the Approved Design, page #p-knowledge.
-// Pass 1 (BUILD_GUIDE §0): static copy from the mockup; data comes in pass 2.
+// Ported from the Approved Design, page #p-knowledge. Cards read articles_public;
+// the mockup cards stay as the fallback while the table is empty.
 
 export const metadata: Metadata = { title: "Knowledge base" };
 
-export default function KnowledgePage() {
+const KIND = { guide: "Guide", research: "Research", field_note: "Field note" } as const;
+
+export default async function KnowledgePage({ params }: { params: Promise<{ locale: string }> }) {
+  const locale = (await params).locale as Locale;
+  const articles = await getArticles(locale);
   return (
     <>
       <div className="pagehead">
@@ -53,6 +59,26 @@ export default function KnowledgePage() {
         <div className="wrap">
           <ToggleGroup className="filters" label="Filter by topic" items={["All topics", "Credit and finance", "Starting a business", "Digital skills", "Employment", "Health", "CSR and measurement", { label: "हिंदी", lang: "hi" }, "Under 10 min"]} />
           <div className="artlist">
+            {articles.length ? (
+              articles.map((a) => (
+                <Link key={a.id} className="art" href={`/knowledge/${a.slug}`} lang={a.fellBack ? "en" : undefined}>
+                  {/* content-gap: topic tag and side note ("With sources") have no column */}
+                  <div>
+                    <div className="kind">{KIND[a.kind]}</div>
+                  </div>
+                  <div>
+                    <h3>{a.title}</h3>
+                    {a.summary && <p>{a.summary}</p>}
+                  </div>
+                  <div className="side">
+                    {a.read_minutes !== null && <>{a.read_minutes} min read<br /></>}
+                    {locale === "hi" && !a.fellBack && <>Hindi and English<br /></>}
+                    {a.published_at && formatDate(a.published_at, locale, { day: undefined })}
+                  </div>
+                </Link>
+              ))
+            ) : (
+            <>
             <Link className="art" href="/knowledge/writing-a-project-report-a-bank-will-accept">
               <div>
                 <div className="kind">
@@ -208,6 +234,8 @@ export default function KnowledgePage() {
                 Apr 2026
               </div>
             </Link>
+            </>
+            )}
           </div>
           <div style={{ marginTop: "34px", padding: "22px 24px", background: "var(--paper-alt)", borderLeft: "2px solid var(--coral)", maxWidth: "70ch" }}>
             <h4 className="h-sm">
