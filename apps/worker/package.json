@@ -1,0 +1,22 @@
+{
+  "name": "@tanmaysaachi/worker",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Background service: government scheme ingestion (TDD §6, §8). The only place the service-role key is used.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "once": "node src/run.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test \"src/**/*.test.ts\""
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "2.117.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.18.0",
+    "typescript": "^5.9.2"
+  }
+}
