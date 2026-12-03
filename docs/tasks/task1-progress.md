@@ -115,7 +115,7 @@ Not applied to the live database: migrations 0008-0013.
 - Metrics show source (linked), verified date (IST) and verifier; a metric without verification shows "—", never a number (commitment 1).
 - Playwright: `/admin/content` added to the unauthenticated-redirect list. Checked with `tsc --noEmit` and ESLint only (no browser run).
 
-## 2026-12-03 ? SEO basics: robots, sitemap, canonical, redirects
+## 2026-12-03 · SEO basics: robots, sitemap, canonical, redirects
 
 - `lib/seo.ts` (+ `lib/seo.test.ts`, run by `npm run test:unit`): one rule for indexing, `ROBOTS_MODE=index` only (unset or anything else is noindex, as `.env.example` says); the layout now uses it too.
 - `app/robots.ts`: noindex → `Disallow: /`; index → allow all except `/admin`. Always names `/sitemap.xml`. Read per request (`force-dynamic`), so one image serves every environment.
