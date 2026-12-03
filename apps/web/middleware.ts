@@ -2,14 +2,31 @@ import { createServerClient } from "@supabase/ssr";
 import createMiddleware from "next-intl/middleware";
 import { NextResponse, type NextRequest } from "next/server";
 import { routing } from "./i18n/routing";
-import { supabaseConfig } from "./lib/supabase/public";
+import { publicDb, supabaseConfig } from "./lib/supabase/public";
 
 // Adds the locale prefix: "/" → "/en", "/work" → "/en/work".
 const intl = createMiddleware(routing);
 
-export default function middleware(request: NextRequest) {
+export default async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
-  return pathname === "/admin" || pathname.startsWith("/admin/") ? admin(request) : intl(request);
+  if (pathname === "/admin" || pathname.startsWith("/admin/")) return admin(request);
+  const redirect = (await redirects()).get(pathname);
+  return redirect ? NextResponse.redirect(new URL(redirect.to_path, request.url), redirect.status_code) : intl(request);
+}
+
+// Active redirects (TDD §10.6), read through the anon-readable redirects_public
+// view and kept for a minute so a page view does not wait on the database.
+// A failed or unconfigured read means no redirects until the next refresh.
+type Redirect = { from_path: string; to_path: string; status_code: number };
+let redirectCache: { at: number; byPath: Map<string, Redirect> } | undefined;
+
+async function redirects(): Promise<Map<string, Redirect>> {
+  if (redirectCache && Date.now() - redirectCache.at < 60_000) return redirectCache.byPath;
+  const db = publicDb();
+  const { data } = db ? await db.from("redirects_public").select("from_path, to_path, status_code") : { data: null };
+  const rows: Redirect[] = data ?? [];
+  redirectCache = { at: Date.now(), byPath: new Map(rows.map((r) => [r.from_path, r])) };
+  return redirectCache.byPath;
 }
 
 // Admin area (TDD §9.2, §12): English only, never indexed or cached, a
