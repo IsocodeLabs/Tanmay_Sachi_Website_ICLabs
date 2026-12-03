@@ -16,9 +16,9 @@ const ALLOWED = new Set([
 
 // Reviewed exceptions: name prefix -> reason.
 const ALLOWED_NOTES = {
-  // Prebuilt libvips binaries that sharp (optional, used by next/image, which this site sets to
-  // unoptimized) may download. LGPL applies to the shared library, linked dynamically, not to our code.
-  "@img/sharp-libvips-": "LGPL-3.0-or-later, dynamically linked libvips used by optional sharp",
+  // Prebuilt libvips binaries that sharp (used by the admin media library to re-encode uploads)
+  // downloads. LGPL applies to the shared library, linked dynamically, not to our code.
+  "@img/sharp-libvips-": "LGPL-3.0-or-later, dynamically linked libvips used by sharp",
 };
 
 const root = execFileSync("npm", ["root"], { encoding: "utf8", shell: process.platform === "win32" }).trim();

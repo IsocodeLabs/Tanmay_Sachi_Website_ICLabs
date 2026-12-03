@@ -76,3 +76,17 @@ The user reported the client accepts the foundation; small foundation fixes (Par
   - Verified in a browser on local Supabase: eligibility wording refused; create → verify → publish → visible in `schemes_public`; band ₹0–₹50,000 in `scheme_tranches_public`; change approved (status and summary applied, revision "Source change"); second change rejected with reason; import of a bad slug refused, a good one saved as draft; filters.
 
 Not applied to the live database: migrations 0008, 0009 and 0010.
+
+## 2026-12-03 · Media library, consent register and publish gate
+
+- Local Supabase now runs Storage (`supabase/config.toml`); restart with the pinned CLI: `npx --yes supabase@3.2.0 stop` / `start`.
+- Migration **0011_media_admin.sql**: `public.withdraw_media_consent` (caller's rights) wraps `app.withdraw_media_consent`.
+- Migration **0012_storage.sql** (the PGlite harness skips `*_storage.sql`): buckets `media-private` (staff) and `media-public` (public read); a file may be written to `media-public` only under the `public_path` of a media row whose consent is held. Verified on local Supabase: an administrator writing an unclaimed public path is refused; staff may write private; anon may write nothing.
+- `lib/admin/images.ts` (+ tests): content sniffed by `sharp` (JPEG, PNG, WebP, AVIF; SVG and non-images refused), 10 MB cap, re-encoded to WebP with all metadata dropped (EXIF GPS removed), long edge capped at 2560; variants 480/960/1600 never upscaled; content-addressed folder `media/ab/cd/<sha256>`. `sharp` 0.35.5 is now a direct dependency of `apps/web` (D4: it loads on Windows; the Linux build installs its own binary).
+- `lib/admin/purge.ts`: CDN purge adapter reporting `not_configured` per path until `CDN_INVALIDATION_SA` exists (D5).
+- Media pages (`/admin/media`): grid with signed previews; upload needs English alt text first; detail with alt text and caption EN + HI, album, art-direction note per Approved Design slot (home hero, home "where we work", work technology, pillar, about, person portrait); consent register (who, how, date, scope, reference, minor + guardian); publish = claim path → copy variants to the public bucket → publish, undone on any failure; Hindi publishes only with Hindi alt text; unpublish deletes the public files; withdrawal unpublishes, deletes the public files, refreshes pages and shows a report of affected pages and each path's purge status.
+- Admin CSP `img-src` allows the Supabase host (signed previews); server-action body limit 11 MB.
+- Verified in a browser on local Supabase: upload without alt text refused; 1200×800 JPEG stored as WebP privately; publish disabled with the reason until consent recorded; publish → three variants in `media-public`, public URL 200, private URL refused, `media_public` shows it; withdrawal → files deleted (public URL 400), report listed each path "purge not configured", status withdrawn.
+- Media usages stay empty until page editors gain image pickers (they record `media_usages`); the withdrawal report says so honestly.
+
+Not applied to the live database: migrations 0008-0012. Applying 0012 there also needs Storage enabled in that project.

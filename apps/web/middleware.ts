@@ -22,7 +22,8 @@ async function admin(request: NextRequest) {
     // Next adds the nonce to its own scripts when it sees it in the request's CSP header.
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : ""}`,
     "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' data:",
+    // Media previews are short-lived signed URLs from Supabase Storage.
+    `img-src 'self' data: ${config?.url ?? ""}`.trim(),
     "font-src 'self'",
     `connect-src 'self' ${config?.url ?? ""}`.trim(),
     "frame-ancestors 'none'",
