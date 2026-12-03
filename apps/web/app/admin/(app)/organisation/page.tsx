@@ -1,0 +1,101 @@
+import type { Metadata } from "next";
+import { ContentForm, type Field } from "@/components/admin/content-form";
+import { Button } from "@/components/ui/primitives";
+import { adminDb, requireStaff } from "@/lib/supabase/admin";
+import { addContact, removeContact, saveOrganisation, type Contact } from "./actions";
+
+export const metadata: Metadata = { title: "Organisation record" };
+
+const TRANSLATED: Field[] = [
+  { name: "legal_name", label: "Legal name", required: true },
+  { name: "registered_address", label: "Registered address", type: "textarea", rows: 3 },
+];
+
+type Bilingual = { en?: string; hi?: string } | null;
+
+export default async function OrganisationPage({ searchParams }: { searchParams: Promise<{ saved?: string; error?: string }> }) {
+  const staff = await requireStaff();
+  const { saved, error } = await searchParams;
+  const db = await adminDb();
+  const [{ data: o }, { data: team }] = await Promise.all([
+    db.from("organisation_record").select("*").maybeSingle(),
+    db.from("team_members").select("id, name").order("position"),
+  ]);
+  const fields: Field[] = [
+    { name: "legal_form", label: "Legal form", hint: "For example: Section 8 company." },
+    {
+      name: "grievance_officer_id",
+      label: "Grievance officer",
+      type: "select",
+      options: [["", "Not named yet"], ...(team ?? []).map((t) => [t.id, t.name] as const)],
+      hint: "Chosen from the team. Required before launch (IT Rules 2021).",
+    },
+  ];
+  const contacts = ((o?.contacts as Contact[]) ?? []);
+  const isAdmin = staff.role === "administrator";
+  const initial: Record<string, string> = { legal_form: o?.legal_form ?? "", grievance_officer_id: o?.grievance_officer_id ?? "" };
+  for (const l of ["en", "hi"] as const) {
+    initial[`${l}_legal_name`] = (o?.legal_name as Bilingual)?.[l] ?? "";
+    initial[`${l}_registered_address`] = (o?.registered_address as Bilingual)?.[l] ?? "";
+  }
+
+  return (
+    <>
+      <h1 className="h-xl">Organisation record</h1>
+      <p className="small" style={{ margin: "8px 0 20px" }}>
+        The Foundation&apos;s legal identity and contact points. {isAdmin ? "" : "Only an administrator can change these."}
+      </p>
+      {saved && <p className="small" role="status">Saved.</p>}
+      {error && <p className="small" role="alert" style={{ color: "var(--coral-ink)" }}>{error}</p>}
+
+      {isAdmin ? (
+        <ContentForm action={saveOrganisation} initial={initial} fields={fields} translated={TRANSLATED} submitLabel="Save" />
+      ) : (
+        <dl style={{ display: "grid", gridTemplateColumns: "max-content 1fr", gap: "6px 16px" }}>
+          <dt className="small">Legal name</dt><dd>{initial.en_legal_name || "—"}</dd>
+          <dt className="small">Legal form</dt><dd>{initial.legal_form || "—"}</dd>
+          <dt className="small">Grievance officer</dt><dd>{team?.find((t) => t.id === initial.grievance_officer_id)?.name ?? "—"}</dd>
+          <dt className="small">Registered address</dt><dd style={{ whiteSpace: "pre-wrap" }}>{initial.en_registered_address || "—"}</dd>
+        </dl>
+      )}
+
+      <section aria-labelledby="contacts" style={{ borderTop: "1px solid var(--rule)", paddingTop: "24px", marginTop: "40px" }}>
+        <h2 id="contacts" className="h-sm">Contact points</h2>
+        {contacts.length === 0 ? (
+          <p className="small" style={{ marginTop: "8px" }}>None yet. The Contact page keeps its placeholders until these are filled.</p>
+        ) : (
+          <ul style={{ listStyle: "none", padding: 0, marginTop: "12px" }}>
+            {contacts.map((c, i) => (
+              <li key={i} style={{ display: "flex", gap: "16px", alignItems: "center", flexWrap: "wrap", padding: "8px 0", borderBottom: "1px solid var(--rule)" }}>
+                <span>
+                  <strong>{c.role}</strong> · {c.name} {c.email && <span className="small">· {c.email}</span>} {c.phone && <span className="small">· {c.phone}</span>}
+                </span>
+                {isAdmin && (
+                  <form action={removeContact.bind(null, i)}>
+                    <Button type="submit" ghost sm>Remove</Button>
+                  </form>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+        {isAdmin && (
+          <form action={addContact} style={{ display: "flex", gap: "12px", flexWrap: "wrap", alignItems: "flex-end", marginTop: "16px" }}>
+            {[
+              ["role", "Role (e.g. Partnerships, Grievance officer)"],
+              ["name", "Name"],
+              ["email", "Email"],
+              ["phone", "Phone"],
+            ].map(([n, label]) => (
+              <div key={n} className="field" style={{ flex: "1 1 180px", marginBottom: 0 }}>
+                <label htmlFor={`c-${n}`}>{label}</label>
+                <input id={`c-${n}`} name={n} type={n === "email" ? "email" : "text"} required={n === "role"} />
+              </div>
+            ))}
+            <Button type="submit" sm>Add contact</Button>
+          </form>
+        )}
+      </section>
+    </>
+  );
+}
