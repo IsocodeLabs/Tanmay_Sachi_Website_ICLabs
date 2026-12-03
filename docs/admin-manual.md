@@ -146,7 +146,9 @@ When a project is published, **its objectives are locked**. After that you can o
 - **Adjust a tier:** type the new amount in **Adjust to ₹**, give a **Reason**, and select **Adjust**. The site then shows the tier as adjusted, with the original amount, the date and the reason. **Clear adjustment** undoes it.
 - **Raised:** shows recorded gifts and offline entries, minus refunds.
 
-**Not available yet:** pillars, team members, values, documents, credentials and metrics are loaded by the development team on the Foundation's instruction. There is no screen for them.
+Pillars, team members, values, documents, credentials, metrics and "What we haven't proven" are loaded by the development team on the Foundation's instruction. Open **Org content** to see them: Hindi gaps are marked **Hindi missing**, a credential with no record shows **Not held**, and a metric shows its number only once it has a source, a verified date and a verifier (otherwise "—").
+
+**Not available yet:** editing Org content from the admin.
 
 ### Donations (administrators only)
 
