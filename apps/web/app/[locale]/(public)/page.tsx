@@ -8,6 +8,7 @@ import type { Credential } from "@/lib/content/queries";
 import { formatDate } from "@/lib/format/date";
 import { formatPaise } from "@/lib/format/money";
 import { hasPublishedContent } from "@/lib/i18n/content";
+import { STATUS as SCHEME_STATUS, bandText } from "@/components/schemes/scheme-meta";
 
 // Ported verbatim from the Approved Design, page #p-home.
 // Trust strip, schemes, pillars, impact figures, featured project and articles read
@@ -15,12 +16,6 @@ import { hasPublishedContent } from "@/lib/i18n/content";
 
 export const metadata: Metadata = {};
 
-const SCHEME_STATUS: Record<"open" | "soon" | "changed" | "shut", [string, BadgeVariant]> = {
-  open: ["Open", "open"],
-  soon: ["Opening soon", "soon"],
-  changed: ["Status changed", "chg"],
-  shut: ["Closed", "shut"],
-};
 const PILLAR_STATUS: Record<"active" | "design" | "planned", [string, BadgeVariant]> = {
   active: ["Active", "on"],
   design: ["In design", "des"],
@@ -28,18 +23,6 @@ const PILLAR_STATUS: Record<"active" | "design" | "planned", [string, BadgeVaria
 };
 const PROJECT_STATUS = { upcoming: "Upcoming", active: "Active", completed: "Completed" } as const;
 const KIND = { guide: "Guide", research: "Research", field_note: "Field note" } as const;
-
-type Band = { raw_text: string | null; min_paise: number | null; max_paise: number | null };
-
-/** Same rule as the schemes page: the source's own wording, else the reviewed paise range. */
-function bandText(b: Band, locale: Locale): string | null {
-  const rs = (p: number) => formatPaise(p, locale);
-  if (b.raw_text) return b.raw_text;
-  if (b.min_paise !== null && b.max_paise !== null) return `${rs(b.min_paise)}–${rs(b.max_paise)}`;
-  if (b.max_paise !== null) return `up to ${rs(b.max_paise)}`;
-  if (b.min_paise !== null) return `from ${rs(b.min_paise)}`;
-  return null;
-}
 
 // content-gap: metric keys are not agreed yet (content map GAP 9); these are the proposed keys
 const METRICS = [
@@ -337,8 +320,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                       <Source dot>
                         {[s.source_name, s.verified_at ? `verified ${formatDate(s.verified_at, locale)}` : "not yet verified"].filter(Boolean).join(" · ")}
                       </Source>
-                      {/* content-gap: no public scheme detail page yet (GAP 8) */}
-                      <TextLink href="/schemes">
+                      <TextLink href={`/schemes/${s.slug}`}>
                         Details
                       </TextLink>
                     </div>
