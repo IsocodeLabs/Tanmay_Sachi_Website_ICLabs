@@ -33,6 +33,13 @@ adapter matches its `adapter_key` (`myscheme`, `pib`, `nitiwep`).
 3. From the repo root (PowerShell): `$env:SUPABASE_URL='...'; $env:SUPABASE_SERVICE_ROLE_KEY='...'; $env:WORKER_FIXTURES='1'; npm run worker:once`
    (or `npm run worker:once -- pib` for one source).
 
+## Staleness sweep (§8.7, daily)
+
+`npm run worker:once -- stale`. Staleness is derived from `verified_at` and never stored, so the sweep
+changes no scheme. For published schemes that crossed a threshold since the last successful sweep it
+lists day-75 schemes in its `job_runs` row (`job = 'staleness'`, `detail.remind`) as the reviewer
+reminder, and queues `/{en,hi}/schemes` plus each day-90 scheme's page in `cache_refresh_queue`.
+
 Tests: `npm run test:worker`. Typecheck: `npm run typecheck:worker`.
 
 ## Fixture-only (not live yet)
@@ -45,6 +52,6 @@ Tests: `npm run test:worker`. Typecheck: `npm run typecheck:worker`.
 
 `fixtures/*` are invented records in our own shape, with `example.invalid` links.
 
-Not built yet: women-relevance suggestions (§8.5), AI drafting (§8.6), staleness sweep (§8.7),
+Not built yet: women-relevance suggestions (§8.5), AI drafting (§8.6), draining `cache_refresh_queue`, an emailed day-75 reminder,
 targeted re-fetch on a PIB signal, and the failure email (a failed run exits non-zero for the
 scheduler to alert on).
