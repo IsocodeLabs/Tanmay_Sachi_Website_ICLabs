@@ -21,6 +21,10 @@ export default async function ReviewSignalPage({ params, searchParams }: { param
     : { data: null };
 
   const proposed = ((sig.detail as { proposed?: Record<string, unknown> })?.proposed ?? {}) as Record<string, unknown>;
+  // Written by the worker beside `proposed`, so approving never applies them unseen (TDD §8.5, §8.6).
+  const extra = sig.detail as { draft?: { summary_en?: string; rejected?: string }; suggestions?: { women_relevance?: { score: number; likely: boolean; reasons: string[] } } } | null;
+  const draft = extra?.draft?.summary_en;
+  const women = extra?.suggestions?.women_relevance;
   const current = (s ?? {}) as Record<string, unknown>;
   const hi = (s?.scheme_translations as { locale: string; title: string; summary: string | null }[] | undefined)?.find((t) => t.locale === "hi");
   const keys = REVIEWABLE.filter((k) => k in proposed || (s && current[k] != null));
@@ -66,6 +70,14 @@ export default async function ReviewSignalPage({ params, searchParams }: { param
         </tbody>
       </table>
 
+      {women && (
+        <div style={{ border: "1px solid var(--rule)", padding: "16px", marginBottom: "32px", maxWidth: "760px" }}>
+          <p><strong>Women-relevance suggestion:</strong> {women.likely ? "likely relevant" : "probably not relevant"} (score {women.score})</p>
+          {women.reasons.length > 0 && <p className="small" style={{ marginTop: "4px" }}>{women.reasons.join("; ")}</p>}
+          <p className="small" style={{ marginTop: "4px" }}>A suggestion only. Approving does not set it; choose the women&apos;s category in the scheme editor if it fits.</p>
+        </div>
+      )}
+
       {open && (
         <div style={{ display: "grid", gap: "32px", maxWidth: "760px" }}>
           <form action={approveSignal.bind(null, sig.id)}>
@@ -73,8 +85,12 @@ export default async function ReviewSignalPage({ params, searchParams }: { param
             <p className="small" style={{ margin: "4px 0 12px" }}>Approving applies the proposed values, records you as the verifier with today&apos;s date, and publishes.</p>
             <div className="field">
               <label htmlFor="r-en">Plain-language summary (English)</label>
-              <textarea id="r-en" name="en_summary" rows={4} defaultValue={show(proposed.summary ?? current.summary).replace(/^—$/, "")} aria-describedby="r-en-hint" />
-              <div className="hint" id="r-en-hint">Say who it is for; never tell the reader they are eligible.</div>
+              <textarea id="r-en" name="en_summary" rows={4} defaultValue={draft ?? show(proposed.summary ?? current.summary).replace(/^—$/, "")} aria-describedby="r-en-hint" />
+              <div className="hint" id="r-en-hint">
+                {draft && <strong>AI-drafted: check every word against the official page. </strong>}
+                {extra?.draft?.rejected && <>No AI draft ({extra.draft.rejected}). </>}
+                Say who it is for; never tell the reader they are eligible.
+              </div>
             </div>
             <div className="field">
               <label htmlFor="r-hi-title">Name (Hindi, optional)</label>
