@@ -220,9 +220,9 @@ export type WithdrawalReport =
   | { status: "error"; message: string }
   | { status: "done"; affected: { entity_type: string; entity_id: string; slot: string }[]; purges: { path: string; status: PurgeStatus }[] };
 
-/** Consent withdrawal (TDD §9.3 step 5): unpublish, delete the public files, purge, refresh pages, report. */
+/** Consent withdrawal (TDD §9.3 step 5), administrators only; the database refuses anyone else: unpublish, delete the public files, purge, refresh pages, report. */
 export async function withdrawConsent(id: string, _prev: WithdrawalReport, form: FormData): Promise<WithdrawalReport> {
-  await requireStaff();
+  await requireStaff("administrator");
   if (form.get("confirm") !== "on") return { status: "error", message: "Tick the box to confirm the person withdrew consent." };
   const db = await adminDb();
   const { data: m } = await db.from("media").select("public_path").eq("id", id).single();
