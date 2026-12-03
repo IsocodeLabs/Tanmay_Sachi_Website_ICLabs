@@ -62,14 +62,20 @@ export default async function SchemesPage({ params }: { params: Promise<{ locale
               Sources: myScheme (API Setu) · MSME · Startup India · NITI Aayog WEP · state portals
             </span>
             {" "}
-            {/* content-gap: sources list, last sync time and review queue live in staff-only source_runs / change_signals */}
-            <span>
-              Last sync today, 06:00 IST
-            </span>
-            {" "}
-            <span>
-              {schemes.length || 142} entries live · 1 awaiting human review
-            </span>
+            {/* content-gap: last sync time and review queue live in staff-only source_runs / change_signals; the mockup figures show only while there is no real data */}
+            {schemes.length ? (
+              <span>{schemes.length} entries live</span>
+            ) : (
+              <>
+                <span>
+                  Last sync today, 06:00 IST
+                </span>
+                {" "}
+                <span>
+                  142 entries live · 1 awaiting human review
+                </span>
+              </>
+            )}
           </div>
           <ToggleGroup className="filters" label="Filter schemes" items={["All", "Business and credit", "Startup and innovation", "Skills and training", "Education", "Health and welfare", "Rural and SHG", "Open now", "Closing this month", "My state"]} />
           {schemes.length ? (
