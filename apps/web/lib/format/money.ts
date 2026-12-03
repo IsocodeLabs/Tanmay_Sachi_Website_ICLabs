@@ -12,9 +12,9 @@ export function rupeesToPaise(input: string): number | null {
   return Number.isSafeInteger(paise) ? paise : null;
 }
 
-/** 13000000 → "₹1,30,000"; shows paise only when there are some. */
-export function formatPaise(paise: number): string {
-  return new Intl.NumberFormat("en-IN", {
+/** 13000000 → "₹1,30,000" (Indian grouping in both locales); shows paise only when there are some. */
+export function formatPaise(paise: number, locale: "en" | "hi" = "en"): string {
+  return new Intl.NumberFormat(`${locale}-IN`, {
     style: "currency",
     currency: "INR",
     minimumFractionDigits: paise % 100 === 0 ? 0 : 2,

@@ -1,6 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
-import { rupeesToPaise } from "../money.ts";
+import { rupeesToPaise } from "../format/money.ts";
 import { looksLikeSpam, overRateLimit } from "./guard.ts";
 import { newsletterRow } from "./newsletter.ts";
 

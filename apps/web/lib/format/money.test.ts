@@ -18,3 +18,8 @@ test("formats in Indian grouping", () => {
   assert.equal(formatPaise(13_000_000), "₹1,30,000");
   assert.equal(formatPaise(250_050), "₹2,500.50");
 });
+
+test("formats Hindi pages with the same Indian grouping", () => {
+  assert.equal(formatPaise(13_000_000, "hi"), "₹1,30,000");
+  assert.equal(formatPaise(250_050, "hi"), "₹2,500.50");
+});

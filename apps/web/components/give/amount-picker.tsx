@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { rupeesToPaise } from "@/lib/money";
+import { rupeesToPaise } from "@/lib/format/money";
 
 /*
  * Give page amount tiers (`.amounts`) and the "Funds …" line (#what2).

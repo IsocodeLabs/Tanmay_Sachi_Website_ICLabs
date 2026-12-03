@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
+import { RaisedPreview } from "@/components/admin/raised-preview";
 import { Button } from "@/components/ui/primitives";
-import { formatPaise } from "@/lib/money";
+import { formatPaise } from "@/lib/format/money";
 import { adminDb, requireStaff } from "@/lib/supabase/admin";
 import { recordDonation, recordRefund } from "./actions";
 
@@ -38,6 +39,7 @@ export default async function DonationsPage({ searchParams }: { searchParams: Pr
     await Promise.all(projectList.map(async (p) => [p.id, Number((await db.rpc("project_raised_paise", { p_project: p.id })).data ?? 0)] as const)),
   );
   const title = new Map(projectList.map((p) => [p.id, p.title]));
+  const raisedById = Object.fromEntries(raised);
 
   return (
     <>
@@ -81,6 +83,7 @@ export default async function DonationsPage({ searchParams }: { searchParams: Pr
             <div className="hint" id="note-hint">Required for offline gifts, e.g. cheque number and bank.</div>
           </div>
           <Button type="submit">Record</Button>
+          <RaisedPreview raised={raisedById} amountField="amount" sign={1} />
         </form>
       </section>
 
@@ -120,6 +123,7 @@ export default async function DonationsPage({ searchParams }: { searchParams: Pr
                       <label className="sr-only" htmlFor={`n-${d.id}`}>Refund note</label>
                       <input id={`n-${d.id}`} name="refund_note" placeholder="Note" required style={{ width: "160px" }} />
                       <Button type="submit" ghost sm>Refund</Button>
+                      {d.project_id && <RaisedPreview raised={{ [d.project_id]: raised.get(d.project_id) ?? 0 }} amountField="refund" projectId={d.project_id} sign={-1} />}
                     </form>
                   )}
                 </td>
