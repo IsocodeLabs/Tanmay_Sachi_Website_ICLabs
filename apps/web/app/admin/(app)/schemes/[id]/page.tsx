@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { ContentForm } from "@/components/admin/content-form";
 import { PublishControls } from "@/components/admin/publish-controls";
 import { Badge, Button } from "@/components/ui/primitives";
-import { formatPaise } from "@/lib/money";
+import { formatPaise } from "@/lib/format/money";
 import { adminDb, requireStaff } from "@/lib/supabase/admin";
 import { addTranche, deleteTranche, markVerified, saveScheme, setSchemePublished } from "../actions";
 import { SCHEME_FIELDS, SCHEME_TRANSLATED, STATUS_BADGE, STATUS_LABEL } from "../fields";
