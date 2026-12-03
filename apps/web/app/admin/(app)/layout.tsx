@@ -18,6 +18,7 @@ export default async function AdminAppLayout({ children }: { children: React.Rea
             <Link href="/admin">Dashboard</Link>
             <Link href="/admin/schemes">Schemes</Link>
             <Link href="/admin/articles">Articles</Link>
+            <Link href="/admin/media">Media</Link>
             <Link href="/admin/pages">Site pages</Link>
             <Link href="/admin/projects">Projects</Link>
             <Link href="/admin/enquiries">Enquiries</Link>

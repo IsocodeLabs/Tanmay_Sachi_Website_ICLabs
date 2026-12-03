@@ -14,7 +14,8 @@ export type FormState = { status: "idle" } | { status: "error"; message: string;
 export type Field = {
   name: string;
   label: string;
-  type?: "text" | "textarea" | "select" | "checkbox";
+  type?: "text" | "textarea" | "select" | "checkbox" | "file";
+  accept?: string;
   options?: ReadonlyArray<readonly [string, string]>;
   hint?: string;
   rows?: number;
@@ -87,7 +88,10 @@ function Input({ field: f, value }: { field: Field; value?: string }) {
   return (
     <div className="field">
       <label htmlFor={f.name}>{f.label}</label>
-      {f.type === "textarea" ? (
+      {f.type === "file" ? (
+        // A browser never re-fills a file input, so it takes no value.
+        <input type="file" id={f.name} name={f.name} accept={f.accept} required={f.required} aria-describedby={hintId} />
+      ) : f.type === "textarea" ? (
         <textarea {...common} rows={f.rows ?? 4} />
       ) : f.type === "select" ? (
         <select {...common}>

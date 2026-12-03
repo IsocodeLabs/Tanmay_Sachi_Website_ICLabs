@@ -44,6 +44,10 @@ const run = async (file) => {
   }
 };
 
-for (const f of readdirSync(join(dir, "migrations")).sort()) await run(join(dir, "migrations", f));
+// *_storage.sql needs Supabase's storage schema, which PGlite does not have; it is verified on a real instance.
+for (const f of readdirSync(join(dir, "migrations")).sort()) {
+  if (f.endsWith("_storage.sql")) console.log("skip", `migrations/${f} (needs Supabase storage)`);
+  else await run(join(dir, "migrations", f));
+}
 await run(join(dir, "seed.sql"));
 for (const f of readdirSync(join(dir, "tests")).sort()) await run(join(dir, "tests", f));
