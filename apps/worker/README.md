@@ -1,0 +1,50 @@
+# Worker: government scheme engine (Phase 1)
+
+Background service from TDD §6 and §8. Runs as a Cloud Run job; Cloud Scheduler decides when
+(ingest nightly, PIB hourly; pass adapter keys to run only those). It is the **only** place the
+service-role key is used. `apps/web` never imports it.
+
+It **publishes nothing**. Per source it fetches, normalises to the scheme table's field names,
+compares with the stored scheme, and writes `change_signals` (`new` / `changed` / `conflict` /
+`disappeared`) with `detail.proposed` for a person to approve in `/admin/schemes/review`.
+It also writes `source_runs`, `source_records`, `source_record_versions`, `job_runs`, and
+`sources.health_status` / `last_success_at` (healthy; degraded on item errors or a recent
+failure; failing after a failure with no success in 36 hours).
+
+A source is skipped (noted in the `job_runs` row) when the `live_ingestion` flag is off, its
+`is_enabled` is false, its `access_method` is `manual`, its `crawl_policy` says "disallow", or no
+adapter matches its `adapter_key` (`myscheme`, `pib`, `nitiwep`).
+
+## Environment variables (names only)
+
+| Name | Needed | Purpose |
+|---|---|---|
+| `SUPABASE_URL` | yes | Project API URL |
+| `SUPABASE_SERVICE_ROLE_KEY` | yes | Service-role key, from Secret Manager. Never commit it |
+| `WORKER_FIXTURES` | no | `1` reads `fixtures/` instead of the network |
+| `WORKER_CONTACT_URL` | no | Project contact link added to the user agent (no personal details) |
+
+## Run once against the local Supabase
+
+1. `npx --yes supabase@3.2.0 start`; take the API URL and service-role key from `supabase status`.
+2. As an administrator, add a row to `sources` for each adapter (`adapter_key`, `name`, `base_url`,
+   `access_method`, `licence`, `crawl_policy`) with `is_enabled = true`, and turn on `live_ingestion`
+   in Settings. Use `licence = 'none published'` where none is published.
+3. From the repo root (PowerShell): `$env:SUPABASE_URL='...'; $env:SUPABASE_SERVICE_ROLE_KEY='...'; $env:WORKER_FIXTURES='1'; npm run worker:once`
+   (or `npm run worker:once -- pib` for one source).
+
+Tests: `npm run test:worker`. Typecheck: `npm run typecheck:worker`.
+
+## Fixture-only (not live yet)
+
+- **myScheme**: no public API or licence terms. Fixture only until the Foundation has formal access
+  (Digital India Corporation / MeitY); staff import is the fallback.
+- **NITI Aayog WEP**: data endpoint not identified; fixture only.
+- **PIB**: parses standard RSS from the source's `base_url`. The feed address and language
+  parameter must be confirmed before it is switched on.
+
+`fixtures/*` are invented records in our own shape, with `example.invalid` links.
+
+Not built yet: women-relevance suggestions (§8.5), AI drafting (§8.6), staleness sweep (§8.7),
+targeted re-fetch on a PIB signal, and the failure email (a failed run exits non-zero for the
+scheduler to alert on).

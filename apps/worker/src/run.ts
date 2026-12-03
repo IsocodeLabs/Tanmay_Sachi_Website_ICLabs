@@ -1,0 +1,20 @@
+/**
+ * Run every enabled source once: `node src/run.ts [adapter_key ...]`.
+ * Cloud Run job entry point; Cloud Scheduler decides when (TDD §6.2).
+ * This process is the only holder of the service-role key; it never reaches apps/web.
+ */
+import { createClient } from "@supabase/supabase-js";
+import { runOnce } from "./engine.ts";
+
+const url = process.env.SUPABASE_URL;
+const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+if (!url || !key) {
+  console.error("Set SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY.");
+  process.exit(2);
+}
+
+const db = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
+const result = await runOnce(db, { only: process.argv.slice(2), fixtures: process.env.WORKER_FIXTURES === "1" });
+console.log(JSON.stringify(result, null, 2));
+// A failed run exits non-zero so the scheduler raises an alert (§6.2).
+process.exitCode = result.status === "failed" ? 1 : 0;

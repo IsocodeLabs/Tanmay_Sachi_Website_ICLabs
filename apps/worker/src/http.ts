@@ -1,0 +1,82 @@
+import { setTimeout as sleep } from "node:timers/promises";
+
+// Generic agent name with an optional project contact link; never a person's details (TDD §8.2).
+const UA = `TanmaysaachiSchemeIndexer/0.1${process.env.WORKER_CONTACT_URL ? ` (+${process.env.WORKER_CONTACT_URL})` : ""}`;
+
+/** Disallow prefixes that apply to every agent ("User-agent: *"). Allow lines are ignored, which only makes us stricter. */
+export function robotsDisallows(robots: string): string[] {
+  const out: string[] = [];
+  let applies = false;
+  let inAgents = false;
+  for (const raw of robots.split(/\r?\n/)) {
+    const line = raw.replace(/#.*/, "").trim();
+    const m = /^([a-z-]+)\s*:\s*(.*)$/i.exec(line);
+    if (!m) continue;
+    const field = m[1]!.toLowerCase();
+    const value = m[2]!.trim();
+    if (field === "user-agent") {
+      if (!inAgents) applies = false;
+      inAgents = true;
+      if (value === "*") applies = true;
+    } else {
+      inAgents = false;
+      if (field === "disallow" && applies && value) out.push(value);
+    }
+  }
+  return out;
+}
+
+export function allowedByRobots(disallows: string[], url: URL): boolean {
+  const path = url.pathname + url.search;
+  return !disallows.some((p) => path.startsWith(p.replace(/\*.*$/, "")));
+}
+
+/**
+ * One polite client per source run: robots.txt honoured, one request at a time with a
+ * jittered gap, timeouts, back-off on 429 and 5xx, and a hard request budget.
+ */
+export function politeClient({ budget = 200, timeoutMs = 20_000, gapMs = 1_500, attempts = 4 } = {}) {
+  let used = 0;
+  let last = 0;
+  const robots = new Map<string, string[] | "blocked">();
+
+  async function get(url: string): Promise<Response> {
+    for (let attempt = 1; ; attempt++) {
+      if (++used > budget) throw new Error(`request budget of ${budget} used up`);
+      const wait = last + gapMs + Math.random() * gapMs - Date.now();
+      if (wait > 0) await sleep(wait);
+      last = Date.now();
+      let res: Response | null = null;
+      try {
+        res = await fetch(url, { headers: { "user-agent": UA, accept: "*/*" }, signal: AbortSignal.timeout(timeoutMs), redirect: "follow" });
+      } catch (e) {
+        if (attempt >= attempts) throw e;
+      }
+      if (res && res.status !== 429 && res.status < 500) return res;
+      if (attempt >= attempts) return res!;
+      const retryAfter = Number(res?.headers.get("retry-after"));
+      await sleep(Number.isFinite(retryAfter) && retryAfter > 0 ? Math.min(retryAfter, 60) * 1000 : 1000 * 2 ** attempt + Math.random() * 1000);
+    }
+  }
+
+  async function disallows(origin: string): Promise<string[] | "blocked"> {
+    let rules = robots.get(origin);
+    if (!rules) {
+      const res = await get(`${origin}/robots.txt`);
+      // No robots.txt means no rules; an unreadable one is treated as "keep out".
+      rules = res.ok ? robotsDisallows(await res.text()) : res.status >= 400 && res.status < 500 ? [] : "blocked";
+      robots.set(origin, rules);
+    }
+    return rules;
+  }
+
+  return async function fetchText(url: string): Promise<string> {
+    const u = new URL(url);
+    if (u.protocol !== "https:" && u.protocol !== "http:") throw new Error(`not a web address: ${url}`);
+    const rules = await disallows(u.origin);
+    if (rules === "blocked" || !allowedByRobots(rules, u)) throw new Error(`robots.txt does not allow ${u.pathname}`);
+    const res = await get(url);
+    if (!res.ok) throw new Error(`${res.status} from ${u.origin}${u.pathname}`);
+    return res.text();
+  };
+}

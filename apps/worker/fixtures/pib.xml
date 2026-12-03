@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- TEST FIXTURE. Invented items in standard RSS 2.0, NOT real PIB releases. Links use example.invalid on purpose. -->
+<rss version="2.0">
+  <channel>
+    <title>Example press releases</title>
+    <link>https://example.invalid/</link>
+    <item>
+      <title><![CDATA[Changes announced to the Example Women Enterprise Loan]]></title>
+      <link>https://example.invalid/release?id=1001</link>
+      <guid>fx-pib-1001</guid>
+      <pubDate>Tue, 01 Dec 2026 10:30:00 +0530</pubDate>
+    </item>
+    <item>
+      <title>Minister visits a port &amp; reviews works</title>
+      <link>https://example.invalid/release?id=1002&amp;lang=1</link>
+      <pubDate>not a date</pubDate>
+    </item>
+    <item>
+      <title>An item with no link</title>
+    </item>
+  </channel>
+</rss>

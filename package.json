@@ -18,7 +18,10 @@
     "test:e2e": "npm run test:e2e --workspace @tanmaysaachi/web",
     "i18n:check": "npm run i18n:check --workspace @tanmaysaachi/web --",
     "db:test": "node supabase/scripts/pg-dry-run.mjs supabase",
-    "test:unit": "npm run test:unit --workspace @tanmaysaachi/web"
+    "test:unit": "npm run test:unit --workspace @tanmaysaachi/web",
+    "worker:once": "npm run once --workspace @tanmaysaachi/worker",
+    "test:worker": "npm test --workspace @tanmaysaachi/worker",
+    "typecheck:worker": "npm run typecheck --workspace @tanmaysaachi/worker"
   },
   "devDependencies": {
     "@electric-sql/pglite": "0.5.9"

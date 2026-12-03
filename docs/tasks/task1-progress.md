@@ -115,3 +115,12 @@ Not applied to the live database: migrations 0008-0013.
 - Metrics show source (linked), verified date (IST) and verifier; a metric without verification shows "—", never a number (commitment 1).
 - Playwright: `/admin/content` added to the unauthenticated-redirect list. Checked with `tsc --noEmit` and ESLint only (no browser run).
 - 2026-12-03 · Admin manual first draft: `docs/admin-manual.md` (staff-facing, task-oriented, matches the built admin; planned items marked "Not available yet").
+
+## 2026-12-03 · Scheme engine worker (Phase 1)
+
+- New workspace **`apps/worker`** (TDD §6, §8): Cloud Run job, TypeScript run directly by Node (≥ 22.18), the only holder of `SUPABASE_SERVICE_ROLE_KEY`. `npm run worker:once [-- <adapter_key>…]`, `npm run test:worker`, `npm run typecheck:worker`. `apps/worker/Dockerfile`; root `Dockerfile` now copies the worker's `package.json` so `npm ci` matches the lockfile.
+- Adapter registry keyed by `sources.adapter_key` (`myscheme`, `pib`, `nitiwep`): fetch → parse → normalise to scheme field names. Skipped and noted in `job_runs` when `live_ingestion` is off, the source is switched off, `access_method = 'manual'` or `crawl_policy` says disallow.
+- Comparison writes `change_signals` (`new` / `changed` / `conflict` / `disappeared`) with `detail.proposed` in the fields `approve_change_signal` reads; never edits or publishes schemes. A staff edit the source did not touch is left alone; staff + source changing a field is a `conflict`. Re-runs do not duplicate signals (content hash in `detail.hash`). PIB items naming a published scheme raise a `changed` signal with nothing proposed and `priority: high`.
+- Writes `source_runs`, `source_records`, `source_record_versions`, `job_runs`, `sources.health_status` / `last_success_at` (§8.9). Polite client: generic user agent, robots.txt, timeouts, back-off on 429/5xx, request budget.
+- **Fixture-only**: myScheme and NITI WEP (endpoints, formats and terms unconfirmed); PIB reads RSS from `base_url` but its feed address and language parameter are unconfirmed. No migration; no sources rows seeded (no official URLs invented).
+- Checked: `tsc --noEmit` and 11 `node --test` tests (diff logic, the three parsers on fixtures, skip rules, robots.txt). Not run against any database.

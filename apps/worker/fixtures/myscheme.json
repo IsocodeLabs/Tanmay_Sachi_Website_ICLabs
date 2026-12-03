@@ -1,0 +1,34 @@
+{
+  "_fixture": "TEST FIXTURE. Invented records in our own shape, NOT myScheme's format or data. Links use example.invalid on purpose.",
+  "schemes": [
+    {
+      "id": "fx-ms-001",
+      "slug": "example-women-enterprise-loan",
+      "name": "Example Women Enterprise Loan",
+      "level": "Central",
+      "state": null,
+      "category": "Business  &  Entrepreneurship",
+      "ministry": "Example Ministry",
+      "tags": ["Women", "Loan"],
+      "description": "Collateral-free loans for small\n enterprises run by women.",
+      "url": "https://example.invalid/schemes/example-women-enterprise-loan"
+    },
+    {
+      "id": "fx-ms-002",
+      "name": "Example Girl Child Savings Plan",
+      "level": "State",
+      "state": "Maharashtra",
+      "category": "Education & Learning",
+      "ministry": "Example State Department",
+      "tags": ["Girl Child"],
+      "description": "A savings account opened in a daughter's name.",
+      "url": "https://example.invalid/schemes/example-girl-child-savings"
+    },
+    {
+      "id": "fx-ms-003",
+      "level": "Central",
+      "description": "A record with no name, which the parser must report and skip.",
+      "url": "https://example.invalid/schemes/broken"
+    }
+  ]
+}
