@@ -1,13 +1,67 @@
 import { Link } from "@/i18n/navigation";
 import type { Metadata } from "next";
-import { Badge, Led, Shot } from "@/components/ui/primitives";
+import { Badge, Led, Shot, type BadgeVariant } from "@/components/ui/primitives";
+import { getPillars, type Locale } from "@/lib/content";
 
-// Ported verbatim from the Approved Design, page #p-work.
-// Pass 1 (BUILD_GUIDE §0): static copy from the mockup; data comes in pass 2.
+// Ported from the Approved Design, page #p-work. Pillars come from pillars_public;
+// the mockup's copy below shows only while none is published.
 
 export const metadata: Metadata = { title: "Our work" };
 
-export default function WorkPage() {
+type Status = "active" | "design" | "planned";
+const STATUS: Record<Status, { variant: BadgeVariant; label: string }> = {
+  active: { variant: "on", label: "Active" },
+  design: { variant: "des", label: "In design" },
+  planned: { variant: "pl", label: "Planned" },
+};
+
+// The mockup links every row to the one seeded pillar page.
+const FALLBACK: { slug: string; title: string; spine: string | null; summary: string | null; measured: string | null; status: Status }[] = [
+  {
+    slug: "womens-economic-independence",
+    title: "Women's economic independence",
+    spine: "Skill → Income → Ownership → Independence",
+    summary:
+      "Skills, micro-enterprise support, financial literacy, self-help group enablement, and the credit and market links that turn a trade into an income. Our founding focus and the pillar the organisation is named for.",
+    measured: "Measured by: women earning independent income, and by how much that income changed.",
+    status: "active",
+  },
+  {
+    slug: "womens-economic-independence",
+    title: "Learning & digital access",
+    spine: "Access → Learn → Capability → Opportunity",
+    summary:
+      "Digital and AI literacy, learning support, career guidance, and the classroom infrastructure that makes any of it possible. A course nobody can reach is not access.",
+    measured: "Measured by: learners completing, and what completion opened up.",
+    status: "active",
+  },
+  {
+    slug: "womens-economic-independence",
+    title: "Skills to livelihood",
+    spine: "Train → Certify → Place → Progress",
+    summary:
+      "Vocational and technology skilling, employability, entrepreneurship support and direct linkage to employers who are actually hiring. We start from what local employers say they need, not from what is easy to teach.",
+    measured: "Measured by: people placed or self-employed, and income change at six and twelve months.",
+    status: "design",
+  },
+  {
+    slug: "womens-economic-independence",
+    title: "Health access",
+    spine: "Awareness → Screening → Intervention → Referral → Follow-up",
+    summary:
+      "Preventive and women's health, screening, nutrition and the follow-up that most camps never do. A camp is an output. A completed referral is an outcome.",
+    measured: "Measured by: referral pathways completed, not camps held.",
+    status: "planned",
+  },
+];
+
+export default async function WorkPage({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params;
+  const pillars = await getPillars(locale as Locale);
+  const rows = pillars.length
+    ? // content-gap: no "Measured by" column for pillars (GAP 5)
+      pillars.map((p) => ({ slug: p.slug, title: p.title, spine: p.spine, summary: p.summary, measured: null, status: p.status }))
+    : FALLBACK;
   return (
     <>
       <div className="pagehead">
@@ -30,93 +84,25 @@ export default function WorkPage() {
       <section>
         <div className="wrap">
           <div className="rowlist">
-            <Link className="row" href="/work/womens-economic-independence">
-              <h3>
-                Women&apos;s economic independence
-                <div className="spine">
-                  Skill → Income → Ownership → Independence
+            {rows.map((p) => (
+              <Link key={p.title} className="row" href={`/work/${p.slug}`}>
+                <h3>
+                  {p.title}
+                  {p.spine && <div className="spine">{p.spine}</div>}
+                </h3>
+                <div>
+                  <p>{p.summary}</p>
+                  {p.measured && (
+                    <p className="small" style={{ marginTop: "8px" }}>
+                      {p.measured}
+                    </p>
+                  )}
                 </div>
-              </h3>
-              <div>
-                <p>
-                  Skills, micro-enterprise support, financial literacy, self-help group enablement, and the credit and market links that turn a trade into an income. Our founding focus and the pillar the organisation is named for.
-                </p>
-                <p className="small" style={{ marginTop: "8px" }}>
-                  Measured by: women earning independent income, and by how much that income changed.
-                </p>
-              </div>
-              <div>
-                <Badge variant="on">
-                  Active
-                </Badge>
-              </div>
-            </Link>
-            {" "}
-            <Link className="row" href="/work/womens-economic-independence">
-              <h3>
-                Learning &amp; digital access
-                <div className="spine">
-                  Access → Learn → Capability → Opportunity
+                <div>
+                  <Badge variant={STATUS[p.status].variant}>{STATUS[p.status].label}</Badge>
                 </div>
-              </h3>
-              <div>
-                <p>
-                  Digital and AI literacy, learning support, career guidance, and the classroom infrastructure that makes any of it possible. A course nobody can reach is not access.
-                </p>
-                <p className="small" style={{ marginTop: "8px" }}>
-                  Measured by: learners completing, and what completion opened up.
-                </p>
-              </div>
-              <div>
-                <Badge variant="on">
-                  Active
-                </Badge>
-              </div>
-            </Link>
-            {" "}
-            <Link className="row" href="/work/womens-economic-independence">
-              <h3>
-                Skills to livelihood
-                <div className="spine">
-                  Train → Certify → Place → Progress
-                </div>
-              </h3>
-              <div>
-                <p>
-                  Vocational and technology skilling, employability, entrepreneurship support and direct linkage to employers who are actually hiring. We start from what local employers say they need, not from what is easy to teach.
-                </p>
-                <p className="small" style={{ marginTop: "8px" }}>
-                  Measured by: people placed or self-employed, and income change at six and twelve months.
-                </p>
-              </div>
-              <div>
-                <Badge variant="des">
-                  In design
-                </Badge>
-              </div>
-            </Link>
-            {" "}
-            <Link className="row" href="/work/womens-economic-independence">
-              <h3>
-                Health access
-                <div className="spine">
-                  Awareness → Screening → Intervention → Referral → Follow-up
-                </div>
-              </h3>
-              <div>
-                <p>
-                  Preventive and women&apos;s health, screening, nutrition and the follow-up that most camps never do. A camp is an output. A completed referral is an outcome.
-                </p>
-                <p className="small" style={{ marginTop: "8px" }}>
-                  Measured by: referral pathways completed, not camps held.
-                </p>
-              </div>
-              <div>
-                <Badge variant="pl">
-                  Planned
-                </Badge>
-              </div>
-            </Link>
+              </Link>
+            ))}
           </div>
         </div>
       </section>
@@ -138,7 +124,7 @@ export default function WorkPage() {
             <Shot className="wide">
               <p>
                 Detail photograph — a register or tablet in use in the field. Hands, not faces.
-                {/* cms: work.tech_image */}
+                {/* content-gap: work.tech_image has no public page-slot image (GAP 1) */}
               </p>
             </Shot>
           </div>
