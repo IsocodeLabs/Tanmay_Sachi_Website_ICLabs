@@ -19,10 +19,6 @@ export const ENQUIRY_TYPES = [
   ["other", "Something else"],
 ] as const;
 
-/** Spam checks (§12): a field people never see, and a minimum time to fill the form. */
-export const HONEYPOT_FIELD = "website";
-export const MIN_FILL_MS = 3000;
-
 const optional = (max: number) =>
   z.string().trim().max(max).transform((v) => (v === "" ? null : v));
 
@@ -44,4 +40,5 @@ export type EnquiryState =
   | { status: "idle" }
   | { status: "sent" }
   | { status: "invalid"; fields: Array<"name" | "email" | "message" | "contact">; values: EnquiryValues }
+  | { status: "limited"; values: EnquiryValues }
   | { status: "error"; values?: EnquiryValues };

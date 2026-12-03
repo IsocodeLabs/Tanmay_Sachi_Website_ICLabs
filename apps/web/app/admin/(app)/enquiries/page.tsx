@@ -7,9 +7,9 @@ export const metadata: Metadata = { title: "Enquiries" };
 
 const cell = { padding: "8px 8px 8px 0", borderBottom: "1px solid var(--rule)", verticalAlign: "top" } as const;
 
-export default async function EnquiriesPage({ searchParams }: { searchParams: Promise<{ status?: string; type?: string }> }) {
+export default async function EnquiriesPage({ searchParams }: { searchParams: Promise<{ status?: string; type?: string; deleted?: string }> }) {
   await requireStaff();
-  const filters = await searchParams;
+  const { deleted, ...filters } = await searchParams;
   const db = await adminDb();
   const [{ leads, error }, staff] = await Promise.all([listLeads(db, filters), staffNames(db)]);
   const owner = new Map(staff.map((s) => [s.id, s.display_name]));
@@ -23,6 +23,7 @@ export default async function EnquiriesPage({ searchParams }: { searchParams: Pr
           Export CSV
         </a>
       </div>
+      {deleted && <p className="small" role="status">Enquiry deleted.</p>}
       <form method="get" style={{ display: "flex", gap: "12px", alignItems: "flex-end", flexWrap: "wrap", margin: "20px 0" }}>
         <div className="field" style={{ marginBottom: 0 }}>
           <label htmlFor="status">Status</label>

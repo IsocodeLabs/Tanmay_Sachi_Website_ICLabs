@@ -1,7 +1,8 @@
 import { Link } from "@/i18n/navigation";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Chip, TextLink } from "@/components/ui/primitives";
+import { ArticleFeedback } from "@/components/knowledge/article-feedback";
+import { TextLink } from "@/components/ui/primitives";
 import { getArticleBySlug, getArticles, type Locale } from "@/lib/content";
 import { formatDate } from "@/lib/format/date";
 
@@ -218,25 +219,7 @@ export default async function ArticlePage({ params }: Props) {
                   This guide explains a process. It is not financial advice, and lending decisions rest entirely with the bank. Scheme terms change; check the official pages linked above before you apply.
                 </p>
               </div>
-              <div style={{ marginTop: "34px", padding: "20px 22px", background: "var(--paper-alt)", display: "flex", gap: "16px", alignItems: "center", flexWrap: "wrap" }}>
-                <strong style={{ fontSize: "15.5px" }}>
-                  Was this useful?
-                </strong>
-                {" "}
-                <Chip>
-                  Yes
-                </Chip>
-                <Chip>
-                  Partly
-                </Chip>
-                <Chip>
-                  No
-                </Chip>
-                {" "}
-                <span className="small">
-                  Feedback decides what we write next.
-                </span>
-              </div>
+              <ArticleFeedback slug={slug} />
             </div>
             <aside>
               {/* content-gap: toc shape is undecided and there is no article ↔ scheme link, so both are mockup-only */}

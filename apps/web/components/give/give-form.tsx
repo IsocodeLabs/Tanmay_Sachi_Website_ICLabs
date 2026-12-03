@@ -1,0 +1,139 @@
+"use client";
+
+import { startTransition, useActionState, useState, type FormEvent } from "react";
+import { useLocale, useTranslations } from "next-intl";
+import { submitDonationIntent } from "@/app/[locale]/(public)/give/actions";
+import { AmountPicker, type GivingTier } from "@/components/give/amount-picker";
+import { Button } from "@/components/ui/primitives";
+import { ToggleGroup } from "@/components/ui/toggle-group";
+import type { DonationState } from "@/lib/forms/donation";
+import { DESIGNATIONS, FREQUENCIES, HONEYPOT_FIELD, PAN_COLLECTION_ENABLED } from "@/lib/forms/client";
+
+/*
+ * The Give form (`#p-give`, left column), markup unchanged from the Approved
+ * Design, now saved as a donation intent through a server action. Works without
+ * JavaScript: the choices travel in hidden inputs holding the mockup's defaults.
+ */
+// Published tiers from the page; with none, the picker keeps its mockup tiers.
+export function GiveForm({ tiers = [] }: { tiers?: GivingTier[] }) {
+  const locale = useLocale();
+  const t = useTranslations("Give");
+  const [state, action, pending] = useActionState<DonationState, FormData>(submitDonationIntent, { status: "idle" });
+  // Set once on first render; the server rejects forms sent faster than a person types.
+  const [startedAt] = useState(() => Date.now());
+
+  // Send without React's automatic form reset, so a failed send keeps what was typed.
+  function send(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    startTransition(() => action(data));
+  }
+  const invalid = state.status === "invalid" ? state.fields : [];
+  const values = state.status === "invalid" || state.status === "error" || state.status === "limited" ? (state.values ?? {}) : {};
+  const pressed = (options: readonly (readonly [string, string])[], value: string | undefined) =>
+    Math.max(0, options.findIndex(([v]) => v === value));
+
+  // Reached only while no payment page is configured; otherwise the action redirects there.
+  if (state.status === "saved") {
+    return (
+      <div role="status">
+        <h2 className="h-sm">{t("savedTitle")}</h2>
+        <p className="small" style={{ marginTop: "10px" }}>
+          {t("savedBody")}
+        </p>
+      </div>
+    );
+  }
+
+  return (
+    <form action={action} onSubmit={send} noValidate>
+      <input type="hidden" name="locale" value={locale} />
+      <input type="hidden" name="started_at" value={startedAt} />
+      <input type="text" name={HONEYPOT_FIELD} tabIndex={-1} autoComplete="off" aria-hidden="true" hidden />
+      <h4 className="h-sm">
+        Where should it go?
+      </h4>
+      <ToggleGroup
+        className="askrow"
+        style={{ marginTop: "12px" }}
+        label="Where should it go?"
+        items={DESIGNATIONS.map(([, label]) => label)}
+        name="designation"
+        values={DESIGNATIONS.map(([value]) => value)}
+        defaultPressed={pressed(DESIGNATIONS, values.designation)}
+      />
+      <h4 className="h-sm" style={{ marginTop: "26px" }}>
+        How much?
+      </h4>
+      <AmountPicker {...(tiers.length ? { tiers: [...tiers, { label: "Other", funds: "an amount you choose" }], defaultIndex: 0 } : {})} defaultAmount={values.amount} invalid={invalid.includes("amount")} />
+      <h4 className="h-sm" style={{ marginTop: "26px" }}>
+        How often?
+      </h4>
+      <ToggleGroup
+        className="askrow"
+        style={{ marginTop: "12px" }}
+        label="How often?"
+        items={FREQUENCIES.map(([, label]) => label)}
+        name="frequency"
+        values={FREQUENCIES.map(([value]) => value)}
+        defaultPressed={pressed(FREQUENCIES, values.frequency)}
+      />
+      <p className="small" style={{ marginTop: "10px" }}>
+        ₹2,500 a month is ₹30,000 over a year. Monthly giving runs on UPI Autopay and you can stop it in one tap.
+      </p>
+      <h4 className="h-sm" style={{ marginTop: "26px" }}>
+        Your details
+      </h4>
+      <div style={{ marginTop: "12px", maxWidth: "520px" }}>
+        <div className="field">
+          <label htmlFor="dn">
+            Full name
+          </label>
+          <input id="dn" name="name" defaultValue={values.name} autoComplete="name" placeholder="As it should appear on the receipt" aria-invalid={invalid.includes("name") || undefined} />
+        </div>
+        <div className="field">
+          <label htmlFor="de">
+            Email
+          </label>
+          <input id="de" name="email" defaultValue={values.email} type="email" autoComplete="email" placeholder="For your receipt" aria-invalid={invalid.includes("email") || undefined} />
+        </div>
+        {PAN_COLLECTION_ENABLED && (
+          <div className="field">
+            <label htmlFor="dp">
+              PAN
+            </label>
+            <input id="dp" placeholder="ABCDE1234F" />
+            <div className="hint">
+              Required to issue your tax certificate under Form 10BE. Stored encrypted, never shared.
+            </div>
+          </div>
+        )}
+        <div className="field">
+          <label htmlFor="da">
+            Address
+          </label>
+          <input id="da" name="address" defaultValue={values.address} autoComplete="street-address" placeholder="Required for the donation statement we file" aria-invalid={invalid.includes("address") || undefined} />
+        </div>
+        <label className="small" style={{ display: "flex", gap: "9px", alignItems: "flex-start", marginBottom: "16px" }}>
+          <input type="checkbox" name="marketing" defaultChecked={values.marketing === "on"} style={{ width: "auto", marginTop: "4px" }} />
+          {" "}
+          <span>
+            Send me one email a month about the work. Unticked by default, and you can withdraw at any time.
+          </span>
+        </label>
+        {(state.status === "invalid" || state.status === "error" || state.status === "limited") && (
+          <p className="small" role="alert" style={{ marginBottom: "16px", color: "var(--coral-ink)" }}>
+            {state.status === "invalid" ? invalid.map((f) => t(`invalid.${f}`)).join(" ") : t(state.status)}
+          </p>
+        )}
+        {" "}
+        <Button full type="submit" disabled={pending}>
+          Continue to payment
+        </Button>
+        <p className="small" style={{ marginTop: "10px" }}>
+          UPI, cards and netbanking. Four screens, no account needed.
+        </p>
+      </div>
+    </form>
+  );
+}

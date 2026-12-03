@@ -121,3 +121,52 @@ Not applied to the live database: migrations 0008-0013.
 - `apps/web/lib/format/`: `money.ts` (moved from `lib/money.ts`, admin imports updated; `formatPaise` takes `en`/`hi`, Indian grouping in both) and `date.ts` (`formatDate`, India calendar day). Tests for both locales.
 - Tests: `node --test lib/content/queries.test.ts lib/format/*.test.ts` (stubbed client: fallback, validation, empty states, metrics, credentials, schemes).
 - Not done (next): wiring the 14 pages to `lib/content`, `dynamicParams`, admin publish calling `revalidateTag`, Playwright baselines, the base-table read guard test.
+## 2026-12-03 · Admin gaps against Stages 5-6
+
+- Migration **0015_admin_gaps.sql** + `supabase/tests/0007_admin_gaps.sql`: `app.withdraw_media_consent` (and so `public.withdraw_media_consent`) refuses anyone but an administrator (errcode 42501); deleting a row of `leads` is now administrator-only (the `leads_delete` policy uses `app.is_admin()`; editors still read, assign and update).
+- Media detail: withdrawal is shown to administrators only; editors see "Only an administrator can withdraw consent". The action calls `requireStaff("administrator")`.
+- Enquiry detail: "Delete on request" (DPDP Act) for administrators with a confirm tick, then back to the list with "Enquiry deleted."; editors are told to ask an administrator. Decision: administrators only, matching Subscribers and the grievance route on the Contact page (deletion is a data-principal request, not day-to-day enquiry handling).
+- Subscribers: `/admin/subscribers/export` (administrators) downloads both lists as one CSV with full addresses, via `toCsv`; the screen stays masked.
+- Donations: a live "Raised figure ₹X → ₹Y" preview under the gift form (for the chosen project) and under each refund form, from the figures `project_raised_paise` already gives the page (`components/admin/raised-preview.tsx`). A refund on an online gift linked to its project only through the intent shows no preview (the row has no `project_id`).
+- `docs/admin-manual.md` does not exist yet, so there was nothing to update.
+- Checks: `tsc`, ESLint on the changed files and the PGlite dry run (all migrations and tests) pass. Not exercised in a browser or on local Supabase.
+
+Not applied to the live database: migrations 0008-0013 and 0015.
+## 2026-12-03 · A5 device floor and A6 template coverage
+
+- A5: `browserslist` unchanged and matches `COMPATIBILITY.md`; floor lint (`eslint app components lib`) passes. `COMPATIBILITY.md` now records Next.js's built-in client polyfills and a "known gaps" table: `app/globals.css` uses `inset` (Chrome 87 / Safari 14.1), flexbox `gap` (84 / 14.1), `clamp()` (79 / 13.1), `:focus-visible` and `env()` above the stated floor. **Real problem, not fixed (report only):** `.drawer{position:fixed;inset:0}` collapses the mobile menu on iOS 14.0-14.4 and on Chrome/WebView below 87.
+- `docs/device-check.md`: checklist for a real Android 7 and iOS 14 phone, 14 EN pages + contact form. **Pending**, waiting on a person with those devices; nothing ticked.
+- A6: `docs/tasks/task1-template-coverage.md`. TDD v2.0 Appendix A: 15 of 29 templates built (14 approved-design pages + 404 sample); 14 not built, none of them approved-design rows. Recommendation: a new "supporting templates" task, not Part A; user to decide.
+- 2026-12-03 · Admin manual first draft: `docs/admin-manual.md` (staff-facing, task-oriented, matches the built admin; planned items marked "Not available yet").
+## 2026-12-03 · A3: the remaining public forms
+
+Inventory (`grep -rn "<form\|<input\|<textarea\|<select"` over the public `app/` and `components/`):
+
+| Form | Result |
+|---|---|
+| Contact | Done earlier; now also rate-limited (5 an hour per visitor) through the shared checks. |
+| Callback request | No form exists: the footer and Ask "Request a callback" are links to Contact, whose form already takes a phone number. Nothing to build. |
+| Partner enquiry | No form on the Partner page. Nothing to build. |
+| Give donation intent | Built (`donation_intents`). |
+| Newsletter signup | No standalone signup in the design. The Give form's "Send me one email a month" tick stores `marketing_consent` and adds an unconfirmed `newsletter_subscribers` row (token hash + 7-day expiry only, nothing sent). |
+| Alert subscription | No alert UI on Schemes. Deferred until the design has one. |
+| Article "Was this useful?" | Built (`article_feedback`). |
+| Knowledge search, Ask box | UI only, unchanged. |
+
+- Migration **0014_rate_limit.sql** + `supabase/tests/0006_rate_limit.sql`: `public.bump_rate_limit(bucket, key_hash, window_seconds, max)`, security definer, anon may execute; accepts only a 64-hex SHA-256 key (a raw IP is refused), fixed windows up to a day, rows older than two days cleared. `rate_limits` stays closed to everyone. Also `donation_intents.designation` ("Where should it go?": most needed, women's independence, learning, skills, a specific project), insertable by anon; without it the visitor's choice would be dropped.
+- `lib/forms/guard.ts`: honeypot + minimum time (moved from `enquiry.ts`), client address (last `X-Forwarded-For` entry, which Cloud Run appends), rate limit on `sha256(bucket:ip)`. A failing check lets the form through (the function is not on the live database yet).
+- Give (`lib/forms/donation.ts`, `give/actions.ts`, `components/give/give-form.tsx`): amount from the chosen tier or an "Other" amount field shown only when Other is pressed (rupees in, whole paise stored via `rupeesToPaise`), frequency, designation, name, email, address (required, as its placeholder says), consent-notice version `give-2026-12-03`. **PAN field hidden** (`PAN_COLLECTION_ENABLED = false`) and never read until a KMS key exists (D8). After saving, redirect to `RAZORPAY_PAGE_URL` (https only); while unset, the form says online giving opens soon and nothing was charged. Toggle groups and the amount picker carry their choice in hidden inputs, so the form posts without JavaScript with the mockup defaults.
+- Article feedback (`lib/forms/feedback.ts`, `knowledge/[slug]/actions.ts`, `components/knowledge/article-feedback.tsx`): the three chips are submit buttons; "Partly" is stored as not helpful with comment `partly` (the column is yes/no). The database accepts feedback only for a published article and the article page is still static, so until that article is in `articles_public` the visitor sees "could not record your answer".
+- EN strings under `Give`, `Feedback`, `Contact.limited`. `hi.json` stays `{}`: per `messages/README.md` a missing key falls back to English, whereas an empty Hindi string would replace English with a blank; `npm run i18n:check` lists the new keys for the Foundation.
+- Checks: `tsc` clean, ESLint clean on changed files, `node --test lib/forms/forms.test.ts` (10 tests, Supabase stubbed), `pg-dry-run` all ok, `i18n:check` ok. Not exercised against a real database or in a browser (no dev server in this run).
+
+Not applied to the live database: migrations 0008-0014.
+
+## 2026-12-03 · SEO basics: robots, sitemap, canonical, redirects
+
+- `lib/seo.ts` (+ `lib/seo.test.ts`, run by `npm run test:unit`): one rule for indexing, `ROBOTS_MODE=index` only (unset or anything else is noindex, as `.env.example` says); the layout now uses it too.
+- `app/robots.ts`: noindex → `Disallow: /`; index → allow all except `/admin`. Always names `/sitemap.xml`. Read per request (`force-dynamic`), so one image serves every environment.
+- `app/sitemap.ts`: empty unless indexable. Static public routes plus published slugs from `pillars_public` (/work), `projects_public` (/projects), `articles_public` (/knowledge), one entry per published locale with hreflang alternates for the versions that exist (today English only, as `hasPublishedContent` says). Pages marked noindex in `seo_fields_public` are left out. Without Supabase: static routes only.
+- Locale layout: `alternates.canonical: "./"` (each page canonical to itself). hreflang lives in the sitemap, because a layout cannot see the page path without making every page dynamic.
+- Middleware: active rows of `redirects_public` (anon-readable since 0007) redirect with their status code, cached for 60 s; admin paths untouched; paths with a file extension are outside the middleware matcher, so not redirected.
+- Not done: seo_fields title/description overrides on pages and the admin SEO editor (step 7.1); slug pages are still `dynamicParams = false` placeholders, so a published slug in the sitemap 404s until the pages read the database.

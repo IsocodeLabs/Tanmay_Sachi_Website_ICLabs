@@ -26,8 +26,12 @@ export default async function SubscribersPage({ searchParams }: { searchParams: 
 
   return (
     <>
-      <h1 className="h-xl">Subscribers</h1>
-      <p className="small" style={{ margin: "8px 0 20px" }}>Visible to administrators only. Delete a person here when they ask (DPDP Act, TDD §12).</p>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: "16px", flexWrap: "wrap" }}>
+        <h1 className="h-xl">Subscribers</h1>
+        {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- a file download, not a page */}
+        <a className="btn ghost sm" href="/admin/subscribers/export">Export CSV</a>
+      </div>
+      <p className="small" style={{ margin: "8px 0 20px" }}>Visible to administrators only. Addresses are masked here and shown in full only in the export, so keep that file safe. Delete a person here when they ask (DPDP Act, TDD §12).</p>
       {deleted && <p className="small" role="status">Deleted.</p>}
       {error && <p className="small" role="alert" style={{ color: "var(--coral-ink)" }}>{error}</p>}
       {lists.map(([title, kind, rows]) => (
