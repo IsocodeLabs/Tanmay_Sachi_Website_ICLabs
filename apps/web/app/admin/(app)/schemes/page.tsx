@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Badge } from "@/components/ui/primitives";
 import { adminDb, requireStaff } from "@/lib/supabase/admin";
-import { STATUS_BADGE, STATUS_LABEL } from "./fields";
+import { STATUS_BADGE, STATUS_LABEL, age } from "./fields";
 
 export const metadata: Metadata = { title: "Schemes" };
 
@@ -16,17 +16,6 @@ type Row = {
   verified_at: string | null;
   is_published: boolean;
 };
-
-const DAY = 86_400_000;
-
-/** Commitment 4: age is derived from the verified date; reminder at 75 days, stale at 90. */
-function age(verifiedAt: string | null, now: number) {
-  if (!verifiedAt) return { days: null, label: "Never verified", flag: "stale" as const };
-  const days = Math.floor((now - Date.parse(verifiedAt)) / DAY);
-  if (days >= 90) return { days, label: `${days} days: stale`, flag: "stale" as const };
-  if (days >= 75) return { days, label: `${days} days: check soon`, flag: "due" as const };
-  return { days, label: `${days} days`, flag: null };
-}
 
 export default async function SchemesPage({ searchParams }: { searchParams: Promise<{ state?: string; category?: string; stale?: string; imported?: string }> }) {
   await requireStaff();

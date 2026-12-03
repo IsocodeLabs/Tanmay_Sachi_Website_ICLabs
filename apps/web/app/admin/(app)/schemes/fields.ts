@@ -35,3 +35,14 @@ export const SCHEME_TRANSLATED: Field[] = [
 ];
 
 export const REVIEWABLE = ["title", "summary", "status", "state", "category", "women_relevance", "source_name", "source_url", "licence", "fetched_at", "fields"] as const;
+
+const DAY = 86_400_000;
+
+/** Commitment 4: age is derived from the verified date; reminder at 75 days, stale at 90. */
+export function age(verifiedAt: string | null, now: number) {
+  if (!verifiedAt) return { days: null, label: "Never verified", flag: "stale" as const };
+  const days = Math.floor((now - Date.parse(verifiedAt)) / DAY);
+  if (days >= 90) return { days, label: `${days} days: stale`, flag: "stale" as const };
+  if (days >= 75) return { days, label: `${days} days: check soon`, flag: "due" as const };
+  return { days, label: `${days} days`, flag: null };
+}
