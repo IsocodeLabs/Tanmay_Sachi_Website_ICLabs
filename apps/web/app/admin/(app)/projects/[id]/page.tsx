@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { ContentForm } from "@/components/admin/content-form";
 import { PublishControls } from "@/components/admin/publish-controls";
 import { Button } from "@/components/ui/primitives";
-import { formatPaise } from "@/lib/money";
+import { formatPaise } from "@/lib/format/money";
 import { adminDb, requireStaff } from "@/lib/supabase/admin";
 import {
   addCostLine,
