@@ -1,22 +1,35 @@
 import { Link } from "@/i18n/navigation";
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import { Chip, TextLink } from "@/components/ui/primitives";
+import { getArticleBySlug, getArticles, type Locale } from "@/lib/content";
+import { formatDate } from "@/lib/format/date";
 
-// Ported verbatim from the Approved Design, page #p-article.
-// Pass 1 (BUILD_GUIDE §0): static copy from the mockup; data comes in pass 2.
+// Ported from the Approved Design, page #p-article. Reads articles_public; the
+// mockup article below stays as the fallback for its own slug while the table is empty.
 
-export const metadata: Metadata = { title: "Writing a project report a bank will accept" };
+const FALLBACK_SLUG = "writing-a-project-report-a-bank-will-accept";
+const KIND = { guide: "Guide", research: "Research", field_note: "Field note" } as const;
 
-// One seeded record until the content tables exist (pass 2).
-export const dynamicParams = false;
-export function generateStaticParams() {
-  return [{ slug: "writing-a-project-report-a-bank-will-accept" }];
+type Props = { params: Promise<{ locale: string; slug: string }> };
+
+export async function generateStaticParams({ params }: { params: { locale: string } }) {
+  return (await getArticles(params.locale as Locale)).map((a) => ({ slug: a.slug }));
 }
 
-export default function ArticlePage() {
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { locale, slug } = await params;
+  const article = await getArticleBySlug(slug, locale as Locale);
+  return { title: article?.title ?? "Writing a project report a bank will accept" };
+}
+
+export default async function ArticlePage({ params }: Props) {
+  const { locale, slug } = await params;
+  const a = await getArticleBySlug(slug, locale as Locale);
+  if (!a && slug !== FALLBACK_SLUG) notFound();
   return (
     <>
-      <div className="pagehead">
+      <div className="pagehead" lang={a?.fellBack ? "en" : undefined}>
         <div className="wrap">
           <div className="crumb">
             <Link href="/">
@@ -29,40 +42,68 @@ export default function ArticlePage() {
               Knowledge base
             </Link>
             {" "}
-            / Guide
+            / {a ? KIND[a.kind] : "Guide"}
           </div>
-          <div className="arthead">
-            <div className="kind" style={{ fontSize: "13px", fontWeight: "500", color: "var(--coral-ink)" }}>
-              Guide · Credit and finance
+          {a ? (
+            <div className="arthead">
+              {/* content-gap: topic tag ("Credit and finance") has no column */}
+              <div className="kind" style={{ fontSize: "13px", fontWeight: "500", color: "var(--coral-ink)" }}>
+                {KIND[a.kind]}
+              </div>
+              <h1 className="h-xl" style={{ marginTop: "10px" }}>
+                {a.title}
+              </h1>
+              {a.summary && (
+                <p className="lede" style={{ marginTop: "16px" }}>
+                  {a.summary}
+                </p>
+              )}
+              {/* content-gap: updated date and PDF download are not in articles_public */}
+              <div className="hitmeta" style={{ marginTop: "18px" }}>
+                {a.read_minutes !== null && <span className="small">{a.read_minutes} min read</span>}
+                {a.published_at && <span className="small">Published {formatDate(a.published_at, locale as Locale, { month: "long" })}</span>}{" "}
+                {locale === "hi" && !a.fellBack && <span className="small">Available in हिंदी</span>}
+              </div>
             </div>
-            <h1 className="h-xl" style={{ marginTop: "10px" }}>
-              Writing a project report a bank will accept
-            </h1>
-            <p className="lede" style={{ marginTop: "16px" }}>
-              Most first applications are not rejected because the applicant is ineligible. They are rejected because the project report is thin.
-            </p>
-            <div className="hitmeta" style={{ marginTop: "18px" }}>
-              <span className="small">
-                12 min read
-              </span>
-              <span className="small">
-                Updated 14 August 2026
-              </span>
-              {" "}
-              <span className="small">
-                Available in हिंदी
-              </span>
-              <TextLink href="#">
-                Download as PDF
-              </TextLink>
+          ) : (
+            <div className="arthead">
+              <div className="kind" style={{ fontSize: "13px", fontWeight: "500", color: "var(--coral-ink)" }}>
+                Guide · Credit and finance
+              </div>
+              <h1 className="h-xl" style={{ marginTop: "10px" }}>
+                Writing a project report a bank will accept
+              </h1>
+              <p className="lede" style={{ marginTop: "16px" }}>
+                Most first applications are not rejected because the applicant is ineligible. They are rejected because the project report is thin.
+              </p>
+              <div className="hitmeta" style={{ marginTop: "18px" }}>
+                <span className="small">
+                  12 min read
+                </span>
+                <span className="small">
+                  Updated 14 August 2026
+                </span>
+                {" "}
+                <span className="small">
+                  Available in हिंदी
+                </span>
+                <TextLink href="#">
+                  Download as PDF
+                </TextLink>
+              </div>
             </div>
-          </div>
+          )}
         </div>
       </div>
-      <section>
+      <section lang={a?.fellBack ? "en" : undefined}>
         <div className="wrap">
           <div className="two lean" style={{ gap: "clamp(26px,5vw,80px)" }}>
             <div className="artbody">
+              {a ? (
+                // body is plain text ({text}); blank lines separate paragraphs.
+                a.body?.split(/\n\s*\n/).map((para, i) => <p key={i}>{para}</p>)
+              ) : (
+              <>
               <p>
                 A branch manager reading a loan application under Mudra or PMEGP is not asking whether you deserve the money. They are asking a narrower question: if this business does not work, will the file show that I did my job properly? Everything in a good project report answers that question.
               </p>
@@ -148,7 +189,12 @@ export default function ArticlePage() {
                   If it is refused, ask for the reason in writing. Most refusals are fixable, and a written reason tells you what to fix.
                 </li>
               </ul>
+              </>
+              )}
               <div className="sources">
+                {/* content-gap: articles_public.sources has no settled shape, so a database article shows none */}
+                {!a && (
+                <>
                 <h4 className="h-sm">
                   Sources and further reading
                 </h4>
@@ -166,7 +212,9 @@ export default function ArticlePage() {
                     Udyam registration portal — udyamregistration.gov.in
                   </li>
                 </ul>
-                <p className="small" style={{ marginTop: "16px" }}>
+                </>
+                )}
+                <p className="small" style={{ marginTop: a ? undefined : "16px" }}>
                   This guide explains a process. It is not financial advice, and lending decisions rest entirely with the bank. Scheme terms change; check the official pages linked above before you apply.
                 </p>
               </div>
@@ -191,6 +239,8 @@ export default function ArticlePage() {
               </div>
             </div>
             <aside>
+              {/* content-gap: toc shape is undecided and there is no article ↔ scheme link, so both are mockup-only */}
+              {!a && (
               <div className="toc">
                 <h4>
                   On this page
@@ -243,6 +293,7 @@ export default function ArticlePage() {
                   </Link>
                 </div>
               </div>
+              )}
             </aside>
           </div>
         </div>

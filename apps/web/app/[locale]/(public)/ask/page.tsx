@@ -2,13 +2,15 @@ import { Link } from "@/i18n/navigation";
 import type { Metadata } from "next";
 import { AskJumpChips } from "@/components/ask/ask-jump-chips";
 import { Button } from "@/components/ui/primitives";
+import { getCuratedQuestions, type Locale } from "@/lib/content";
 
-// Ported verbatim from the Approved Design, page #p-search.
-// Pass 1 (BUILD_GUIDE §0): static copy from the mockup; data comes in pass 2.
+// Ported from the Approved Design, page #p-search. "People near you are asking"
+// reads curated_questions_public; the mockup questions stay as the fallback.
 
 export const metadata: Metadata = { title: "Ask" };
 
-export default function AskPage() {
+export default async function AskPage({ params }: { params: Promise<{ locale: string }> }) {
+  const questions = (await getCuratedQuestions((await params).locale as Locale)).filter((q) => q.question);
   return (
     <>
       <div className="pagehead">
@@ -43,6 +45,18 @@ export default function AskPage() {
             <h4 className="h-sm">
               People near you are asking
             </h4>
+            {questions.length ? (
+              // content-gap: a question has no link to its answers, so no answer line ("3 schemes · 1 guide") and a generic destination
+              questions.map((q, i) => (
+                <Link key={q.id} className="mtile" style={i === 0 ? { marginTop: "12px" } : undefined} href="/knowledge" lang={q.fellBack ? "en" : undefined}>
+                  <span className="ic">?</span>
+                  <div>
+                    <h4>{q.question}</h4>
+                  </div>
+                </Link>
+              ))
+            ) : (
+            <>
             <Link className="mtile" style={{ marginTop: "12px" }} href="/schemes">
               <span className="ic">
                 ?
@@ -84,6 +98,8 @@ export default function AskPage() {
                 </p>
               </div>
             </Link>
+            </>
+            )}
           </div>
           <div className="escalate" style={{ marginTop: "24px" }}>
             <div style={{ flex: "1", minWidth: "200px" }}>
