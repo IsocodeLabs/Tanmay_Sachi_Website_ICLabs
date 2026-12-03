@@ -1,6 +1,7 @@
 import { Link } from "@/i18n/navigation";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { NonEndorsement } from "@/components/schemes/non-endorsement";
 import { STATUS, bandText, sourceLine } from "@/components/schemes/scheme-meta";
 import { Badge, Sheet, Source, TextLink } from "@/components/ui/primitives";
 import { getSchemeBySlug, getSchemes, type Locale } from "@/lib/content";
@@ -157,6 +158,9 @@ export default async function SchemePage(props: Props) {
             <p className="small" style={{ marginTop: "24px" }}>
               This page summarises an official scheme record. It is not financial advice, and decisions on any application rest with the scheme&apos;s own authority. Scheme terms change; check the official page before you apply.
             </p>
+            <div style={{ marginTop: "12px" }}>
+              <NonEndorsement />
+            </div>
           </Sheet>
         </div>
       </section>

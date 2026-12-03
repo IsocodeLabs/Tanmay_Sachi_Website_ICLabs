@@ -1,6 +1,7 @@
 import { Link } from "@/i18n/navigation";
 import type { Metadata } from "next";
 import { ToggleGroup } from "@/components/ui/toggle-group";
+import { NonEndorsement } from "@/components/schemes/non-endorsement";
 import { STATUS, bandText, sourceLine } from "@/components/schemes/scheme-meta";
 import { Badge, Led, Source, TextLink } from "@/components/ui/primitives";
 import { getSchemes, type Locale } from "@/lib/content";
@@ -441,6 +442,9 @@ export default async function SchemesPage({ params }: { params: Promise<{ locale
           </div>
           </>
           )}
+          <div style={{ marginTop: "24px" }}>
+            <NonEndorsement />
+          </div>
         </div>
       </section>
       <section className="alt">

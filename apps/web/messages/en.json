@@ -79,6 +79,7 @@
       "schemes": "Schemes and updates",
       "knowledge": "Knowledge base",
       "ask": "Ask a question",
+      "attributions": "Sources and attributions",
       "callback": "Request a callback",
       "accountability": "Accountability",
       "registrations": "Registrations",
@@ -122,5 +123,8 @@
     "sent": "Thank you. Feedback decides what we write next.",
     "error": "We could not record your answer just now. Please try again in a moment.",
     "limited": "You have answered several times in a short while. Please try again later."
+  },
+  "Schemes": {
+    "nonEndorsement": "Tanmaysaachi is not affiliated with or endorsed by any government body. Scheme information is summarised from official sources; check the official page before you act."
   }
 }
