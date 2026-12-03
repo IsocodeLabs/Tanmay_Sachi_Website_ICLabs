@@ -1,14 +1,39 @@
 import { Link } from "@/i18n/navigation";
 import type { Metadata } from "next";
 import { ToggleGroup } from "@/components/ui/toggle-group";
-import { Badge, Led, Source, TextLink } from "@/components/ui/primitives";
+import { Badge, Led, Source, TextLink, type BadgeVariant } from "@/components/ui/primitives";
+import { getSchemes, type Locale } from "@/lib/content";
+import { formatDate } from "@/lib/format/date";
+import { formatPaise } from "@/lib/format/money";
 
-// Ported verbatim from the Approved Design, page #p-schemes.
-// Pass 1 (BUILD_GUIDE §0): static copy from the mockup; data comes in pass 2.
+// Ported from the Approved Design, page #p-schemes. Entries read schemes_public
+// (regulated: only what the reviewed record says, with its source and verified
+// date); the mockup entries stay as the fallback while the table is empty.
 
 export const metadata: Metadata = { title: "Schemes and updates" };
 
-export default function SchemesPage() {
+const STATUS: Record<"open" | "soon" | "changed" | "shut", [string, BadgeVariant]> = {
+  open: ["Open", "open"],
+  soon: ["Opening soon", "soon"],
+  changed: ["Status changed", "chg"],
+  shut: ["Closed", "shut"],
+};
+
+type Band = { raw_text: string | null; min_paise: number | null; max_paise: number | null };
+
+/** The source's own wording when stored, else the reviewed paise range; nothing when neither exists. */
+function bandText(b: Band, locale: Locale): string | null {
+  const rs = (p: number) => formatPaise(p, locale);
+  if (b.raw_text) return b.raw_text;
+  if (b.min_paise !== null && b.max_paise !== null) return `${rs(b.min_paise)}–${rs(b.max_paise)}`;
+  if (b.max_paise !== null) return `up to ${rs(b.max_paise)}`;
+  if (b.min_paise !== null) return `from ${rs(b.min_paise)}`;
+  return null;
+}
+
+export default async function SchemesPage({ params }: { params: Promise<{ locale: string }> }) {
+  const locale = (await params).locale as Locale;
+  const schemes = await getSchemes(locale);
   return (
     <>
       <div className="pagehead">
@@ -37,16 +62,66 @@ export default function SchemesPage() {
               Sources: myScheme (API Setu) · MSME · Startup India · NITI Aayog WEP · state portals
             </span>
             {" "}
+            {/* content-gap: sources list, last sync time and review queue live in staff-only source_runs / change_signals */}
             <span>
               Last sync today, 06:00 IST
             </span>
             {" "}
             <span>
-              142 entries live · 1 awaiting human review
-              {/* cms: feed.review_queue */}
+              {schemes.length || 142} entries live · 1 awaiting human review
             </span>
           </div>
           <ToggleGroup className="filters" label="Filter schemes" items={["All", "Business and credit", "Startup and innovation", "Skills and training", "Education", "Health and welfare", "Rural and SHG", "Open now", "Closing this month", "My state"]} />
+          {schemes.length ? (
+            <>
+              <div className="schemegrid" style={{ marginTop: "2px" }}>
+                {schemes.map((s) => (
+                  <article key={s.id} className="scheme" lang={s.fellBack ? "en" : undefined}>
+                    <div className="top">
+                      <h4>{s.title}</h4>
+                      <Badge variant={STATUS[s.status][1]}>{STATUS[s.status][0]}</Badge>
+                    </div>
+                    {s.is_stale && (
+                      <p className="small" style={{ background: "var(--coral-wash)", borderLeft: "2px solid var(--coral)", padding: "10px 12px" }}>
+                        Not checked by a person in over 90 days. Confirm every detail on the official page before you act on it.
+                      </p>
+                    )}
+                    {s.summary && <p className="what">{s.summary}</p>}
+                    {s.tranches.length > 0 && (
+                      <dl>
+                        {s.tranches.map((b) => (
+                          <div key={b.id}>
+                            <dt>{b.label}</dt>
+                            <dd>{bandText(b, locale)}</dd>
+                          </div>
+                        ))}
+                      </dl>
+                    )}
+                    {s.body && <p className="small">{s.body}</p>}
+                    <div className="foot">
+                      <Source dot>
+                        {[s.source_name, s.licence, s.verified_at ? `verified ${formatDate(s.verified_at, locale)}` : "not yet verified"].filter(Boolean).join(" · ")}
+                      </Source>
+                      {s.source_url && <TextLink href={s.source_url}>Official page</TextLink>}
+                    </div>
+                  </article>
+                ))}
+              </div>
+              <div className="mobonly" style={{ marginTop: "14px" }}>
+                {schemes.map((s) => (
+                  <a key={s.id} className="mtile" href={s.source_url ?? undefined} lang={s.fellBack ? "en" : undefined}>
+                    <span className="ic">₹</span>
+                    <div>
+                      <h4>{s.title}</h4>
+                      {s.category && <p>{s.category}</p>}
+                    </div>
+                    <Badge variant={STATUS[s.status][1]}>{STATUS[s.status][0]}</Badge>
+                  </a>
+                ))}
+              </div>
+            </>
+          ) : (
+          <>
           <div className="schemegrid" style={{ marginTop: "2px" }}>
             <article className="scheme">
               <div className="top">
@@ -378,6 +453,8 @@ export default function SchemesPage() {
               </Badge>
             </a>
           </div>
+          </>
+          )}
         </div>
       </section>
       <section className="alt">
