@@ -404,3 +404,8 @@ export async function getSchemeBySlug(db: Db, slug: string, locale: Locale) {
   const attributions = await read(db, "attributions_public", Attribution, (q) => q.eq("scheme_id", scheme.id));
   return { ...scheme, attributions };
 }
+
+/** Every published scheme's provenance records, for the public attributions page (TDD §8.10). */
+export async function getAttributions(db: Db) {
+  return read(db, "attributions_public", Attribution, (q) => q.order("source_name"));
+}
