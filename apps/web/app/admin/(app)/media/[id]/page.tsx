@@ -31,7 +31,7 @@ const FLASH: Record<string, string> = {
 };
 
 export default async function MediaDetailPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<Record<string, string | undefined>> }) {
-  await requireStaff();
+  const staff = await requireStaff();
   const { id } = await params;
   const sp = await searchParams;
   const db = await adminDb();
@@ -121,7 +121,13 @@ export default async function MediaDetailPage({ params, searchParams }: { params
         )}
 
         {/* Always mounted, so its report survives the page refresh that follows a withdrawal. */}
-        <div style={{ marginTop: "20px" }}><WithdrawConsent available={m.consent_status === "held"} action={withdrawConsent.bind(null, m.id)} /></div>
+        <div style={{ marginTop: "20px" }}>
+          {staff.role === "administrator" ? (
+            <WithdrawConsent available={m.consent_status === "held"} action={withdrawConsent.bind(null, m.id)} />
+          ) : (
+            m.consent_status === "held" && <p className="small">Only an administrator can withdraw consent. If the person has withdrawn it, tell an administrator.</p>
+          )}
+        </div>
         {m.consent_status !== "held" && (
           <form action={addConsent.bind(null, m.id)} style={{ maxWidth: "760px", marginTop: "16px" }}>
             <h3 className="h-sm">Record consent</h3>
