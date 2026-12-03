@@ -23,6 +23,7 @@ adapter matches its `adapter_key` (`myscheme`, `pib`, `nitiwep`).
 | `SUPABASE_SERVICE_ROLE_KEY` | yes | Service-role key, from Secret Manager. Never commit it |
 | `WORKER_FIXTURES` | no | `1` reads `fixtures/` instead of the network |
 | `WORKER_CONTACT_URL` | no | Project contact link added to the user agent (no personal details) |
+| `VERTEX_PROJECT`, `VERTEX_LOCATION`, `VERTEX_MODEL` | no | AI drafting (§8.6). Any unset: drafting is off |
 
 ## Run once against the local Supabase
 
@@ -40,6 +41,17 @@ changes no scheme. For published schemes that crossed a threshold since the last
 lists day-75 schemes in its `job_runs` row (`job = 'staleness'`, `detail.remind`) as the reviewer
 reminder, and queues `/{en,hi}/schemes` plus each day-90 scheme's page in `cache_refresh_queue`.
 
+## AI drafting (§8.6)
+
+`src/drafting.ts` exports `draftSummary(record, { budget })`: one plain-language **English** summary from the record's own
+fields, via Gemini Flash on Vertex AI (REST `generateContent`, fixed JSON response schema, token from the Cloud Run
+metadata server). No Hindi is drafted: no machine-translated Hindi until the client decides. `budget.remaining` is the
+per-run cap. It never throws: without the `VERTEX_*` variables, past the cap, or on any error it returns `{ rejected }`.
+`src/validate.ts` rejects a draft with any number, amount, date, month or percentage not in the source (digits,
+grouping, lakh/crore and number words normalised), eligibility wording ("you are eligible", "guaranteed", ...), or empty,
+over-length or non-English output. An accepted draft is `{ summary_en, ai_drafted: true }`, a suggestion for the review
+queue only. Not yet called by the engine.
+
 Tests: `npm run test:worker`. Typecheck: `npm run typecheck:worker`.
 
 ## Fixture-only (not live yet)
@@ -52,6 +64,6 @@ Tests: `npm run test:worker`. Typecheck: `npm run typecheck:worker`.
 
 `fixtures/*` are invented records in our own shape, with `example.invalid` links.
 
-Not built yet: women-relevance suggestions (§8.5), AI drafting (§8.6), draining `cache_refresh_queue`, an emailed day-75 reminder,
+Not built yet: women-relevance suggestions (§8.5), wiring AI drafting into the engine (§8.6), draining `cache_refresh_queue`, an emailed day-75 reminder,
 targeted re-fetch on a PIB signal, and the failure email (a failed run exits non-zero for the
 scheduler to alert on).
