@@ -106,3 +106,13 @@ Not applied to the live database: migrations 0008-0013.
 - Dashboard (`/admin`, all staff): counts of scheme changes waiting for review, published schemes due (75 days) or stale (90), new enquiries; the schemes to check (oldest first); five most recent enquiries; scheme source health with an honest empty state while no sources exist. The scheme-age rule now lives once in `schemes/fields.ts`.
 - Analytics (`/admin/analytics`, all staff): enquiries per week for the last 12 weeks, "was this helpful" answers per article, and a Google Analytics card that says "Not connected" and estimates nothing (D6).
 - Verified in a browser on local Supabase with temporary data: an 80-day-old scheme listed as "check soon"; 2 yes / 1 no shown as 67%; data removed afterwards.
+
+
+## 2026-12-03 ? SEO basics: robots, sitemap, canonical, redirects
+
+- `lib/seo.ts` (+ `lib/seo.test.ts`, run by `npm run test:unit`): one rule for indexing, `ROBOTS_MODE=index` only (unset or anything else is noindex, as `.env.example` says); the layout now uses it too.
+- `app/robots.ts`: noindex → `Disallow: /`; index → allow all except `/admin`. Always names `/sitemap.xml`. Read per request (`force-dynamic`), so one image serves every environment.
+- `app/sitemap.ts`: empty unless indexable. Static public routes plus published slugs from `pillars_public` (/work), `projects_public` (/projects), `articles_public` (/knowledge), one entry per published locale with hreflang alternates for the versions that exist (today English only, as `hasPublishedContent` says). Pages marked noindex in `seo_fields_public` are left out. Without Supabase: static routes only.
+- Locale layout: `alternates.canonical: "./"` (each page canonical to itself). hreflang lives in the sitemap, because a layout cannot see the page path without making every page dynamic.
+- Middleware: active rows of `redirects_public` (anon-readable since 0007) redirect with their status code, cached for 60 s; admin paths untouched; paths with a file extension are outside the middleware matcher, so not redirected.
+- Not done: seo_fields title/description overrides on pages and the admin SEO editor (step 7.1); slug pages are still `dynamicParams = false` placeholders, so a published slug in the sitemap 404s until the pages read the database.
