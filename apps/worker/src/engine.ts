@@ -1,9 +1,10 @@
 import { readFile } from "node:fs/promises";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { ADAPTERS, skipReason } from "./adapters/index.ts";
+import { classifyWomenRelevance } from "./classify.ts";
 import { COMPARED, diffScheme, hashOf, type StoredScheme } from "./diff.ts";
 import { politeClient } from "./http.ts";
-import type { NormalisedScheme, RecordMeta, SignalItem, SourceRow } from "./types.ts";
+import type { CatalogueAdapter, FetchContext, NormalisedScheme, RecordMeta, SignalItem, SourceRow } from "./types.ts";
 
 type Db = SupabaseClient;
 type Result = { data: unknown; error: { message: string } | null };
@@ -55,13 +56,11 @@ async function runSource(db: Db, source: SourceRow, fixtures: boolean) {
   const run = must<{ id: string }>(await db.from("source_runs").insert({ source_id: source.id }).select("id").single());
   const counts: Counts = { fetched: 0, new: 0, changed: 0, conflict: 0, disappeared: 0, signals: 0, unchanged: 0, errors: 0 };
   let error: string | null = null;
+  let refetch: Record<string, unknown> | undefined;
+  const fetchText = politeClient(); // one budget per run, shared with any targeted re-fetch
+  const readFixture = (name: string) => readFile(new URL(name, FIXTURES), "utf8");
   try {
-    const body = await adapter.fetch({
-      source,
-      fixtures,
-      fetchText: politeClient(),
-      readFixture: (name) => readFile(new URL(name, FIXTURES), "utf8"),
-    });
+    const body = await adapter.fetch({ source, fixtures, fetchText, readFixture });
     const meta: RecordMeta = { source_name: source.name, licence: source.licence, fetched_at: startedAt };
     if (adapter.kind === "catalogue") {
       const { records, errors } = adapter.parse(body, meta);
@@ -74,7 +73,8 @@ async function runSource(db: Db, source: SourceRow, fixtures: boolean) {
       const { records, errors } = adapter.parse(body, meta);
       Object.assign(counts, { fetched: records.length, errors: errors.length });
       if (errors.length) error = errors.slice(0, 20).join("; ");
-      await applySignals(db, source, run.id, records, counts);
+      const mentioned = await applySignals(db, source, run.id, records, counts);
+      if (mentioned.size) refetch = await refetchMentioned(db, run.id, mentioned, { fixtures, fetchText, readFixture });
     }
   } catch (e) {
     error = message(e);
@@ -83,12 +83,12 @@ async function runSource(db: Db, source: SourceRow, fixtures: boolean) {
     const stale = !source.last_success_at || Date.parse(failedAt) - Date.parse(source.last_success_at) > STALE_MS;
     must(await db.from("source_runs").update({ status: "failed", finished_at: failedAt, counts, error }).eq("id", run.id));
     must(await db.from("sources").update({ health_status: stale ? "failing" : "degraded" }).eq("id", source.id));
-    return { status: "failed" as const, counts, error };
+    return { status: "failed" as const, counts, error, refetch };
   }
   const finishedAt = new Date().toISOString();
   must(await db.from("source_runs").update({ status: "succeeded", finished_at: finishedAt, counts, error }).eq("id", run.id));
   must(await db.from("sources").update({ health_status: counts.errors ? "degraded" : "healthy", last_success_at: finishedAt }).eq("id", source.id));
-  return { status: "succeeded" as const, counts, error };
+  return { status: "succeeded" as const, counts, error, refetch };
 }
 
 /** Store the record and return its row id with the hash it had before this run ('' when new). */
@@ -159,7 +159,8 @@ async function compareCatalogue(db: Db, source: SourceRow, runId: string, record
         kind: diff.kind,
         scheme_id: stored?.id ?? null,
         source_record_id: id,
-        detail: { hash, proposed: diff.proposed, fields: diff.fields, source: source.adapter_key, run_id: runId },
+        // Beside `proposed`, never in it: approving the change must not set women_relevance (§8.5).
+        detail: { hash, proposed: diff.proposed, fields: diff.fields, source: source.adapter_key, run_id: runId, suggestions: { women_relevance: classifyWomenRelevance(rec) } },
       });
       if (raised) counts[diff.kind]++;
     } else counts.unchanged++;
@@ -188,8 +189,12 @@ async function markDisappeared(db: Db, source: SourceRow, startedAt: string, cou
   }
 }
 
-/** PIB items that mention a scheme by name raise its review priority; they never create or edit schemes. */
+/**
+ * PIB items that mention a scheme by name raise its review priority; they never create or edit schemes.
+ * Returns the ids of schemes mentioned by new items, for a targeted re-fetch.
+ */
 async function applySignals(db: Db, source: SourceRow, runId: string, items: SignalItem[], counts: Counts) {
+  const mentioned = new Set<string>();
   const schemes = must<{ id: string; title: string }[]>(await db.from("schemes").select("id, title").eq("is_published", true));
   for (const item of items) {
     const hash = hashOf(item);
@@ -202,6 +207,7 @@ async function applySignals(db: Db, source: SourceRow, runId: string, items: Sig
     for (const s of schemes) {
       // shortcut: plain title match; tune against real feed items once the feed is confirmed.
       if (s.title.length < 8 || !title.includes(s.title.toLowerCase())) continue;
+      mentioned.add(s.id);
       const raised = await raise(db, {
         kind: "changed",
         scheme_id: s.id,
@@ -212,4 +218,63 @@ async function applySignals(db: Db, source: SourceRow, runId: string, items: Sig
     }
     await saveVersion(db, id, runId, hash, item);
   }
+  return mentioned;
+}
+
+type Linked = { external_id: string; source_id: string };
+
+/** Which catalogue sources to re-fetch, and which of their records, for the mentioned schemes (§8.1, §8.3). Pure. */
+export function refetchPlan(mentioned: Iterable<string>, recordOf: Map<string, Linked>, sources: SourceRow[]) {
+  const byId = new Map(sources.map((s) => [s.id, s]));
+  const plan = new Map<string, { source: SourceRow; external_ids: string[] }>();
+  const skipped: Record<string, string> = {};
+  for (const schemeId of mentioned) {
+    const rec = recordOf.get(schemeId);
+    const source = rec && byId.get(rec.source_id);
+    if (!rec || !source) continue; // not linked to a source record: nothing to re-fetch
+    const why = skipReason(source) ?? (ADAPTERS[source.adapter_key]!.kind === "catalogue" ? null : "not a catalogue source");
+    if (why) {
+      skipped[source.adapter_key] = why;
+      continue;
+    }
+    const entry = plan.get(source.id) ?? { source, external_ids: [] };
+    if (!entry.external_ids.includes(rec.external_id)) entry.external_ids.push(rec.external_id);
+    plan.set(source.id, entry);
+  }
+  return { plan: [...plan.values()], skipped };
+}
+
+/**
+ * Re-fetch the catalogue records behind schemes a PIB item named, in the same run and through the
+ * same polite client and budget, so the reviewer sees fresh data next to the high-priority signal.
+ * shortcut: adapters only fetch a whole listing, so this fetches the listing once per source and
+ * compares just the named records; use a per-record fetch once live adapters have one.
+ */
+async function refetchMentioned(db: Db, runId: string, mentioned: Set<string>, ctx: Omit<FetchContext, "source">) {
+  const { byRecord } = await loadSchemes(db);
+  const linked = [...byRecord].filter(([, s]) => mentioned.has(s.id));
+  if (!linked.length) return {};
+  const rows = must<(Linked & { id: string })[]>(await db.from("source_records").select("id, external_id, source_id").in("id", linked.map(([r]) => r)));
+  const rowById = new Map(rows.map((r) => [r.id, r]));
+  const recordOf = new Map<string, Linked>();
+  for (const [recordId, s] of linked) if (rowById.has(recordId)) recordOf.set(s.id, rowById.get(recordId)!);
+  const sources = must<SourceRow[]>(await db.from("sources").select("*").in("id", [...new Set(rows.map((r) => r.source_id))]));
+  const { plan, skipped } = refetchPlan(mentioned, recordOf, sources);
+  const out: Record<string, unknown> = { ...Object.fromEntries(Object.entries(skipped).map(([k, reason]) => [k, { status: "skipped", reason }])) };
+  for (const { source, external_ids } of plan) {
+    const adapter = ADAPTERS[source.adapter_key] as CatalogueAdapter;
+    const counts: Counts = { fetched: 0, new: 0, changed: 0, conflict: 0, disappeared: 0, signals: 0, unchanged: 0, errors: 0 };
+    try {
+      const body = await adapter.fetch({ ...ctx, source });
+      const { records } = adapter.parse(body, { source_name: source.name, licence: source.licence, fetched_at: new Date().toISOString() });
+      const wanted = records.filter((r) => external_ids.includes(r.external_id));
+      counts.fetched = wanted.length;
+      await compareCatalogue(db, source, runId, wanted, counts);
+      out[source.adapter_key] = { status: "succeeded", counts, missing: external_ids.filter((id) => !wanted.some((r) => r.external_id === id)) };
+    } catch (e) {
+      // A failed re-fetch never fails the PIB run: its signals are already raised.
+      out[source.adapter_key] = { status: "failed", error: message(e) };
+    }
+  }
+  return out;
 }

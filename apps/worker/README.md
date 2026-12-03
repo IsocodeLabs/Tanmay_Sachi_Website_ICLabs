@@ -52,6 +52,22 @@ Tests: `npm run test:worker`. Typecheck: `npm run typecheck:worker`.
 
 `fixtures/*` are invented records in our own shape, with `example.invalid` links.
 
-Not built yet: women-relevance suggestions (§8.5), AI drafting (§8.6), draining `cache_refresh_queue`, an emailed day-75 reminder,
-targeted re-fetch on a PIB signal, and the failure email (a failed run exits non-zero for the
-scheduler to alert on).
+## Women-relevance suggestion (§8.5)
+
+Each `new` / `changed` / `conflict` signal carries `detail.suggestions.women_relevance` =
+`{ score, likely, reasons }` (category 3, `Women`/`Girl Child` tag 2, each title/eligibility/description
+keyword 1; negated mentions such as "not for women" are listed but not counted). It sits beside
+`detail.proposed`, never in it, so approving a change never sets `schemes.women_relevance`; a person
+chooses that in the scheme editor. The Hindi words are in `HINDI_TERMS_FOR_FOUNDATION_REVIEW`
+(`src/classify.ts`) for the Foundation to review.
+
+## PIB targeted re-fetch (§8.1, §8.3)
+
+When a new PIB item names a published scheme linked to a catalogue record, the same run re-fetches
+that catalogue source (same polite client and request budget) and compares only the named records,
+so a fresh `changed` signal sits next to the high-priority one. Results are under `refetch` in the
+PIB entry of the `job_runs` detail. Disabled, manual or disallowed sources are skipped.
+
+Not built yet: AI drafting (§8.6), draining `cache_refresh_queue`, an emailed day-75 reminder,
+showing the women-relevance suggestion in the review page, and the failure email (a failed run
+exits non-zero for the scheduler to alert on).
