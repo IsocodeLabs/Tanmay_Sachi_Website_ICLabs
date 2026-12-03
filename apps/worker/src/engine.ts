@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { ADAPTERS, skipReason } from "./adapters/index.ts";
 import { classifyWomenRelevance } from "./classify.ts";
+import { draftSummary } from "./drafting.ts";
 import { COMPARED, diffScheme, hashOf, type StoredScheme } from "./diff.ts";
 import { politeClient } from "./http.ts";
 import type { CatalogueAdapter, FetchContext, NormalisedScheme, RecordMeta, SignalItem, SourceRow } from "./types.ts";
@@ -138,6 +139,9 @@ async function loadSchemes(db: Db) {
   return { schemes, byRecord, bySlug: new Map(schemes.map((s) => [s.slug, s])) };
 }
 
+// shortcut: one budget per process, which is one run (run.ts exits after runOnce); move into runOnce if a process ever runs twice.
+const draftBudget = { remaining: Number(process.env.DRAFT_CAP ?? 20) };
+
 async function compareCatalogue(db: Db, source: SourceRow, runId: string, records: NormalisedScheme[], counts: Counts) {
   const { byRecord, bySlug } = await loadSchemes(db);
   for (const rec of records) {
@@ -155,12 +159,13 @@ async function compareCatalogue(db: Db, source: SourceRow, runId: string, record
     const stored = byRecord.get(id) ?? bySlug.get(rec.slug) ?? null;
     const diff = diffScheme(rec, stored, previous);
     if (diff) {
+      const draft = diff.kind === "conflict" ? null : await draftSummary(rec, { budget: draftBudget });
       const raised = await raise(db, {
         kind: diff.kind,
         scheme_id: stored?.id ?? null,
         source_record_id: id,
-        // Beside `proposed`, never in it: approving the change must not set women_relevance (§8.5).
-        detail: { hash, proposed: diff.proposed, fields: diff.fields, source: source.adapter_key, run_id: runId, suggestions: { women_relevance: classifyWomenRelevance(rec) } },
+        // Beside `proposed`, never in it: approving must not set women_relevance (§8.5) or publish an unedited AI draft (§8.6).
+        detail: { hash, proposed: diff.proposed, fields: diff.fields, source: source.adapter_key, run_id: runId, suggestions: { women_relevance: classifyWomenRelevance(rec) }, ...(draft && !("rejected" in draft && draft.rejected === "drafting not configured") ? { draft } : {}) },
       });
       if (raised) counts[diff.kind]++;
     } else counts.unchanged++;
