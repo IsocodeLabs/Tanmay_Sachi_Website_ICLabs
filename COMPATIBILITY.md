@@ -41,7 +41,7 @@ above the floor (support: Chrome / Safari):
 
 | Feature | Needs | Where | Effect on older engines |
 |---|---|---|---|
-| `inset:0` | 87 / 14.1 | `.drawer`, `.fold::after` | **Mobile menu drawer collapses** (overlay and panel get no height) on iOS 14.0-14.4 and Chrome/WebView below 87 |
+| ~~`inset:0`~~ | 87 / 14.1 | `.drawer`, `.fold::after` | Fixed 2026-12-03: replaced with `top/right/bottom/left:0`, so the mobile drawer works on iOS 14.0-14.4 and Chrome/WebView below 87 |
 | `gap` on flex containers | 84 / 14.1 | about 25 rules (`.hbar`, `.webnav`, `.cta`, `.filters`, `.amounts`, ...) | items touch, no spacing |
 | `clamp()` | 79 / 13.1 | `--gut`, headings, section padding | on Chrome below 79: gutters and padding drop to 0, headings fall back to inherited size |
 | `:focus-visible` | 86 / 15.4 | focus ring | browser default focus ring instead |
