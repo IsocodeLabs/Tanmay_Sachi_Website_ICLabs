@@ -8,12 +8,8 @@ import { looksLikeSpam, overRateLimit } from "./guard.ts";
  * published article (0007).
  */
 
-/** The three answers in the Approved Design's order. */
-export const FEEDBACK_ANSWERS = [
-  ["yes", "Yes"],
-  ["partly", "Partly"],
-  ["no", "No"],
-] as const;
+export { FEEDBACK_ANSWERS } from "./client.ts";
+import { FEEDBACK_ANSWERS } from "./client.ts";
 
 export const feedbackSchema = z.object({
   slug: z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/),

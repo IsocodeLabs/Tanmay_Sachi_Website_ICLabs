@@ -13,27 +13,8 @@ import { newsletterRow } from "./newsletter.ts";
 /** The privacy notice the Give page links to. Bump when that text changes; it is stored with every intent. */
 export const GIVE_CONSENT_NOTICE_VERSION = "give-2026-12-03";
 
-/**
- * PAN may be collected only once it can be encrypted with the Foundation's
- * Cloud KMS key (D8). Until then the field is not shown, and nothing reads a
- * submitted "pan" value. Turning this on also needs the encryption written.
- */
-export const PAN_COLLECTION_ENABLED = false;
-
-/** "Where should it go?", in the Approved Design's order, with the database value for each. */
-export const DESIGNATIONS = [
-  ["most_needed", "Where most needed"],
-  ["womens_independence", "Women's independence"],
-  ["learning", "Learning"],
-  ["skills", "Skills"],
-  ["specific_project", "A specific project"],
-] as const;
-
-/** "How often?", in the Approved Design's order. */
-export const FREQUENCIES = [
-  ["monthly", "Monthly"],
-  ["once", "Once"],
-] as const;
+export { DESIGNATIONS, FREQUENCIES, PAN_COLLECTION_ENABLED } from "./client.ts";
+import { DESIGNATIONS, FREQUENCIES } from "./client.ts";
 
 const FIELDS = ["designation", "amount", "frequency", "name", "email", "address"] as const;
 const PROBLEMS = ["amount", "name", "email", "address"] as const;

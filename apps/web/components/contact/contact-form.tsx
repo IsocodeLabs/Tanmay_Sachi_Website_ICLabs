@@ -5,7 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { submitEnquiry } from "@/app/[locale]/(public)/contact/actions";
 import { Button } from "@/components/ui/primitives";
 import { ENQUIRY_TYPES, type EnquiryState } from "@/lib/forms/enquiry";
-import { HONEYPOT_FIELD } from "@/lib/forms/guard";
+import { HONEYPOT_FIELD } from "@/lib/forms/client";
 
 /*
  * The Contact form (`#p-contact`), markup unchanged from the Approved Design,

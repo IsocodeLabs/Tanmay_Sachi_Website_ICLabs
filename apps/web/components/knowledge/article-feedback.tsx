@@ -3,8 +3,8 @@
 import { useActionState, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { submitArticleFeedback } from "@/app/[locale]/(public)/knowledge/[slug]/actions";
-import { FEEDBACK_ANSWERS, type FeedbackState } from "@/lib/forms/feedback";
-import { HONEYPOT_FIELD } from "@/lib/forms/guard";
+import type { FeedbackState } from "@/lib/forms/feedback";
+import { FEEDBACK_ANSWERS, HONEYPOT_FIELD } from "@/lib/forms/client";
 
 /*
  * "Was this useful?" under an article, markup unchanged from the Approved

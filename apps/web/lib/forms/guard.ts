@@ -7,7 +7,8 @@ import type { SupabaseClient } from "@supabase/supabase-js";
  */
 
 /** A field people never see, and a minimum time to fill the form. */
-export const HONEYPOT_FIELD = "website";
+export { HONEYPOT_FIELD } from "./client.ts";
+import { HONEYPOT_FIELD } from "./client.ts";
 export const MIN_FILL_MS = 3000;
 
 /** A filled hidden field, or a form sent faster than a person can type. Answer as if accepted, write nothing. */

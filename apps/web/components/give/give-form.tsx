@@ -6,8 +6,8 @@ import { submitDonationIntent } from "@/app/[locale]/(public)/give/actions";
 import { AmountPicker } from "@/components/give/amount-picker";
 import { Button } from "@/components/ui/primitives";
 import { ToggleGroup } from "@/components/ui/toggle-group";
-import { DESIGNATIONS, FREQUENCIES, PAN_COLLECTION_ENABLED, type DonationState } from "@/lib/forms/donation";
-import { HONEYPOT_FIELD } from "@/lib/forms/guard";
+import type { DonationState } from "@/lib/forms/donation";
+import { DESIGNATIONS, FREQUENCIES, HONEYPOT_FIELD, PAN_COLLECTION_ENABLED } from "@/lib/forms/client";
 
 /*
  * The Give form (`#p-give`, left column), markup unchanged from the Approved
