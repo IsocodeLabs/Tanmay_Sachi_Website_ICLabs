@@ -90,3 +90,13 @@ Not applied to the live database: migrations 0008, 0009 and 0010.
 - Media usages stay empty until page editors gain image pickers (they record `media_usages`); the withdrawal report says so honestly.
 
 Not applied to the live database: migrations 0008-0012. Applying 0012 there also needs Storage enabled in that project.
+
+## 2026-12-03 · Settings and users
+
+- Migration **0013_admin_users_guard.sql** + `supabase/tests/0005_admin_users_guard.sql`: nobody can deactivate themselves or change their own role, and the last active administrator cannot be demoted, deactivated or deleted (trigger, serialised with an advisory lock; applies to dashboard edits too). `public.add_staff(email, name, role)`: administrators only; puts an account already invited from the Supabase dashboard on the staff list (D3), refusing unknown or duplicate emails.
+- Settings (`/admin/settings`, administrators): feature switches with a required one-line reason stored in `note` with who/when (IST); integration cards for Brevo, WhatsApp, Razorpay, Google Analytics, Vertex AI read only whether the variables are present, never their values; `site_settings` editor limited to an allow-list (`featured_project`, checked against published projects).
+- Users (`/admin/users`, administrators): role and active flag per colleague, your own row read-only, invite steps and the add-to-staff form.
+- Verified in a browser on local Supabase: switch turned on with a reason and shown with name and time; unknown project slug refused, published one saved; uninvited email refused with the database's message; editor deactivated. The new DB test passes on local Supabase. (Run on that database, 0003 trips on enquiries left from earlier browser tests, and 0004's Hindi is mangled by the PowerShell pipe; both pass on a fresh database.)
+- Not done: a public read of allow-listed `site_settings` (the home page does not read the database yet; part of the deferred public-pages work).
+
+Not applied to the live database: migrations 0008-0013.
