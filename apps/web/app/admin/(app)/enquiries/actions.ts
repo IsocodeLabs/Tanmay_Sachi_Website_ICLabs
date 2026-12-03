@@ -20,3 +20,16 @@ export async function updateEnquiry(id: string, form: FormData) {
   revalidatePath("/admin/enquiries");
   redirect(`/admin/enquiries/${id}?saved=1`);
 }
+
+/** Deletion on request (DPDP Act, TDD §12). Administrators only, as for subscribers; the database refuses anyone else. */
+export async function deleteEnquiry(id: string, form: FormData) {
+  await requireStaff("administrator");
+  if (form.get("confirm") !== "on") redirect(`/admin/enquiries/${id}?error=${encodeURIComponent("Tick the box to confirm the person asked to be deleted.")}`);
+  const { error, count } = await (await adminDb()).from("leads").delete({ count: "exact" }).eq("id", id);
+  if (error || count === 0) {
+    if (error) console.error("enquiry delete failed", error.code);
+    redirect(`/admin/enquiries/${id}?error=${encodeURIComponent(error ? dbErrorMessage(error) : "Nothing was deleted.")}`);
+  }
+  revalidatePath("/admin/enquiries");
+  redirect("/admin/enquiries?deleted=1");
+}

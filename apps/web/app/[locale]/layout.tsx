@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { hasPublishedContent } from "@/lib/i18n/content";
+import { isIndexable } from "@/lib/seo";
 import { routing, type Locale } from "@/i18n/routing";
 import { preload } from "react-dom";
 import "../fonts.css";
@@ -18,7 +19,7 @@ const PRELOAD_FONTS = [
 ];
 
 // Non-production environments are never indexed (TDD §10.7, ROBOTS_MODE).
-const indexable = process.env.ROBOTS_MODE === "index";
+const indexable = isIndexable(process.env.ROBOTS_MODE);
 
 type Props = { children: React.ReactNode; params: Promise<{ locale: string }> };
 
@@ -37,6 +38,10 @@ export async function generateMetadata({ params }: Omit<Props, "children">): Pro
     title: { default: t("siteName"), template: "%s · Tanmaysaachi" },
     description: t("description"),
     robots: { index, follow: indexable },
+    // "./" resolves to the page's own path, so every page is its own canonical.
+    // hreflang alternates are declared in the sitemap (app/sitemap.ts), which
+    // knows each page's published locales; a layout cannot see the page path.
+    alternates: { canonical: "./" },
   };
 }
 

@@ -25,10 +25,31 @@ devices with an updated Android System WebView / Chrome run far newer engines; v
 - `overflow-x: clip` (with a `hidden` fallback on `<html>` for engines without `clip`) keeps
   `position: sticky` working for the headers and tab bar.
 - No `:has()` or container queries are used.
+- `npx eslint app components lib` in `apps/web` passes the floor rules (checked 2026-12-03).
 
 ## Polyfills
 
-None so far.
+None added by us. Next.js 15 ships its own client polyfills (`next/dist/build/polyfills/polyfill-module.js`):
+`Array.prototype.at`, `flat`, `flatMap`, `Object.hasOwn`, `Object.fromEntries`,
+`Promise.prototype.finally`, `String.prototype.trimStart/trimEnd`, `URL.canParse`. The ESLint
+rules above are stricter than these on purpose; `structuredClone` and `replaceAll` are not polyfilled.
+
+## Known gaps below the floor (CSS, not yet fixed)
+
+Autoprefixer adds vendor prefixes only; it does not rewrite newer CSS. `app/globals.css` uses these
+above the floor (support: Chrome / Safari):
+
+| Feature | Needs | Where | Effect on older engines |
+|---|---|---|---|
+| ~~`inset:0`~~ | 87 / 14.1 | `.drawer`, `.fold::after` | Fixed 2026-12-03: replaced with `top/right/bottom/left:0`, so the mobile drawer works on iOS 14.0-14.4 and Chrome/WebView below 87 |
+| `gap` on flex containers | 84 / 14.1 | about 25 rules (`.hbar`, `.webnav`, `.cta`, `.filters`, `.amounts`, ...) | items touch, no spacing |
+| `clamp()` | 79 / 13.1 | `--gut`, headings, section padding | on Chrome below 79: gutters and padding drop to 0, headings fall back to inherited size |
+| `:focus-visible` | 86 / 15.4 | focus ring | browser default focus ring instead |
+| `env(safe-area-inset-bottom)` | 69 / 11 | tab bar, drawer | padding rule ignored on Chrome below 69 |
+
+iOS 14.5+ and any Android 7 phone with an updated Chrome / Android System WebView (87+) are not
+affected. The real-device check (`docs/device-check.md`) records the exact iOS minor and Chrome
+version so this can be decided on evidence.
 
 ## Test matrix
 
@@ -39,3 +60,5 @@ These approximate the floor but cannot replace real devices. **Before each deliv
 - a real iOS 14 device (Safari)
 - current and previous Chrome, Safari, Firefox and Edge on desktop
 - keyboard only, NVDA and VoiceOver, in English and Hindi
+
+The phone checklist is `docs/device-check.md`.
