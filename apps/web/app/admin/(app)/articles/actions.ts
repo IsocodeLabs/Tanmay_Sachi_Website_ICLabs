@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import type { FormState } from "@/components/admin/content-form";
@@ -76,6 +76,7 @@ export async function setArticlePublished(id: string, locale: "en" | "hi", publi
 }
 
 function revalidateArticle(slug: string) {
+  revalidateTag("articles");
   for (const locale of ["en", "hi"]) {
     revalidatePath(`/${locale}/knowledge`);
     revalidatePath(`/${locale}/knowledge/${slug}`);

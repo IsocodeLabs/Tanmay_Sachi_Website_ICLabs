@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import type { FormState } from "@/components/admin/content-form";
 import { dbErrorMessage } from "@/lib/admin/db-errors";
@@ -71,6 +71,7 @@ async function saveContacts(db: Awaited<ReturnType<typeof adminDb>>, contacts: C
 }
 
 function refresh() {
+  revalidateTag("organisation"); // also on the home and other pages that read it
   // The contact page and footer show these details.
   for (const locale of ["en", "hi"]) {
     revalidatePath(`/${locale}/contact`);

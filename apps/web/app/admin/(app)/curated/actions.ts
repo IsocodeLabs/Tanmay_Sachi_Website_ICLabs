@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { dbErrorMessage } from "@/lib/admin/db-errors";
 import { adminDb, requireStaff } from "@/lib/supabase/admin";
@@ -12,6 +12,7 @@ const back = (error?: { code?: string; message: string } | null) => {
     console.error("curated question change failed", error.code);
     redirect(`/admin/curated?error=${encodeURIComponent(dbErrorMessage(error))}`);
   }
+  revalidateTag("curated-questions");
   for (const locale of ["en", "hi"]) revalidatePath(`/${locale}/ask`);
   redirect("/admin/curated");
 };

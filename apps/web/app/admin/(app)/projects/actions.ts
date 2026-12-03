@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import type { FormState } from "@/components/admin/content-form";
@@ -223,6 +223,7 @@ async function afterChange(db: Db, projectId: string) {
 }
 
 function revalidateProject(slug: string) {
+  revalidateTag("projects"); // home and work pages list projects too
   for (const locale of ["en", "hi"]) {
     revalidatePath(`/${locale}/projects`);
     revalidatePath(`/${locale}/projects/${slug}`);
