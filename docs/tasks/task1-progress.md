@@ -106,3 +106,9 @@ Not applied to the live database: migrations 0008-0013.
 - Dashboard (`/admin`, all staff): counts of scheme changes waiting for review, published schemes due (75 days) or stale (90), new enquiries; the schemes to check (oldest first); five most recent enquiries; scheme source health with an honest empty state while no sources exist. The scheme-age rule now lives once in `schemes/fields.ts`.
 - Analytics (`/admin/analytics`, all staff): enquiries per week for the last 12 weeks, "was this helpful" answers per article, and a Google Analytics card that says "Not connected" and estimates nothing (D6).
 - Verified in a browser on local Supabase with temporary data: an 80-day-old scheme listed as "check soon"; 2 yes / 1 no shown as 67%; data removed afterwards.
+
+## 2026-12-03 · A5 device floor and A6 template coverage
+
+- A5: `browserslist` unchanged and matches `COMPATIBILITY.md`; floor lint (`eslint app components lib`) passes. `COMPATIBILITY.md` now records Next.js's built-in client polyfills and a "known gaps" table: `app/globals.css` uses `inset` (Chrome 87 / Safari 14.1), flexbox `gap` (84 / 14.1), `clamp()` (79 / 13.1), `:focus-visible` and `env()` above the stated floor. **Real problem, not fixed (report only):** `.drawer{position:fixed;inset:0}` collapses the mobile menu on iOS 14.0-14.4 and on Chrome/WebView below 87.
+- `docs/device-check.md`: checklist for a real Android 7 and iOS 14 phone, 14 EN pages + contact form. **Pending**, waiting on a person with those devices; nothing ticked.
+- A6: `docs/tasks/task1-template-coverage.md`. TDD v2.0 Appendix A: 15 of 29 templates built (14 approved-design pages + 404 sample); 14 not built, none of them approved-design rows. Recommendation: a new "supporting templates" task, not Part A; user to decide.
