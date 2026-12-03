@@ -106,3 +106,11 @@ Not applied to the live database: migrations 0008-0013.
 - Dashboard (`/admin`, all staff): counts of scheme changes waiting for review, published schemes due (75 days) or stale (90), new enquiries; the schemes to check (oldest first); five most recent enquiries; scheme source health with an honest empty state while no sources exist. The scheme-age rule now lives once in `schemes/fields.ts`.
 - Analytics (`/admin/analytics`, all staff): enquiries per week for the last 12 weeks, "was this helpful" answers per article, and a Google Analytics card that says "Not connected" and estimates nothing (D6).
 - Verified in a browser on local Supabase with temporary data: an 80-day-old scheme listed as "check soon"; 2 yes / 1 no shown as 67%; data removed afterwards.
+
+## 2026-12-03 · Organisation content (read-only)
+
+- `/admin/content` (all staff, "Org content" in the nav): read-only lists of pillars, team members, values, documents, credentials, metrics and "what we haven't proven", with the note "Loaded by the development team on the Foundation's instruction (Phase 1)" and that editing arrives later (TDD v2.0 §9.4, Open Decision 12). No edit forms.
+- Bilingual fields show English and say "Hindi missing" when there is no Hindi (pillars: no `hi` translation row). Published/draft state per row; images and files link to the media detail.
+- Credentials list every key the schema knows; a key with no granted row says "Not held".
+- Metrics show source (linked), verified date (IST) and verifier; a metric without verification shows "—", never a number (commitment 1).
+- Playwright: `/admin/content` added to the unauthenticated-redirect list. Checked with `tsc --noEmit` and ESLint only (no browser run).
