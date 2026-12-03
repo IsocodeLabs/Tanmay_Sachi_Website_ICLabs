@@ -1,6 +1,7 @@
 import { Link } from "@/i18n/navigation";
 import type { Metadata } from "next";
-import { Chip, TextLink } from "@/components/ui/primitives";
+import { ArticleFeedback } from "@/components/knowledge/article-feedback";
+import { TextLink } from "@/components/ui/primitives";
 
 // Ported verbatim from the Approved Design, page #p-article.
 // Pass 1 (BUILD_GUIDE §0): static copy from the mockup; data comes in pass 2.
@@ -170,25 +171,7 @@ export default function ArticlePage() {
                   This guide explains a process. It is not financial advice, and lending decisions rest entirely with the bank. Scheme terms change; check the official pages linked above before you apply.
                 </p>
               </div>
-              <div style={{ marginTop: "34px", padding: "20px 22px", background: "var(--paper-alt)", display: "flex", gap: "16px", alignItems: "center", flexWrap: "wrap" }}>
-                <strong style={{ fontSize: "15.5px" }}>
-                  Was this useful?
-                </strong>
-                {" "}
-                <Chip>
-                  Yes
-                </Chip>
-                <Chip>
-                  Partly
-                </Chip>
-                <Chip>
-                  No
-                </Chip>
-                {" "}
-                <span className="small">
-                  Feedback decides what we write next.
-                </span>
-              </div>
+              <ArticleFeedback slug="writing-a-project-report-a-bank-will-accept" />
             </div>
             <aside>
               <div className="toc">

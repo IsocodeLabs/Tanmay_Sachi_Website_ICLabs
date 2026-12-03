@@ -1,8 +1,7 @@
 import { Link } from "@/i18n/navigation";
 import type { Metadata } from "next";
-import { AmountPicker } from "@/components/give/amount-picker";
-import { ToggleGroup } from "@/components/ui/toggle-group";
-import { Button, TextLink } from "@/components/ui/primitives";
+import { GiveForm } from "@/components/give/give-form";
+import { TextLink } from "@/components/ui/primitives";
 
 // Ported verbatim from the Approved Design, page #p-give.
 // Pass 1 (BUILD_GUIDE §0): static copy from the mockup; data comes in pass 2.
@@ -32,69 +31,7 @@ export default function GivePage() {
       <section>
         <div className="wrap">
           <div className="two lean give">
-            <div>
-              <h4 className="h-sm">
-                Where should it go?
-              </h4>
-              <ToggleGroup className="askrow" style={{ marginTop: "12px" }} label="Where should it go?" items={["Where most needed", "Women's independence", "Learning", "Skills", "A specific project"]} />
-              <h4 className="h-sm" style={{ marginTop: "26px" }}>
-                How much?
-              </h4>
-              <AmountPicker />
-              <h4 className="h-sm" style={{ marginTop: "26px" }}>
-                How often?
-              </h4>
-              <ToggleGroup className="askrow" style={{ marginTop: "12px" }} label="How often?" items={["Monthly", "Once"]} />
-              <p className="small" style={{ marginTop: "10px" }}>
-                ₹2,500 a month is ₹30,000 over a year. Monthly giving runs on UPI Autopay and you can stop it in one tap.
-              </p>
-              <h4 className="h-sm" style={{ marginTop: "26px" }}>
-                Your details
-              </h4>
-              <div style={{ marginTop: "12px", maxWidth: "520px" }}>
-                <div className="field">
-                  <label htmlFor="dn">
-                    Full name
-                  </label>
-                  <input id="dn" placeholder="As it should appear on the receipt" />
-                </div>
-                <div className="field">
-                  <label htmlFor="de">
-                    Email
-                  </label>
-                  <input id="de" type="email" placeholder="For your receipt" />
-                </div>
-                <div className="field">
-                  <label htmlFor="dp">
-                    PAN
-                  </label>
-                  <input id="dp" placeholder="ABCDE1234F" />
-                  <div className="hint">
-                    Required to issue your tax certificate under Form 10BE. Stored encrypted, never shared.
-                  </div>
-                </div>
-                <div className="field">
-                  <label htmlFor="da">
-                    Address
-                  </label>
-                  <input id="da" placeholder="Required for the donation statement we file" />
-                </div>
-                <label className="small" style={{ display: "flex", gap: "9px", alignItems: "flex-start", marginBottom: "16px" }}>
-                  <input type="checkbox" style={{ width: "auto", marginTop: "4px" }} />
-                  {" "}
-                  <span>
-                    Send me one email a month about the work. Unticked by default, and you can withdraw at any time.
-                  </span>
-                </label>
-                {" "}
-                <Button full href="#">
-                  Continue to payment
-                </Button>
-                <p className="small" style={{ marginTop: "10px" }}>
-                  UPI, cards and netbanking. Four screens, no account needed.
-                </p>
-              </div>
-            </div>
+            <GiveForm />
             <aside className="rail">
               <h4 className="h-sm">
                 Who you are giving to

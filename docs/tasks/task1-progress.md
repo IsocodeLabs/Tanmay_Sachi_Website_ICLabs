@@ -138,6 +138,29 @@ Not applied to the live database: migrations 0008-0013 and 0015.
 - `docs/device-check.md`: checklist for a real Android 7 and iOS 14 phone, 14 EN pages + contact form. **Pending**, waiting on a person with those devices; nothing ticked.
 - A6: `docs/tasks/task1-template-coverage.md`. TDD v2.0 Appendix A: 15 of 29 templates built (14 approved-design pages + 404 sample); 14 not built, none of them approved-design rows. Recommendation: a new "supporting templates" task, not Part A; user to decide.
 - 2026-12-03 · Admin manual first draft: `docs/admin-manual.md` (staff-facing, task-oriented, matches the built admin; planned items marked "Not available yet").
+## 2026-12-03 · A3: the remaining public forms
+
+Inventory (`grep -rn "<form\|<input\|<textarea\|<select"` over the public `app/` and `components/`):
+
+| Form | Result |
+|---|---|
+| Contact | Done earlier; now also rate-limited (5 an hour per visitor) through the shared checks. |
+| Callback request | No form exists: the footer and Ask "Request a callback" are links to Contact, whose form already takes a phone number. Nothing to build. |
+| Partner enquiry | No form on the Partner page. Nothing to build. |
+| Give donation intent | Built (`donation_intents`). |
+| Newsletter signup | No standalone signup in the design. The Give form's "Send me one email a month" tick stores `marketing_consent` and adds an unconfirmed `newsletter_subscribers` row (token hash + 7-day expiry only, nothing sent). |
+| Alert subscription | No alert UI on Schemes. Deferred until the design has one. |
+| Article "Was this useful?" | Built (`article_feedback`). |
+| Knowledge search, Ask box | UI only, unchanged. |
+
+- Migration **0014_rate_limit.sql** + `supabase/tests/0006_rate_limit.sql`: `public.bump_rate_limit(bucket, key_hash, window_seconds, max)`, security definer, anon may execute; accepts only a 64-hex SHA-256 key (a raw IP is refused), fixed windows up to a day, rows older than two days cleared. `rate_limits` stays closed to everyone. Also `donation_intents.designation` ("Where should it go?": most needed, women's independence, learning, skills, a specific project), insertable by anon; without it the visitor's choice would be dropped.
+- `lib/forms/guard.ts`: honeypot + minimum time (moved from `enquiry.ts`), client address (last `X-Forwarded-For` entry, which Cloud Run appends), rate limit on `sha256(bucket:ip)`. A failing check lets the form through (the function is not on the live database yet).
+- Give (`lib/forms/donation.ts`, `give/actions.ts`, `components/give/give-form.tsx`): amount from the chosen tier or an "Other" amount field shown only when Other is pressed (rupees in, whole paise stored via `rupeesToPaise`), frequency, designation, name, email, address (required, as its placeholder says), consent-notice version `give-2026-12-03`. **PAN field hidden** (`PAN_COLLECTION_ENABLED = false`) and never read until a KMS key exists (D8). After saving, redirect to `RAZORPAY_PAGE_URL` (https only); while unset, the form says online giving opens soon and nothing was charged. Toggle groups and the amount picker carry their choice in hidden inputs, so the form posts without JavaScript with the mockup defaults.
+- Article feedback (`lib/forms/feedback.ts`, `knowledge/[slug]/actions.ts`, `components/knowledge/article-feedback.tsx`): the three chips are submit buttons; "Partly" is stored as not helpful with comment `partly` (the column is yes/no). The database accepts feedback only for a published article and the article page is still static, so until that article is in `articles_public` the visitor sees "could not record your answer".
+- EN strings under `Give`, `Feedback`, `Contact.limited`. `hi.json` stays `{}`: per `messages/README.md` a missing key falls back to English, whereas an empty Hindi string would replace English with a blank; `npm run i18n:check` lists the new keys for the Foundation.
+- Checks: `tsc` clean, ESLint clean on changed files, `node --test lib/forms/forms.test.ts` (10 tests, Supabase stubbed), `pg-dry-run` all ok, `i18n:check` ok. Not exercised against a real database or in a browser (no dev server in this run).
+
+Not applied to the live database: migrations 0008-0014.
 
 ## 2026-12-03 · SEO basics: robots, sitemap, canonical, redirects
 
