@@ -114,6 +114,7 @@ Not applied to the live database: migrations 0008-0013.
 - Credentials list every key the schema knows; a key with no granted row says "Not held".
 - Metrics show source (linked), verified date (IST) and verifier; a metric without verification shows "—", never a number (commitment 1).
 - Playwright: `/admin/content` added to the unauthenticated-redirect list. Checked with `tsc --noEmit` and ESLint only (no browser run).
+- 2026-12-03 · Admin manual first draft: `docs/admin-manual.md` (staff-facing, task-oriented, matches the built admin; planned items marked "Not available yet").
 
 ## 2026-12-03 · SEO basics: robots, sitemap, canonical, redirects
 
