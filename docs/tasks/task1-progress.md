@@ -100,3 +100,9 @@ Not applied to the live database: migrations 0008-0012. Applying 0012 there also
 - Not done: a public read of allow-listed `site_settings` (the home page does not read the database yet; part of the deferred public-pages work).
 
 Not applied to the live database: migrations 0008-0013.
+
+## 2026-12-03 · Dashboard and analytics
+
+- Dashboard (`/admin`, all staff): counts of scheme changes waiting for review, published schemes due (75 days) or stale (90), new enquiries; the schemes to check (oldest first); five most recent enquiries; scheme source health with an honest empty state while no sources exist. The scheme-age rule now lives once in `schemes/fields.ts`.
+- Analytics (`/admin/analytics`, all staff): enquiries per week for the last 12 weeks, "was this helpful" answers per article, and a Google Analytics card that says "Not connected" and estimates nothing (D6).
+- Verified in a browser on local Supabase with temporary data: an 80-day-old scheme listed as "check soon"; 2 yes / 1 no shown as 67%; data removed afterwards.
