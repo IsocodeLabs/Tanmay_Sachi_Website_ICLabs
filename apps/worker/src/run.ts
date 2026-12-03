@@ -1,10 +1,11 @@
 /**
- * Run every enabled source once: `node src/run.ts [adapter_key ...]`.
+ * Run every enabled source once: `node src/run.ts [adapter_key ...]`; `node src/run.ts stale` runs the staleness sweep (§8.7).
  * Cloud Run job entry point; Cloud Scheduler decides when (TDD §6.2).
  * This process is the only holder of the service-role key; it never reaches apps/web.
  */
 import { createClient } from "@supabase/supabase-js";
 import { runOnce } from "./engine.ts";
+import { sweepStaleness } from "./stale.ts";
 
 const url = process.env.SUPABASE_URL;
 const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -14,7 +15,10 @@ if (!url || !key) {
 }
 
 const db = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
-const result = await runOnce(db, { only: process.argv.slice(2), fixtures: process.env.WORKER_FIXTURES === "1" });
+const args = process.argv.slice(2);
+const result = args[0] === "stale"
+  ? await sweepStaleness(db)
+  : await runOnce(db, { only: args, fixtures: process.env.WORKER_FIXTURES === "1" });
 console.log(JSON.stringify(result, null, 2));
 // A failed run exits non-zero so the scheduler raises an alert (§6.2).
 process.exitCode = result.status === "failed" ? 1 : 0;
