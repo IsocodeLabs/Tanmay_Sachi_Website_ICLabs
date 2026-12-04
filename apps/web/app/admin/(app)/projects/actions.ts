@@ -1,12 +1,12 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import type { FormState } from "@/components/admin/content-form";
 import { dbErrorMessage } from "@/lib/admin/db-errors";
 import { PROJECTS, saveTranslations, setPublished } from "@/lib/admin/translated";
-import { rupeesToPaise } from "@/lib/money";
+import { rupeesToPaise } from "@/lib/format/money";
 import { adminDb, requireStaff } from "@/lib/supabase/admin";
 
 /*
@@ -223,6 +223,7 @@ async function afterChange(db: Db, projectId: string) {
 }
 
 function revalidateProject(slug: string) {
+  revalidateTag("projects"); // home and work pages list projects too
   for (const locale of ["en", "hi"]) {
     revalidatePath(`/${locale}/projects`);
     revalidatePath(`/${locale}/projects/${slug}`);

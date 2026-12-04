@@ -1,11 +1,11 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import type { FormState } from "@/components/admin/content-form";
 import { dbErrorMessage } from "@/lib/admin/db-errors";
-import { rupeesToPaise } from "@/lib/money";
+import { rupeesToPaise } from "@/lib/format/money";
 import { adminDb, requireStaff } from "@/lib/supabase/admin";
 
 /*
@@ -49,6 +49,7 @@ function message(error: { code?: string; message?: string } | null) {
 }
 
 function revalidateSchemes(id?: string) {
+  revalidateTag("schemes");
   for (const locale of ["en", "hi"]) revalidatePath(`/${locale}/schemes`);
   revalidatePath("/admin/schemes");
   if (id) revalidatePath(`/admin/schemes/${id}`);

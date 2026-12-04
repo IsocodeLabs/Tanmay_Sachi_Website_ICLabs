@@ -2,13 +2,13 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Button } from "@/components/ui/primitives";
 import { adminDb, requireStaff } from "@/lib/supabase/admin";
-import { updateEnquiry } from "../actions";
+import { deleteEnquiry, updateEnquiry } from "../actions";
 import { staffNames, STATUSES, TYPE_LABEL, type Lead } from "../data";
 
 export const metadata: Metadata = { title: "Enquiry" };
 
 export default async function EnquiryPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ saved?: string; error?: string }> }) {
-  await requireStaff();
+  const me = await requireStaff();
   const { id } = await params;
   const { saved, error } = await searchParams;
   const db = await adminDb();
@@ -50,6 +50,21 @@ export default async function EnquiryPage({ params, searchParams }: { params: Pr
         </div>
         <Button type="submit" sm>Save</Button>
       </form>
+
+      <section aria-labelledby="delete" style={{ borderTop: "1px solid var(--rule)", paddingTop: "20px", marginTop: "40px" }}>
+        <h2 id="delete" className="h-sm">Delete on request</h2>
+        {me.role === "administrator" ? (
+          <form action={deleteEnquiry.bind(null, l.id)} style={{ display: "flex", gap: "12px", alignItems: "center", flexWrap: "wrap", marginTop: "8px" }}>
+            <label className="small" style={{ display: "flex", gap: "6px", alignItems: "center" }}>
+              <input type="checkbox" name="confirm" required style={{ width: "auto" }} />
+              They asked for their details to be deleted (DPDP Act)
+            </label>
+            <Button type="submit" ghost sm>Delete enquiry</Button>
+          </form>
+        ) : (
+          <p className="small" style={{ marginTop: "8px" }}>Only an administrator can delete an enquiry. If the person asks to be deleted, tell an administrator.</p>
+        )}
+      </section>
     </>
   );
 }

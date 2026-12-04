@@ -4,7 +4,8 @@ import { startTransition, useActionState, useState, type FormEvent } from "react
 import { useLocale, useTranslations } from "next-intl";
 import { submitEnquiry } from "@/app/[locale]/(public)/contact/actions";
 import { Button } from "@/components/ui/primitives";
-import { ENQUIRY_TYPES, HONEYPOT_FIELD, type EnquiryState } from "@/lib/forms/enquiry";
+import { ENQUIRY_TYPES, type EnquiryState } from "@/lib/forms/enquiry";
+import { HONEYPOT_FIELD } from "@/lib/forms/client";
 
 /*
  * The Contact form (`#p-contact`), markup unchanged from the Approved Design,
@@ -28,7 +29,7 @@ export function ContactForm() {
     startTransition(() => action(data));
   }
   const invalid = state.status === "invalid" ? state.fields : [];
-  const values = state.status === "invalid" || state.status === "error" ? (state.values ?? {}) : {};
+  const values = state.status === "invalid" || state.status === "error" || state.status === "limited" ? (state.values ?? {}) : {};
 
   if (state.status === "sent") {
     return (
@@ -99,9 +100,9 @@ export function ContactForm() {
       <p className="small" style={{ marginBottom: "16px" }}>
         We use these details only to reply to you and, where relevant, to keep a record of the enquiry. We do not share them. You can ask us to delete them at any time by writing to our grievance contact.
       </p>
-      {(state.status === "invalid" || state.status === "error") && (
+      {(state.status === "invalid" || state.status === "error" || state.status === "limited") && (
         <p className="small" role="alert" style={{ marginBottom: "16px", color: "var(--coral-ink)" }}>
-          {state.status === "error" ? t("error") : invalid.map((f) => t(`invalid.${f}`)).join(" ")}
+          {state.status === "invalid" ? invalid.map((f) => t(`invalid.${f}`)).join(" ") : t(state.status)}
         </p>
       )}
       <Button type="submit" disabled={pending}>

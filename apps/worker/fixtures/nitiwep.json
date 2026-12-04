@@ -1,0 +1,21 @@
+{
+  "_fixture": "TEST FIXTURE. Invented records in our own shape, NOT the NITI Aayog WEP format or data. Links use example.invalid on purpose.",
+  "data": [
+    {
+      "schemeId": "fx-wep-101",
+      "schemeTitle": "Example Women Entrepreneur Mentoring",
+      "about": "Mentoring and market linkages for women-led businesses.",
+      "sector": "Mentorship",
+      "stateName": "All India",
+      "link": "https://example.invalid/wep/mentoring"
+    },
+    {
+      "schemeId": "fx-wep-102",
+      "schemeTitle": "Example Self Help Group Credit Line",
+      "about": "Credit for self help groups.",
+      "sector": "Finance",
+      "stateName": "Tamil Nadu",
+      "link": "https://example.invalid/wep/shg-credit"
+    }
+  ]
+}

@@ -76,3 +76,111 @@ The user reported the client accepts the foundation; small foundation fixes (Par
   - Verified in a browser on local Supabase: eligibility wording refused; create → verify → publish → visible in `schemes_public`; band ₹0–₹50,000 in `scheme_tranches_public`; change approved (status and summary applied, revision "Source change"); second change rejected with reason; import of a bad slug refused, a good one saved as draft; filters.
 
 Not applied to the live database: migrations 0008, 0009 and 0010.
+
+## 2026-12-03 · Media library, consent register and publish gate
+
+- Local Supabase now runs Storage (`supabase/config.toml`); restart with the pinned CLI: `npx --yes supabase@3.2.0 stop` / `start`.
+- Migration **0011_media_admin.sql**: `public.withdraw_media_consent` (caller's rights) wraps `app.withdraw_media_consent`.
+- Migration **0012_storage.sql** (the PGlite harness skips `*_storage.sql`): buckets `media-private` (staff) and `media-public` (public read); a file may be written to `media-public` only under the `public_path` of a media row whose consent is held. Verified on local Supabase: an administrator writing an unclaimed public path is refused; staff may write private; anon may write nothing.
+- `lib/admin/images.ts` (+ tests): content sniffed by `sharp` (JPEG, PNG, WebP, AVIF; SVG and non-images refused), 10 MB cap, re-encoded to WebP with all metadata dropped (EXIF GPS removed), long edge capped at 2560; variants 480/960/1600 never upscaled; content-addressed folder `media/ab/cd/<sha256>`. `sharp` 0.35.5 is now a direct dependency of `apps/web` (D4: it loads on Windows; the Linux build installs its own binary).
+- `lib/admin/purge.ts`: CDN purge adapter reporting `not_configured` per path until `CDN_INVALIDATION_SA` exists (D5).
+- Media pages (`/admin/media`): grid with signed previews; upload needs English alt text first; detail with alt text and caption EN + HI, album, art-direction note per Approved Design slot (home hero, home "where we work", work technology, pillar, about, person portrait); consent register (who, how, date, scope, reference, minor + guardian); publish = claim path → copy variants to the public bucket → publish, undone on any failure; Hindi publishes only with Hindi alt text; unpublish deletes the public files; withdrawal unpublishes, deletes the public files, refreshes pages and shows a report of affected pages and each path's purge status.
+- Admin CSP `img-src` allows the Supabase host (signed previews); server-action body limit 11 MB.
+- Verified in a browser on local Supabase: upload without alt text refused; 1200×800 JPEG stored as WebP privately; publish disabled with the reason until consent recorded; publish → three variants in `media-public`, public URL 200, private URL refused, `media_public` shows it; withdrawal → files deleted (public URL 400), report listed each path "purge not configured", status withdrawn.
+- Media usages stay empty until page editors gain image pickers (they record `media_usages`); the withdrawal report says so honestly.
+
+Not applied to the live database: migrations 0008-0012. Applying 0012 there also needs Storage enabled in that project.
+
+## 2026-12-03 · Settings and users
+
+- Migration **0013_admin_users_guard.sql** + `supabase/tests/0005_admin_users_guard.sql`: nobody can deactivate themselves or change their own role, and the last active administrator cannot be demoted, deactivated or deleted (trigger, serialised with an advisory lock; applies to dashboard edits too). `public.add_staff(email, name, role)`: administrators only; puts an account already invited from the Supabase dashboard on the staff list (D3), refusing unknown or duplicate emails.
+- Settings (`/admin/settings`, administrators): feature switches with a required one-line reason stored in `note` with who/when (IST); integration cards for Brevo, WhatsApp, Razorpay, Google Analytics, Vertex AI read only whether the variables are present, never their values; `site_settings` editor limited to an allow-list (`featured_project`, checked against published projects).
+- Users (`/admin/users`, administrators): role and active flag per colleague, your own row read-only, invite steps and the add-to-staff form.
+- Verified in a browser on local Supabase: switch turned on with a reason and shown with name and time; unknown project slug refused, published one saved; uninvited email refused with the database's message; editor deactivated. The new DB test passes on local Supabase. (Run on that database, 0003 trips on enquiries left from earlier browser tests, and 0004's Hindi is mangled by the PowerShell pipe; both pass on a fresh database.)
+- Not done: a public read of allow-listed `site_settings` (the home page does not read the database yet; part of the deferred public-pages work).
+
+Not applied to the live database: migrations 0008-0013.
+
+## 2026-12-03 · Dashboard and analytics
+
+- Dashboard (`/admin`, all staff): counts of scheme changes waiting for review, published schemes due (75 days) or stale (90), new enquiries; the schemes to check (oldest first); five most recent enquiries; scheme source health with an honest empty state while no sources exist. The scheme-age rule now lives once in `schemes/fields.ts`.
+- Analytics (`/admin/analytics`, all staff): enquiries per week for the last 12 weeks, "was this helpful" answers per article, and a Google Analytics card that says "Not connected" and estimates nothing (D6).
+- Verified in a browser on local Supabase with temporary data: an 80-day-old scheme listed as "check soon"; 2 yes / 1 no shown as 67%; data removed afterwards.
+
+## 2026-12-03 · Organisation content (read-only)
+
+- `/admin/content` (all staff, "Org content" in the nav): read-only lists of pillars, team members, values, documents, credentials, metrics and "what we haven't proven", with the note "Loaded by the development team on the Foundation's instruction (Phase 1)" and that editing arrives later (TDD v2.0 §9.4, Open Decision 12). No edit forms.
+- Bilingual fields show English and say "Hindi missing" when there is no Hindi (pillars: no `hi` translation row). Published/draft state per row; images and files link to the media detail.
+- Credentials list every key the schema knows; a key with no granted row says "Not held".
+- Metrics show source (linked), verified date (IST) and verifier; a metric without verification shows "—", never a number (commitment 1).
+- Playwright: `/admin/content` added to the unauthenticated-redirect list. Checked with `tsc --noEmit` and ESLint only (no browser run).
+## 2026-12-03 · A2 steps 1-3: content map, data layer, formatters (foundation only)
+
+- `docs/tasks/task1-content-map.md`: all 14 public pages, each piece of content mapped to its `*_public` view and reader, plus 18 findings for content with no home in the schema (page-slot images, scheme sync status, project facts, raised figure for visitors, measured-by lists, related schemes, completed-project outcomes, metric keys, article metadata and kinds, NGO Darpan ID, and more). No tables invented.
+- `apps/web/lib/content/`: `queries.ts` (pure, takes the client) and `index.ts` (what pages import: each read wrapped in `unstable_cache` with tags `schemes`/`scheme:<slug>`, `articles`/`article:<slug>`, `projects`/`project:<slug>`, `pillars`/`pillar:<slug>`, `pages`/`page:<key>`, and one per trust view; revalidate 300 s). Functions: getOrganisation, getCredentials, getTeam, getValues, getMetrics, getDocuments, getUnproven, getCuratedQuestions, getPage, getPillars, getPillarBySlug, getProjects, getProjectBySlug, getGivingTiers, getArticles, getArticleBySlug, getSchemes, getSchemeBySlug. Anonymous client only, Zod per row (bad rows skipped, logged by path), `[]`/`null` when unconfigured or on error (code logged). Hindi when published else English with `fellBack: true`. Rendering rules carried in the data: `getMetrics(keys)` returns `value: null` for any key without a verified row; `getCredentials` returns every key, missing ones not held.
+- `apps/web/lib/format/`: `money.ts` (moved from `lib/money.ts`, admin imports updated; `formatPaise` takes `en`/`hi`, Indian grouping in both) and `date.ts` (`formatDate`, India calendar day). Tests for both locales.
+- Tests: `node --test lib/content/queries.test.ts lib/format/*.test.ts` (stubbed client: fallback, validation, empty states, metrics, credentials, schemes).
+- Not done (next): wiring the 14 pages to `lib/content`, `dynamicParams`, admin publish calling `revalidateTag`, Playwright baselines, the base-table read guard test.
+## 2026-12-03 · Admin gaps against Stages 5-6
+
+- Migration **0015_admin_gaps.sql** + `supabase/tests/0007_admin_gaps.sql`: `app.withdraw_media_consent` (and so `public.withdraw_media_consent`) refuses anyone but an administrator (errcode 42501); deleting a row of `leads` is now administrator-only (the `leads_delete` policy uses `app.is_admin()`; editors still read, assign and update).
+- Media detail: withdrawal is shown to administrators only; editors see "Only an administrator can withdraw consent". The action calls `requireStaff("administrator")`.
+- Enquiry detail: "Delete on request" (DPDP Act) for administrators with a confirm tick, then back to the list with "Enquiry deleted."; editors are told to ask an administrator. Decision: administrators only, matching Subscribers and the grievance route on the Contact page (deletion is a data-principal request, not day-to-day enquiry handling).
+- Subscribers: `/admin/subscribers/export` (administrators) downloads both lists as one CSV with full addresses, via `toCsv`; the screen stays masked.
+- Donations: a live "Raised figure ₹X → ₹Y" preview under the gift form (for the chosen project) and under each refund form, from the figures `project_raised_paise` already gives the page (`components/admin/raised-preview.tsx`). A refund on an online gift linked to its project only through the intent shows no preview (the row has no `project_id`).
+- `docs/admin-manual.md` does not exist yet, so there was nothing to update.
+- Checks: `tsc`, ESLint on the changed files and the PGlite dry run (all migrations and tests) pass. Not exercised in a browser or on local Supabase.
+
+Not applied to the live database: migrations 0008-0013 and 0015.
+## 2026-12-03 · A5 device floor and A6 template coverage
+
+- A5: `browserslist` unchanged and matches `COMPATIBILITY.md`; floor lint (`eslint app components lib`) passes. `COMPATIBILITY.md` now records Next.js's built-in client polyfills and a "known gaps" table: `app/globals.css` uses `inset` (Chrome 87 / Safari 14.1), flexbox `gap` (84 / 14.1), `clamp()` (79 / 13.1), `:focus-visible` and `env()` above the stated floor. **Real problem, not fixed (report only):** `.drawer{position:fixed;inset:0}` collapses the mobile menu on iOS 14.0-14.4 and on Chrome/WebView below 87.
+- `docs/device-check.md`: checklist for a real Android 7 and iOS 14 phone, 14 EN pages + contact form. **Pending**, waiting on a person with those devices; nothing ticked.
+- A6: `docs/tasks/task1-template-coverage.md`. TDD v2.0 Appendix A: 15 of 29 templates built (14 approved-design pages + 404 sample); 14 not built, none of them approved-design rows. Recommendation: a new "supporting templates" task, not Part A; user to decide.
+- 2026-12-03 · Admin manual first draft: `docs/admin-manual.md` (staff-facing, task-oriented, matches the built admin; planned items marked "Not available yet").
+## 2026-12-03 · A3: the remaining public forms
+
+Inventory (`grep -rn "<form\|<input\|<textarea\|<select"` over the public `app/` and `components/`):
+
+| Form | Result |
+|---|---|
+| Contact | Done earlier; now also rate-limited (5 an hour per visitor) through the shared checks. |
+| Callback request | No form exists: the footer and Ask "Request a callback" are links to Contact, whose form already takes a phone number. Nothing to build. |
+| Partner enquiry | No form on the Partner page. Nothing to build. |
+| Give donation intent | Built (`donation_intents`). |
+| Newsletter signup | No standalone signup in the design. The Give form's "Send me one email a month" tick stores `marketing_consent` and adds an unconfirmed `newsletter_subscribers` row (token hash + 7-day expiry only, nothing sent). |
+| Alert subscription | No alert UI on Schemes. Deferred until the design has one. |
+| Article "Was this useful?" | Built (`article_feedback`). |
+| Knowledge search, Ask box | UI only, unchanged. |
+
+- Migration **0014_rate_limit.sql** + `supabase/tests/0006_rate_limit.sql`: `public.bump_rate_limit(bucket, key_hash, window_seconds, max)`, security definer, anon may execute; accepts only a 64-hex SHA-256 key (a raw IP is refused), fixed windows up to a day, rows older than two days cleared. `rate_limits` stays closed to everyone. Also `donation_intents.designation` ("Where should it go?": most needed, women's independence, learning, skills, a specific project), insertable by anon; without it the visitor's choice would be dropped.
+- `lib/forms/guard.ts`: honeypot + minimum time (moved from `enquiry.ts`), client address (last `X-Forwarded-For` entry, which Cloud Run appends), rate limit on `sha256(bucket:ip)`. A failing check lets the form through (the function is not on the live database yet).
+- Give (`lib/forms/donation.ts`, `give/actions.ts`, `components/give/give-form.tsx`): amount from the chosen tier or an "Other" amount field shown only when Other is pressed (rupees in, whole paise stored via `rupeesToPaise`), frequency, designation, name, email, address (required, as its placeholder says), consent-notice version `give-2026-12-03`. **PAN field hidden** (`PAN_COLLECTION_ENABLED = false`) and never read until a KMS key exists (D8). After saving, redirect to `RAZORPAY_PAGE_URL` (https only); while unset, the form says online giving opens soon and nothing was charged. Toggle groups and the amount picker carry their choice in hidden inputs, so the form posts without JavaScript with the mockup defaults.
+- Article feedback (`lib/forms/feedback.ts`, `knowledge/[slug]/actions.ts`, `components/knowledge/article-feedback.tsx`): the three chips are submit buttons; "Partly" is stored as not helpful with comment `partly` (the column is yes/no). The database accepts feedback only for a published article and the article page is still static, so until that article is in `articles_public` the visitor sees "could not record your answer".
+- EN strings under `Give`, `Feedback`, `Contact.limited`. `hi.json` stays `{}`: per `messages/README.md` a missing key falls back to English, whereas an empty Hindi string would replace English with a blank; `npm run i18n:check` lists the new keys for the Foundation.
+- Checks: `tsc` clean, ESLint clean on changed files, `node --test lib/forms/forms.test.ts` (10 tests, Supabase stubbed), `pg-dry-run` all ok, `i18n:check` ok. Not exercised against a real database or in a browser (no dev server in this run).
+
+Not applied to the live database: migrations 0008-0014.
+
+## 2026-12-03 · Scheme engine worker (Phase 1)
+
+- New workspace **`apps/worker`** (TDD §6, §8): Cloud Run job, TypeScript run directly by Node (≥ 22.18), the only holder of `SUPABASE_SERVICE_ROLE_KEY`. `npm run worker:once [-- <adapter_key>…]`, `npm run test:worker`, `npm run typecheck:worker`. `apps/worker/Dockerfile`; root `Dockerfile` now copies the worker's `package.json` so `npm ci` matches the lockfile.
+- Adapter registry keyed by `sources.adapter_key` (`myscheme`, `pib`, `nitiwep`): fetch → parse → normalise to scheme field names. Skipped and noted in `job_runs` when `live_ingestion` is off, the source is switched off, `access_method = 'manual'` or `crawl_policy` says disallow.
+- Comparison writes `change_signals` (`new` / `changed` / `conflict` / `disappeared`) with `detail.proposed` in the fields `approve_change_signal` reads; never edits or publishes schemes. A staff edit the source did not touch is left alone; staff + source changing a field is a `conflict`. Re-runs do not duplicate signals (content hash in `detail.hash`). PIB items naming a published scheme raise a `changed` signal with nothing proposed and `priority: high`.
+- Writes `source_runs`, `source_records`, `source_record_versions`, `job_runs`, `sources.health_status` / `last_success_at` (§8.9). Polite client: generic user agent, robots.txt, timeouts, back-off on 429/5xx, request budget.
+- **Fixture-only**: myScheme and NITI WEP (endpoints, formats and terms unconfirmed); PIB reads RSS from `base_url` but its feed address and language parameter are unconfirmed. No migration; no sources rows seeded (no official URLs invented).
+- Checked: `tsc --noEmit` and 11 `node --test` tests (diff logic, the three parsers on fixtures, skip rules, robots.txt). Not run against any database.
+## 2026-12-03 · SEO basics: robots, sitemap, canonical, redirects
+
+- `lib/seo.ts` (+ `lib/seo.test.ts`, run by `npm run test:unit`): one rule for indexing, `ROBOTS_MODE=index` only (unset or anything else is noindex, as `.env.example` says); the layout now uses it too.
+- `app/robots.ts`: noindex → `Disallow: /`; index → allow all except `/admin`. Always names `/sitemap.xml`. Read per request (`force-dynamic`), so one image serves every environment.
+- `app/sitemap.ts`: empty unless indexable. Static public routes plus published slugs from `pillars_public` (/work), `projects_public` (/projects), `articles_public` (/knowledge), one entry per published locale with hreflang alternates for the versions that exist (today English only, as `hasPublishedContent` says). Pages marked noindex in `seo_fields_public` are left out. Without Supabase: static routes only.
+- Locale layout: `alternates.canonical: "./"` (each page canonical to itself). hreflang lives in the sitemap, because a layout cannot see the page path without making every page dynamic.
+- Middleware: active rows of `redirects_public` (anon-readable since 0007) redirect with their status code, cached for 60 s; admin paths untouched; paths with a file extension are outside the middleware matcher, so not redirected.
+- Not done: seo_fields title/description overrides on pages and the admin SEO editor (step 7.1); slug pages are still `dynamicParams = false` placeholders, so a published slug in the sitemap 404s until the pages read the database.
+
+## 2026-12-04 · dev and test environments with auto-deploy
+
+- Cloud Run (asia-south1, project `tanmaysaachi-web`): `tanmaysaachi-web-dev` and `tanmaysaachi-web-test`, same env as the live service except `ROBOTS_MODE=noindex` and their own `NEXT_PUBLIC_SITE_URL`. Firebase Hosting sites `tanmaysaachi-dev` / `tanmaysaachi-test` rewrite to them; Hostinger CNAMEs `dev` → `tanmaysaachi-dev.web.app`, `test` → `tanmaysaachi-test.web.app`. Live `tanmaysaachi-web` / `main` untouched.
+- `.github/workflows/deploy.yml`: on push to `dev` or `test`, deploy that branch with `gcloud run deploy --source`. Keyless (Workload Identity Federation pool `github`, provider `github`, service account `gh-deployer`), trusted only for this repository's `refs/heads/dev` and `refs/heads/test`; skipped on the IsocodeLabs mirror.
+- Both environments still read the live Supabase project, which lacks migrations 0008-0015: admin and the newer forms fail there until migrations are applied or each environment gets its own project.

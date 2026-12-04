@@ -13,6 +13,8 @@ const nextConfig: NextConfig = {
   outputFileTracingRoot: path.join(__dirname, "../.."),
   // Images come from Supabase Storage / CDN once the media library exists
   // (BUILD_GUIDE §9). Hosts are added to remotePatterns at that point.
+  // Media uploads go through a server action; images are capped at 10 MB in lib/admin/images.ts.
+  experimental: { serverActions: { bodySizeLimit: "11mb" } },
   images: {
     unoptimized: true,
     remotePatterns: [],

@@ -20,6 +20,9 @@ type Props = {
   buttonClassName?: string;
   /** Accessible name for the group. */
   label?: string;
+  /** In a form: the field name, and the value sent for each item (a hidden input carries the pressed one). */
+  name?: string;
+  values?: readonly string[];
 };
 
 export function ToggleGroup({
@@ -29,6 +32,8 @@ export function ToggleGroup({
   defaultPressed = 0,
   buttonClassName = "chip",
   label,
+  name,
+  values,
 }: Props) {
   const [pressed, setPressed] = useState(defaultPressed);
   return (
@@ -49,6 +54,7 @@ export function ToggleGroup({
           </button>
         );
       })}
+      {name && <input type="hidden" name={name} value={values?.[pressed] ?? ""} />}
     </div>
   );
 }

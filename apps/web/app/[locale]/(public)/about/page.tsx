@@ -1,15 +1,23 @@
 import { Link } from "@/i18n/navigation";
 import type { Metadata } from "next";
+import { FallbackNotice } from "@/components/shell/fallback-notice";
 import { Led, Shot } from "@/components/ui/primitives";
+import { getPage, getTeam, getValues, type Locale } from "@/lib/content";
+import { hasPublishedContent } from "@/lib/i18n/content";
 
 // Ported verbatim from the Approved Design, page #p-about.
-// Pass 1 (BUILD_GUIDE §0): static copy from the mockup; data comes in pass 2.
+// Published content replaces the mockup copy; the mockup copy stays wherever nothing is published.
 
 export const metadata: Metadata = { title: "About" };
 
-export default function AboutPage() {
+export default async function AboutPage({ params }: { params: Promise<{ locale: string }> }) {
+  const locale = (await params).locale as Locale;
+  const [page, values, team] = await Promise.all([getPage("about", locale), getValues(locale), getTeam(locale)]);
+  const fellBack = Boolean(page?.fellBack) || values.some((v) => v.fellBack) || team.some((m) => m.fellBack);
   return (
     <>
+      {/* The layout shows the notice while the whole locale is unpublished; this covers single records. */}
+      {fellBack && hasPublishedContent(locale) && <FallbackNotice />}
       <div className="pagehead">
         <div className="wrap">
           <div className="crumb">
@@ -20,7 +28,7 @@ export default function AboutPage() {
             / About
           </div>
           <h1 className="h-xl" style={{ maxWidth: "18ch" }}>
-            Most organisations are named after what they do.
+            {page?.title ?? "Most organisations are named after what they do."}
           </h1>
           <p className="lede" style={{ marginTop: "18px", maxWidth: "56ch" }}>
             This one is named after a person.
@@ -32,14 +40,23 @@ export default function AboutPage() {
         <div className="wrap">
           <div className="two lean">
             <div className="artbody" style={{ maxWidth: "62ch" }}>
-              <p className="ph">
-                Our story, roughly 300 words. Written once the origin of the name is confirmed. It should say what happened, who decided, and why, rather than describing values.
-                {/* cms: about.story */}
-              </p>
+              {page?.body ? (
+                page.body.split(/\n\s*\n/).map((para, i) => (
+                  <p key={i} className="body">
+                    {para}
+                  </p>
+                ))
+              ) : (
+                <p className="ph">
+                  Our story, roughly 300 words. Written once the origin of the name is confirmed. It should say what happened, who decided, and why, rather than describing values.
+                  {/* cms: about.story */}
+                </p>
+              )}
               <p className="body">
                 The theme is not complicated: opportunity received creates an obligation. When education, technology, healthcare or a professional break changes one person&apos;s life, that opportunity can be passed forward. That is the whole of it, and it does not need three paragraphs of framing.
               </p>
             </div>
+            {/* content-gap: page-slot images (about.image) are not in a public view */}
             <Shot className="tall" style={{ minHeight: "320px" }}>
               <p>
                 Founding photograph — the team in the field, not in a boardroom.
@@ -55,6 +72,19 @@ export default function AboutPage() {
           {/* Mockup: style="grid-template-columns:repeat(5,1fr)". Moved to `.four.five` so the
               mobile single-column rule applies (the inline style overflowed at 390px). */}
           <div className="four five">
+            {values.length ? (
+              values.map((v) => (
+                <div key={v.id}>
+                  <h4 className="h-md">
+                    {v.title}
+                  </h4>
+                  <p className="small" style={{ marginTop: "8px" }}>
+                    {v.description}
+                  </p>
+                </div>
+              ))
+            ) : (
+            <>
             <div>
               <h4 className="h-md">
                 Faith in people
@@ -95,6 +125,8 @@ export default function AboutPage() {
                 Nothing durable is built by one organisation alone.
               </p>
             </div>
+            </>
+            )}
           </div>
         </div>
       </section>
@@ -102,6 +134,25 @@ export default function AboutPage() {
         <div className="wrap">
           <Led>Team</Led>
           <div className="four">
+            {team.length ? (
+              team.map((m) => (
+                <div key={m.id}>
+                  {/* content-gap: photo URL needs a variant width that team_members_public does not expose */}
+                  <Shot style={{ minHeight: "150px" }}>
+                    <p>
+                      Portrait
+                    </p>
+                  </Shot>
+                  <h4 className="h-sm" style={{ marginTop: "12px" }}>
+                    {m.name}
+                  </h4>
+                  <p className="small">
+                    {m.role}
+                  </p>
+                </div>
+              ))
+            ) : (
+            <>
             <div>
               <Shot style={{ minHeight: "150px" }}>
                 <p>
@@ -154,6 +205,8 @@ export default function AboutPage() {
                 Role
               </p>
             </div>
+            </>
+            )}
           </div>
         </div>
       </section>

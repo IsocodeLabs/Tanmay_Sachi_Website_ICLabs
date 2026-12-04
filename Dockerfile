@@ -8,6 +8,8 @@ ENV NEXT_TELEMETRY_DISABLED=1
 # Install from the lockfile first so dependency layers cache between builds.
 COPY package.json package-lock.json ./
 COPY apps/web/package.json apps/web/package.json
+# Every workspace in the lockfile must be present for npm ci.
+COPY apps/worker/package.json apps/worker/package.json
 RUN npm ci --no-audit --no-fund
 COPY . .
 RUN npm run build

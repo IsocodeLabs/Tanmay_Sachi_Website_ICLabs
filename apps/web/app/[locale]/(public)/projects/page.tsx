@@ -1,14 +1,23 @@
 import { Link } from "@/i18n/navigation";
 import type { Metadata } from "next";
 import { ToggleGroup } from "@/components/ui/toggle-group";
-import { Badge } from "@/components/ui/primitives";
+import { Badge, type BadgeVariant } from "@/components/ui/primitives";
+import { getProjects, type Locale } from "@/lib/content";
 
-// Ported verbatim from the Approved Design, page #p-projects.
-// Pass 1 (BUILD_GUIDE §0): static copy from the mockup; data comes in pass 2.
+// Ported from the Approved Design, page #p-projects. Rows come from
+// projects_public; the mockup's placeholder rows show while none is published.
 
 export const metadata: Metadata = { title: "Projects" };
 
-export default function ProjectsPage() {
+const STATUS: Record<"upcoming" | "active" | "completed", { variant: BadgeVariant; label: string }> = {
+  upcoming: { variant: "soon", label: "Upcoming" },
+  active: { variant: "on", label: "Active" },
+  completed: { variant: "shut", label: "Completed" },
+};
+
+export default async function ProjectsPage({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params;
+  const projects = await getProjects(locale as Locale);
   return (
     <>
       <div className="pagehead">
@@ -31,6 +40,40 @@ export default function ProjectsPage() {
       <section className="tight">
         <div className="wrap">
           <ToggleGroup className="filters" label="Filter projects" items={["All", "Upcoming", "Active", "Completed", "Women's independence", "Learning", "Skills", "Health"]} />
+          {projects.length ? (
+            <div className="rowlist">
+              {projects.map((p) => (
+                <Link key={p.id} className="row" href={`/projects/${p.slug}`}>
+                  <h3>
+                    {p.title}
+                    {p.location && <div className="spine">{p.location}</div>}
+                  </h3>
+                  <div>
+                    <p>{p.summary}</p>
+                    {p.status === "completed" ? (
+                      // content-gap: outcomes, utilisation and shortfall are not in projects_public (GAP 7)
+                      <p className="small">
+                        Completed projects publish outcomes against the objectives stated at the start, financial utilisation, and an honest note on what fell short.
+                      </p>
+                    ) : (
+                      <>
+                        <div className="bar" style={{ maxWidth: "280px" }}>
+                          <i style={p.progress_percent == null ? undefined : { width: `${p.progress_percent}%` }} />
+                        </div>
+                        {/* content-gap: raised is not public and required is not on the list read (GAP 4) */}
+                        <p className="small ph">
+                          ₹—— raised of ₹—— required
+                        </p>
+                      </>
+                    )}
+                  </div>
+                  <div>
+                    <Badge variant={STATUS[p.status].variant}>{STATUS[p.status].label}</Badge>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          ) : (
           <div className="rowlist">
             <Link className="row" href="/projects/featured">
               <h3 className="ph">
@@ -105,6 +148,7 @@ export default function ProjectsPage() {
               </div>
             </Link>
           </div>
+          )}
         </div>
       </section>
     </>
