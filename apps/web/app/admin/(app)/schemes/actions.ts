@@ -227,7 +227,24 @@ export async function approveSignal(signalId: string, form: FormData) {
   if (get("en_summary").length > 2000 || get("hi_title").length > 300 || get("hi_summary").length > 2000) {
     redirect(`/admin/schemes/review/${signalId}?error=${encodeURIComponent("That is longer than allowed.")}`);
   }
-  const { data: schemeId, error } = await (await adminDb()).rpc("approve_change_signal", {
+  const relevance = z.enum(["women_only", "women_priority", "general"]).safeParse(get("women_relevance"));
+  if (!relevance.success) redirect(`/admin/schemes/review/${signalId}?error=${encodeURIComponent("Choose the women's relevance before approving.")}`);
+  const db = await adminDb();
+  // approve_change_signal applies detail.proposed, so the person's choice goes there; the classifier's guess never does (TDD §8.5).
+  const { data: sig } = await db.from("change_signals").select("detail").eq("id", signalId).eq("status", "open").maybeSingle();
+  if (sig) {
+    const detail = (sig.detail ?? {}) as { proposed?: Record<string, unknown> };
+    const { error: setError } = await db
+      .from("change_signals")
+      .update({ detail: { ...detail, proposed: { ...detail.proposed, women_relevance: relevance.data } } })
+      .eq("id", signalId)
+      .eq("status", "open");
+    if (setError) {
+      console.error("signal relevance save failed", setError.code);
+      redirect(`/admin/schemes/review/${signalId}?error=${encodeURIComponent(message(setError))}`);
+    }
+  }
+  const { data: schemeId, error } = await db.rpc("approve_change_signal", {
     p_signal: signalId,
     p_summary: get("en_summary"),
     p_hi_title: get("hi_title"),

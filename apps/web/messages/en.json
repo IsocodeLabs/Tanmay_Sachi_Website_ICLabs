@@ -18,6 +18,14 @@
     "knowledge": "Knowledge base",
     "ask": "Ask a question"
   },
+  "ServerError": {
+    "home": "Home",
+    "crumb": "Something went wrong",
+    "title": "Something went wrong on our side.",
+    "lede": "This page could not be loaded just now. Please try again in a moment, or go back to the home page.",
+    "retry": "Try again",
+    "homeLink": "Go to the home page"
+  },
   "Shell": {
     "skipToContent": "Skip to content",
     "mainNav": "Main",

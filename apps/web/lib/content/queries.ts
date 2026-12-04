@@ -435,6 +435,12 @@ export async function getSchemes(db: Db, locale: Locale) {
   return readSchemes(db, locale, (q) => q.order("title"));
 }
 
+/** The public lists (home, /schemes): women-only first, then women-priority. General schemes stay reachable by their own page. */
+export async function getWomenSchemes(db: Db, locale: Locale) {
+  // 'women_only' sorts before 'women_priority'.
+  return readSchemes(db, locale, (q) => q.in("women_relevance", ["women_only", "women_priority"]).order("women_relevance").order("title"));
+}
+
 export async function getSchemeBySlug(db: Db, slug: string, locale: Locale) {
   const [scheme] = await readSchemes(db, locale, (q) => q.eq("slug", slug));
   if (!scheme) return null;

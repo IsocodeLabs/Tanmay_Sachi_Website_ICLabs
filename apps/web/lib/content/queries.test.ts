@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { getArticleBySlug, getArticles, getCredentials, getMetrics, getProjectBySlug, getSchemes, getTeam, type Db } from "./queries.ts";
+import { getArticleBySlug, getArticles, getCredentials, getMetrics, getProjectBySlug, getSchemes, getTeam, getWomenSchemes, type Db } from "./queries.ts";
 
 type Row = Record<string, unknown>;
 
@@ -115,4 +115,14 @@ test("project facts from 0016 localise, and a row from before 0016 still reads",
   const p = await getProjectBySlug(db, "skills", "hi");
   assert.deepEqual(p?.measures, ["HI placement", "Income"]);
   assert.deepEqual([p?.community, p?.raised_paise, p?.fellBack], ["Weavers", 900000, true]);
+});
+
+test("the public scheme list keeps only women-only and women-priority schemes", async () => {
+  const scheme = (id: string, women_relevance: string | null) => ({
+    id, slug: id, title: id, summary: null, status: "open", state: "central", category: null, fields: {},
+    source_name: null, source_url: null, licence: null, fetched_at: null, verified_at: null, women_relevance, is_stale: false,
+  });
+  const db = stub({ schemes_public: [scheme("a", "women_priority"), scheme("b", "general"), scheme("c", null), scheme("d", "women_only")] });
+  assert.deepEqual((await getWomenSchemes(db, "en")).map((s) => s.id), ["a", "d"]);
+  assert.equal((await getSchemes(db, "en")).length, 4); // detail pages and attributions still see every published scheme
 });

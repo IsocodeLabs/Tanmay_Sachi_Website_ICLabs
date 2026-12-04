@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Button } from "@/components/ui/primitives";
+import { suggestedRelevance } from "@/lib/admin/women-relevance";
 import { adminDb, requireStaff } from "@/lib/supabase/admin";
 import { approveSignal, dismissSignal } from "../../actions";
 import { REVIEWABLE } from "../../fields";
@@ -27,6 +28,10 @@ export default async function ReviewSignalPage({ params, searchParams }: { param
   const women = extra?.suggestions?.women_relevance;
   const current = (s ?? {}) as Record<string, unknown>;
   const hi = (s?.scheme_translations as { locale: string; title: string; summary: string | null }[] | undefined)?.find((t) => t.locale === "hi");
+  const fields = (proposed.fields ?? current.fields ?? {}) as Record<string, unknown>;
+  const text = [proposed.title ?? current.title, fields.eligibility, fields.description].filter((v) => typeof v === "string").join(" \n ");
+  // A value a person already set wins over the classifier's guess.
+  const relevance = (current.women_relevance as string | null | undefined) || suggestedRelevance(women, text);
   const keys = REVIEWABLE.filter((k) => k in proposed || (s && current[k] != null));
   const official = (proposed.source_url ?? current.source_url) as string | undefined;
   const open = sig.status === "open";
@@ -74,7 +79,7 @@ export default async function ReviewSignalPage({ params, searchParams }: { param
         <div style={{ border: "1px solid var(--rule)", padding: "16px", marginBottom: "32px", maxWidth: "760px" }}>
           <p><strong>Women-relevance suggestion:</strong> {women.likely ? "likely relevant" : "probably not relevant"} (score {women.score})</p>
           {women.reasons.length > 0 && <p className="small" style={{ marginTop: "4px" }}>{women.reasons.join("; ")}</p>}
-          <p className="small" style={{ marginTop: "4px" }}>A suggestion only. Approving does not set it; choose the women&apos;s category in the scheme editor if it fits.</p>
+          <p className="small" style={{ marginTop: "4px" }}>A suggestion only. It preselects the choice below; check it against the official page.</p>
         </div>
       )}
 
@@ -91,6 +96,16 @@ export default async function ReviewSignalPage({ params, searchParams }: { param
                 {extra?.draft?.rejected && <>No AI draft ({extra.draft.rejected}). </>}
                 Say who it is for; never tell the reader they are eligible.
               </div>
+            </div>
+            <div className="field">
+              <label htmlFor="r-women">Women&apos;s relevance</label>
+              <select id="r-women" name="women_relevance" required defaultValue={relevance} aria-describedby="r-women-hint">
+                <option value="" disabled>Choose one</option>
+                <option value="women_only">Women only</option>
+                <option value="women_priority">Women given priority</option>
+                <option value="general">General</option>
+              </select>
+              <div className="hint" id="r-women-hint">Required. Only women-only and women-priority schemes are listed on the public site; general ones stay reachable by their own page.</div>
             </div>
             <div className="field">
               <label htmlFor="r-hi-title">Name (Hindi, optional)</label>

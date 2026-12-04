@@ -57,6 +57,13 @@ function keywords(text: string) {
   return { hits: [...new Set(hits)], negated: [...new Set(negated)] };
 }
 
+/** A new catalogue record scoring below this is stored but raises no review signal (WOMEN_SIGNAL_MIN, default 2). */
+export const WOMEN_SIGNAL_MIN = Number(process.env.WOMEN_SIGNAL_MIN || 2);
+if (Number.isNaN(WOMEN_SIGNAL_MIN)) throw new Error("WOMEN_SIGNAL_MIN must be a number");
+
+/** Changes to schemes we already hold are always reviewed; a new record only when women-relevant enough. */
+export const raisesSignal = (kind: string, score: number, min = WOMEN_SIGNAL_MIN) => kind !== "new" || score >= min;
+
 /** Score: category 3 (strong), normalised tag 2 (medium), each distinct text keyword 1 (weak). */
 export function classifyWomenRelevance(rec: Pick<NormalisedScheme, "title" | "category" | "fields">): WomenRelevance {
   const reasons: string[] = [];
