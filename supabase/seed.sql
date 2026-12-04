@@ -3,7 +3,7 @@
 
 -- Every credential starts as "not held". There is no "coming soon" state.
 insert into public.credentials (key) values
-  ('12ab'), ('80g'), ('csr1'), ('fcra'), ('cin'), ('pan'), ('section8')
+  ('12ab'), ('80g'), ('csr1'), ('fcra'), ('cin'), ('pan'), ('section8'), ('ngo_darpan')
 on conflict (key) do nothing;
 
 -- Off until the Foundation confirms each one (§12).

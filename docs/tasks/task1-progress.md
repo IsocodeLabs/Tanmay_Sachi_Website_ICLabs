@@ -184,3 +184,12 @@ Not applied to the live database: migrations 0008-0014.
 - Cloud Run (asia-south1, project `tanmaysaachi-web`): `tanmaysaachi-web-dev` and `tanmaysaachi-web-test`, same env as the live service except `ROBOTS_MODE=noindex` and their own `NEXT_PUBLIC_SITE_URL`. Firebase Hosting sites `tanmaysaachi-dev` / `tanmaysaachi-test` rewrite to them; Hostinger CNAMEs `dev` → `tanmaysaachi-dev.web.app`, `test` → `tanmaysaachi-test.web.app`. Live `tanmaysaachi-web` / `main` untouched.
 - `.github/workflows/deploy.yml`: on push to `dev` or `test`, deploy that branch with `gcloud run deploy --source`. Keyless (Workload Identity Federation pool `github`, provider `github`, service account `gh-deployer`), trusted only for this repository's `refs/heads/dev` and `refs/heads/test`; skipped on the IsocodeLabs mirror.
 - Both environments still read the live Supabase project, which lacks migrations 0008-0015: admin and the newer forms fail there until migrations are applied or each environment gets its own project.
+
+## 2026-12-05 · Unblocked work: WP1, WP6 gaps, 500 pages, iOS 14 shell, runbook
+
+- Shared non-production Supabase `tanmaysaachi-nonprod` for dev and test (migrations 0001-0016 + seed). Live project untouched.
+- #36 admin layout `force-dynamic` (sign-in was frozen "not available" at build); #38 Give monthly-to-yearly total, public security headers. Promoted to test (#37, #39).
+- #41: `[locale]/error.tsx`, `global-error.tsx`, `admin/error.tsx`; mobile shell flex `gap` replaced with sibling margins for iOS 14.0-14.4; `docs/operations.md` runbook.
+- #42 (WP1): public schemes list and home show women_only + women_priority only; `/schemes` chips are links over status/category/state; worker queues a new record only at `WOMEN_SIGNAL_MIN` (default 2); approve form requires a women's-relevance choice. Decisions D1-D3 taken at their defaults.
+- #43 (WP6): migration 0016 for gaps 3, 4, 5, 7, 10, 11, 13, 14, 15, 16 and contact `designation` (17). Raised figure public only as a total and only when staff tick `show_raised`. Applied to non-prod by hand; its DB test passed there and rolled back.
+- Not checked: chips and the new fields in a browser with real data (non-prod has no women schemes or published projects yet, so pages show placeholders); real devices; Hindi.

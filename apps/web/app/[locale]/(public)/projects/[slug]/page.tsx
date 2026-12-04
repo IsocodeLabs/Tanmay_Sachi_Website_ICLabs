@@ -43,6 +43,8 @@ export default async function ProjectPage(props: Props) {
   const status = STATUS[p?.status ?? "active"];
   const lines = p?.cost_lines ?? [];
   const required = lines.reduce((sum, c) => sum + c.unit_cost_paise * c.quantity, 0);
+  const raised = p?.raised_paise ?? null;
+  const fact = (text: string | null | undefined) => <dd className={text ? undefined : "ph"}>{text || "——"}</dd>;
   return (
     <>
       <div className="pagehead">
@@ -88,8 +90,7 @@ export default async function ProjectPage(props: Props) {
         <div className="wrap">
           <Sheet>
             <dl className="meta" style={{ borderTop: "0", paddingTop: "0", marginTop: "0" }}>
-              {p?.location ? (
-                // content-gap: location is one free-text field, no state/district split (GAP 3)
+              {p?.location && !p.state && !p.district ? (
                 <div>
                   <dt>
                     Location
@@ -104,52 +105,39 @@ export default async function ProjectPage(props: Props) {
                     <dt>
                       State
                     </dt>
-                    <dd className="ph">
-                      ——
-                    </dd>
+                    {fact(p?.state)}
                   </div>
                   <div>
                     <dt>
                       District
                     </dt>
-                    <dd className="ph">
-                      ——
-                    </dd>
+                    {fact(p?.district)}
                   </div>
                 </>
               )}
-              {/* content-gap: community, participants, start date and delivery partner have no column (GAP 3) */}
               <div>
                 <dt>
                   Community
                 </dt>
-                <dd className="ph">
-                  ——
-                </dd>
+                {fact(p?.community)}
               </div>
               <div>
                 <dt>
                   Participants
                 </dt>
-                <dd className="ph">
-                  ——
-                </dd>
+                {fact(p?.participants == null ? null : new Intl.NumberFormat(`${locale}-IN`).format(p.participants))}
               </div>
               <div>
                 <dt>
                   Started
                 </dt>
-                <dd className="ph">
-                  ——
-                </dd>
+                {fact(p?.start_date && formatDate(p.start_date, locale, { month: "long" }))}
               </div>
               <div>
                 <dt>
                   Delivery partner
                 </dt>
-                <dd className="ph">
-                  ——
-                </dd>
+                {fact(p?.delivery_partner)}
               </div>
             </dl>
             <div className="two" style={{ marginTop: "32px" }}>
@@ -191,24 +179,31 @@ export default async function ProjectPage(props: Props) {
                     ))}
                   </ul>
                 )}
-                {/* content-gap: no "What we will measure" list for projects (GAP 5) */}
                 <h4 className="h-sm" style={{ marginTop: "24px" }}>
                   What we will measure
                 </h4>
-                <ul className="small" style={{ marginTop: "7px", listStyle: "disc", paddingLeft: "18px" }}>
-                  <li>
-                    Enrolment, attendance, completion
-                  </li>
-                  <li>
-                    Certification
-                  </li>
-                  <li>
-                    Placement or self-employment
-                  </li>
-                  <li>
-                    Income change at six and twelve months
-                  </li>
-                </ul>
+                {p?.measures.length ? (
+                  <ul className="small" style={{ marginTop: "7px", listStyle: "disc", paddingLeft: "18px" }}>
+                    {p.measures.map((m, i) => (
+                      <li key={i}>{m}</li>
+                    ))}
+                  </ul>
+                ) : (
+                  <ul className="small" style={{ marginTop: "7px", listStyle: "disc", paddingLeft: "18px" }}>
+                    <li>
+                      Enrolment, attendance, completion
+                    </li>
+                    <li>
+                      Certification
+                    </li>
+                    <li>
+                      Placement or self-employment
+                    </li>
+                    <li>
+                      Income change at six and twelve months
+                    </li>
+                  </ul>
+                )}
               </div>
               <div>
                 <h4 className="h-sm">
@@ -217,11 +212,8 @@ export default async function ProjectPage(props: Props) {
                 <div className="bar">
                   <i style={p?.progress_percent == null ? undefined : { width: `${p.progress_percent}%` }} />
                 </div>
-                {/* content-gap: raised (and so gap) is not readable by visitors (GAP 4) */}
                 <p className="small">
-                  <span className="ph">
-                    ₹——
-                  </span>
+                  {raised != null ? formatPaise(raised, locale) : <span className="ph">₹——</span>}
                   {" "}
                   raised ·
                   {" "}
@@ -229,9 +221,7 @@ export default async function ProjectPage(props: Props) {
                   {" "}
                   required · gap
                   {" "}
-                  <span className="ph">
-                    ₹——
-                  </span>
+                  {raised != null && lines.length ? formatPaise(Math.max(required - raised, 0), locale) : <span className="ph">₹——</span>}
                 </p>
                 <table className="ledger" style={{ marginTop: "22px" }}>
                   <thead>

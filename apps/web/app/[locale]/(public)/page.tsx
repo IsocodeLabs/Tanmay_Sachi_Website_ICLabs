@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { AskPanel } from "@/components/ask/ask-panel";
 import { FallbackNotice } from "@/components/shell/fallback-notice";
 import { Badge, Button, Led, Plane, Sheet, Shot, Source, TextLink, type BadgeVariant } from "@/components/ui/primitives";
-import { getArticles, getCredentials, getGivingTiers, getMetrics, getOrganisation, getPillars, getProjects, getSchemes, type Locale } from "@/lib/content";
+import { getArticles, getCredentials, getGivingTiers, getMetrics, getOrganisation, getPillars, getProjects, getWomenSchemes, type Locale } from "@/lib/content";
 import type { Credential } from "@/lib/content/queries";
 import { formatDate } from "@/lib/format/date";
 import { formatPaise } from "@/lib/format/money";
@@ -22,7 +22,7 @@ const PILLAR_STATUS: Record<"active" | "design" | "planned", [string, BadgeVaria
   planned: ["Planned", "pl"],
 };
 const PROJECT_STATUS = { upcoming: "Upcoming", active: "Active", completed: "Completed" } as const;
-const KIND = { guide: "Guide", research: "Research", field_note: "Field note" } as const;
+const KIND = { guide: "Guide", research: "Research", field_note: "Field note", method_note: "Method note", data_note: "Data note" } as const;
 
 // content-gap: metric keys are not agreed yet (content map GAP 9); these are the proposed keys
 const METRICS = [
@@ -38,13 +38,15 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
     getOrganisation(locale),
     getCredentials(locale),
     getMetrics(locale, METRICS.map(([key]) => key)),
-    getSchemes(locale),
+    getWomenSchemes(locale),
     getPillars(locale),
     getProjects(locale),
     getArticles(locale),
   ]);
-  // Most recently verified first; ISO dates compare as strings, unverified last.
-  const schemes = [...allSchemes].sort((a, b) => (b.verified_at ?? "").localeCompare(a.verified_at ?? "")).slice(0, 4);
+  // Women-only first, then most recently verified; ISO dates compare as strings, unverified last.
+  const schemes = [...allSchemes]
+    .sort((a, b) => (a.women_relevance ?? "").localeCompare(b.women_relevance ?? "") || (b.verified_at ?? "").localeCompare(a.verified_at ?? ""))
+    .slice(0, 4);
   const articles = allArticles.slice(0, 3);
   // content-gap: no featured_project setting in the layer; getProjects lists is_featured first, then newest.
   const featured = projects[0];
@@ -884,26 +886,24 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                 <dt>
                   District
                 </dt>
-                {/* content-gap: only a free-text location, no district field (GAP 3) */}
-                <dd className={featured?.location ? undefined : "ph"}>
-                  {featured?.location ?? "——"}
+                <dd className={featured?.district || featured?.location ? undefined : "ph"}>
+                  {featured?.district || featured?.location || "——"}
                 </dd>
               </div>
-              {/* content-gap: participants and start date have no column (GAP 3) */}
               <div>
                 <dt>
                   Participants
                 </dt>
-                <dd className="ph">
-                  ——
+                <dd className={featured?.participants == null ? "ph" : undefined}>
+                  {featured?.participants == null ? "——" : new Intl.NumberFormat(`${locale}-IN`).format(featured.participants)}
                 </dd>
               </div>
               <div>
                 <dt>
                   Started
                 </dt>
-                <dd className="ph">
-                  ——
+                <dd className={featured?.start_date ? undefined : "ph"}>
+                  {featured?.start_date ? formatDate(featured.start_date, locale, { day: undefined }) : "——"}
                 </dd>
               </div>
             </dl>
@@ -915,11 +915,9 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                 <div className="bar">
                   <i style={featured?.progress_percent == null ? undefined : { width: `${featured.progress_percent}%` }} />
                 </div>
-                {/* content-gap: raised is not public (GAP 4); required is not on the list read */}
+                {/* content-gap: required is not on the list read */}
                 <p className="small">
-                  <span className="ph">
-                    ₹——
-                  </span>
+                  {featured?.raised_paise != null ? formatPaise(featured.raised_paise, locale) : <span className="ph">₹——</span>}
                   {" "}
                   raised of
                   {" "}

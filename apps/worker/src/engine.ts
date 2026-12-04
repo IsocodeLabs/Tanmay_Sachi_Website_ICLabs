@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { ADAPTERS, skipReason } from "./adapters/index.ts";
-import { classifyWomenRelevance } from "./classify.ts";
+import { classifyWomenRelevance, raisesSignal } from "./classify.ts";
 import { draftSummary } from "./drafting.ts";
 import { COMPARED, diffScheme, hashOf, type StoredScheme } from "./diff.ts";
 import { politeClient } from "./http.ts";
@@ -9,7 +9,7 @@ import type { CatalogueAdapter, FetchContext, NormalisedScheme, RecordMeta, Sign
 
 type Db = SupabaseClient;
 type Result = { data: unknown; error: { message: string } | null };
-type Counts = Record<"fetched" | "new" | "changed" | "conflict" | "disappeared" | "signals" | "unchanged" | "errors", number>;
+type Counts = Record<"fetched" | "new" | "changed" | "conflict" | "disappeared" | "signals" | "unchanged" | "below_threshold" | "errors", number>;
 
 const FIXTURES = new URL("../fixtures/", import.meta.url);
 const STALE_MS = 36 * 3_600_000; // §8.9: alert after 36 hours without success
@@ -55,7 +55,7 @@ async function runSource(db: Db, source: SourceRow, fixtures: boolean) {
   const adapter = ADAPTERS[source.adapter_key]!;
   const startedAt = new Date().toISOString();
   const run = must<{ id: string }>(await db.from("source_runs").insert({ source_id: source.id }).select("id").single());
-  const counts: Counts = { fetched: 0, new: 0, changed: 0, conflict: 0, disappeared: 0, signals: 0, unchanged: 0, errors: 0 };
+  const counts: Counts = { fetched: 0, new: 0, changed: 0, conflict: 0, disappeared: 0, signals: 0, unchanged: 0, below_threshold: 0, errors: 0 };
   let error: string | null = null;
   let refetch: Record<string, unknown> | undefined;
   const fetchText = politeClient(); // one budget per run, shared with any targeted re-fetch
@@ -158,14 +158,18 @@ async function compareCatalogue(db: Db, source: SourceRow, runId: string, record
       : null;
     const stored = byRecord.get(id) ?? bySlug.get(rec.slug) ?? null;
     const diff = diffScheme(rec, stored, previous);
-    if (diff) {
+    const women = classifyWomenRelevance(rec);
+    if (diff && !raisesSignal(diff.kind, women.score)) {
+      // Women-first catalogue: keep the record (and its hash) but queue nothing; a later content change re-checks it.
+      counts.below_threshold++;
+    } else if (diff) {
       const draft = diff.kind === "conflict" ? null : await draftSummary(rec, { budget: draftBudget });
       const raised = await raise(db, {
         kind: diff.kind,
         scheme_id: stored?.id ?? null,
         source_record_id: id,
-        // Beside `proposed`, never in it: approving must not set women_relevance (§8.5) or publish an unedited AI draft (§8.6).
-        detail: { hash, proposed: diff.proposed, fields: diff.fields, source: source.adapter_key, run_id: runId, suggestions: { women_relevance: classifyWomenRelevance(rec) }, ...(draft && !("rejected" in draft && draft.rejected === "drafting not configured") ? { draft } : {}) },
+        // Beside `proposed`, never in it: the reviewer picks women_relevance (§8.5) and no unedited AI draft is published (§8.6).
+        detail: { hash, proposed: diff.proposed, fields: diff.fields, source: source.adapter_key, run_id: runId, suggestions: { women_relevance: women }, ...(draft && !("rejected" in draft && draft.rejected === "drafting not configured") ? { draft } : {}) },
       });
       if (raised) counts[diff.kind]++;
     } else counts.unchanged++;
@@ -268,7 +272,7 @@ async function refetchMentioned(db: Db, runId: string, mentioned: Set<string>, c
   const out: Record<string, unknown> = { ...Object.fromEntries(Object.entries(skipped).map(([k, reason]) => [k, { status: "skipped", reason }])) };
   for (const { source, external_ids } of plan) {
     const adapter = ADAPTERS[source.adapter_key] as CatalogueAdapter;
-    const counts: Counts = { fetched: 0, new: 0, changed: 0, conflict: 0, disappeared: 0, signals: 0, unchanged: 0, errors: 0 };
+    const counts: Counts = { fetched: 0, new: 0, changed: 0, conflict: 0, disappeared: 0, signals: 0, unchanged: 0, below_threshold: 0, errors: 0 };
     try {
       const body = await adapter.fetch({ ...ctx, source });
       const { records } = adapter.parse(body, { source_name: source.name, licence: source.licence, fetched_at: new Date().toISOString() });

@@ -103,10 +103,7 @@ export default async function AccountabilityPage({ params }: { params: Promise<{
                 <td>
                   NGO Darpan ID
                 </td>
-                {/* content-gap: NGO Darpan ID is neither a credential key nor on organisation_record */}
-                <td className="ph">
-                  ——
-                </td>
+                {cell(held(creds.ngo_darpan))}
               </tr>
               <tr>
                 <td>
@@ -201,7 +198,7 @@ export default async function AccountabilityPage({ params }: { params: Promise<{
           <div className="two">
             <div>
               <Led>Financial reports</Led>
-              {/* content-gap: document file URL (no public route for document files yet); utilisation and tax filings share kind "other" */}
+              {/* content-gap: document file URL (no public route for document files yet) */}
               <ul>
                 {financial.length ? (
                   financial.map((d) => (
@@ -277,10 +274,9 @@ export default async function AccountabilityPage({ params }: { params: Promise<{
             </p>
             <ul style={{ marginTop: "20px" }}>
               {unproven.length ? (
-                // content-gap: "when we expect to have it" has no column in unproven_claims_public
                 unproven.map((u) => (
                   <li key={u.id} className="small" style={{ padding: "12px 0", borderBottom: "1px solid var(--rule)" }}>
-                    {[u.claim, u.why].filter(Boolean).join(" · ")}
+                    {[u.claim, u.why, u.expected_by && `expected by ${formatDate(u.expected_by, locale)}`].filter(Boolean).join(" · ")}
                   </li>
                 ))
               ) : (

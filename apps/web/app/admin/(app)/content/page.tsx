@@ -22,7 +22,7 @@ const bi = (j: Bi) => (
 );
 
 // Every credential the schema knows; a key with no row is simply not held.
-const CREDENTIALS = [["12ab", "12A / 12AB"], ["80g", "80G"], ["csr1", "CSR-1"], ["fcra", "FCRA"], ["cin", "CIN"], ["pan", "PAN"], ["section8", "Section 8 licence"]] as const;
+const CREDENTIALS = [["12ab", "12A / 12AB"], ["80g", "80G"], ["csr1", "CSR-1"], ["fcra", "FCRA"], ["cin", "CIN"], ["pan", "PAN"], ["section8", "Section 8 licence"], ["ngo_darpan", "NGO Darpan ID"]] as const;
 
 function List({ id, title, head, rows, empty }: { id: string; title: string; head: string[]; rows: Row[]; empty: string }) {
   return (

@@ -10,7 +10,7 @@ import { formatDate } from "@/lib/format/date";
 // mockup article below stays as the fallback for its own slug while the table is empty.
 
 const FALLBACK_SLUG = "writing-a-project-report-a-bank-will-accept";
-const KIND = { guide: "Guide", research: "Research", field_note: "Field note" } as const;
+const KIND = { guide: "Guide", research: "Research", field_note: "Field note", method_note: "Method note", data_note: "Data note" } as const;
 
 type Props = { params: Promise<{ locale: string; slug: string }> };
 
@@ -47,9 +47,8 @@ export default async function ArticlePage({ params }: Props) {
           </div>
           {a ? (
             <div className="arthead">
-              {/* content-gap: topic tag ("Credit and finance") has no column */}
               <div className="kind" style={{ fontSize: "13px", fontWeight: "500", color: "var(--coral-ink)" }}>
-                {KIND[a.kind]}
+                {[KIND[a.kind], a.topic].filter(Boolean).join(" · ")}
               </div>
               <h1 className="h-xl" style={{ marginTop: "10px" }}>
                 {a.title}
@@ -59,10 +58,13 @@ export default async function ArticlePage({ params }: Props) {
                   {a.summary}
                 </p>
               )}
-              {/* content-gap: updated date and PDF download are not in articles_public */}
+              {/* content-gap: PDF download is not in articles_public */}
               <div className="hitmeta" style={{ marginTop: "18px" }}>
                 {a.read_minutes !== null && <span className="small">{a.read_minutes} min read</span>}
                 {a.published_at && <span className="small">Published {formatDate(a.published_at, locale as Locale, { month: "long" })}</span>}{" "}
+                {a.updated_at && a.published_at && a.updated_at.slice(0, 10) > a.published_at.slice(0, 10) && (
+                  <span className="small">Updated {formatDate(a.updated_at, locale as Locale, { month: "long" })}</span>
+                )}{" "}
                 {locale === "hi" && !a.fellBack && <span className="small">Available in हिंदी</span>}
               </div>
             </div>

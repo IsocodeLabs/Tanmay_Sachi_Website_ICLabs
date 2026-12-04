@@ -4,7 +4,7 @@ import { ToggleGroup } from "@/components/ui/toggle-group";
 import { NonEndorsement } from "@/components/schemes/non-endorsement";
 import { STATUS, bandText, sourceLine } from "@/components/schemes/scheme-meta";
 import { Badge, Led, Source, TextLink } from "@/components/ui/primitives";
-import { getSchemes, type Locale } from "@/lib/content";
+import { getWomenSchemes, type Locale } from "@/lib/content";
 
 // Ported from the Approved Design, page #p-schemes. Entries read schemes_public
 // (regulated: only what the reviewed record says, with its source and verified
@@ -12,9 +12,27 @@ import { getSchemes, type Locale } from "@/lib/content";
 
 export const metadata: Metadata = { title: "Schemes and updates" };
 
-export default async function SchemesPage({ params }: { params: Promise<{ locale: string }> }) {
+const FILTERS = ["status", "category", "state"] as const;
+type Filter = Partial<Record<(typeof FILTERS)[number], string>>;
+
+export default async function SchemesPage({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const locale = (await params).locale as Locale;
-  const schemes = await getSchemes(locale);
+  const sp = await searchParams;
+  const active: Filter = Object.fromEntries(FILTERS.flatMap((k) => (typeof sp[k] === "string" && sp[k] ? [[k, sp[k]]] : [])));
+  const all = await getWomenSchemes(locale);
+  const schemes = all.filter((s) => FILTERS.every((k) => !active[k] || s[k] === active[k]));
+  // Chips are links, so filtering works without JavaScript; each keeps the other filters.
+  const href = (f: Filter) => {
+    const qs = new URLSearchParams(Object.entries(f).filter((e): e is [string, string] => Boolean(e[1]))).toString();
+    return qs ? `/schemes?${qs}` : "/schemes";
+  };
+  const distinct = (k: "status" | "category" | "state") => [...new Set(all.flatMap((s) => (s[k] ? [s[k]] : [])))].sort();
+  const chips: [string, string, Filter][] = [
+    ...distinct("status").map((v): [string, string, Filter] => [`status:${v}`, STATUS[v as keyof typeof STATUS][0], { ...active, status: v }]),
+    ...distinct("category").map((v): [string, string, Filter] => [`category:${v}`, v, { ...active, category: v }]),
+    ...distinct("state").map((v): [string, string, Filter] => [`state:${v}`, v === "central" ? "Central" : v, { ...active, state: v }]),
+  ];
+  const isActive = (f: Filter) => FILTERS.every((k) => f[k] === active[k]);
   return (
     <>
       <div className="pagehead">
@@ -44,8 +62,8 @@ export default async function SchemesPage({ params }: { params: Promise<{ locale
             </span>
             {" "}
             {/* content-gap: last sync time and review queue live in staff-only source_runs / change_signals; the mockup figures show only while there is no real data */}
-            {schemes.length ? (
-              <span>{schemes.length} entries live</span>
+            {all.length ? (
+              <span>{all.length} entries live</span>
             ) : (
               <>
                 <span>
@@ -58,8 +76,25 @@ export default async function SchemesPage({ params }: { params: Promise<{ locale
               </>
             )}
           </div>
-          <ToggleGroup className="filters" label="Filter schemes" items={["All", "Business and credit", "Startup and innovation", "Skills and training", "Education", "Health and welfare", "Rural and SHG", "Open now", "Closing this month", "My state"]} />
-          {schemes.length ? (
+          {all.length ? (
+            <nav className="filters" aria-label="Filter schemes">
+              <Link className="chip" href="/schemes" aria-current={isActive({}) ? "true" : undefined}>
+                All
+              </Link>
+              {chips.map(([key, label, f]) => (
+                <Link key={key} className="chip" href={href(f)} aria-current={isActive(f) ? "true" : undefined}>
+                  {label}
+                </Link>
+              ))}
+            </nav>
+          ) : (
+            <ToggleGroup className="filters" label="Filter schemes" items={["All", "Business and credit", "Startup and innovation", "Skills and training", "Education", "Health and welfare", "Rural and SHG", "Open now", "Closing this month", "My state"]} />
+          )}
+          {all.length && !schemes.length ? (
+            <p className="lede" style={{ marginTop: "18px" }}>
+              No schemes match these filters. <Link href="/schemes">Show all schemes</Link>.
+            </p>
+          ) : schemes.length ? (
             <>
               <div className="schemegrid" style={{ marginTop: "2px" }}>
                 {schemes.map((s) => (

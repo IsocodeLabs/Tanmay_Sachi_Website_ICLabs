@@ -39,5 +39,6 @@ export const getGivingTiers = cached("giving-tiers", q.getGivingTiers, () => ["p
 export const getArticles = cached("articles", q.getArticles, () => ["articles"]);
 export const getArticleBySlug = cached("article", q.getArticleBySlug, (slug) => ["articles", `article:${slug}`]);
 export const getSchemes = cached("schemes", q.getSchemes, () => ["schemes"]);
+export const getWomenSchemes = cached("women-schemes", q.getWomenSchemes, () => ["schemes"]);
 export const getSchemeBySlug = cached("scheme", q.getSchemeBySlug, (slug) => ["schemes", `scheme:${slug}`]);
 export const getAttributions = cached("attributions", q.getAttributions, () => ["schemes"]);

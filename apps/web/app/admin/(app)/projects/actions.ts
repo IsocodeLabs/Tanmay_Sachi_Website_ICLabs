@@ -20,6 +20,7 @@ import { adminDb, requireStaff } from "@/lib/supabase/admin";
 
 const t = (max: number) => z.string().trim().max(max);
 const bilingual = (en: string, hi: string) => (en ? { en, ...(hi ? { hi } : {}) } : null);
+const lines = (text: string) => text.split("\n").map((l) => l.trim()).filter(Boolean);
 
 const schema = z.object({
   slug: z.string().trim().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, "slug"),
@@ -28,10 +29,16 @@ const schema = z.object({
   progress_percent: z.string().trim().regex(/^(100|[1-9]?\d)?$/, "progress"),
   location: t(200),
   is_featured: z.string().optional(),
+  state: t(100),
+  district: t(100),
+  participants: z.string().trim().regex(/^\d{0,7}$/, "participants"),
+  start_date: z.string().trim().regex(/^(\d{4}-\d{2}-\d{2})?$/, "start_date"),
+  delivery_partner: t(200),
+  show_raised: z.string().optional(),
   en_title: t(200).min(1, "en_title"),
   hi_title: t(200),
   ...Object.fromEntries(
-    ["summary", "body", "unknowns", "outcomes", "utilisation", "shortfall_note"].flatMap((f) => [
+    ["summary", "body", "unknowns", "outcomes", "utilisation", "shortfall_note", "community", "measures"].flatMap((f) => [
       [`en_${f}`, t(50_000)],
       [`hi_${f}`, t(50_000)],
     ]),
@@ -41,6 +48,8 @@ const schema = z.object({
 const MESSAGES: Record<string, string> = {
   slug: "The web address may use only lower-case letters, numbers and single hyphens.",
   progress: "Progress must be a whole number from 0 to 100.",
+  participants: "Participants must be a whole number.",
+  start_date: "Write the start date as YYYY-MM-DD.",
   en_title: "An English title is required.",
 };
 
@@ -63,6 +72,14 @@ export async function saveProject(id: string | null, _prev: FormState, form: For
     outcomes: bilingual(v("en_outcomes"), v("hi_outcomes")),
     utilisation: bilingual(v("en_utilisation"), v("hi_utilisation")),
     shortfall_note: bilingual(v("en_shortfall_note"), v("hi_shortfall_note")),
+    state: v("state") || null,
+    district: v("district") || null,
+    community: bilingual(v("en_community"), v("hi_community")),
+    participants: v("participants") ? Number(v("participants")) : null,
+    start_date: v("start_date") || null,
+    delivery_partner: v("delivery_partner") || null,
+    measures: lines(v("en_measures")).map((en, i) => bilingual(en, lines(v("hi_measures"))[i] ?? "")),
+    show_raised: v("show_raised") === "on",
     updated_by: staff.id,
   };
   const saved = id
