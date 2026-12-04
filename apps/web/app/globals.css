@@ -92,23 +92,28 @@ img,svg{display:block}
 
 /* ============ mobile app shell ============ */
 .mhead{display:none;position:sticky;top:0;z-index:50;background:var(--paper);border-bottom:1px solid var(--rule)}
-.mtop{display:flex;align-items:center;gap:12px;padding:10px 14px 0}
+/* Mobile shell spacing uses sibling margins, not flex `gap` (unsupported before iOS 14.5 / Chrome 84). */
+.mtop{display:flex;align-items:center;padding:10px 14px 0}
+.mtop>*+*{margin-left:12px}
 .mtop .brand b{font-size:19px}
 .mburger{margin-left:auto;background:none;border:0;padding:6px;cursor:pointer}
-.msearch{padding:10px 14px 12px;display:flex;gap:9px;align-items:center}
-.msearch form{flex:1;display:flex;align-items:center;gap:9px;background:var(--paper-alt);border:1px solid var(--rule-strong);
+.msearch{padding:10px 14px 12px;display:flex;align-items:center}
+.msearch form{flex:1;display:flex;align-items:center;background:var(--paper-alt);border:1px solid var(--rule-strong);
   border-radius:24px;padding:10px 14px}
 .msearch input{flex:1;border:0;background:none;font:inherit;font-size:15px;color:var(--ink);outline:none;min-width:0}
 .msearch input::placeholder{color:var(--ink50)}
+.msearch form>*+*{margin-left:9px}
 .mvoice{background:none;border:0;padding:0;cursor:pointer;flex:none}
-.mstrip{display:flex;gap:8px;overflow-x:auto;padding:0 14px 11px;scrollbar-width:none}
+.mstrip{display:flex;overflow-x:auto;padding:0 14px 11px;scrollbar-width:none}
 .mstrip::-webkit-scrollbar{display:none}
+.mstrip>*+*{margin-left:8px}
 .tabbar{display:none;position:sticky;bottom:0;z-index:55;background:rgba(251,249,246,.97);backdrop-filter:blur(8px);
   border-top:1px solid var(--rule);padding:7px 4px calc(7px + env(safe-area-inset-bottom))}
 .tabs{display:grid;grid-template-columns:repeat(5,1fr)}
-.tab{display:flex;flex-direction:column;align-items:center;gap:3px;padding:5px 2px;font-size:11px;font-weight:500;
+.tab{display:flex;flex-direction:column;align-items:center;padding:5px 2px;font-size:11px;font-weight:500;
   color:var(--ink50);background:none;border:0;cursor:pointer;line-height:1}
 .tab svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.tab>svg,.tab>.ring{margin-bottom:3px}
 .tab.on{color:var(--coral-ink)}
 .tab.mid .ring{width:44px;height:44px;border-radius:50%;background:var(--ink);color:#fff;display:flex;align-items:center;
   justify-content:center;margin-top:-16px;box-shadow:0 4px 14px rgba(22,24,26,.28)}
