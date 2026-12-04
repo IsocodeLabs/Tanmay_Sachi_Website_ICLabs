@@ -33,21 +33,21 @@ Rule: until an item arrives, the page shows the mockup placeholder; nothing is i
 |---|---|---|---|
 | 1 | Page-slot images (home hero, "where we work", work tech, pillar, about) | Public view `media_slots_public` exposing `art_direction` slot → published media with consent | open |
 | 2 | Scheme sync status on Home/Schemes (sources, last sync, awaiting review) | Security-definer function returning only counts + last success time | open (index shows "N entries live" only) |
-| 3 | Project facts: state, district, community, participants, start date, delivery partner | Columns on `projects` + `projects_public` | open |
-| 4 | Raised figure visible to visitors | Grant `project_raised_paise` (aggregate only) to `anon` or add to `projects_public` | open |
-| 5 | "Measured by" / "What we will measure" | `jsonb` `{en,hi}[]` on pillars and projects | open |
+| 3 | Project facts: state, district, community, participants, start date, delivery partner | Columns on `projects` + `projects_public` | **done (0016, #43)** |
+| 4 | Raised figure visible to visitors | Grant `project_raised_paise` (aggregate only) to `anon` or add to `projects_public` | **done (0016, #43)** |
+| 5 | "Measured by" / "What we will measure" | `jsonb` `{en,hi}[]` on pillars and projects | **done (0016, #43)** |
 | 6 | Related schemes on pillar and article pages | Link tables `pillar_schemes`, `article_schemes` | open |
-| 7 | Completed-project outcomes, utilisation, shortfall note | Add to `projects_public` | open |
+| 7 | Completed-project outcomes, utilisation, shortfall note | Add to `projects_public` | **done (0016, #43)** |
 | 8 | Scheme detail page | Built (PR #32), design approval pending | **done (code)** |
 | 9 | Metric keys | Agree `women_supported`, `people_trained`, `districts`, `projects_completed` | open (needs OK) |
-| 10 | Article topic tag, side note, updated date, PDF download | Columns + `updated_at` in view; PDF = print stylesheet or stored file | open |
-| 11 | Article kinds "Method note", "Data note" | Extend `kind` check | open |
+| 10 | Article topic tag, side note, updated date, PDF download | Columns + `updated_at` in view; PDF = print stylesheet or stored file | **done (0016, #43)** |
+| 11 | Article kinds "Method note", "Data note" | Extend `kind` check | **done (0016, #43)** |
 | 12 | Article `toc` / `sources` shape | Decide shape, add admin editor | open |
-| 13 | Partner track record, states of operation | Columns on `organisation_record` | open |
-| 14 | NGO Darpan ID | New `credential_key` value | open |
-| 15 | Document kinds: utilisation statement, income tax filing | Extend `documents.kind` | open |
-| 16 | Unproven claims "when we expect to have it" | Add `expected_by` | open |
-| 17 | Contact designation | Add `designation` to contacts items | open |
+| 13 | Partner track record, states of operation | Columns on `organisation_record` | **done (0016, #43)** |
+| 14 | NGO Darpan ID | New `credential_key` value | **done (0016, #43)** |
+| 15 | Document kinds: utilisation statement, income tax filing | Extend `documents.kind` | **done (0016, #43)** |
+| 16 | Unproven claims "when we expect to have it" | Add `expected_by` | **done (0016, #43)** |
+| 17 | Contact designation | Add `designation` to contacts items | **done (0016, #43)** |
 | 18 | Curated question answer summary (counts, updated date) | Link question → schemes/articles, compute in view | open |
 
 Also noted: `giving_tiers_public.adjustment_reason` and `projects.location` are single-language; `team_members.credential_line` / `declared_interests` have no editor.
@@ -69,7 +69,7 @@ Also noted: `giving_tiers_public.adjustment_reason` and `projects.location` are 
 | 25 | `/unsubscribe` | WP4 |
 | 26 | `/preferences` | WP4 |
 | 27 | `/donate/thanks` | WP2 |
-| 29 | 500 error | `error.tsx` + `global-error.tsx` |
+| 29 | 500 error | Built (#41), design not approved |
 
 Built but design **not approved**: #7 `/schemes/[slug]`, #23 `/attributions`, #28 404.
 
@@ -106,19 +106,19 @@ Built but design **not approved**: #7 `/schemes/[slug]`, #23 `/attributions`, #2
 
 ## F. Remaining-work checklist (one line each, mirrors `task2.md`)
 
-- [ ] WP1 Women-first scheme listing, queue threshold, prefilled label, chips
+- [x] WP1 Women-first scheme listing, queue threshold, prefilled label, chips (#42)
 - [ ] WP2 Razorpay one-time + monthly (UPI Autopay), webhook, thanks page
 - [ ] WP3 Receipts, 80G, 10BD export, 10BE certificates, KMS-encrypted PAN
 - [ ] WP4 Mail provider + all outbound mail (confirm, unsubscribe, receipts, alerts, failures, reminders)
 - [ ] WP5 Scheme engine live: adapters/import, failure + day-75 email, cache drain, Vertex, Scheduler
-- [ ] WP6 18 content gaps (schema + editors), then real content
+- [ ] WP6 18 content gaps: schema for 3, 4, 5, 7, 10, 11, 13-17 done (#43, 0016); open: 1, 2, 6, 9, 12, 18, editors for pillars/documents/unproven claims, real content
 - [ ] WP7 12 templates + 500, design approvals incl. scheme detail, attributions, 404
 - [ ] WP8 Hindi
 - [ ] WP9 GA4 behind consent
-- [ ] WP10 iOS 14 drawer fix; close open decisions
+- [ ] WP10 iOS 14 drawer fix done (#41); close open decisions
 - [ ] WP11 dev → test, live migrations 0008+, GCP provisioning, domain — explicit OK only
 - [ ] WP12 Real devices, WCAG 2.1 AA audit, security pass, load check
-- [ ] WP13 Admin manual, operations runbook, account handover
+- [ ] WP13 Operations runbook done (#41, `docs/operations.md`); admin manual, account handover open
 - [x] WP14 Shared non-production Supabase `tanmaysaachi-nonprod` (Mumbai) for dev + test: migrations 0001–0015 + seed, all 7 DB tests pass, staff admin created, contact and give forms verified saving (2026-12-05). Live untouched.
 - [x] Fixes from manual testing: admin sign-in frozen at build (#36), Give monthly total, public security headers (#38); promoted to test (#37, #39)
 - [x] dev/test environments on Cloud Run + dev/test.tanmaysaachi.org + auto-deploy on push (2026-12-04, PR #35)
