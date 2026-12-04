@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { classifyWomenRelevance as classify, normaliseTags } from "./classify.ts";
+import { classifyWomenRelevance as classify, normaliseTags, raisesSignal, WOMEN_SIGNAL_MIN } from "./classify.ts";
 
 const rec = (over: { title?: string; category?: string | null; fields?: Record<string, unknown> }) => ({ title: "Example scheme", category: null, fields: {}, ...over });
 
@@ -45,4 +45,17 @@ test("fixture-like record: category, tag and text add up", () => {
   const r = classify(rec({ title: "Example Women Enterprise Loan", category: "Business & Entrepreneurship", fields: { tags: ["Women", "Loan"], description: "Loans for enterprises run by women." } }));
   assert.equal(r.score, 3);
   assert.deepEqual(r.reasons, ["tag: women", "text: women"]);
+});
+
+test("a new record raises a signal only at or above WOMEN_SIGNAL_MIN (default 2)", () => {
+  assert.equal(WOMEN_SIGNAL_MIN, 2);
+  const one = classify(rec({ fields: { description: "Loans for small enterprises run by women." } }));
+  const three = classify(rec({ category: "Women and Child Development" }));
+  assert.deepEqual([one.score, three.score], [1, 3]);
+  assert.equal(raisesSignal("new", one.score), false);
+  assert.equal(raisesSignal("new", three.score), true);
+});
+
+test("changes to a scheme we already hold are always raised, whatever the score", () => {
+  for (const kind of ["changed", "conflict", "disappeared"]) assert.equal(raisesSignal(kind, 0), true, kind);
 });

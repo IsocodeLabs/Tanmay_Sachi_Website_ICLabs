@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { AskPanel } from "@/components/ask/ask-panel";
 import { FallbackNotice } from "@/components/shell/fallback-notice";
 import { Badge, Button, Led, Plane, Sheet, Shot, Source, TextLink, type BadgeVariant } from "@/components/ui/primitives";
-import { getArticles, getCredentials, getGivingTiers, getMetrics, getOrganisation, getPillars, getProjects, getSchemes, type Locale } from "@/lib/content";
+import { getArticles, getCredentials, getGivingTiers, getMetrics, getOrganisation, getPillars, getProjects, getWomenSchemes, type Locale } from "@/lib/content";
 import type { Credential } from "@/lib/content/queries";
 import { formatDate } from "@/lib/format/date";
 import { formatPaise } from "@/lib/format/money";
@@ -38,13 +38,15 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
     getOrganisation(locale),
     getCredentials(locale),
     getMetrics(locale, METRICS.map(([key]) => key)),
-    getSchemes(locale),
+    getWomenSchemes(locale),
     getPillars(locale),
     getProjects(locale),
     getArticles(locale),
   ]);
-  // Most recently verified first; ISO dates compare as strings, unverified last.
-  const schemes = [...allSchemes].sort((a, b) => (b.verified_at ?? "").localeCompare(a.verified_at ?? "")).slice(0, 4);
+  // Women-only first, then most recently verified; ISO dates compare as strings, unverified last.
+  const schemes = [...allSchemes]
+    .sort((a, b) => (a.women_relevance ?? "").localeCompare(b.women_relevance ?? "") || (b.verified_at ?? "").localeCompare(a.verified_at ?? ""))
+    .slice(0, 4);
   const articles = allArticles.slice(0, 3);
   // content-gap: no featured_project setting in the layer; getProjects lists is_featured first, then newest.
   const featured = projects[0];

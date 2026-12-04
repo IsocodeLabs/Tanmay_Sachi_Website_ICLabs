@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { getArticleBySlug, getArticles, getCredentials, getMetrics, getProjectBySlug, getSchemes, getTeam, type Db } from "./queries.ts";
+import { getArticleBySlug, getArticles, getCredentials, getMetrics, getProjectBySlug, getSchemes, getTeam, getWomenSchemes, type Db } from "./queries.ts";
 
 type Row = Record<string, unknown>;
 
@@ -101,4 +101,14 @@ test("schemes take Hindi from scheme translations and carry their amount bands",
   assert.deepEqual(mudra?.tranches.map((b) => [b.label, b.max_paise]), [["Shishu", 5_000_000]]);
   assert.equal(mudra?.fellBack, true); // the band label is English
   assert.deepEqual([pmegp?.title, pmegp?.fellBack, pmegp?.tranches.length], ["PMEGP", true, 0]);
+});
+
+test("the public scheme list keeps only women-only and women-priority schemes", async () => {
+  const scheme = (id: string, women_relevance: string | null) => ({
+    id, slug: id, title: id, summary: null, status: "open", state: "central", category: null, fields: {},
+    source_name: null, source_url: null, licence: null, fetched_at: null, verified_at: null, women_relevance, is_stale: false,
+  });
+  const db = stub({ schemes_public: [scheme("a", "women_priority"), scheme("b", "general"), scheme("c", null), scheme("d", "women_only")] });
+  assert.deepEqual((await getWomenSchemes(db, "en")).map((s) => s.id), ["a", "d"]);
+  assert.equal((await getSchemes(db, "en")).length, 4); // detail pages and attributions still see every published scheme
 });
