@@ -22,7 +22,7 @@ const PILLAR_STATUS: Record<"active" | "design" | "planned", [string, BadgeVaria
   planned: ["Planned", "pl"],
 };
 const PROJECT_STATUS = { upcoming: "Upcoming", active: "Active", completed: "Completed" } as const;
-const KIND = { guide: "Guide", research: "Research", field_note: "Field note" } as const;
+const KIND = { guide: "Guide", research: "Research", field_note: "Field note", method_note: "Method note", data_note: "Data note" } as const;
 
 // content-gap: metric keys are not agreed yet (content map GAP 9); these are the proposed keys
 const METRICS = [
@@ -884,26 +884,24 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                 <dt>
                   District
                 </dt>
-                {/* content-gap: only a free-text location, no district field (GAP 3) */}
-                <dd className={featured?.location ? undefined : "ph"}>
-                  {featured?.location ?? "——"}
+                <dd className={featured?.district || featured?.location ? undefined : "ph"}>
+                  {featured?.district || featured?.location || "——"}
                 </dd>
               </div>
-              {/* content-gap: participants and start date have no column (GAP 3) */}
               <div>
                 <dt>
                   Participants
                 </dt>
-                <dd className="ph">
-                  ——
+                <dd className={featured?.participants == null ? "ph" : undefined}>
+                  {featured?.participants == null ? "——" : new Intl.NumberFormat(`${locale}-IN`).format(featured.participants)}
                 </dd>
               </div>
               <div>
                 <dt>
                   Started
                 </dt>
-                <dd className="ph">
-                  ——
+                <dd className={featured?.start_date ? undefined : "ph"}>
+                  {featured?.start_date ? formatDate(featured.start_date, locale, { day: undefined }) : "——"}
                 </dd>
               </div>
             </dl>
@@ -915,11 +913,9 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                 <div className="bar">
                   <i style={featured?.progress_percent == null ? undefined : { width: `${featured.progress_percent}%` }} />
                 </div>
-                {/* content-gap: raised is not public (GAP 4); required is not on the list read */}
+                {/* content-gap: required is not on the list read */}
                 <p className="small">
-                  <span className="ph">
-                    ₹——
-                  </span>
+                  {featured?.raised_paise != null ? formatPaise(featured.raised_paise, locale) : <span className="ph">₹——</span>}
                   {" "}
                   raised of
                   {" "}

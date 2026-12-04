@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { ToggleGroup } from "@/components/ui/toggle-group";
 import { Badge, type BadgeVariant } from "@/components/ui/primitives";
 import { getProjects, type Locale } from "@/lib/content";
+import { formatPaise } from "@/lib/format/money";
 
 // Ported from the Approved Design, page #p-projects. Rows come from
 // projects_public; the mockup's placeholder rows show while none is published.
@@ -51,18 +52,24 @@ export default async function ProjectsPage({ params }: { params: Promise<{ local
                   <div>
                     <p>{p.summary}</p>
                     {p.status === "completed" ? (
-                      // content-gap: outcomes, utilisation and shortfall are not in projects_public (GAP 7)
-                      <p className="small">
-                        Completed projects publish outcomes against the objectives stated at the start, financial utilisation, and an honest note on what fell short.
-                      </p>
+                      p.outcomes || p.utilisation || p.shortfall_note ? (
+                        [p.outcomes, p.utilisation, p.shortfall_note].filter(Boolean).map((text, i) => (
+                          <p key={i} className="small">{text}</p>
+                        ))
+                      ) : (
+                        <p className="small">
+                          Completed projects publish outcomes against the objectives stated at the start, financial utilisation, and an honest note on what fell short.
+                        </p>
+                      )
                     ) : (
                       <>
                         <div className="bar" style={{ maxWidth: "280px" }}>
                           <i style={p.progress_percent == null ? undefined : { width: `${p.progress_percent}%` }} />
                         </div>
-                        {/* content-gap: raised is not public and required is not on the list read (GAP 4) */}
-                        <p className="small ph">
-                          ₹—— raised of ₹—— required
+                        {/* content-gap: required is not on the list read */}
+                        <p className="small">
+                          {p.raised_paise != null ? formatPaise(p.raised_paise, locale as Locale) : <span className="ph">₹——</span>} raised of{" "}
+                          <span className="ph">₹——</span> required
                         </p>
                       </>
                     )}

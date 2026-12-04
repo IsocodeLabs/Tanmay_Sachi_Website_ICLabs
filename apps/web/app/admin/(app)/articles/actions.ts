@@ -18,13 +18,17 @@ const text = (max: number) => z.string().trim().max(max);
 
 const articleSchema = z.object({
   slug: z.string().trim().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, "slug"),
-  kind: z.enum(["guide", "research", "field_note"]),
+  kind: z.enum(["guide", "research", "field_note", "method_note", "data_note"]),
   read_minutes: z.string().trim().regex(/^\d{0,3}$/, "read_minutes"),
   en_title: text(200).min(1, "en_title"),
   en_summary: text(1000),
+  en_topic: text(100),
+  en_side_note: text(300),
   en_body: text(100_000),
   hi_title: text(200),
   hi_summary: text(1000),
+  hi_topic: text(100),
+  hi_side_note: text(300),
   hi_body: text(100_000),
 });
 
@@ -54,8 +58,8 @@ export async function saveArticle(id: string | null, _prev: FormState, form: For
   }
 
   const failed = await saveTranslations(db, ARTICLES, saved.data.id, [
-    { locale: "en", title: v.en_title, summary: v.en_summary || null, body: { text: v.en_body } },
-    { locale: "hi", title: v.hi_title, summary: v.hi_summary || null, body: { text: v.hi_body } },
+    { locale: "en", title: v.en_title, summary: v.en_summary || null, body: { text: v.en_body }, topic: v.en_topic || null, side_note: v.en_side_note || null },
+    { locale: "hi", title: v.hi_title, summary: v.hi_summary || null, body: { text: v.hi_body }, topic: v.hi_topic || null, side_note: v.hi_side_note || null },
   ]);
   if (failed) return { status: "error", message: failed, values };
 

@@ -7,7 +7,7 @@ commitments.
 | Path | What it is |
 |---|---|
 | `migrations/0001`–`0007` | Foundation and lockout, organisation and trust, content, schemes, engagement, operations, public views and visitor writes |
-| `seed.sql` | Drafts only: the seven credentials as "not held", feature flags off |
+| `seed.sql` | Drafts only: every credential as "not held", feature flags off |
 | `tests/0001_public_lockout.sql` | Fails if any table lacks row-level security or the public key can read a base table |
 | `tests/0002_commitments.sql` | Fails if any of the seven commitments can be broken in the database |
 

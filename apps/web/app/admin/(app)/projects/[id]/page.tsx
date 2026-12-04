@@ -71,6 +71,12 @@ export default async function EditProjectPage({
     progress_percent: p.progress_percent == null ? "" : String(p.progress_percent),
     location: p.location?.text ?? "",
     is_featured: p.is_featured ? "on" : "",
+    state: p.state ?? "",
+    district: p.district ?? "",
+    participants: p.participants == null ? "" : String(p.participants),
+    start_date: p.start_date ?? "",
+    delivery_partner: p.delivery_partner ?? "",
+    show_raised: p.show_raised ? "on" : "",
   };
   for (const l of ["en", "hi"] as const) {
     const t = tr(l);
@@ -78,7 +84,8 @@ export default async function EditProjectPage({
     initial[`${l}_summary`] = t?.summary ?? "";
     initial[`${l}_body`] = t?.body?.text ?? "";
     initial[`${l}_unknowns`] = t?.unknowns?.text ?? "";
-    for (const f of ["outcomes", "utilisation", "shortfall_note"]) initial[`${l}_${f}`] = (p[f] as Bilingual)?.[l] ?? "";
+    for (const f of ["outcomes", "utilisation", "shortfall_note", "community"]) initial[`${l}_${f}`] = (p[f] as Bilingual)?.[l] ?? "";
+    initial[`${l}_measures`] = ((p.measures ?? []) as Bilingual[]).map((m) => m?.[l] ?? "").join("\n");
   }
 
   return (

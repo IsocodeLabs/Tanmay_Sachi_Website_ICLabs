@@ -37,6 +37,11 @@ type Bi = z.output<typeof Bi>;
 // jsonb {"text": ...}, the shape the admin editors write.
 const Text = z.object({ text: z.string() }).nullable().catch(null).transform((v) => v?.text ?? null);
 const str = z.string().nullable();
+// Columns added in 0016: absent until that migration is applied, so a missing value reads as empty rather than dropping the row.
+const later = z.string().nullable().catch(null);
+const laterNum = z.number().nullable().catch(null);
+// jsonb array of {"en": ..., "hi": ...}, e.g. "what we measure".
+const BiList = z.array(Bi).catch([]);
 
 /** Picks the Hindi of each {en, hi} value on a Hindi page when present; `fellBack()` says if any was English. */
 function localise(locale: Locale) {
@@ -67,17 +72,19 @@ const Organisation = z.object({
   legal_name: Bi,
   legal_form: str,
   registered_address: Bi,
-  contacts: z.array(z.object({ role: z.string(), name: z.string(), email: z.string(), phone: z.string() })).catch([]),
+  contacts: z.array(z.object({ role: z.string(), name: z.string(), email: z.string(), phone: z.string(), designation: z.string().catch("") })).catch([]),
+  track_record: Bi,
+  states_of_operation: z.array(z.string()).catch([]),
 });
 
 export async function getOrganisation(db: Db, locale: Locale) {
   const [row] = await read(db, "organisation_record_public", Organisation);
   if (!row) return null;
   const { t, fellBack } = localise(locale);
-  return { ...row, legal_name: t(row.legal_name), registered_address: t(row.registered_address), fellBack: fellBack() };
+  return { ...row, legal_name: t(row.legal_name), registered_address: t(row.registered_address), track_record: t(row.track_record), fellBack: fellBack() };
 }
 
-export const CREDENTIAL_KEYS = ["12ab", "80g", "csr1", "fcra", "cin", "pan", "section8"] as const;
+export const CREDENTIAL_KEYS = ["12ab", "80g", "csr1", "fcra", "cin", "pan", "section8", "ngo_darpan"] as const;
 export type CredentialKey = (typeof CREDENTIAL_KEYS)[number];
 const Credential = z.object({
   key: z.enum(CREDENTIAL_KEYS),
@@ -164,7 +171,7 @@ export async function getMetrics(db: Db, locale: Locale, keys: string[]) {
 
 const Document = z.object({
   id: z.string(),
-  kind: z.enum(["annual_report", "audited_accounts", "policy", "registration", "other"]),
+  kind: z.enum(["annual_report", "audited_accounts", "policy", "registration", "other", "utilisation_statement", "income_tax_filing"]),
   title: Bi,
   period: str,
   file_path: z.string(),
@@ -178,7 +185,7 @@ export async function getDocuments(db: Db, locale: Locale) {
   });
 }
 
-const Unproven = z.object({ id: z.string(), claim: Bi, why: Bi, position: z.number() });
+const Unproven = z.object({ id: z.string(), claim: Bi, why: Bi, position: z.number(), expected_by: later });
 
 export async function getUnproven(db: Db, locale: Locale) {
   const rows = await read(db, "unproven_claims_public", Unproven, (q) => q.order("position"));
@@ -217,16 +224,24 @@ const Pillar = z.object({
   spine: str,
   summary: str,
   body: Text,
+  measures: BiList,
 });
+
+/** "What we measure" in the page's language; a Hindi page falls back per item. */
+function measured<R extends { measures: Bi[]; fellBack: boolean }>(r: R, locale: Locale): Omit<R, "measures"> & { measures: string[] } {
+  const { t, fellBack } = localise(locale);
+  const measures = r.measures.flatMap((m) => t(m) ?? []);
+  return { ...r, measures, fellBack: r.fellBack || fellBack() };
+}
 
 export async function getPillars(db: Db, locale: Locale) {
   const rows = await read(db, "pillars_public", Pillar, (q) => q.in("locale", locales(locale)).order("position"));
-  return byLocale(rows, (r) => r.id, locale);
+  return byLocale(rows, (r) => r.id, locale).map((r) => measured(r, locale));
 }
 
 export async function getPillarBySlug(db: Db, slug: string, locale: Locale) {
   const rows = await read(db, "pillars_public", Pillar, (q) => q.eq("slug", slug).in("locale", locales(locale)));
-  return byLocale(rows, (r) => r.id, locale)[0] ?? null;
+  return byLocale(rows, (r) => r.id, locale).map((r) => measured(r, locale))[0] ?? null;
 }
 
 const Project = z.object({
@@ -243,7 +258,26 @@ const Project = z.object({
   summary: str,
   body: Text,
   unknowns: Text,
+  state: later,
+  district: later,
+  community: Bi,
+  participants: laterNum,
+  start_date: later,
+  delivery_partner: later,
+  measures: BiList,
+  outcomes: Bi,
+  utilisation: Bi,
+  shortfall_note: Bi,
+  // Total only, and null unless the project opted in (0016).
+  raised_paise: laterNum,
 });
+
+function projectText(r: z.output<typeof Project> & { fellBack: boolean }, locale: Locale) {
+  const { t, fellBack } = localise(locale);
+  const out = measured(r, locale);
+  const text = { community: t(r.community), outcomes: t(r.outcomes), utilisation: t(r.utilisation), shortfall_note: t(r.shortfall_note) };
+  return { ...out, ...text, fellBack: out.fellBack || fellBack() };
+}
 
 /** Featured first, then newest; optionally one pillar's projects. */
 export async function getProjects(db: Db, locale: Locale, pillarSlug?: string) {
@@ -251,7 +285,7 @@ export async function getProjects(db: Db, locale: Locale, pillarSlug?: string) {
     const scoped = q.in("locale", locales(locale)).order("is_featured", { ascending: false }).order("published_at", { ascending: false });
     return pillarSlug ? scoped.eq("pillar_slug", pillarSlug) : scoped;
   });
-  return byLocale(rows, (r) => r.id, locale);
+  return byLocale(rows, (r) => r.id, locale).map((r) => projectText(r, locale));
 }
 
 const Objective = z.object({ id: z.string(), project_id: z.string(), position: z.number(), body: Bi, locked_at: str });
@@ -291,7 +325,7 @@ export async function getGivingTiers(db: Db, locale: Locale, projectId?: string)
 /** A project with its locked objectives, dated additions, cost lines and giving tiers. */
 export async function getProjectBySlug(db: Db, slug: string, locale: Locale) {
   const rows = await read(db, "projects_public", Project, (q) => q.eq("slug", slug).in("locale", locales(locale)));
-  const project = byLocale(rows, (r) => r.id, locale)[0];
+  const project = byLocale(rows, (r) => r.id, locale).map((r) => projectText(r, locale))[0];
   if (!project) return null;
   const forProject = (q: Query) => q.eq("project_id", project.id);
   const [objectives, additions, costLines, tiers] = await Promise.all([
@@ -314,7 +348,7 @@ export async function getProjectBySlug(db: Db, slug: string, locale: Locale) {
 const Article = z.object({
   id: z.string(),
   slug: z.string(),
-  kind: z.enum(["guide", "research", "field_note"]),
+  kind: z.enum(["guide", "research", "field_note", "method_note", "data_note"]),
   read_minutes: z.number().nullable(),
   related_article_ids: z.array(z.string()),
   published_at: str,
@@ -325,6 +359,9 @@ const Article = z.object({
   // No editor writes these yet, so their shape is not settled; the page decides.
   toc: z.unknown(),
   sources: z.unknown(),
+  topic: later,
+  side_note: later,
+  updated_at: later,
 });
 
 /** Newest first. shortcut: lists carry each article's body; select fewer columns if the library grows large. */

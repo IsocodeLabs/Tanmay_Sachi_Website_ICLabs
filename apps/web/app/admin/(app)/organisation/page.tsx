@@ -9,6 +9,7 @@ export const metadata: Metadata = { title: "Organisation record" };
 const TRANSLATED: Field[] = [
   { name: "legal_name", label: "Legal name", required: true },
   { name: "registered_address", label: "Registered address", type: "textarea", rows: 3 },
+  { name: "track_record", label: "Track record", hint: "For example: year 1 of 3." },
 ];
 
 type Bilingual = { en?: string; hi?: string } | null;
@@ -30,13 +31,19 @@ export default async function OrganisationPage({ searchParams }: { searchParams:
       options: [["", "Not named yet"], ...(team ?? []).map((t) => [t.id, t.name] as const)],
       hint: "Chosen from the team. Required before launch (IT Rules 2021).",
     },
+    { name: "states_of_operation", label: "States of operation", hint: "Separate states with commas." },
   ];
   const contacts = ((o?.contacts as Contact[]) ?? []);
   const isAdmin = staff.role === "administrator";
-  const initial: Record<string, string> = { legal_form: o?.legal_form ?? "", grievance_officer_id: o?.grievance_officer_id ?? "" };
+  const initial: Record<string, string> = {
+    legal_form: o?.legal_form ?? "",
+    grievance_officer_id: o?.grievance_officer_id ?? "",
+    states_of_operation: ((o?.states_of_operation as string[] | null) ?? []).join(", "),
+  };
   for (const l of ["en", "hi"] as const) {
     initial[`${l}_legal_name`] = (o?.legal_name as Bilingual)?.[l] ?? "";
     initial[`${l}_registered_address`] = (o?.registered_address as Bilingual)?.[l] ?? "";
+    initial[`${l}_track_record`] = (o?.track_record as Bilingual)?.[l] ?? "";
   }
 
   return (
@@ -56,6 +63,8 @@ export default async function OrganisationPage({ searchParams }: { searchParams:
           <dt className="small">Legal form</dt><dd>{initial.legal_form || "—"}</dd>
           <dt className="small">Grievance officer</dt><dd>{team?.find((t) => t.id === initial.grievance_officer_id)?.name ?? "—"}</dd>
           <dt className="small">Registered address</dt><dd style={{ whiteSpace: "pre-wrap" }}>{initial.en_registered_address || "—"}</dd>
+          <dt className="small">Track record</dt><dd>{initial.en_track_record || "—"}</dd>
+          <dt className="small">States of operation</dt><dd>{initial.states_of_operation || "—"}</dd>
         </dl>
       )}
 
@@ -68,7 +77,7 @@ export default async function OrganisationPage({ searchParams }: { searchParams:
             {contacts.map((c, i) => (
               <li key={i} style={{ display: "flex", gap: "16px", alignItems: "center", flexWrap: "wrap", padding: "8px 0", borderBottom: "1px solid var(--rule)" }}>
                 <span>
-                  <strong>{c.role}</strong> · {c.name} {c.email && <span className="small">· {c.email}</span>} {c.phone && <span className="small">· {c.phone}</span>}
+                  <strong>{c.role}</strong> · {c.name}{c.designation && `, ${c.designation}`} {c.email && <span className="small">· {c.email}</span>} {c.phone && <span className="small">· {c.phone}</span>}
                 </span>
                 {isAdmin && (
                   <form action={removeContact.bind(null, i)}>
@@ -84,6 +93,7 @@ export default async function OrganisationPage({ searchParams }: { searchParams:
             {[
               ["role", "Role (e.g. Partnerships, Grievance officer)"],
               ["name", "Name"],
+              ["designation", "Designation"],
               ["email", "Email"],
               ["phone", "Phone"],
             ].map(([n, label]) => (
