@@ -19,6 +19,22 @@ const nextConfig: NextConfig = {
     unoptimized: true,
     remotePatterns: [],
   },
+  // Public pages: no framing (clickjacking on Give/Contact) and no MIME sniffing.
+  // shortcut: no script CSP here, since public pages are prerendered and a nonce needs per-request rendering; add a hash-based CSP if third-party scripts arrive.
+  // /admin is excluded: its middleware sets a stricter per-request CSP.
+  async headers() {
+    return [
+      {
+        source: "/:path((?!admin(?:/|$)).*)",
+        headers: [
+          { key: "Content-Security-Policy", value: "frame-ancestors 'none'; base-uri 'self'; object-src 'none'" },
+          { key: "X-Frame-Options", value: "DENY" },
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+        ],
+      },
+    ];
+  },
 };
 
 export default withNextIntl(nextConfig);

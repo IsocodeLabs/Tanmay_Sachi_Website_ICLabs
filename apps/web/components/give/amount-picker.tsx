@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { rupeesToPaise } from "@/lib/format/money";
 
@@ -29,6 +29,7 @@ export function AmountPicker({
   name = "amount",
   defaultAmount,
   invalid,
+  onAmount,
 }: {
   tiers?: GivingTier[];
   defaultIndex?: number;
@@ -36,6 +37,8 @@ export function AmountPicker({
   /** The amount sent last time, when a failed send hands it back. */
   defaultAmount?: string;
   invalid?: boolean;
+  /** Called with the chosen amount as typed or labelled ("₹2,500", "1200"). */
+  onAmount?: (amount: string) => void;
 }) {
   const t = useTranslations("Give");
   const otherIndex = tiers.findIndex((tier) => rupeesToPaise(tier.label) === null);
@@ -43,8 +46,11 @@ export function AmountPicker({
   const [selected, setSelected] = useState(
     returned >= 0 ? returned : defaultAmount && otherIndex >= 0 ? otherIndex : defaultIndex,
   );
+  const [other, setOther] = useState(returned < 0 ? (defaultAmount ?? "") : "");
   const current = tiers[selected];
   const isOther = selected === otherIndex;
+  const amount = isOther ? other : (current?.label ?? "");
+  useEffect(() => onAmount?.(amount), [onAmount, amount]);
   return (
     <>
       <div className="amounts" role="group" aria-label="How much?">
@@ -61,7 +67,8 @@ export function AmountPicker({
             id="damt"
             name={name}
             inputMode="decimal"
-            defaultValue={returned < 0 ? defaultAmount : undefined}
+            value={other}
+            onChange={(e) => setOther(e.target.value)}
             aria-invalid={invalid || undefined}
           />
         </div>

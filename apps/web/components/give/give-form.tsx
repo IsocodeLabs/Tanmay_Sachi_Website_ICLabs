@@ -7,6 +7,7 @@ import { AmountPicker, type GivingTier } from "@/components/give/amount-picker";
 import { Button } from "@/components/ui/primitives";
 import { ToggleGroup } from "@/components/ui/toggle-group";
 import type { DonationState } from "@/lib/forms/donation";
+import { formatPaise, rupeesToPaise } from "@/lib/format/money";
 import { DESIGNATIONS, FREQUENCIES, HONEYPOT_FIELD, PAN_COLLECTION_ENABLED } from "@/lib/forms/client";
 
 /*
@@ -21,6 +22,8 @@ export function GiveForm({ tiers = [] }: { tiers?: GivingTier[] }) {
   const [state, action, pending] = useActionState<DonationState, FormData>(submitDonationIntent, { status: "idle" });
   // Set once on first render; the server rejects forms sent faster than a person types.
   const [startedAt] = useState(() => Date.now());
+  const [amount, setAmount] = useState("");
+  const monthly = rupeesToPaise(amount);
 
   // Send without React's automatic form reset, so a failed send keeps what was typed.
   function send(event: FormEvent<HTMLFormElement>) {
@@ -65,7 +68,7 @@ export function GiveForm({ tiers = [] }: { tiers?: GivingTier[] }) {
       <h4 className="h-sm" style={{ marginTop: "26px" }}>
         How much?
       </h4>
-      <AmountPicker {...(tiers.length ? { tiers: [...tiers, { label: "Other", funds: "an amount you choose" }], defaultIndex: 0 } : {})} defaultAmount={values.amount} invalid={invalid.includes("amount")} />
+      <AmountPicker {...(tiers.length ? { tiers: [...tiers, { label: "Other", funds: "an amount you choose" }], defaultIndex: 0 } : {})} defaultAmount={values.amount} invalid={invalid.includes("amount")} onAmount={setAmount} />
       <h4 className="h-sm" style={{ marginTop: "26px" }}>
         How often?
       </h4>
@@ -79,7 +82,7 @@ export function GiveForm({ tiers = [] }: { tiers?: GivingTier[] }) {
         defaultPressed={pressed(FREQUENCIES, values.frequency)}
       />
       <p className="small" style={{ marginTop: "10px" }}>
-        ₹2,500 a month is ₹30,000 over a year. Monthly giving runs on UPI Autopay and you can stop it in one tap.
+        {monthly ? `${formatPaise(monthly)} a month is ${formatPaise(monthly * 12)} over a year. ` : ""}Monthly giving runs on UPI Autopay and you can stop it in one tap.
       </p>
       <h4 className="h-sm" style={{ marginTop: "26px" }}>
         Your details
