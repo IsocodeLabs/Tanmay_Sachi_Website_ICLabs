@@ -119,5 +119,6 @@ Built but design **not approved**: #7 `/schemes/[slug]`, #23 `/attributions`, #2
 - [ ] WP11 dev → test, live migrations 0008+, GCP provisioning, domain — explicit OK only
 - [ ] WP12 Real devices, WCAG 2.1 AA audit, security pass, load check
 - [ ] WP13 Admin manual, operations runbook, account handover
-- [ ] WP14 Own Supabase projects for dev and test (they use the live one today)
+- [x] WP14 Shared non-production Supabase `tanmaysaachi-nonprod` (Mumbai) for dev + test: migrations 0001–0015 + seed, all 7 DB tests pass, staff admin created, contact and give forms verified saving (2026-12-05). Live untouched.
+- [x] Fixes from manual testing: admin sign-in frozen at build (#36), Give monthly total, public security headers (#38); promoted to test (#37, #39)
 - [x] dev/test environments on Cloud Run + dev/test.tanmaysaachi.org + auto-deploy on push (2026-12-04, PR #35)
