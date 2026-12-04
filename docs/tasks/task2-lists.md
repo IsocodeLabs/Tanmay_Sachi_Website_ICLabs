@@ -119,3 +119,5 @@ Built but design **not approved**: #7 `/schemes/[slug]`, #23 `/attributions`, #2
 - [ ] WP11 dev → test, live migrations 0008+, GCP provisioning, domain — explicit OK only
 - [ ] WP12 Real devices, WCAG 2.1 AA audit, security pass, load check
 - [ ] WP13 Admin manual, operations runbook, account handover
+- [ ] WP14 Own Supabase projects for dev and test (they use the live one today)
+- [x] dev/test environments on Cloud Run + dev/test.tanmaysaachi.org + auto-deploy on push (2026-12-04, PR #35)

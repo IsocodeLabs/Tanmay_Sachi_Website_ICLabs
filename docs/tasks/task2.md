@@ -43,7 +43,7 @@ Repo `C:\ADEX Project\Isocode Client Projects\Tanmay Sachi\tanmaysaachi`, npm wo
 - Worker: myScheme/NITI WEP (fixture-only) and PIB (RSS) adapters, diff → `change_signals`, health status, staleness sweep, women-relevance score, AI drafting module (off until `VERTEX_*` set), PIB targeted re-fetch. 34 tests.
 
 **Not on the live database:** migrations `0008`-`0015`. Live Supabase (`yvrkzyzsltyfemzsgrqk`, Mumbai) is on the FREE plan with a "grace period is over" banner.
-**Deployed today:** only `main` → Cloud Run (asia-south1) → Firebase Hosting → `tanmaysaachi.org` (DNS at Hostinger). Do not touch it without explicit say-so. Not deployed: the worker, Scheduler, Secret Manager entries for new features, `admin.tanmaysaachi.org`.
+**Deployed today (2026-12-04):** `main` → Cloud Run `tanmaysaachi-web` (asia-south1, project `tanmaysaachi-web`) → Firebase Hosting → `tanmaysaachi.org`; do not touch without explicit say-so. `dev` → `tanmaysaachi-web-dev` → `dev.tanmaysaachi.org`, `test` → `tanmaysaachi-web-test` → `test.tanmaysaachi.org` (Firebase sites `tanmaysaachi-dev` / `tanmaysaachi-test`, Hostinger CNAMEs), noindex. Auto-deploy on push to `dev`/`test`: `.github/workflows/deploy.yml` (PR #35), keyless via Workload Identity Federation (`gh-deployer`). **dev and test read the live Supabase project**, which lacks migrations 0008-0015 (see WP14). Not deployed: the worker, Scheduler, `admin.tanmaysaachi.org`.
 
 **How to run and test:**
 - Local DB: `npx --yes supabase@3.2.0 start` (container `supabase_db_tanmaysaachi`); keys via `npx supabase status -o env`. Put them in `apps/web/.env.local` (names in `apps/web/.env.example`).
@@ -145,11 +145,16 @@ In this order, **each step only after the user says so**:
 ### WP13 (P1) Handover
 Finish `docs/admin-manual.md` (remove "Not available yet" lines as features land; add payments, receipts, 10BD/10BE, scheme engine operations, failure handling), a runbook `docs/operations.md` (deploy, rollback, rotate keys, restore backup, re-run worker), and a final status table in the progress log. Transfer of accounts per the docx §12.
 
+### WP14 (P0) Separate databases for dev and test
+**Why:** dev and test currently read and write the **live** Supabase project, so test enquiries and donations land in live tables, and the newer features fail there because migrations 0008-0015 are not applied. `docs/environments.md` requires one Supabase project per environment.
+**Do:** create a Supabase project for `test` (and one for `dev`, or share one non-production project), Mumbai region; apply all migrations + `seed.sql`; run `supabase/tests`; set `NEXT_PUBLIC_SUPABASE_URL` / `NEXT_PUBLIC_SUPABASE_ANON_KEY` on `tanmaysaachi-web-dev` / `-test` (`gcloud run services update ... --update-env-vars`); create a staff admin in each. Never copy live personal data down un-anonymised.
+**Done when:** admin sign-in, contact, give and feedback forms work on dev.tanmaysaachi.org and test.tanmaysaachi.org, and no test row appears in the live project.
+
 ---
 
 ## 3. Suggested order and parallelism
 
-Start now (no client input): **WP1**, schema half of **WP6**, **WP10.1**, the code skeletons of **WP2/WP3/WP4** against test keys and a mock mail transport, **WP12.2-12.3**.
+Start now (no client input): **WP14**, **WP1**, schema half of **WP6**, **WP10.1**, the code skeletons of **WP2/WP3/WP4** against test keys and a mock mail transport, **WP12.2-12.3**.
 Unblocked by client answers: WP2-WP5 go-live parts, WP6 content, WP7 (design approvals), WP8, WP9.
 Last, on explicit say-so only: **WP11**, then WP12.1 on the test environment, then WP13.
 
