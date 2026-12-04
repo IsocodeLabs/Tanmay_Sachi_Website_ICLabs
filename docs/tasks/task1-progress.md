@@ -178,3 +178,9 @@ Not applied to the live database: migrations 0008-0014.
 - Locale layout: `alternates.canonical: "./"` (each page canonical to itself). hreflang lives in the sitemap, because a layout cannot see the page path without making every page dynamic.
 - Middleware: active rows of `redirects_public` (anon-readable since 0007) redirect with their status code, cached for 60 s; admin paths untouched; paths with a file extension are outside the middleware matcher, so not redirected.
 - Not done: seo_fields title/description overrides on pages and the admin SEO editor (step 7.1); slug pages are still `dynamicParams = false` placeholders, so a published slug in the sitemap 404s until the pages read the database.
+
+## 2026-12-04 · dev and test environments with auto-deploy
+
+- Cloud Run (asia-south1, project `tanmaysaachi-web`): `tanmaysaachi-web-dev` and `tanmaysaachi-web-test`, same env as the live service except `ROBOTS_MODE=noindex` and their own `NEXT_PUBLIC_SITE_URL`. Firebase Hosting sites `tanmaysaachi-dev` / `tanmaysaachi-test` rewrite to them; Hostinger CNAMEs `dev` → `tanmaysaachi-dev.web.app`, `test` → `tanmaysaachi-test.web.app`. Live `tanmaysaachi-web` / `main` untouched.
+- `.github/workflows/deploy.yml`: on push to `dev` or `test`, deploy that branch with `gcloud run deploy --source`. Keyless (Workload Identity Federation pool `github`, provider `github`, service account `gh-deployer`), trusted only for this repository's `refs/heads/dev` and `refs/heads/test`; skipped on the IsocodeLabs mirror.
+- Both environments still read the live Supabase project, which lacks migrations 0008-0015: admin and the newer forms fail there until migrations are applied or each environment gets its own project.
