@@ -915,17 +915,11 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                 <div className="bar">
                   <i style={featured?.progress_percent == null ? undefined : { width: `${featured.progress_percent}%` }} />
                 </div>
-                {/* content-gap: required is not on the list read */}
+                {/* The list read has no target, so only the raised figure is shown. */}
                 <p className="small">
                   {featured?.raised_paise != null ? formatPaise(featured.raised_paise, locale) : <span className="ph">₹——</span>}
                   {" "}
-                  raised of
-                  {" "}
-                  <span className="ph">
-                    ₹——
-                  </span>
-                  {" "}
-                  required
+                  raised
                 </p>
               </div>
               <div>

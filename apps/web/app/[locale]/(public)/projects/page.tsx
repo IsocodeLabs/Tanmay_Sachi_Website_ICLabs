@@ -66,10 +66,9 @@ export default async function ProjectsPage({ params }: { params: Promise<{ local
                         <div className="bar" style={{ maxWidth: "280px" }}>
                           <i style={p.progress_percent == null ? undefined : { width: `${p.progress_percent}%` }} />
                         </div>
-                        {/* content-gap: required is not on the list read */}
+                        {/* The list read has no target, so only the raised figure is shown. */}
                         <p className="small">
-                          {p.raised_paise != null ? formatPaise(p.raised_paise, locale as Locale) : <span className="ph">₹——</span>} raised of{" "}
-                          <span className="ph">₹——</span> required
+                          {p.raised_paise != null ? formatPaise(p.raised_paise, locale as Locale) : <span className="ph">₹——</span>} raised
                         </p>
                       </>
                     )}

@@ -8,11 +8,12 @@ import { dbErrorMessage } from "./db-errors";
  * published separately.
  */
 
-export type Kind = { base: "articles" | "pages" | "projects"; translations: string; fk: string };
+export type Kind = { base: "articles" | "pages" | "projects" | "pillars"; translations: string; fk: string };
 
 export const ARTICLES: Kind = { base: "articles", translations: "article_translations", fk: "article_id" };
 export const PAGES: Kind = { base: "pages", translations: "page_translations", fk: "page_id" };
 export const PROJECTS: Kind = { base: "projects", translations: "project_translations", fk: "project_id" };
+export const PILLARS: Kind = { base: "pillars", translations: "pillar_translations", fk: "pillar_id" };
 
 /** Upserts English and any Hindi translation that has a title; Hindi stays optional. */
 export async function saveTranslations(db: SupabaseClient, kind: Kind, id: string, rows: Array<Record<string, unknown> & { locale: string; title: string }>) {
