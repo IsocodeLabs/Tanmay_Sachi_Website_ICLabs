@@ -2,7 +2,8 @@ import { Link } from "@/i18n/navigation";
 import type { Metadata } from "next";
 import { FallbackNotice } from "@/components/shell/fallback-notice";
 import { Led, Shot } from "@/components/ui/primitives";
-import { getPage, getTeam, getValues, type Locale } from "@/lib/content";
+import { SlotShot } from "@/components/ui/slot-shot";
+import { getPage, getSlotImages, getTeam, getValues, type Locale } from "@/lib/content";
 import { hasPublishedContent } from "@/lib/i18n/content";
 
 // Ported verbatim from the Approved Design, page #p-about.
@@ -12,7 +13,7 @@ export const metadata: Metadata = { title: "About" };
 
 export default async function AboutPage({ params }: { params: Promise<{ locale: string }> }) {
   const locale = (await params).locale as Locale;
-  const [page, values, team] = await Promise.all([getPage("about", locale), getValues(locale), getTeam(locale)]);
+  const [page, values, team, slots] = await Promise.all([getPage("about", locale), getValues(locale), getTeam(locale), getSlotImages(locale)]);
   const fellBack = Boolean(page?.fellBack) || values.some((v) => v.fellBack) || team.some((m) => m.fellBack);
   return (
     <>
@@ -56,13 +57,12 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
                 The theme is not complicated: opportunity received creates an obligation. When education, technology, healthcare or a professional break changes one person&apos;s life, that opportunity can be passed forward. That is the whole of it, and it does not need three paragraphs of framing.
               </p>
             </div>
-            {/* content-gap: page-slot images (about.image) are not in a public view */}
-            <Shot className="tall" style={{ minHeight: "320px" }}>
+            <SlotShot image={slots["about.image"]} className="tall" style={{ minHeight: "320px" }}>
               <p>
                 Founding photograph — the team in the field, not in a boardroom.
                 {/* cms: about.image */}
               </p>
-            </Shot>
+            </SlotShot>
           </div>
         </div>
       </section>

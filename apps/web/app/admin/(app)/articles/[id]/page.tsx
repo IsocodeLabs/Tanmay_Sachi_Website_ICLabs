@@ -14,15 +14,23 @@ export default async function EditArticlePage({ params, searchParams }: { params
   await requireStaff();
   const { id } = await params;
   const { saved } = await searchParams;
-  const { data: a } = await (await adminDb())
+  const db = await adminDb();
+  const { data: a } = await db
     .from("articles")
     .select("id, slug, kind, read_minutes, is_published, article_translations(locale, title, summary, body, topic, side_note, status)")
     .eq("id", id)
     .maybeSingle();
   if (!a) notFound();
+  // Separate read: before migration 0017 there is no article_schemes table, and the field starts empty.
+  const { data: links } = await db.from("article_schemes").select("schemes(slug)").eq("article_id", id).order("position").returns<{ schemes: { slug: string } | null }[]>();
 
   const tr = (locale: string) => (a.article_translations as Translation[]).find((t) => t.locale === locale);
-  const initial: Record<string, string> = { slug: a.slug, kind: a.kind, read_minutes: a.read_minutes ? String(a.read_minutes) : "" };
+  const initial: Record<string, string> = {
+    slug: a.slug,
+    kind: a.kind,
+    read_minutes: a.read_minutes ? String(a.read_minutes) : "",
+    related_schemes: (links ?? []).flatMap((l) => l.schemes?.slug ?? []).join(", "),
+  };
   for (const locale of ["en", "hi"]) {
     const t = tr(locale);
     initial[`${locale}_title`] = t?.title ?? "";

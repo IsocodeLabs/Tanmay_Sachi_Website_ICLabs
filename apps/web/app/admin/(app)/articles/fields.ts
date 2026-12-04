@@ -4,6 +4,7 @@ export const ARTICLE_FIELDS: Field[] = [
   { name: "slug", label: "Web address", required: true, hint: "Appears as /knowledge/web-address. Lower-case letters, numbers and hyphens." },
   { name: "kind", label: "Kind", type: "select", options: [["guide", "Guide"], ["research", "Research"], ["field_note", "Field note"], ["method_note", "Method note"], ["data_note", "Data note"]] },
   { name: "read_minutes", label: "Reading time (minutes)", inputMode: "numeric" },
+  { name: "related_schemes", label: "Related schemes", hint: "Scheme web addresses (the part after /schemes/), separated by commas, in the order to show them. Only published schemes appear on the site." },
 ];
 
 export const ARTICLE_TRANSLATED: Field[] = [

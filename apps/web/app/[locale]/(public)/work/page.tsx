@@ -1,7 +1,8 @@
 import { Link } from "@/i18n/navigation";
 import type { Metadata } from "next";
-import { Badge, Led, Shot, type BadgeVariant } from "@/components/ui/primitives";
-import { getPillars, type Locale } from "@/lib/content";
+import { Badge, Led, type BadgeVariant } from "@/components/ui/primitives";
+import { SlotShot } from "@/components/ui/slot-shot";
+import { getPillars, getSlotImages, type Locale } from "@/lib/content";
 
 // Ported from the Approved Design, page #p-work. Pillars come from pillars_public;
 // the mockup's copy below shows only while none is published.
@@ -57,7 +58,7 @@ const FALLBACK: { slug: string; title: string; spine: string | null; summary: st
 
 export default async function WorkPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
-  const pillars = await getPillars(locale as Locale);
+  const [pillars, slots] = await Promise.all([getPillars(locale as Locale), getSlotImages(locale as Locale)]);
   const rows = pillars.length
     ? pillars.map((p) => ({
         slug: p.slug,
@@ -127,12 +128,12 @@ export default async function WorkPage({ params }: { params: Promise<{ locale: s
                 This is also what makes honesty affordable. When measurement is a separate exercise done at the end, there is always a reason to round up. When it is the operating system, the number is whatever it is.
               </p>
             </div>
-            <Shot className="wide">
+            <SlotShot image={slots["work.tech_image"]} className="wide">
               <p>
                 Detail photograph — a register or tablet in use in the field. Hands, not faces.
-                {/* content-gap: work.tech_image has no public page-slot image (GAP 1) */}
+                {/* cms: work.tech_image */}
               </p>
-            </Shot>
+            </SlotShot>
           </div>
         </div>
       </section>

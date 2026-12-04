@@ -20,6 +20,7 @@ const articleSchema = z.object({
   slug: z.string().trim().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, "slug"),
   kind: z.enum(["guide", "research", "field_note", "method_note", "data_note"]),
   read_minutes: z.string().trim().regex(/^\d{0,3}$/, "read_minutes"),
+  related_schemes: text(2000).default(""),
   en_title: text(200).min(1, "en_title"),
   en_summary: text(1000),
   en_topic: text(100),
@@ -47,6 +48,10 @@ export async function saveArticle(id: string | null, _prev: FormState, form: For
   }
   const v = parsed.data;
   const db = await adminDb();
+  const slugs = [...new Set(v.related_schemes.split(",").map((s) => s.trim()).filter(Boolean))];
+  const { data: schemes } = slugs.length ? await db.from("schemes").select("id, slug").in("slug", slugs) : { data: [] };
+  const missing = slugs.filter((s) => !schemes?.some((x) => x.slug === s));
+  if (missing.length) return { status: "error", message: `No scheme has the web address ${missing.join(", ")}.`, values };
 
   const article = { slug: v.slug, kind: v.kind, read_minutes: v.read_minutes ? Number(v.read_minutes) : null, updated_by: staff.id };
   const saved = id
@@ -62,6 +67,17 @@ export async function saveArticle(id: string | null, _prev: FormState, form: For
     { locale: "hi", title: v.hi_title, summary: v.hi_summary || null, body: { text: v.hi_body }, topic: v.hi_topic || null, side_note: v.hi_side_note || null },
   ]);
   if (failed) return { status: "error", message: failed, values };
+
+  // Replace the links. With none to save, a failed delete is ignored: before migration 0017 the table does not exist.
+  const cleared = await db.from("article_schemes").delete().eq("article_id", saved.data.id);
+  if (slugs.length) {
+    const links = slugs.map((s, position) => ({ article_id: saved.data.id, scheme_id: schemes!.find((x) => x.slug === s)!.id, position }));
+    const linked = cleared.error ?? (await db.from("article_schemes").insert(links)).error;
+    if (linked) {
+      console.error("article schemes save failed", linked.code);
+      return { status: "error", message: dbErrorMessage(linked), values };
+    }
+  }
 
   revalidateArticle(v.slug);
   redirect(`/admin/articles/${saved.data.id}?saved=1`);
