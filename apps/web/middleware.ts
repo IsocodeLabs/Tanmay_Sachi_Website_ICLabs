@@ -2,7 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import createMiddleware from "next-intl/middleware";
 import { NextResponse, type NextRequest } from "next/server";
 import { routing } from "./i18n/routing";
-import { publicDb, supabaseConfig } from "./lib/supabase/public";
+import { publicDb, SESSION_COOKIE, supabaseConfig } from "./lib/supabase/public";
 
 // Adds the locale prefix: "/" → "/en", "/work" → "/en/work".
 const intl = createMiddleware(routing);
@@ -55,6 +55,7 @@ async function admin(request: NextRequest) {
 
   if (config) {
     const db = createServerClient(config.url, config.key, {
+      cookieOptions: SESSION_COOKIE,
       cookies: {
         getAll: () => request.cookies.getAll(),
         setAll: (list) => {
