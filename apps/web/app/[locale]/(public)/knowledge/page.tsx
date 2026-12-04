@@ -10,7 +10,7 @@ import { formatDate } from "@/lib/format/date";
 
 export const metadata: Metadata = { title: "Knowledge base" };
 
-const KIND = { guide: "Guide", research: "Research", field_note: "Field note" } as const;
+const KIND = { guide: "Guide", research: "Research", field_note: "Field note", method_note: "Method note", data_note: "Data note" } as const;
 
 export default async function KnowledgePage({ params }: { params: Promise<{ locale: string }> }) {
   const locale = (await params).locale as Locale;
@@ -62,9 +62,8 @@ export default async function KnowledgePage({ params }: { params: Promise<{ loca
             {articles.length ? (
               articles.map((a) => (
                 <Link key={a.id} className="art" href={`/knowledge/${a.slug}`} lang={a.fellBack ? "en" : undefined}>
-                  {/* content-gap: topic tag and side note ("With sources") have no column */}
                   <div>
-                    <div className="kind">{KIND[a.kind]}</div>
+                    <div className="kind">{[KIND[a.kind], a.topic].filter(Boolean).join(" · ")}</div>
                   </div>
                   <div>
                     <h3>{a.title}</h3>
@@ -72,6 +71,7 @@ export default async function KnowledgePage({ params }: { params: Promise<{ loca
                   </div>
                   <div className="side">
                     {a.read_minutes !== null && <>{a.read_minutes} min read<br /></>}
+                    {a.side_note && <>{a.side_note}<br /></>}
                     {locale === "hi" && !a.fellBack && <>Hindi and English<br /></>}
                     {a.published_at && formatDate(a.published_at, locale, { day: undefined })}
                   </div>

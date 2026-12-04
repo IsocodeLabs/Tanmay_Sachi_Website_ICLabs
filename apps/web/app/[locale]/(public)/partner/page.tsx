@@ -80,10 +80,7 @@ export default async function PartnerPage({ params }: { params: Promise<{ locale
                   <dt className="small">
                     Track record
                   </dt>
-                  {/* content-gap: track record years have no column */}
-                  <dd className="h-sm ph">
-                    year — of 3
-                  </dd>
+                  {org?.track_record ? <dd className="h-sm">{org.track_record}</dd> : <dd className="h-sm ph">year — of 3</dd>}
                 </div>
               </dl>
             </div>
@@ -217,19 +214,13 @@ export default async function PartnerPage({ params }: { params: Promise<{ locale
                     <td>
                       NGO Darpan
                     </td>
-                    {/* content-gap: NGO Darpan ID is neither a credential key nor on organisation_record */}
-                    <td className="ph">
-                      ——
-                    </td>
+                    {fact(held(creds.ngo_darpan))}
                   </tr>
                   <tr>
                     <td>
                       States of operation
                     </td>
-                    {/* content-gap: states of operation have no column */}
-                    <td className="ph">
-                      ——
-                    </td>
+                    {fact(org?.states_of_operation.join(", "))}
                   </tr>
                   <tr>
                     <td>

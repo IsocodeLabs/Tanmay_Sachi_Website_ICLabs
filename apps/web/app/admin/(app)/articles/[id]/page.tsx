@@ -8,7 +8,7 @@ import { saveArticle, setArticlePublished } from "../actions";
 
 export const metadata: Metadata = { title: "Edit article" };
 
-type Translation = { locale: string; title: string; summary: string | null; body: { text?: string } | null; status: string };
+type Translation = { locale: string; title: string; summary: string | null; topic: string | null; side_note: string | null; body: { text?: string } | null; status: string };
 
 export default async function EditArticlePage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ saved?: string }> }) {
   await requireStaff();
@@ -16,7 +16,7 @@ export default async function EditArticlePage({ params, searchParams }: { params
   const { saved } = await searchParams;
   const { data: a } = await (await adminDb())
     .from("articles")
-    .select("id, slug, kind, read_minutes, is_published, article_translations(locale, title, summary, body, status)")
+    .select("id, slug, kind, read_minutes, is_published, article_translations(locale, title, summary, body, topic, side_note, status)")
     .eq("id", id)
     .maybeSingle();
   if (!a) notFound();
@@ -27,6 +27,8 @@ export default async function EditArticlePage({ params, searchParams }: { params
     const t = tr(locale);
     initial[`${locale}_title`] = t?.title ?? "";
     initial[`${locale}_summary`] = t?.summary ?? "";
+    initial[`${locale}_topic`] = t?.topic ?? "";
+    initial[`${locale}_side_note`] = t?.side_note ?? "";
     initial[`${locale}_body`] = t?.body?.text ?? "";
   }
 

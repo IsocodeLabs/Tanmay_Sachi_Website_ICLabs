@@ -103,6 +103,20 @@ test("schemes take Hindi from scheme translations and carry their amount bands",
   assert.deepEqual([pmegp?.title, pmegp?.fellBack, pmegp?.tranches.length], ["PMEGP", true, 0]);
 });
 
+test("project facts from 0016 localise, and a row from before 0016 still reads", async () => {
+  const base = {
+    id: "p1", slug: "skills", pillar_slug: null, status: "active", progress_percent: 40, location: null, is_featured: true,
+    published_at: "2026-08-14T00:00:00Z", locale: "en", title: "Skills", summary: null, body: null, unknowns: null,
+  };
+  const old = await getProjectBySlug(stub({ projects_public: [base] }), "skills", "en");
+  assert.deepEqual([old?.measures, old?.raised_paise, old?.state], [[], null, null]);
+
+  const db = stub({ projects_public: [{ ...base, measures: [{ en: "Placement", hi: "HI placement" }, { en: "Income" }], community: { en: "Weavers" }, raised_paise: 900000 }] });
+  const p = await getProjectBySlug(db, "skills", "hi");
+  assert.deepEqual(p?.measures, ["HI placement", "Income"]);
+  assert.deepEqual([p?.community, p?.raised_paise, p?.fellBack], ["Weavers", 900000, true]);
+});
+
 test("the public scheme list keeps only women-only and women-priority schemes", async () => {
   const scheme = (id: string, women_relevance: string | null) => ({
     id, slug: id, title: id, summary: null, status: "open", state: "central", category: null, fields: {},

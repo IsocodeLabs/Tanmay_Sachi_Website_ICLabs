@@ -12,7 +12,7 @@ import { adminDb, requireStaff } from "@/lib/supabase/admin";
  * numbers are credentials, which have their own certificate rule.
  */
 
-export type Contact = { role: string; name: string; email: string; phone: string };
+export type Contact = { role: string; name: string; designation?: string; email: string; phone: string };
 
 const bilingual = (en: string, hi: string) => (en ? { en, ...(hi ? { hi } : {}) } : null);
 
@@ -20,7 +20,7 @@ export async function saveOrganisation(_prev: FormState, form: FormData): Promis
   const staff = await requireStaff("administrator");
   const values = Object.fromEntries([...form.entries()].map(([k, v]) => [k, String(v).trim()]));
   const get = (k: string) => values[k] ?? "";
-  if (get("en_legal_name").length > 300 || get("en_registered_address").length > 1000) {
+  if (get("en_legal_name").length > 300 || get("en_registered_address").length > 1000 || get("en_track_record").length > 300 || get("states_of_operation").length > 1000) {
     return { status: "error", message: "That is longer than allowed.", values };
   }
   const { error } = await (await adminDb()).from("organisation_record").upsert({
@@ -29,6 +29,8 @@ export async function saveOrganisation(_prev: FormState, form: FormData): Promis
     legal_form: get("legal_form") || null,
     grievance_officer_id: get("grievance_officer_id") || null,
     registered_address: bilingual(get("en_registered_address"), get("hi_registered_address")),
+    track_record: bilingual(get("en_track_record"), get("hi_track_record")),
+    states_of_operation: get("states_of_operation").split(",").map((s) => s.trim()).filter(Boolean),
     updated_by: staff.id,
   });
   if (error) {
@@ -44,6 +46,7 @@ export async function addContact(form: FormData) {
   const c: Contact = {
     role: String(form.get("role") ?? "").trim(),
     name: String(form.get("name") ?? "").trim(),
+    designation: String(form.get("designation") ?? "").trim(),
     email: String(form.get("email") ?? "").trim(),
     phone: String(form.get("phone") ?? "").trim(),
   };

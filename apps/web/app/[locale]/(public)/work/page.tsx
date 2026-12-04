@@ -59,8 +59,14 @@ export default async function WorkPage({ params }: { params: Promise<{ locale: s
   const { locale } = await params;
   const pillars = await getPillars(locale as Locale);
   const rows = pillars.length
-    ? // content-gap: no "Measured by" column for pillars (GAP 5)
-      pillars.map((p) => ({ slug: p.slug, title: p.title, spine: p.spine, summary: p.summary, measured: null, status: p.status }))
+    ? pillars.map((p) => ({
+        slug: p.slug,
+        title: p.title,
+        spine: p.spine,
+        summary: p.summary,
+        measured: p.measures.length ? `Measured by: ${p.measures.join("; ")}.` : null,
+        status: p.status,
+      }))
     : FALLBACK;
   return (
     <>
