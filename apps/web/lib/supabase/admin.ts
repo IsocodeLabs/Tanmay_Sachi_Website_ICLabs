@@ -1,7 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { supabaseConfig } from "./public";
+import { SESSION_COOKIE, supabaseConfig } from "./public";
 
 /*
  * Admin sessions (TDD §9.2). The admin runs as the signed-in staff member with
@@ -19,6 +19,7 @@ export async function adminDb() {
   if (!config) throw new Error("Supabase is not configured for this environment");
   const store = await cookies();
   return createServerClient(config.url, config.key, {
+    cookieOptions: SESSION_COOKIE,
     cookies: {
       getAll: () => store.getAll(),
       // Server components cannot set cookies; middleware refreshes the session instead.
