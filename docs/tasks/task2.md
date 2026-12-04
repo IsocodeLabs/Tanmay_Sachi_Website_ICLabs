@@ -8,7 +8,7 @@
 - Inside the repo: `docs/tasks/task1.md`, `task1-progress.md` (the log, append to it), `task1-content-map.md`, `task1-template-coverage.md`, `docs/admin-manual.md`, `docs/device-check.md`, `docs/environments.md`, `docs/branches.md`, `apps/worker/README.md`.
 
 **Contract basis:** Agreement cl. 3.1-3.7, PRD v2.0, TDD v2.0 (§5-§14, Appendix A/C).
-**Status when written:** 2026-12-03. `origin/dev` at `39b8094` (PRs #22-#34 merged). `test` and `prod` untouched by this work. Nothing deployed.
+**Status when written:** 2026-12-03. `origin/dev` at `39b8094` (PRs #22-#34 merged). `test` and `prod` untouched by this work. Live site: `main` (`ab0ed5d`, an early build) on Cloud Run asia-south1 behind Firebase Hosting at `tanmaysaachi.org`; none of PRs #22-#34 is live.
 
 ---
 
@@ -43,7 +43,7 @@ Repo `C:\ADEX Project\Isocode Client Projects\Tanmay Sachi\tanmaysaachi`, npm wo
 - Worker: myScheme/NITI WEP (fixture-only) and PIB (RSS) adapters, diff → `change_signals`, health status, staleness sweep, women-relevance score, AI drafting module (off until `VERTEX_*` set), PIB targeted re-fetch. 34 tests.
 
 **Not on the live database:** migrations `0008`-`0015`. Live Supabase (`yvrkzyzsltyfemzsgrqk`, Mumbai) is on the FREE plan with a "grace period is over" banner.
-**Not deployed:** nothing on Cloud Run, no Scheduler, no Secret Manager entries, no domain.
+**Deployed today:** only `main` → Cloud Run (asia-south1) → Firebase Hosting → `tanmaysaachi.org` (DNS at Hostinger). Do not touch it without explicit say-so. Not deployed: the worker, Scheduler, Secret Manager entries for new features, `admin.tanmaysaachi.org`.
 
 **How to run and test:**
 - Local DB: `npx --yes supabase@3.2.0 start` (container `supabase_db_tanmaysaachi`); keys via `npx supabase status -o env`. Put them in `apps/web/.env.local` (names in `apps/web/.env.example`).
