@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ArticleFeedback } from "@/components/knowledge/article-feedback";
 import { TextLink } from "@/components/ui/primitives";
-import { getArticleBySlug, getArticles, type Locale } from "@/lib/content";
+import { getArticleBySlug, getArticles, getRelatedSchemes, type Locale } from "@/lib/content";
 import { formatDate } from "@/lib/format/date";
 
 // Ported from the Approved Design, page #p-article. Reads articles_public; the
@@ -28,6 +28,7 @@ export default async function ArticlePage({ params }: Props) {
   const { locale, slug } = await params;
   const a = await getArticleBySlug(slug, locale as Locale);
   if (!a && slug !== FALLBACK_SLUG) notFound();
+  const related = a ? await getRelatedSchemes(locale as Locale, "article", a.id) : [];
   return (
     <>
       <div className="pagehead" lang={a?.fellBack ? "en" : undefined}>
@@ -224,7 +225,15 @@ export default async function ArticlePage({ params }: Props) {
               <ArticleFeedback slug={slug} />
             </div>
             <aside>
-              {/* content-gap: toc shape is undecided and there is no article ↔ scheme link, so both are mockup-only */}
+              {a && related.length > 0 && (
+                <div className="toc">
+                  <h4>Related schemes</h4>
+                  {related.map((s) => (
+                    <Link key={s.id} href={`/schemes/${s.slug}`}>{s.title}</Link>
+                  ))}
+                </div>
+              )}
+              {/* content-gap: toc shape is undecided, so the contents list is mockup-only */}
               {!a && (
               <div className="toc">
                 <h4>

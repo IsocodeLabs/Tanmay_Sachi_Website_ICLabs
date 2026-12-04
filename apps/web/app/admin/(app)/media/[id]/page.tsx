@@ -57,7 +57,7 @@ export default async function MediaDetailPage({ params, searchParams }: { params
   };
   const fields: Field[] = [
     { name: "album", label: "Album" },
-    ...SLOTS.map(([slot, label, brief]): Field => ({ name: `art_${slot}`, label: `Art direction: ${label}`, hint: `Design brief: ${brief} Note how this image meets it, or leave empty if it is not for this slot.` })),
+    ...SLOTS.map(([slot, label, brief]): Field => ({ name: `art_${slot}`, label: `Art direction: ${label}`, hint: `Design brief: ${brief} Note how this image meets it, or leave empty if it is not for this slot. Once published, the most recently published image with a note here fills the slot on the site.` })),
   ];
   const publishBlock =
     m.consent_status !== "held" ? "Publishing needs a named consent on file (commitment 7)." : undefined;

@@ -8,10 +8,10 @@ import * as q from "./queries";
  *   revalidateTag("schemes") / ("scheme:<slug>"), ("articles") / ("article:<slug>"),
  *   ("projects") / ("project:<slug>") (giving tiers included), ("pillars") / ("pillar:<slug>"),
  *   ("pages") / ("page:<key>"), and one tag each for "organisation", "credentials",
- *   "team", "values", "metrics", "documents", "unproven", "curated-questions".
+ *   "team", "values", "metrics", "documents", "unproven", "curated-questions", "media".
  */
 
-export type { CredentialKey, Locale } from "./queries";
+export type { CredentialKey, Locale, SlotImage } from "./queries";
 export { CREDENTIAL_KEYS } from "./queries";
 
 // Also bounds how long the empty result of a failed read is served.
@@ -42,3 +42,6 @@ export const getSchemes = cached("schemes", q.getSchemes, () => ["schemes"]);
 export const getWomenSchemes = cached("women-schemes", q.getWomenSchemes, () => ["schemes"]);
 export const getSchemeBySlug = cached("scheme", q.getSchemeBySlug, (slug) => ["schemes", `scheme:${slug}`]);
 export const getAttributions = cached("attributions", q.getAttributions, () => ["schemes"]);
+export const getRelatedSchemes = cached("related-schemes", q.getRelatedSchemes, (_locale, of) => ["schemes", of === "pillar" ? "pillars" : "articles"]);
+// The media admin refreshes these with revalidatePath("/", "layout") on save, publish, unpublish and withdrawal.
+export const getSlotImages = cached("slot-images", q.getSlotImages, () => ["media"]);

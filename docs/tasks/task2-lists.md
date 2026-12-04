@@ -31,12 +31,12 @@ Rule: until an item arrives, the page shows the mockup placeholder; nothing is i
 
 | # | Gap | Proposed fix | Status |
 |---|---|---|---|
-| 1 | Page-slot images (home hero, "where we work", work tech, pillar, about) | Public view `media_slots_public` exposing `art_direction` slot → published media with consent | open |
+| 1 | Page-slot images (home hero, "where we work", work tech, pillar, about) | Public view `media_slots_public` exposing `art_direction` slot → published media with consent | **done (0017)**; one image for all pillar pages |
 | 2 | Scheme sync status on Home/Schemes (sources, last sync, awaiting review) | Security-definer function returning only counts + last success time | open (index shows "N entries live" only) |
 | 3 | Project facts: state, district, community, participants, start date, delivery partner | Columns on `projects` + `projects_public` | **done (0016, #43)** |
 | 4 | Raised figure visible to visitors | Grant `project_raised_paise` (aggregate only) to `anon` or add to `projects_public` | **done (0016, #43)** |
 | 5 | "Measured by" / "What we will measure" | `jsonb` `{en,hi}[]` on pillars and projects | **done (0016, #43)** |
-| 6 | Related schemes on pillar and article pages | Link tables `pillar_schemes`, `article_schemes` | open |
+| 6 | Related schemes on pillar and article pages | Link tables `pillar_schemes`, `article_schemes` | **done (0017)**; pillar admin field waits for the pillar editor |
 | 7 | Completed-project outcomes, utilisation, shortfall note | Add to `projects_public` | **done (0016, #43)** |
 | 8 | Scheme detail page | Built (PR #32), design approval pending | **done (code)** |
 | 9 | Metric keys | Agree `women_supported`, `people_trained`, `districts`, `projects_completed` | open (needs OK) |

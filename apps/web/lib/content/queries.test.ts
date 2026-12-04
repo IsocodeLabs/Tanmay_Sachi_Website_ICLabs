@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { getArticleBySlug, getArticles, getCredentials, getMetrics, getProjectBySlug, getSchemes, getTeam, getWomenSchemes, type Db } from "./queries.ts";
+import { getArticleBySlug, getArticles, getCredentials, getMetrics, getProjectBySlug, getRelatedSchemes, getSchemes, getSlotImages, getTeam, getWomenSchemes, type Db } from "./queries.ts";
 
 type Row = Record<string, unknown>;
 
@@ -125,4 +125,30 @@ test("the public scheme list keeps only women-only and women-priority schemes", 
   const db = stub({ schemes_public: [scheme("a", "women_priority"), scheme("b", "general"), scheme("c", null), scheme("d", "women_only")] });
   assert.deepEqual((await getWomenSchemes(db, "en")).map((s) => s.id), ["a", "d"]);
   assert.equal((await getSchemes(db, "en")).length, 4); // detail pages and attributions still see every published scheme
+});
+
+test("slot images: a Hindi page gets only images published in Hindi, and no database (or no 0017) gives none", async () => {
+  const row = (slot: string, published_locales: string[]) => ({
+    slot, variants: { "480": `media/${slot}/480.webp`, "960": `media/${slot}/960.webp` }, width: 1200, height: 800,
+    alt_text: { en: "EN alt", hi: "HI alt" }, published_locales,
+  });
+  const db = stub({ media_slots_public: [row("home.hero_image", ["en", "hi"]), row("about.image", ["en"])] });
+  const hi = await getSlotImages(db, "hi");
+  assert.deepEqual(Object.keys(hi), ["home.hero_image"]);
+  assert.equal(hi["home.hero_image"]?.alt, "HI alt");
+  assert.deepEqual(Object.keys(await getSlotImages(db, "en")).sort(), ["about.image", "home.hero_image"]);
+  assert.deepEqual(await getSlotImages(stub({ media_slots_public: { error: { code: "42P01" } } }), "en"), {});
+});
+
+test("related schemes keep the staff's order and drop a link to a scheme no longer public", async () => {
+  const scheme = (id: string) => ({
+    id, slug: id, title: id, summary: null, status: "open", state: "central", category: null, fields: {},
+    source_name: null, source_url: null, licence: null, fetched_at: null, verified_at: null, women_relevance: null, is_stale: false,
+  });
+  const db = stub({
+    pillar_schemes_public: [{ pillar_id: "p1", scheme_id: "b", position: 0 }, { pillar_id: "p1", scheme_id: "a", position: 1 }, { pillar_id: "p1", scheme_id: "gone", position: 2 }],
+    schemes_public: [scheme("a"), scheme("b")],
+  });
+  assert.deepEqual((await getRelatedSchemes(db, "en", "pillar", "p1")).map((s) => s.id), ["b", "a"]);
+  assert.deepEqual(await getRelatedSchemes(db, "en", "article", "x"), []);
 });
