@@ -1,0 +1,85 @@
+# Operations runbook
+
+What to do when something has to change or break on a running environment. Names only: never paste
+keys, passwords or connection strings into this file, a commit, a ticket or a chat.
+
+## Environments
+
+| Branch | Cloud Run service | Address | Database |
+|---|---|---|---|
+| `dev` | `tanmaysaachi-web-dev` | https://dev.tanmaysaachi.org | non-production Supabase project (shared with test) |
+| `test` | `tanmaysaachi-web-test` | https://test.tanmaysaachi.org | non-production Supabase project (shared with dev) |
+| `main` (live; `prod` later) | `tanmaysaachi-web` | https://tanmaysaachi.org | live Supabase project, its own |
+
+All three run in Google Cloud project `tanmaysaachi-web`, region `asia-south1` (Mumbai). The
+domains point at the services through Firebase Hosting rewrites (that configuration is not in this
+repository). Variable names are in `environments.md`; values live only on each Cloud Run service.
+
+## How deploys happen
+
+- **dev and test:** merging a pull request into `dev` or `test` runs `.github/workflows/deploy.yml`.
+  It signs in to Google Cloud through Workload Identity Federation (no stored keys), runs
+  `gcloud run deploy tanmaysaachi-web-<branch> --source .` and then a smoke test on `/en`.
+  Environment variables stay as already set on the service.
+- **Live (`main`):** never deployed by the workflow. Deployed by hand, and only on the Foundation's
+  explicit go-ahead (see `branches.md`).
+- CI (`.github/workflows/ci.yml`) must be green before any merge.
+
+## Roll back a bad deploy
+
+Every deploy creates a new Cloud Run revision; the old ones stay. Find the last good one and send
+all traffic to it:
+
+```
+gcloud run revisions list --service <svc> --region asia-south1 --project tanmaysaachi-web
+gcloud run services update-traffic <svc> --to-revisions=<rev>=100 --region asia-south1 --project tanmaysaachi-web
+```
+
+`<svc>` is one of the three service names above. Then revert the change on the branch, so the next
+deploy does not bring it back. A later deploy sends traffic to the new revision again.
+
+## Apply database migrations
+
+Migrations are in `supabase/migrations`, forward-only (`supabase/README.md`).
+
+1. Take a backup of the target project first (Supabase dashboard, Database → Backups).
+2. Apply to the **non-production** project first, check dev and test.
+3. Apply to **live** only on explicit approval.
+
+Either paste each new migration file, in number order, into the Supabase dashboard's SQL editor, or
+with the Supabase CLI: `supabase link --project-ref <ref>` then `supabase db push`.
+
+## Rotate the Supabase anon (publishable) key
+
+1. Create the new key in the Supabase dashboard (Project settings → API).
+2. Set it on each service that uses that project:
+   `gcloud run services update <svc> --update-env-vars NEXT_PUBLIC_SUPABASE_ANON_KEY=<new key> --region asia-south1 --project tanmaysaachi-web`
+   (type the value in your terminal; never into a file in this repository).
+3. Check the site loads and a visitor form submits, then revoke the old key in Supabase.
+
+Dev and test share one project, so rotate both services together.
+
+## Restore from a backup
+
+In the Supabase dashboard, Database → Backups, following Supabase's own documentation
+(https://supabase.com/docs/guides/platform/backups). A restore overwrites the project's current
+data: take a fresh backup first, and on live only with explicit approval.
+
+## Background worker (`apps/worker`)
+
+What exists: the code, its container (`apps/worker/Dockerfile`) and `npm run worker:once`
+(optional arguments: adapter keys such as `pib`, or `stale` for the staleness sweep). It needs
+`SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`; a failed run exits non-zero. Details in
+`apps/worker/README.md`.
+
+- Cloud Run job for the worker: **not set up yet**.
+- Cloud Scheduler (nightly ingestion, hourly PIB, daily staleness): **not set up yet**.
+- Failure alert email: **not set up yet**.
+
+Until then the worker only runs by hand, against a local or non-production project, as described in
+`apps/worker/README.md`. Once the job exists, a re-run is `gcloud run jobs execute <job> --region asia-south1`.
+
+## Not set up yet
+
+Worker job and schedule (above), uptime and error alerting (nothing in this repository configures
+them), and the `prod` branch (live still deploys from `main`).

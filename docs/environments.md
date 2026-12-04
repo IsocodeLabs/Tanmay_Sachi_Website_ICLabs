@@ -5,13 +5,13 @@ Names only. Never put values in this repository; secrets live in the host's secr
 | Environment | Branch | Database | Notes |
 |---|---|---|---|
 | Local | `dev/<name>` | a development Supabase project, or none (the site renders without one) | `apps/web/.env.local`, gitignored |
-| Development | `dev` | development Supabase project | integration |
-| Staging | `test` | its own Supabase project | password or IP protected, `noindex`; outbound alerts, live ingestion and search indexing **off** |
+| Development | `dev` | shared non-production Supabase project (with `test`) | integration |
+| Staging | `test` | shared non-production Supabase project (with `dev`) | password or IP protected, `noindex`; outbound alerts, live ingestion and search indexing **off** |
 | Production | `prod` | production Supabase project | the only place the privileged database key exists |
 
 Rules (TDD v2.0 §12, §15.1):
 
-- A separate Supabase project and separate secrets per environment.
+- Production has its own Supabase project and secrets; `dev` and `test` share one non-production project (migrations land there first).
 - The privileged (service-role) key exists only in production and only in the background service, never in the web application.
 - Production data is never copied down un-anonymised.
 - In every non-production environment: `ROBOTS_MODE=noindex`, and the feature flags `outbound_alerts`, `live_ingestion`, `search_indexing` and `retention_job` stay off.
