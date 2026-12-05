@@ -42,15 +42,18 @@ export function ContentForm({ action, initial, fields, translated, submitLabel =
   }
 
   return (
-    <form action={run} onSubmit={submit} noValidate style={{ maxWidth: "760px" }}>
-      {fields.map((f) => (
-        <Input key={f.name} field={f} value={v[f.name]} />
-      ))}
+    <form action={run} onSubmit={submit} noValidate className="adm-form">
+      <div className="adm-grid">
+        {fields.map((f) => (
+          <Input key={f.name} field={f} value={v[f.name]} />
+        ))}
+      </div>
       {translated.length > 0 && (["en", "hi"] as const).map((locale) => (
         <fieldset key={locale} lang={locale} style={{ border: "1px solid var(--rule)", padding: "20px", margin: "24px 0" }}>
           <legend className="h-sm" style={{ padding: "0 8px" }}>
             {locale === "en" ? "English" : "Hindi (optional)"}
           </legend>
+          <div className="adm-grid">
           {translated.map((f) => (
             <Input
               key={f.name}
@@ -58,6 +61,7 @@ export function ContentForm({ action, initial, fields, translated, submitLabel =
               value={v[`${locale}_${f.name}`]}
             />
           ))}
+          </div>
         </fieldset>
       ))}
       {state.status === "error" && (
@@ -77,7 +81,7 @@ function Input({ field: f, value }: { field: Field; value?: string }) {
   const common = { id: f.name, name: f.name, defaultValue: value, required: f.required, "aria-describedby": hintId };
   if (f.type === "checkbox") {
     return (
-      <div className="field">
+      <div className="field wide">
         <label style={{ display: "flex", gap: "8px", alignItems: "center" }}>
           <input type="checkbox" name={f.name} defaultChecked={value === "on"} style={{ width: "auto" }} />
           {f.label}
@@ -86,7 +90,7 @@ function Input({ field: f, value }: { field: Field; value?: string }) {
     );
   }
   return (
-    <div className="field">
+    <div className={f.type === "textarea" || f.type === "file" ? "field wide" : "field"}>
       <label htmlFor={f.name}>{f.label}</label>
       {f.type === "file" ? (
         // A browser never re-fills a file input, so it takes no value.
