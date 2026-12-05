@@ -78,6 +78,16 @@ export default async function PillarPage(props: Props) {
             {pillar ? (
               <div className="artbody" style={{ maxWidth: "64ch" }}>
                 <p style={{ whiteSpace: "pre-line" }}>{pillar.body ?? pillar.summary}</p>
+                {pillar.measures.length > 0 && (
+                  <>
+                    <h3>What we measure</h3>
+                    <ul>
+                      {pillar.measures.map((m) => (
+                        <li key={m}>{m}</li>
+                      ))}
+                    </ul>
+                  </>
+                )}
               </div>
             ) : (
             <div className="artbody" style={{ maxWidth: "64ch" }}>

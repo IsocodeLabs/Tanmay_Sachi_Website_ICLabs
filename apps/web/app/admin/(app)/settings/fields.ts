@@ -26,6 +26,7 @@ export type SettingKey = keyof typeof SETTINGS;
 
 /* Integrations: presence of the configuration only, never its value (TDD App. C). */
 export const INTEGRATIONS: Array<[name: string, vars: string[], purpose: string]> = [
+  ["Visitor forms", ["FORM_SECRET"], "Contact, Give, newsletter and feedback forms can save"],
   ["Brevo", ["BREVO_API_KEY"], "Newsletter and alert email"],
   ["WhatsApp", ["WHATSAPP_PROVIDER_"], "Scheme alerts on WhatsApp"],
   ["Razorpay", ["RAZORPAY_PAGE_URL"], "Online donations"],

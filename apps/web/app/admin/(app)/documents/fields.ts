@@ -11,12 +11,12 @@ export const KINDS = [
   ["other", "Other"],
 ] as const;
 
-export function documentFields(media: ReadonlyArray<readonly [string, string]>): Field[] {
+export function documentFields(hasFile: boolean): Field[] {
   return [
     { name: "kind", label: "Kind", type: "select", options: KINDS },
     { name: "period", label: "Period", hint: "For example: FY 2025-26." },
-    { name: "media_id", label: "File", type: "select", options: media, hint: "Upload it in Media first. Visitors see it only once it is published there." },
-    { name: "is_published", label: "Show on the Accountability page", type: "checkbox", hint: "Needs a file." },
+    { name: "file", label: hasFile ? "Replace the PDF" : "PDF", type: "file", accept: "application/pdf", hint: hasFile ? "A PDF is attached. Choose another only to replace it." : "A PDF, 10 MB or smaller." },
+    { name: "is_published", label: "Show on the Accountability page", type: "checkbox", hint: "Needs a PDF." },
   ];
 }
 
