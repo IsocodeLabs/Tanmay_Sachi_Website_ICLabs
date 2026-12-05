@@ -12,7 +12,7 @@ export default async function DocumentsPage() {
   await requireStaff();
   const { data, error } = await (await adminDb())
     .from("documents")
-    .select("id, kind, title, period, media_id, is_published")
+    .select("id, kind, title, period, file_path, is_published")
     .order("created_at", { ascending: false });
   return (
     <>
@@ -41,7 +41,7 @@ export default async function DocumentsPage() {
                 </td>
                 <td style={cell}>{kindLabel[d.kind] ?? d.kind}</td>
                 <td style={cell}>{d.period ?? "—"}</td>
-                <td style={cell}>{d.media_id ? "Yes" : "None"}</td>
+                <td style={cell}>{d.file_path ? "PDF" : "None"}</td>
                 <td style={cell}>{d.is_published ? "Published" : "Draft"}</td>
               </tr>
             ))}

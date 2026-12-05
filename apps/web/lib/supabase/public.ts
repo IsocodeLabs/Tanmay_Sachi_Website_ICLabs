@@ -26,7 +26,14 @@ export function supabaseConfig(): { url: string; key: string } | null {
 export function publicDb(): SupabaseClient | null {
   if (client !== undefined) return client;
   const config = supabaseConfig();
-  client = config ? createClient(config.url, config.key, { auth: { persistSession: false, autoRefreshToken: false } }) : null;
+  // The form secret lets visitor forms insert (0018); without it they are refused.
+  const formSecret = runtimeEnv("FORM_SECRET");
+  client = config
+    ? createClient(config.url, config.key, {
+        auth: { persistSession: false, autoRefreshToken: false },
+        global: formSecret ? { headers: { "x-form-secret": formSecret } } : undefined,
+      })
+    : null;
   return client;
 }
 

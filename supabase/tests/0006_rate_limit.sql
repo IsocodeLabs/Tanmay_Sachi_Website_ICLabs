@@ -4,6 +4,10 @@
 
 begin;
 
+-- The website sends its form secret (0018).
+insert into app.form_secrets (secret_hash) values (encode(sha256(convert_to('test-secret', 'UTF8')), 'hex'));
+select set_config('request.headers', '{"x-form-secret": "test-secret"}', true);
+
 set local role anon;
 
 do $$
