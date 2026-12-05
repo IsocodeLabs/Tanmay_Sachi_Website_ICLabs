@@ -6,6 +6,7 @@ import { getCredentials, getDocuments, getOrganisation, getTeam, getUnproven, ty
 import type { Credential } from "@/lib/content/queries";
 import { formatDate } from "@/lib/format/date";
 import { hasPublishedContent } from "@/lib/i18n/content";
+import { supabaseConfig } from "@/lib/supabase/public";
 
 // Ported verbatim from the Approved Design, page #p-accountability.
 // Published content replaces the mockup copy; the mockup copy stays wherever nothing is published.
@@ -13,6 +14,7 @@ import { hasPublishedContent } from "@/lib/i18n/content";
 export const metadata: Metadata = { title: "Accountability" };
 
 const rowStyle = { padding: "11px 0", borderBottom: "1px solid var(--rule)" };
+const pdfUrl = (path: string) => `${supabaseConfig()?.url}/storage/v1/object/public/documents-public/${path}`;
 
 export default async function AccountabilityPage({ params }: { params: Promise<{ locale: string }> }) {
   const locale = (await params).locale as Locale;
@@ -198,13 +200,12 @@ export default async function AccountabilityPage({ params }: { params: Promise<{
           <div className="two">
             <div>
               <Led>Financial reports</Led>
-              {/* content-gap: document file URL (no public route for document files yet) */}
               <ul>
                 {financial.length ? (
                   financial.map((d) => (
                     <li key={d.id} className="small" style={rowStyle}>
-                      {d.title}
-                      {d.period ? ` · ${d.period}` : ""}
+                      <a href={pdfUrl(d.file_path)}>{d.title}</a>
+                      {d.period ? ` · ${d.period}` : ""} (PDF)
                     </li>
                   ))
                 ) : (
@@ -232,7 +233,7 @@ export default async function AccountabilityPage({ params }: { params: Promise<{
                 {policies.length ? (
                   policies.map((d) => (
                     <li key={d.id} className="small" style={rowStyle}>
-                      {d.title}
+                      <a href={pdfUrl(d.file_path)}>{d.title}</a> (PDF)
                     </li>
                   ))
                 ) : (

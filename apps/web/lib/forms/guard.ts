@@ -29,9 +29,8 @@ export function clientIp(forwardedFor: string | null): string {
 
 /**
  * True when this visitor has sent `bucket` more than `max` times in the window.
- * Only a SHA-256 of form + address reaches the database. If the check itself
- * fails (for example the function is not deployed yet) the form still works.
- * shortcut: an unsalted hash of an IPv4 address can be brute-forced; add a server-side pepper once one exists.
+ * Only a SHA-256 of form + address, peppered with the server-only FORM_SECRET,
+ * reaches the database. If the check itself fails the form still works.
  */
 export async function overRateLimit(
   db: SupabaseClient,
@@ -40,7 +39,7 @@ export async function overRateLimit(
   max: number,
   windowSeconds = 3600,
 ): Promise<boolean> {
-  const keyHash = createHash("sha256").update(`${bucket}:${ip}`).digest("hex");
+  const keyHash = createHash("sha256").update(`${process.env.FORM_SECRET ?? ""}:${bucket}:${ip}`).digest("hex");
   const { data, error } = await db.rpc("bump_rate_limit", {
     p_bucket: bucket,
     p_key_hash: keyHash,
