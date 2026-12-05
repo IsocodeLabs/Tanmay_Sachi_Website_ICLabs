@@ -1,8 +1,9 @@
 import { Link } from "@/i18n/navigation";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Badge, Button, Chip, Shot, type BadgeVariant } from "@/components/ui/primitives";
-import { getPillarBySlug, getPillars, getProjects, type Locale } from "@/lib/content";
+import { Badge, Button, Chip, type BadgeVariant } from "@/components/ui/primitives";
+import { SlotShot } from "@/components/ui/slot-shot";
+import { getPillarBySlug, getPillars, getProjects, getRelatedSchemes, getSlotImages, type Locale } from "@/lib/content";
 
 // Ported from the Approved Design, page #p-pillar. The pillar comes from
 // pillars_public; the mockup's copy below is the seeded slug's fallback while
@@ -38,7 +39,11 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 
 export default async function PillarPage(props: Props) {
   const { locale, slug, pillar } = await load(props);
-  const projects = await getProjects(locale, slug);
+  const [projects, slots, related] = await Promise.all([
+    getProjects(locale, slug),
+    getSlotImages(locale),
+    pillar ? getRelatedSchemes(locale, "pillar", pillar.id) : [],
+  ]);
   const title = pillar?.title ?? "Women's economic independence";
   const status = STATUS[pillar?.status ?? "active"];
   return (
@@ -134,13 +139,13 @@ export default async function PillarPage(props: Props) {
             </div>
             )}
             <aside>
-              <Shot className="tall" style={{ minHeight: "300px" }}>
+              {/* shortcut: one pillar.image for every pillar page; use pillars.hero_media_id once the pillar editor sets it */}
+              <SlotShot image={slots["pillar.image"]} className="tall" style={{ minHeight: "300px" }}>
                 <p>
                   Photograph — hands at work. A skill being performed. Faces optional.
-                  {/* content-gap: pillar.image has no public page-slot image (GAP 1) */}
+                  {/* cms: pillar.image */}
                 </p>
-              </Shot>
-              {/* content-gap: no pillar ↔ scheme link, so related schemes stay the mockup's (GAP 6) */}
+              </SlotShot>
               <div style={{ marginTop: "22px", border: "1px solid var(--rule)", padding: "20px" }}>
                 <h4 className="h-sm">
                   Related schemes
@@ -149,6 +154,10 @@ export default async function PillarPage(props: Props) {
                   Government support most relevant to this pillar, kept current on our schemes page.
                 </p>
                 <div style={{ display: "flex", flexWrap: "wrap", gap: "7px", marginTop: "12px" }}>
+                  {related.length ? related.map((s) => (
+                    <Chip key={s.id} href={`/schemes/${s.slug}`}>{s.title}</Chip>
+                  )) : (<>
+                  {/* The mockup's chips until staff link schemes to this pillar (pillar_schemes, 0017). */}
                   <Chip href="/schemes">
                     Mudra Yojana
                   </Chip>
@@ -162,6 +171,7 @@ export default async function PillarPage(props: Props) {
                   <Chip href="/schemes">
                     PM Vishwakarma
                   </Chip>
+                  </>)}
                 </div>
               </div>
               <div style={{ marginTop: "16px", border: "1px solid var(--rule)", padding: "20px" }}>

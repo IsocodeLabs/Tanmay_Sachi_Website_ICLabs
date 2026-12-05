@@ -2,9 +2,10 @@ import { Link } from "@/i18n/navigation";
 import type { Metadata } from "next";
 import { AskPanel } from "@/components/ask/ask-panel";
 import { FallbackNotice } from "@/components/shell/fallback-notice";
-import { Badge, Button, Led, Plane, Sheet, Shot, Source, TextLink, type BadgeVariant } from "@/components/ui/primitives";
-import { getArticles, getCredentials, getGivingTiers, getMetrics, getOrganisation, getPillars, getProjects, getWomenSchemes, type Locale } from "@/lib/content";
+import { Badge, Button, Led, Plane, Sheet, Source, TextLink, type BadgeVariant } from "@/components/ui/primitives";
+import { getArticles, getCredentials, getGivingTiers, getMetrics, getOrganisation, getPillars, getProjects, getSlotImages, getWomenSchemes, type Locale } from "@/lib/content";
 import type { Credential } from "@/lib/content/queries";
+import { SlotShot } from "@/components/ui/slot-shot";
 import { formatDate } from "@/lib/format/date";
 import { formatPaise } from "@/lib/format/money";
 import { hasPublishedContent } from "@/lib/i18n/content";
@@ -34,7 +35,7 @@ const METRICS = [
 
 export default async function HomePage({ params }: { params: Promise<{ locale: string }> }) {
   const locale = (await params).locale as Locale;
-  const [org, creds, metrics, allSchemes, pillars, projects, allArticles] = await Promise.all([
+  const [org, creds, metrics, allSchemes, pillars, projects, allArticles, slots] = await Promise.all([
     getOrganisation(locale),
     getCredentials(locale),
     getMetrics(locale, METRICS.map(([key]) => key)),
@@ -42,6 +43,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
     getPillars(locale),
     getProjects(locale),
     getArticles(locale),
+    getSlotImages(locale),
   ]);
   // Women-only first, then most recently verified; ISO dates compare as strings, unverified last.
   const schemes = [...allSchemes]
@@ -88,12 +90,12 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                   </TextLink>
                 </div>
               </div>
-              <Shot style={{ minHeight: "330px" }}>
+              <SlotShot image={slots["home.hero_image"]} style={{ minHeight: "330px" }}>
                 <p>
                   Hero photograph — one participant at her work, eye level, natural light, environment visible.
-                  {/* content-gap: home.hero_image, no public page-slot image (GAP 1) */}
+                  {/* cms: home.hero_image */}
                 </p>
-              </Shot>
+              </SlotShot>
             </div>
           </Plane>
         </div>
@@ -559,12 +561,12 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                 The capability was never missing. The access was. Tanmaysaachi exists to close that distance, and to prove that it closed.
               </p>
             </div>
-            <Shot>
+            <SlotShot image={slots["home.why_image"]}>
               <p>
                 Place photograph — the community where we work. Establishes geography.
-                {/* content-gap: home.why_image, no public page-slot image (GAP 1) */}
+                {/* cms: home.why_image */}
               </p>
-            </Shot>
+            </SlotShot>
           </div>
         </div>
       </section>
@@ -915,17 +917,11 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                 <div className="bar">
                   <i style={featured?.progress_percent == null ? undefined : { width: `${featured.progress_percent}%` }} />
                 </div>
-                {/* content-gap: required is not on the list read */}
+                {/* The list read has no target, so only the raised figure is shown. */}
                 <p className="small">
                   {featured?.raised_paise != null ? formatPaise(featured.raised_paise, locale) : <span className="ph">₹——</span>}
                   {" "}
-                  raised of
-                  {" "}
-                  <span className="ph">
-                    ₹——
-                  </span>
-                  {" "}
-                  required
+                  raised
                 </p>
               </div>
               <div>

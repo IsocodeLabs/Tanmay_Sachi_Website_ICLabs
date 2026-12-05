@@ -1,0 +1,23 @@
+import type { Field } from "@/components/admin/content-form";
+
+// Every kind documents_kind_check allows (0016).
+export const KINDS = [
+  ["annual_report", "Annual report"],
+  ["audited_accounts", "Audited accounts"],
+  ["utilisation_statement", "Utilisation statement"],
+  ["income_tax_filing", "Income tax filing"],
+  ["policy", "Policy"],
+  ["registration", "Registration"],
+  ["other", "Other"],
+] as const;
+
+export function documentFields(media: ReadonlyArray<readonly [string, string]>): Field[] {
+  return [
+    { name: "kind", label: "Kind", type: "select", options: KINDS },
+    { name: "period", label: "Period", hint: "For example: FY 2025-26." },
+    { name: "media_id", label: "File", type: "select", options: media, hint: "Upload it in Media first. Visitors see it only once it is published there." },
+    { name: "is_published", label: "Show on the Accountability page", type: "checkbox", hint: "Needs a file." },
+  ];
+}
+
+export const DOCUMENT_TRANSLATED: Field[] = [{ name: "title", label: "Title", required: true }];

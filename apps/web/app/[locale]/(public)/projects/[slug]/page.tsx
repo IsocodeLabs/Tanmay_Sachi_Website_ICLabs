@@ -215,13 +215,20 @@ export default async function ProjectPage(props: Props) {
                 <p className="small">
                   {raised != null ? formatPaise(raised, locale) : <span className="ph">₹——</span>}
                   {" "}
-                  raised ·
-                  {" "}
-                  {lines.length ? formatPaise(required, locale) : <span className="ph">₹——</span>}
-                  {" "}
-                  required · gap
-                  {" "}
-                  {raised != null && lines.length ? formatPaise(Math.max(required - raised, 0), locale) : <span className="ph">₹——</span>}
+                  raised
+                  {/* No cost lines means no target: show only what was raised. */}
+                  {lines.length > 0 && (
+                    <>
+                      {" "}
+                      ·
+                      {" "}
+                      {formatPaise(required, locale)}
+                      {" "}
+                      required · gap
+                      {" "}
+                      {raised != null ? formatPaise(Math.max(required - raised, 0), locale) : <span className="ph">₹——</span>}
+                    </>
+                  )}
                 </p>
                 <table className="ledger" style={{ marginTop: "22px" }}>
                   <thead>

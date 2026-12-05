@@ -452,3 +452,35 @@ export async function getSchemeBySlug(db: Db, slug: string, locale: Locale) {
 export async function getAttributions(db: Db) {
   return read(db, "attributions_public", Attribution, (q) => q.order("source_name"));
 }
+
+const SchemeLink = z.object({ scheme_id: z.string(), position: z.number() });
+
+/** Schemes linked to a pillar or an article (GAP 6), in the order staff set. Empty until 0017 is applied. */
+export async function getRelatedSchemes(db: Db, locale: Locale, of: "pillar" | "article", id: string) {
+  const links = await read(db, `${of}_schemes_public`, SchemeLink, (q) => q.eq(`${of}_id`, id).order("position"));
+  if (!links.length) return [];
+  const schemes = await readSchemes(db, locale, (q) => q.in("id", links.map((l) => l.scheme_id)));
+  return links.flatMap((l) => schemes.filter((s) => s.id === l.scheme_id));
+}
+
+// Page-slot images (GAP 1) ------------------------------------------------------
+
+const SlotRow = z.object({
+  slot: z.string(),
+  variants: z.record(z.string(), z.string()).catch({}),
+  width: z.number().nullable(),
+  height: z.number().nullable(),
+  alt_text: Bi,
+  published_locales: z.array(z.string()),
+});
+export type SlotImage = { variants: Record<string, string>; width: number | null; height: number | null; alt: string };
+
+/** One image per slot key (admin media/slots.ts); a Hindi page gets only images published with Hindi alt text (commitment 7). Empty until 0017 is applied. */
+export async function getSlotImages(db: Db, locale: Locale): Promise<Record<string, SlotImage>> {
+  const rows = await read(db, "media_slots_public", SlotRow);
+  return Object.fromEntries(
+    rows
+      .filter((r) => r.published_locales.includes(locale) && Object.keys(r.variants).length)
+      .map((r) => [r.slot, { variants: r.variants, width: r.width, height: r.height, alt: r.alt_text?.[locale] ?? "" }]),
+  );
+}
