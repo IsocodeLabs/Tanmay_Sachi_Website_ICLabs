@@ -40,7 +40,8 @@ export const getArticles = cached("articles", q.getArticles, () => ["articles"])
 export const getArticleBySlug = cached("article", q.getArticleBySlug, (slug) => ["articles", `article:${slug}`]);
 export const getSchemes = cached("schemes", q.getSchemes, () => ["schemes"]);
 export const getWomenSchemes = cached("women-schemes", q.getWomenSchemes, () => ["schemes"]);
-export const getSchemeBySlug = cached("scheme", q.getSchemeBySlug, (slug) => ["schemes", `scheme:${slug}`]);
+export const getSyncStatus = cached("sync-status", q.getSyncStatus, () => ["schemes"]);
+export const getSchemeBySlug =cached("scheme", q.getSchemeBySlug, (slug) => ["schemes", `scheme:${slug}`]);
 export const getAttributions = cached("attributions", q.getAttributions, () => ["schemes"]);
 export const getRelatedSchemes = cached("related-schemes", q.getRelatedSchemes, (_locale, of) => ["schemes", of === "pillar" ? "pillars" : "articles"]);
 // The media admin refreshes these with revalidatePath("/", "layout") on save, publish, unpublish and withdrawal.
