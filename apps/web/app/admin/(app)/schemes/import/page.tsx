@@ -14,7 +14,7 @@ export default async function ImportSchemesPage() {
     <>
       <h1 className="h-xl">Import schemes</h1>
       <p className="small" style={{ margin: "8px 0 24px", maxWidth: "640px" }}>
-        Paste rows from a spreadsheet (first row = column names), a CSV file's text, or a JSON list. Every entry is checked first and saved as a <strong>draft</strong>; nothing is published until someone verifies it against the official page.
+        Paste rows from a spreadsheet (first row = column names), a CSV file&apos;s text, or a JSON list. Every entry is checked first and saved as a <strong>draft</strong>; nothing is published until someone verifies it against the official page.
         Required per entry: slug and title. Set women_relevance to women_only or women_priority for the scheme to show on the home page once verified.
       </p>
       <ContentForm
