@@ -3,13 +3,13 @@ import type { Metadata } from "next";
 import { AskPanel } from "@/components/ask/ask-panel";
 import { FallbackNotice } from "@/components/shell/fallback-notice";
 import { Badge, Button, Led, Plane, Sheet, Source, TextLink, type BadgeVariant } from "@/components/ui/primitives";
-import { getArticles, getCredentials, getGivingTiers, getMetrics, getOrganisation, getPillars, getProjects, getSlotImages, getWomenSchemes, type Locale } from "@/lib/content";
+import { getArticles, getCredentials, getGivingTiers, getMetrics, getOrganisation, getPillars, getProjects, getSlotImages, getSyncStatus, getWomenSchemes, type Locale } from "@/lib/content";
 import type { Credential } from "@/lib/content/queries";
 import { SlotShot } from "@/components/ui/slot-shot";
 import { formatDate } from "@/lib/format/date";
 import { formatPaise } from "@/lib/format/money";
 import { hasPublishedContent } from "@/lib/i18n/content";
-import { STATUS as SCHEME_STATUS, bandText } from "@/components/schemes/scheme-meta";
+import { STATUS as SCHEME_STATUS, bandText, syncFacts } from "@/components/schemes/scheme-meta";
 
 // Ported verbatim from the Approved Design, page #p-home.
 // Trust strip, schemes, pillars, impact figures, featured project and articles read
@@ -35,7 +35,7 @@ const METRICS = [
 
 export default async function HomePage({ params }: { params: Promise<{ locale: string }> }) {
   const locale = (await params).locale as Locale;
-  const [org, creds, metrics, allSchemes, pillars, projects, allArticles, slots] = await Promise.all([
+  const [org, creds, metrics, allSchemes, pillars, projects, allArticles, slots, sync] = await Promise.all([
     getOrganisation(locale),
     getCredentials(locale),
     getMetrics(locale, METRICS.map(([key]) => key)),
@@ -44,6 +44,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
     getProjects(locale),
     getArticles(locale),
     getSlotImages(locale),
+    getSyncStatus(),
   ]);
   // Women-only first, then most recently verified; ISO dates compare as strings, unverified last.
   const schemes = [...allSchemes]
@@ -279,11 +280,11 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
             <span>
               <span className="dot" />
               {" "}
-              Synced from myScheme, MSME, Startup India and NITI Aayog WEP
+              {allSchemes.length ? syncFacts(sync, locale).from : "Synced from myScheme, MSME, Startup India and NITI Aayog WEP"}
             </span>
             {" "}
-            {/* content-gap: last sync time and review queue live in staff-only source_runs / change_signals (GAP 2); the mockup figures show only while there is no real data */}
-            {!allSchemes.length && (
+            {allSchemes.length ? syncFacts(sync, locale).facts.map((f) => <span key={f}>{f}</span>) : (
+              // The mockup's figures show only while no scheme is published.
               <>
                 <span>
                   Last sync: today, 06:00 IST

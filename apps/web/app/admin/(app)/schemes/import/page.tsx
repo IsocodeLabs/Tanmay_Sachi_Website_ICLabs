@@ -5,9 +5,8 @@ import { importSchemes } from "../actions";
 
 export const metadata: Metadata = { title: "Import schemes" };
 
-const EXAMPLE = `[{ "slug": "example-scheme", "title": "Example scheme", "state": "central",
-   "source_name": "Ministry portal", "source_url": "https://example.gov.in/scheme",
-   "licence": "GODL-India", "fetched_at": "2026-12-01" }]`;
+const EXAMPLE = `slug, title, summary, state, category, women_relevance, source_name, source_url, licence, fetched_at
+example-scheme, Example scheme, …, central, Credit, women_only, Ministry portal, https://example.gov.in/scheme, GODL-India, 2026-12-01`;
 
 export default async function ImportSchemesPage() {
   await requireStaff();
@@ -15,13 +14,13 @@ export default async function ImportSchemesPage() {
     <>
       <h1 className="h-xl">Import schemes</h1>
       <p className="small" style={{ margin: "8px 0 24px", maxWidth: "640px" }}>
-        Paste a JSON list. Every entry is checked first and saved as a <strong>draft</strong>; nothing is published until someone verifies it against the official page.
-        Required per entry: slug and title.
+        Paste rows from a spreadsheet (first row = column names), a CSV file's text, or a JSON list. Every entry is checked first and saved as a <strong>draft</strong>; nothing is published until someone verifies it against the official page.
+        Required per entry: slug and title. Set women_relevance to women_only or women_priority for the scheme to show on the home page once verified.
       </p>
       <ContentForm
         action={importSchemes}
         initial={{ json: "" }}
-        fields={[{ name: "json", label: "Scheme list (JSON)", type: "textarea", rows: 14, required: true, hint: `Example: ${EXAMPLE}` }]}
+        fields={[{ name: "json", label: "Scheme list (spreadsheet rows, CSV or JSON)", type: "textarea", rows: 14, required: true, hint: `Example: ${EXAMPLE}` }]}
         translated={[]}
         submitLabel="Import as drafts"
       />

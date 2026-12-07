@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import type { FormState } from "@/components/admin/content-form";
 import { dbErrorMessage } from "@/lib/admin/db-errors";
+import { fromCsv } from "@/lib/csv";
 import { rupeesToPaise } from "@/lib/format/money";
 import { adminDb, requireStaff } from "@/lib/supabase/admin";
 
@@ -191,6 +192,7 @@ const importRow = z.object({
   source_url: z.string().url().max(500).optional(),
   licence: z.string().trim().max(100).optional(),
   fetched_at: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+  women_relevance: z.enum(["women_only", "women_priority", "general"]).optional(),
   fields: z.record(z.string(), z.unknown()).optional(),
 });
 
@@ -199,11 +201,13 @@ export async function importSchemes(_prev: FormState, form: FormData): Promise<F
   const raw = String(form.get("json") ?? "");
   const values = { json: raw };
   let data: unknown;
-  try {
-    data = JSON.parse(raw);
-  } catch {
-    return { status: "error", message: "That is not valid JSON.", values };
-  }
+  if (/^\s*[[{]/.test(raw)) {
+    try {
+      data = JSON.parse(raw);
+    } catch {
+      return { status: "error", message: "That is not valid JSON.", values };
+    }
+  } else data = fromCsv(raw); // a CSV file's text, or cells pasted from a spreadsheet with a header row
   const parsed = z.array(importRow).min(1).max(200).safeParse(Array.isArray(data) ? data : [data]);
   if (!parsed.success) {
     const issue = parsed.error.issues[0];

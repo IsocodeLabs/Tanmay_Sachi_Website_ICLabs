@@ -2,9 +2,9 @@ import { Link } from "@/i18n/navigation";
 import type { Metadata } from "next";
 import { ToggleGroup } from "@/components/ui/toggle-group";
 import { NonEndorsement } from "@/components/schemes/non-endorsement";
-import { STATUS, bandText, sourceLine } from "@/components/schemes/scheme-meta";
+import { STATUS, bandText, sourceLine, syncFacts } from "@/components/schemes/scheme-meta";
 import { Badge, Led, Source, TextLink } from "@/components/ui/primitives";
-import { getWomenSchemes, type Locale } from "@/lib/content";
+import { getSyncStatus, getWomenSchemes, type Locale } from "@/lib/content";
 
 // Ported from the Approved Design, page #p-schemes. Entries read schemes_public
 // (regulated: only what the reviewed record says, with its source and verified
@@ -19,7 +19,7 @@ export default async function SchemesPage({ params, searchParams }: { params: Pr
   const locale = (await params).locale as Locale;
   const sp = await searchParams;
   const active: Filter = Object.fromEntries(FILTERS.flatMap((k) => (typeof sp[k] === "string" && sp[k] ? [[k, sp[k]]] : [])));
-  const all = await getWomenSchemes(locale);
+  const [all, sync] = await Promise.all([getWomenSchemes(locale), getSyncStatus()]);
   const schemes = all.filter((s) => FILTERS.every((k) => !active[k] || s[k] === active[k]));
   // Chips are links, so filtering works without JavaScript; each keeps the other filters.
   const href = (f: Filter) => {
@@ -58,12 +58,11 @@ export default async function SchemesPage({ params, searchParams }: { params: Pr
             <span>
               <span className="dot" />
               {" "}
-              Sources: myScheme (API Setu) · MSME · Startup India · NITI Aayog WEP · state portals
+              {all.length ? syncFacts(sync, locale).from : "Sources: myScheme (API Setu) · MSME · Startup India · NITI Aayog WEP · state portals"}
             </span>
             {" "}
-            {/* content-gap: last sync time and review queue live in staff-only source_runs / change_signals; the mockup figures show only while there is no real data */}
             {all.length ? (
-              <span>{all.length} entries live</span>
+              <span>{[`${all.length} entries live`, ...syncFacts(sync, locale).facts].join(" · ")}</span>
             ) : (
               <>
                 <span>
