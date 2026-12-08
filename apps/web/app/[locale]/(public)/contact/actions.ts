@@ -10,6 +10,8 @@ import {
   type EnquiryValues,
 } from "@/lib/forms/enquiry";
 import { clientIp, looksLikeSpam, overRateLimit } from "@/lib/forms/guard";
+import { sendMail } from "@/lib/mail";
+import { enquiryNotifyMail } from "@/lib/mail-templates";
 import { publicDb } from "@/lib/supabase/public";
 
 /**
@@ -54,5 +56,7 @@ export async function submitEnquiry(_prev: EnquiryState, form: FormData): Promis
     console.error("enquiry insert failed", error.code);
     return { status: "error", values };
   }
+  // Staff get the type and an admin link only; the message stays in the database.
+  await sendMail({ to: process.env.STAFF_NOTIFY_EMAIL ?? "", ...enquiryNotifyMail(parsed.data.enquiry_type) });
   return { status: "sent" };
 }
