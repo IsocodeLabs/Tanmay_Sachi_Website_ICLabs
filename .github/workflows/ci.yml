@@ -44,6 +44,8 @@ jobs:
         run: npm run i18n:check
       - name: Unit tests
         run: npm run test:unit
+      - name: Worker typecheck and tests
+        run: npm run typecheck:worker && npm run test:worker
       - name: SQL migrations, seed and database tests
         run: npm run db:test
       - name: Licences (permissive only)

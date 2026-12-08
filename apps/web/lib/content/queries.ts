@@ -441,6 +441,14 @@ export async function getWomenSchemes(db: Db, locale: Locale) {
   return readSchemes(db, locale, (q) => q.in("women_relevance", ["women_only", "women_priority"]).order("women_relevance").order("title"));
 }
 
+const SyncStatus = z.object({ sources: z.array(z.string()), last_sync: str, awaiting: z.number() });
+
+/** Which sources have really synced, when, and how many changes wait for review (0021); null until that view exists. */
+export async function getSyncStatus(db: Db) {
+  const [row] = await read(db, "scheme_sync_public", SyncStatus);
+  return row ?? null;
+}
+
 export async function getSchemeBySlug(db: Db, slug: string, locale: Locale) {
   const [scheme] = await readSchemes(db, locale, (q) => q.eq("slug", slug));
   if (!scheme) return null;
