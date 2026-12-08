@@ -12,7 +12,7 @@ import * as q from "./queries";
  */
 
 export type { CredentialKey, Locale, SlotImage } from "./queries";
-export { CREDENTIAL_KEYS } from "./queries";
+export { CREDENTIAL_KEYS, METRICS } from "./queries";
 
 // Also bounds how long the empty result of a failed read is served.
 const REVALIDATE = 300;

@@ -67,3 +67,34 @@ export async function deleteQuestion(id: string) {
   const { error } = await (await adminDb()).from("curated_questions").delete().eq("id", id);
   back(error);
 }
+
+const slugList = (v: FormDataEntryValue | null) => [...new Set(String(v ?? "").split(",").map((s) => s.trim()).filter(Boolean))].slice(0, 50);
+
+/** Replace the schemes and articles that answer a question (GAP 18), given as web addresses separated by commas. */
+export async function saveQuestionLinks(id: string, form: FormData) {
+  await requireStaff();
+  const db = await adminDb();
+  const fail = (message: string) => redirect(`/admin/curated?error=${encodeURIComponent(message)}`);
+  const want = { schemes: slugList(form.get("schemes")), articles: slugList(form.get("articles")) };
+  const found = { schemes: [] as { id: string; slug: string }[], articles: [] as { id: string; slug: string }[] };
+  for (const table of ["schemes", "articles"] as const) {
+    if (!want[table].length) continue;
+    const { data, error } = await db.from(table).select("id, slug").in("slug", want[table]);
+    if (error) return back(error);
+    const missing = want[table].filter((s) => !data.some((x) => x.slug === s));
+    if (missing.length) return fail(`No ${table === "schemes" ? "scheme" : "article"} has the web address ${missing.join(", ")}.`);
+    found[table] = data;
+  }
+  for (const [table, col, rows] of [
+    ["curated_question_schemes", "scheme_id", found.schemes],
+    ["curated_question_articles", "article_id", found.articles],
+  ] as const) {
+    const { error } = await db.from(table).delete().eq("question_id", id);
+    if (error) return back(error);
+    if (rows.length) {
+      const { error: e } = await db.from(table).insert(rows.map((r) => ({ question_id: id, [col]: r.id })));
+      if (e) return back(e);
+    }
+  }
+  back();
+}

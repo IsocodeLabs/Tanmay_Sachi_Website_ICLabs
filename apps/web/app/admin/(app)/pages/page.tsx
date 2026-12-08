@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { LEGAL_PAGES } from "@/components/legal/legal-page";
 import { adminDb, requireStaff } from "@/lib/supabase/admin";
 
 export const metadata: Metadata = { title: "Site pages" };
@@ -13,6 +14,7 @@ export default async function PagesPage() {
     .select("id, key, is_published, page_translations(locale, title, status)")
     .order("key")
     .returns<Row[]>();
+  const unwritten = data ? Object.entries(LEGAL_PAGES).filter(([key]) => !data.some((p) => p.key === key)) : [];
   return (
     <>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: "16px", flexWrap: "wrap" }}>
@@ -48,6 +50,19 @@ export default async function PagesPage() {
             })}
           </tbody>
         </table>
+      )}
+      {unwritten.length > 0 && (
+        <section aria-labelledby="legal-unwritten" style={{ marginTop: "32px" }}>
+          <h2 id="legal-unwritten" className="h-sm">Legal pages not written yet</h2>
+          <p className="small" style={{ margin: "4px 0 8px" }}>The site shows &quot;This page is awaiting the Foundation&apos;s text&quot; until each is published.</p>
+          <ul>
+            {unwritten.map(([key, title]) => (
+              <li key={key} style={{ padding: "4px 0" }}>
+                {title} <span className="small">/{key}</span> · <Link href={`/admin/pages/new?key=${key}`}>Write it</Link>
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
     </>
   );

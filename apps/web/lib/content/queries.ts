@@ -145,6 +145,15 @@ export async function getValues(db: Db, locale: Locale) {
   });
 }
 
+// GAP 9: the only keys the database accepts (0025), in home-page order, with the mockup's labels.
+// shortcut: proposed keys; the Foundation must still OK them, then change them here and in 0025's check.
+export const METRICS = [
+  ["women_supported", "Women supported"],
+  ["people_trained", "People trained"],
+  ["districts", "Districts"],
+  ["projects_completed", "Projects completed"],
+] as const;
+
 const Metric = z.object({
   key: z.string(),
   label: Bi,
@@ -195,7 +204,8 @@ export async function getUnproven(db: Db, locale: Locale) {
   });
 }
 
-const Question = z.object({ id: z.string(), question: Bi, position: z.number() });
+// Counts and date of the linked published schemes and articles (0025); absent before it, read as none.
+const Question = z.object({ id: z.string(), question: Bi, position: z.number(), scheme_count: laterNum, article_count: laterNum, updated_at: later });
 
 export async function getCuratedQuestions(db: Db, locale: Locale) {
   const rows = await read(db, "curated_questions_public", Question, (q) => q.order("position"));
@@ -356,9 +366,10 @@ const Article = z.object({
   title: z.string(),
   summary: str,
   body: Text,
-  // No editor writes these yet, so their shape is not settled; the page decides.
+  // Unused: the contents list is built from the body's headings (lib/content/article.ts).
   toc: z.unknown(),
-  sources: z.unknown(),
+  // The article's own list since 0025 (title, url, date?); anything else reads as none.
+  sources: z.array(z.object({ title: z.string(), url: z.string().regex(/^https?:\/\//), date: z.string().optional() })).catch([]),
   topic: later,
   side_note: later,
   updated_at: later,

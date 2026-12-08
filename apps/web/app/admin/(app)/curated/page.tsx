@@ -1,25 +1,35 @@
 import type { Metadata } from "next";
 import { Button } from "@/components/ui/primitives";
 import { adminDb, requireStaff } from "@/lib/supabase/admin";
-import { addQuestion, deleteQuestion, moveQuestion, setQuestionPublished } from "./actions";
+import { addQuestion, deleteQuestion, moveQuestion, saveQuestionLinks, setQuestionPublished } from "./actions";
+
+type Link = { question_id: string; schemes?: { slug: string } | null; articles?: { slug: string } | null };
 
 export const metadata: Metadata = { title: "Curated questions" };
 
 export default async function CuratedPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   await requireStaff();
   const { error } = await searchParams;
-  const { data: rows } = await (await adminDb())
+  const db = await adminDb();
+  const { data: rows } = await db
     .from("curated_questions")
     .select("id, question, position, is_published")
     .order("position")
     .order("created_at");
   const questions = rows ?? [];
+  // Separate reads: before migration 0025 these tables do not exist, and the fields start empty.
+  const [{ data: qs }, { data: qa }] = await Promise.all([
+    db.from("curated_question_schemes").select("question_id, schemes(slug)").returns<Link[]>(),
+    db.from("curated_question_articles").select("question_id, articles(slug)").returns<Link[]>(),
+  ]);
+  const slugs = (links: Link[] | null, id: string) =>
+    (links ?? []).filter((l) => l.question_id === id).flatMap((l) => (l.schemes ?? l.articles)?.slug ?? []).join(", ");
 
   return (
     <>
       <h1 className="h-xl">Curated questions</h1>
       <p className="small" style={{ margin: "8px 0 20px" }}>
-        Suggested questions on the Ask page, shown in this order. Only published ones appear.
+        Suggested questions on the Ask page, shown in this order. Only published ones appear. The Ask page counts the published schemes and articles linked to each and shows when they last changed.
       </p>
       {error && <p className="small" role="alert" style={{ color: "var(--coral-ink)" }}>{error}</p>}
 
@@ -47,6 +57,17 @@ export default async function CuratedPage({ searchParams }: { searchParams: Prom
                 </form>
                 <form action={deleteQuestion.bind(null, q.id)}>
                   <Button type="submit" ghost sm>Delete</Button>
+                </form>
+                <form action={saveQuestionLinks.bind(null, q.id)} style={{ flex: "1 1 100%", display: "flex", gap: "12px", alignItems: "end", flexWrap: "wrap" }}>
+                  <div className="field" style={{ flex: "1 1 220px", margin: 0 }}>
+                    <label htmlFor={`qs-${q.id}`}>Schemes that answer it</label>
+                    <input id={`qs-${q.id}`} name="schemes" defaultValue={slugs(qs, q.id)} placeholder="scheme web addresses, separated by commas" />
+                  </div>
+                  <div className="field" style={{ flex: "1 1 220px", margin: 0 }}>
+                    <label htmlFor={`qa-${q.id}`}>Articles that answer it</label>
+                    <input id={`qa-${q.id}`} name="articles" defaultValue={slugs(qa, q.id)} placeholder="article web addresses, separated by commas" />
+                  </div>
+                  <Button type="submit" ghost sm aria-label={`Save links: ${text.en}`}>Save links</Button>
                 </form>
               </li>
             );

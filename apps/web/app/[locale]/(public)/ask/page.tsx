@@ -3,6 +3,9 @@ import type { Metadata } from "next";
 import { AskJumpChips } from "@/components/ask/ask-jump-chips";
 import { Button } from "@/components/ui/primitives";
 import { getCuratedQuestions, type Locale } from "@/lib/content";
+import { formatDate } from "@/lib/format/date";
+
+const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? "" : "s"}`;
 
 // Ported from the Approved Design, page #p-search. "People near you are asking"
 // reads curated_questions_public; the mockup questions stay as the fallback.
@@ -10,7 +13,8 @@ import { getCuratedQuestions, type Locale } from "@/lib/content";
 export const metadata: Metadata = { title: "Ask" };
 
 export default async function AskPage({ params }: { params: Promise<{ locale: string }> }) {
-  const questions = (await getCuratedQuestions((await params).locale as Locale)).filter((q) => q.question);
+  const locale = (await params).locale as Locale;
+  const questions = (await getCuratedQuestions(locale)).filter((q) => q.question);
   return (
     <>
       <div className="pagehead">
@@ -46,15 +50,24 @@ export default async function AskPage({ params }: { params: Promise<{ locale: st
               People near you are asking
             </h4>
             {questions.length ? (
-              // content-gap: a question has no link to its answers, so no answer line ("3 schemes · 1 guide") and a generic destination
-              questions.map((q, i) => (
-                <Link key={q.id} className="mtile" style={i === 0 ? { marginTop: "12px" } : undefined} href="/knowledge" lang={q.fellBack ? "en" : undefined}>
-                  <span className="ic">?</span>
-                  <div>
-                    <h4>{q.question}</h4>
-                  </div>
-                </Link>
-              ))
+              // The answer line counts the published schemes and articles staff linked (GAP 18).
+              // content-gap: a question links to the scheme list or the library, not to its own answers page
+              questions.map((q, i) => {
+                const line = [
+                  q.scheme_count ? plural(q.scheme_count, "scheme") : null,
+                  q.article_count ? plural(q.article_count, "guide") : null,
+                  q.updated_at ? `Updated ${formatDate(q.updated_at, locale, { month: "long", year: undefined })}` : null,
+                ].filter(Boolean).join(" · ");
+                return (
+                  <Link key={q.id} className="mtile" style={i === 0 ? { marginTop: "12px" } : undefined} href={q.scheme_count ? "/schemes" : "/knowledge"} lang={q.fellBack ? "en" : undefined}>
+                    <span className="ic">?</span>
+                    <div>
+                      <h4>{q.question}</h4>
+                      {line && <p>{line}</p>}
+                    </div>
+                  </Link>
+                );
+              })
             ) : (
             <>
             <Link className="mtile" style={{ marginTop: "12px" }} href="/schemes">
