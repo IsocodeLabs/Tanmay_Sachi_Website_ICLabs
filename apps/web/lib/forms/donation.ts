@@ -1,6 +1,8 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
+import { randomUUID } from "node:crypto";
 import { rupeesToPaise } from "../format/money.ts";
+import type { CheckoutRef, Intent } from "../payments/razorpay.ts";
 import { looksLikeSpam, overRateLimit } from "./guard.ts";
 import { newsletterRow } from "./newsletter.ts";
 
@@ -43,7 +45,9 @@ export type DonationValues = Partial<Record<(typeof FIELDS)[number] | "marketing
 
 export type DonationState =
   | { status: "idle" }
-  | { status: "saved" }
+  | { status: "saved"; intent?: Intent }
+  // Razorpay Checkout is opened in the browser with these.
+  | ({ status: "checkout"; keyId: string; intentId: string } & CheckoutRef)
   | { status: "invalid"; fields: Problem[]; values: DonationValues }
   | { status: "limited"; values: DonationValues }
   | { status: "error"; values?: DonationValues };
@@ -86,7 +90,10 @@ export async function saveDonationIntent(
   if (await overRateLimit(db, "give", ip, 5)) return { status: "limited", values };
 
   const { amount, marketing, ...rest } = parsed.data;
+  // Named here because the public key cannot read the row back (0022).
+  const id = randomUUID();
   const { error } = await db.from("donation_intents").insert({
+    id,
     ...rest,
     amount_paise: amount,
     marketing_consent: marketing,
@@ -106,5 +113,5 @@ export async function saveDonationIntent(
       console.error("newsletter insert failed", subscribeError.code);
     }
   }
-  return { status: "saved" };
+  return { status: "saved", intent: { id, amountPaise: amount, frequency: rest.frequency } };
 }
