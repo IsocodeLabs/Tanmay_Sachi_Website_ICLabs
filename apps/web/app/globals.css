@@ -441,3 +441,11 @@ html,body{max-width:100vw}
   .adm-nav.open ~ .adm-user{display:flex;width:100%;margin-top:0}
   .adm-main{padding:20px 16px 48px}
 }
+
+/* Receipts and Form 10BE (admin and the donor's link): only the document prints. */
+@media print{
+  body:has(.print-doc) *{visibility:hidden}
+  .print-doc,.print-doc *{visibility:visible}
+  .print-doc{position:absolute;left:0;top:0;border:0!important;max-width:none!important}
+  .page-break{break-after:page}
+}
