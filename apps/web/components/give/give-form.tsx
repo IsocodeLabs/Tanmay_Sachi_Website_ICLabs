@@ -1,6 +1,6 @@
 "use client";
 
-import { startTransition, useActionState, useState, type FormEvent } from "react";
+import { startTransition, useActionState, useEffect, useState, type FormEvent } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { submitDonationIntent } from "@/app/[locale]/(public)/give/actions";
 import { AmountPicker, type GivingTier } from "@/components/give/amount-picker";
@@ -9,6 +9,28 @@ import { ToggleGroup } from "@/components/ui/toggle-group";
 import type { DonationState } from "@/lib/forms/donation";
 import { formatPaise, rupeesToPaise } from "@/lib/format/money";
 import { DESIGNATIONS, FREQUENCIES, HONEYPOT_FIELD, PAN_COLLECTION_ENABLED } from "@/lib/forms/client";
+
+type Checkout = Extract<DonationState, { status: "checkout" }>;
+
+// Razorpay Standard Checkout: its script is loaded only once a gift is ready to pay.
+// Success goes to the thanks page, which reads the real status from the database.
+function openCheckout(c: Checkout, locale: string) {
+  const open = () => {
+    const Razorpay = (window as unknown as { Razorpay: new (options: object) => { open(): void } }).Razorpay;
+    new Razorpay({
+      key: c.keyId,
+      ...("orderId" in c ? { order_id: c.orderId } : { subscription_id: c.subscriptionId }),
+      name: "Tanmaysaachi Mahila Empower Foundation",
+      notes: { intent_id: c.intentId },
+      handler: () => window.location.assign(`/${locale}/donate/thanks?intent=${c.intentId}`),
+    }).open();
+  };
+  if ("Razorpay" in window) return open();
+  const script = document.createElement("script");
+  script.src = "https://checkout.razorpay.com/v1/checkout.js";
+  script.onload = open;
+  document.body.appendChild(script);
+}
 
 /*
  * The Give form (`#p-give`, left column), markup unchanged from the Approved
@@ -24,6 +46,9 @@ export function GiveForm({ tiers = [] }: { tiers?: GivingTier[] }) {
   const [startedAt] = useState(() => Date.now());
   const [amount, setAmount] = useState("");
   const monthly = rupeesToPaise(amount);
+  useEffect(() => {
+    if (state.status === "checkout") openCheckout(state, locale);
+  }, [state, locale]);
 
   // Send without React's automatic form reset, so a failed send keeps what was typed.
   function send(event: FormEvent<HTMLFormElement>) {
@@ -35,6 +60,20 @@ export function GiveForm({ tiers = [] }: { tiers?: GivingTier[] }) {
   const values = state.status === "invalid" || state.status === "error" || state.status === "limited" ? (state.values ?? {}) : {};
   const pressed = (options: readonly (readonly [string, string])[], value: string | undefined) =>
     Math.max(0, options.findIndex(([v]) => v === value));
+
+  if (state.status === "checkout") {
+    return (
+      <div role="status">
+        <h2 className="h-sm">Complete your gift in the Razorpay window.</h2>
+        <p className="small" style={{ marginTop: "10px" }}>
+          Nothing is charged until you confirm there. Closed it by mistake?
+        </p>
+        <Button style={{ marginTop: "16px" }} onClick={() => openCheckout(state, locale)}>
+          Open the payment window again
+        </Button>
+      </div>
+    );
+  }
 
   // Reached only while no payment page is configured; otherwise the action redirects there.
   if (state.status === "saved") {
