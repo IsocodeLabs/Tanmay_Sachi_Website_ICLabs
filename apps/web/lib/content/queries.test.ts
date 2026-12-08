@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { getArticleBySlug, getArticles, getCredentials, getMetrics, getProjectBySlug, getRelatedSchemes, getSchemes, getSlotImages, getTeam, getWomenSchemes, type Db } from "./queries.ts";
+import { getArticleBySlug, getArticles, getCredentials, getMetrics, getProjectBySlug, getRelatedSchemes, getSchemes, getSlotImages, getTeam, getWomenSchemes, SEARCH_MAX, toSearchQuery, type Db } from "./queries.ts";
 
 type Row = Record<string, unknown>;
 
@@ -151,4 +151,15 @@ test("related schemes keep the staff's order and drop a link to a scheme no long
   });
   assert.deepEqual((await getRelatedSchemes(db, "en", "pillar", "p1")).map((s) => s.id), ["b", "a"]);
   assert.deepEqual(await getRelatedSchemes(db, "en", "article", "x"), []);
+});
+
+test("search input becomes a safe prefix query", () => {
+  assert.equal(toSearchQuery("  Women's LOAN!  "), "women:* & s:* & loan:*");
+  assert.equal(toSearchQuery("महिला उद्यम"), "महिला:* & उद्यम:*");
+  // Query syntax and punctuation never reach to_tsquery.
+  assert.equal(toSearchQuery("a & (b | !c) <-> d:*"), "a:* & b:* & c:* & d:*");
+  assert.equal(toSearchQuery("'; drop table --"), "drop:* & table:*");
+  assert.equal(toSearchQuery("   "), "");
+  assert.equal(toSearchQuery("w ".repeat(20)).split(" & ").length, 8);
+  assert.equal(toSearchQuery(`${"x".repeat(SEARCH_MAX)}tail`), `${"x".repeat(SEARCH_MAX)}:*`);
 });
