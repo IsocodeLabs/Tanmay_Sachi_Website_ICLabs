@@ -102,6 +102,13 @@
       "donationPolicy": "Donation policy",
       "refund": "Refund",
       "terms": "Terms"
+    },
+    "consent": {
+      "title": "May we count your visit?",
+      "body": "With your permission we use Google Analytics to see which pages help people, so we can improve them. Nothing is measured unless you accept. You can change this at any time from the footer.",
+      "accept": "Accept analytics",
+      "decline": "Decline",
+      "settings": "Analytics settings"
     }
   },
   "Contact": {
