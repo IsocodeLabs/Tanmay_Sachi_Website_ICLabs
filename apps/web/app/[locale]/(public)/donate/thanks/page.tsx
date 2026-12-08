@@ -13,6 +13,7 @@ const MESSAGES: Record<string, [string, string]> = {
   captured: ["Thank you. Your gift has been received.", "We will email your receipt shortly."],
   refunded: ["This gift has been refunded.", "The amount has been returned to the way you paid."],
   failed: ["The payment did not go through.", "Nothing has been charged. You can try again from the Give page."],
+  unknown: ["We could not find this gift.", "If you completed a payment, your receipt will arrive by email. You can also write to us from the Contact page."],
   pending: [
     "Thank you. We are confirming your payment.",
     "This usually takes under a minute. Refresh this page to check; your receipt arrives by email once it is confirmed.",
@@ -22,8 +23,9 @@ const MESSAGES: Record<string, [string, string]> = {
 export default async function ThanksPage({ searchParams }: { searchParams: Promise<{ intent?: string }> }) {
   const { intent } = await searchParams;
   const db = publicDb();
-  let status = "pending";
-  if (db && intent && UUID.test(intent)) {
+  // shortcut: donation_status says "pending" for any well-formed id, so only a missing or malformed one shows "unknown"; check the intent exists if that matters.
+  let status = intent && UUID.test(intent) ? "pending" : "unknown";
+  if (db && status === "pending") {
     const { data } = await db.rpc("donation_status", { p_intent: intent });
     if (typeof data === "string" && data in MESSAGES) status = data;
   }

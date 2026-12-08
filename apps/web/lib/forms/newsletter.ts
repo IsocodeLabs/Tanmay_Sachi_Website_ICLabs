@@ -16,6 +16,9 @@ import { siteUrl } from "../seo.ts";
 
 export const CONFIRM_TOKEN_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 
+/** Both link tokens (confirm and unsubscribe) are 32 random bytes in base64url. */
+export const LINK_TOKEN = /^[A-Za-z0-9_-]{43}$/;
+
 export const hashToken = (token: string) => createHash("sha256").update(token).digest("hex");
 
 /** The address's unsubscribe token, or null when UNSUBSCRIBE_SECRET is not set. */
@@ -36,7 +39,7 @@ export function unsubscribeHeaders(email: string, secret = process.env.UNSUBSCRI
 
 /** Unsubscribes the address behind a token. False for a malformed or unknown token. */
 export async function unsubscribeNewsletter(db: SupabaseClient | null, token: string): Promise<boolean> {
-  if (!db || !/^[A-Za-z0-9_-]{43}$/.test(token)) return false;
+  if (!db || !LINK_TOKEN.test(token)) return false;
   const { data, error } = await db.rpc("unsubscribe_newsletter", { p_token_hash: hashToken(token) });
   if (error) console.error("unsubscribe failed", error.code);
   return data === true;

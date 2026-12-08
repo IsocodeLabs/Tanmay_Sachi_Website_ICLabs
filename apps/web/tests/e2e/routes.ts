@@ -16,6 +16,16 @@ export const PAGES = [
   "/give",
   "/contact",
   "/ask",
+  "/search",
+  "/gallery",
+  "/privacy",
+  "/terms",
+  "/donation-policy",
+  "/refund-policy",
+  "/grievance",
+  "/donate/thanks",
+  "/unsubscribe",
+  "/preferences",
 ] as const;
 
 export const LOCALES = ["en", "hi"] as const;

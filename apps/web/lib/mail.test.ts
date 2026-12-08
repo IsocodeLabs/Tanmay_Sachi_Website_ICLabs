@@ -105,3 +105,12 @@ test("unsubscribe sends only the token hash, and refuses a malformed token witho
   assert.equal(await unsubscribeNewsletter(null, token), false);
   assert.equal(rpcs.length, 1);
 });
+
+test("unsubscribe headers follow RFC 8058: one http(s) URI in angle brackets plus the one-click POST marker", () => {
+  const h = unsubscribeHeaders("a@example.invalid", "s1");
+  assert.deepEqual(Object.keys(h ?? {}).sort(), ["List-Unsubscribe", "List-Unsubscribe-Post"]);
+  assert.match(String(h?.["List-Unsubscribe"]), /^<https?:\/\/[^<>,\s]+\/api\/unsubscribe\?token=[A-Za-z0-9_-]{43}>$/);
+  assert.equal(h?.["List-Unsubscribe-Post"], "List-Unsubscribe=One-Click");
+  assert.notEqual(h?.["List-Unsubscribe"], unsubscribeHeaders("b@example.invalid", "s1")?.["List-Unsubscribe"]);
+  assert.equal(unsubscribeHeaders("a@example.invalid", ""), null);
+});

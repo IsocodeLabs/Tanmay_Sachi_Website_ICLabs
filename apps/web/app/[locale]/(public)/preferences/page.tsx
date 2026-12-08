@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { LINK_TOKEN } from "@/lib/forms/newsletter";
 import { unsubscribe } from "../newsletter/actions";
 import { TokenPage } from "../newsletter/token-page";
 
@@ -11,7 +12,7 @@ export default async function PreferencesPage({ params, searchParams }: Props) {
   const { locale } = await params;
   const { token } = await searchParams;
   return (
-    <TokenPage title="Email preferences" form={token ? { action: unsubscribe, locale, token, label: "Stop the newsletter" } : undefined}>
+    <TokenPage title="Email preferences" form={token && LINK_TOKEN.test(token) ? { action: unsubscribe, locale, token, label: "Stop the newsletter" } : undefined}>
       <p>The newsletter is the only email we send you by choice, about once a month.</p>
       <p style={{ marginTop: "12px" }}>Receipts and Form 10BE certificates for your gifts are records you need for tax, so they are always sent.</p>
     </TokenPage>
