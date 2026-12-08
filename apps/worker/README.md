@@ -34,6 +34,26 @@ adapter matches its `adapter_key` (`myscheme`, `pib`, `nitiwep`).
 3. From the repo root (PowerShell): `$env:SUPABASE_URL='...'; $env:SUPABASE_SERVICE_ROLE_KEY='...'; $env:WORKER_FIXTURES='1'; npm run worker:once`
    (or `npm run worker:once -- pib` for one source).
 
+## Turning it on in Google Cloud (when the blockers clear)
+
+Run once per environment (`ENV=dev|test|prod`) in Cloud Shell, from the repo root. Needs the
+service-role key in Secret Manager first (an administrator adds it; never paste it here). Cloud
+Scheduler times are IST (`--time-zone Asia/Kolkata`).
+
+```sh
+ENV=dev; P=tanmaysaachi-web; R=asia-south1; SA=worker-$ENV@$P.iam.gserviceaccount.com
+gcloud builds submit --project $P --tag $R-docker.pkg.dev/$P/worker/tanmaysaachi-worker:$ENV -f apps/worker/Dockerfile .
+gcloud run jobs deploy tanmaysaachi-worker-$ENV --project $P --region $R   --image $R-docker.pkg.dev/$P/worker/tanmaysaachi-worker:$ENV --service-account $SA   --set-env-vars SUPABASE_URL=https://<project>.supabase.co   --set-secrets SUPABASE_SERVICE_ROLE_KEY=supabase-service-role-$ENV:latest --max-retries 1 --task-timeout 20m
+for job in "ingest|0 2 * * *|" "pib|0 * * * *|pib" "stale|0 6 * * *|stale"; do
+  IFS='|' read name cron args <<< "$job"
+  gcloud scheduler jobs create http worker-$ENV-$name --project $P --location $R --schedule "$cron"     --time-zone Asia/Kolkata --http-method POST --oauth-service-account-email $SA     --uri "https://run.googleapis.com/v2/projects/$P/locations/$R/jobs/tanmaysaachi-worker-$ENV:run"     --message-body "{\"overrides\":{\"containerOverrides\":[{\"args\":[${args:+\"$args\"}]}]}}"
+done
+```
+
+`$SA` needs `roles/run.invoker` on the job and `roles/secretmanager.secretAccessor` on the secret.
+Then, in admin: add the `sources` rows, enable them, and turn on the `live_ingestion` flag.
+shortcut: the Artifact Registry repo `worker` and the per-environment service account are not created by any script yet; create them once by hand.
+
 ## Staleness sweep (§8.7, daily)
 
 `npm run worker:once -- stale`. Staleness is derived from `verified_at` and never stored, so the sweep
