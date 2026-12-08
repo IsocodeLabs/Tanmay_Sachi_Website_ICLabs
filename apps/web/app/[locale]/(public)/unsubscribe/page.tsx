@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { LINK_TOKEN } from "@/lib/forms/newsletter";
 import { unsubscribe } from "../newsletter/actions";
 import { TokenPage } from "../newsletter/token-page";
 
@@ -10,7 +11,7 @@ export default async function UnsubscribePage({ params, searchParams }: Props) {
   const { locale } = await params;
   const { token, done } = await searchParams;
   if (done === "yes") return <TokenPage title="You are unsubscribed">We will not send you the newsletter again.</TokenPage>;
-  if (done === "no" || !token) {
+  if (done === "no" || !token || !LINK_TOKEN.test(token)) {
     return <TokenPage title="We could not find that subscription">The link may be incomplete. Write to us from the Contact page and we will remove you by hand.</TokenPage>;
   }
   return (
