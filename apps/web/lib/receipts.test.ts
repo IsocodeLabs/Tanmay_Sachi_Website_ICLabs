@@ -52,3 +52,21 @@ test("10BE groups live receipts by donor", () => {
   ]);
   assert.deepEqual(groups.map((g) => g.map((r) => r.id)), [["r1", "r2"], ["r4"]]);
 });
+
+test("financial year turns at midnight IST, not midnight UTC, and accepts a Date", () => {
+  // 18:29:59Z on 31 March is 23:59:59 IST; 18:30Z is 00:00 IST on 1 April.
+  assert.equal(financialYear("2027-03-31T18:29:59Z"), "2026-27");
+  assert.equal(financialYear("2027-03-31T18:30:00Z"), "2027-28");
+  assert.equal(financialYear(new Date(Date.UTC(2026, 2, 31, 18, 29))), "2025-26");
+  assert.equal(financialYear(new Date(Date.UTC(2026, 2, 31, 18, 30))), "2026-27");
+  assert.equal(financialYear("2026-03-31T20:00:00-05:00"), "2026-27"); // 06:30 IST on 1 April
+});
+
+test("paise to rupees keeps small and large amounts exact", () => {
+  assert.equal(paiseToRupees(0), "0");
+  assert.equal(paiseToRupees(5), "0.05");
+  assert.equal(paiseToRupees(99), "0.99");
+  assert.equal(paiseToRupees(100), "1");
+  assert.equal(paiseToRupees(110), "1.10");
+  assert.equal(paiseToRupees(99_999_999_999), "999999999.99");
+});

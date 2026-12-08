@@ -33,3 +33,12 @@ test("source lines parse to {title, url, date} and report the first bad line", (
   assert.match((parseSources("a | b | https://a.example | 2026-01-01") as { error: string }).error, /title \| web address/);
   assert.match((parseSources(" | https://a.example") as { error: string }).error, /line 1/);
 });
+
+test("contents work with Windows line breaks and Hindi headings; a bare ## is a paragraph", () => {
+  const blocks = articleBlocks("Intro.\r\n\r\n## पहला कदम\r\n\r\nBody.\r\n\r\n##   \r\n\r\n## Second");
+  assert.deepEqual(blocks.filter((b) => b.heading), [
+    { heading: true, text: "पहला कदम", id: "s1" },
+    { heading: true, text: "Second", id: "s2" },
+  ]);
+  assert.deepEqual(blocks.find((b) => b.text === "##"), { heading: false, text: "##" });
+});

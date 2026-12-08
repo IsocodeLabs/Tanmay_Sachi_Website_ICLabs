@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { createCheckout, razorpayKeys } from "./razorpay.ts";
+import { checkoutCalls, createCheckout, razorpayKeys, razorpayRequest } from "./razorpay.ts";
 
 const keys = { keyId: "rzp_test_k", keySecret: "s3cret", publicKeyId: "rzp_test_k" };
 const intent = { id: "00000000-0000-4000-8000-000000000001", amountPaise: 250000, frequency: "once" };
@@ -54,4 +54,29 @@ test("a refused or unreachable Razorpay gives null, never a half-made checkout",
     throw new Error("network");
   }) as unknown as typeof fetch;
   assert.equal(await createCheckout(keys, intent, down), null);
+});
+
+test("every request is a no-store JSON POST, so a key-bearing response is never cached", () => {
+  const [url, init] = razorpayRequest(keys, "orders", { amount: 1 });
+  assert.equal(url, "https://api.razorpay.com/v1/orders");
+  assert.equal(init.cache, "no-store");
+  assert.equal((init.headers as Record<string, string>)["content-type"], "application/json");
+  assert.equal(init.body, JSON.stringify({ amount: 1 }));
+});
+
+test("only 'monthly' makes a subscription; any other frequency is a one-off order for the exact paise", () => {
+  for (const frequency of ["once", "yearly", "", "MONTHLY"]) {
+    const calls = checkoutCalls({ ...intent, frequency });
+    assert.deepEqual(calls.map((c) => c.path), ["orders"]);
+    assert.equal((calls[0]?.body("") as { amount: number }).amount, 250000);
+  }
+  const sub = checkoutCalls({ ...intent, frequency: "monthly" })[1]?.body("plan_9") as Record<string, unknown>;
+  assert.deepEqual([sub.plan_id, sub.total_count, sub.customer_notify], ["plan_9", 120, 1]);
+});
+
+test("a 200 without an id is a failure, never an empty checkout", async () => {
+  assert.equal(await createCheckout(keys, intent, fakeFetch([{ ok: true }]).fn), null);
+  const monthly = fakeFetch([{ ok: true }, { ok: true, id: "sub_1" }]);
+  assert.equal(await createCheckout(keys, { ...intent, frequency: "monthly" }, monthly.fn), null);
+  assert.equal(monthly.calls.length, 1); // no subscription on a plan that has no id
 });
