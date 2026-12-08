@@ -30,6 +30,7 @@
     "skipToContent": "Skip to content",
     "mainNav": "Main",
     "donate": "Donate",
+    "search": "Search the site",
     "nav": {
       "work": "Our work",
       "projects": "Projects",
@@ -60,6 +61,7 @@
       "schemes": "Government schemes and deadlines",
       "knowledge": "Knowledge base",
       "ask": "Ask a question",
+      "search": "Search the site",
       "workWithUs": "Work with us",
       "csr": "Corporate and CSR",
       "government": "Government and institutions",

@@ -46,3 +46,7 @@ export const getAttributions = cached("attributions", q.getAttributions, () => [
 export const getRelatedSchemes = cached("related-schemes", q.getRelatedSchemes, (_locale, of) => ["schemes", of === "pillar" ? "pillars" : "articles"]);
 // The media admin refreshes these with revalidatePath("/", "layout") on save, publish, unpublish and withdrawal.
 export const getSlotImages = cached("slot-images", q.getSlotImages, () => ["media"]);
+export const getGallery = cached("gallery", q.getGallery, () => ["media"]);
+export { SEARCH_MAX } from "./queries";
+// Not cached: every visitor's words would become a cache entry. Reads only search_public, already limited to published rows.
+export const searchSite = (locale: q.Locale, raw: string) => q.searchSite(publicDb(), locale, raw);

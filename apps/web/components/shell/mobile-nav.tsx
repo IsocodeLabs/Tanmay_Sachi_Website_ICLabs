@@ -90,7 +90,8 @@ export function MobileNav() {
           <h4>{t("drawer.findHelp")}</h4>
           <Link href="/schemes">{t("drawer.schemes")}</Link>{" "}
           <Link href="/knowledge">{t("drawer.knowledge")}</Link>{" "}
-          <Link href="/ask">{t("drawer.ask")}</Link>
+          <Link href="/ask">{t("drawer.ask")}</Link>{" "}
+          <Link href="/search">{t("drawer.search")}</Link>
           <h4>{t("drawer.workWithUs")}</h4>
           <Link href="/partner">{t("drawer.csr")}</Link>{" "}
           <Link href="/partner">{t("drawer.government")}</Link>{" "}

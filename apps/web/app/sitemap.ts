@@ -8,7 +8,7 @@ import { publicDb } from "@/lib/supabase/public";
 export const dynamic = "force-dynamic";
 
 // Public pages without the locale prefix. Admin pages are never listed (TDD §12).
-const STATIC_PATHS = ["/", "/work", "/projects", "/schemes", "/knowledge", "/partner", "/accountability", "/about", "/give", "/contact", "/ask", "/attributions"];
+const STATIC_PATHS = ["/", "/work", "/projects", "/schemes", "/knowledge", "/partner", "/accountability", "/about", "/give", "/contact", "/ask", "/attributions", "/gallery"];
 
 // Detail pages: the public view holding one row per published translation, and the route it lives under.
 const DETAIL_VIEWS = [
