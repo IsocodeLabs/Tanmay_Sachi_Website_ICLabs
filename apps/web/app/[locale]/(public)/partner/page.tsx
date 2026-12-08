@@ -13,7 +13,6 @@ export const metadata: Metadata = { title: "Partner with us" };
 
 export default async function PartnerPage({ params }: { params: Promise<{ locale: string }> }) {
   const locale = (await params).locale as Locale;
-  // content-gap: metric keys are not agreed yet (content map GAP 9); "districts" is the proposed key
   const [org, creds, [districts]] = await Promise.all([getOrganisation(locale), getCredentials(locale), getMetrics(locale, ["districts"])]);
   // A granted credential shows its number; one not held shows its note, or a dash (commitment 5).
   const held = (c: Credential) => (c.is_granted ? c.value ?? "Granted" : c.public_note);

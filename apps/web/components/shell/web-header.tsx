@@ -41,6 +41,12 @@ export function WebHeader() {
               </Link>
             );
           })}{" "}
+          <Link href="/search" aria-label={t("search")} className={pathname === "/search" ? "on" : undefined}>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true" style={{ verticalAlign: "middle" }}>
+              <circle cx="11" cy="11" r="7" />
+              <path d="m20 20-3.6-3.6" />
+            </svg>
+          </Link>{" "}
           <LangSwitch />{" "}
           <Button sm href="/give">
             {t("donate")}

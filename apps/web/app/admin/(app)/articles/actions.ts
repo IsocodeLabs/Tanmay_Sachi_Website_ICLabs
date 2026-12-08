@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import type { FormState } from "@/components/admin/content-form";
 import { dbErrorMessage } from "@/lib/admin/db-errors";
+import { parseSources } from "@/lib/content/article";
 import { ARTICLES, saveTranslations, setPublished } from "@/lib/admin/translated";
 import { adminDb, requireStaff } from "@/lib/supabase/admin";
 
@@ -21,6 +22,7 @@ const articleSchema = z.object({
   kind: z.enum(["guide", "research", "field_note", "method_note", "data_note"]),
   read_minutes: z.string().trim().regex(/^\d{0,3}$/, "read_minutes"),
   related_schemes: text(2000).default(""),
+  sources: text(20_000).default(""),
   en_title: text(200).min(1, "en_title"),
   en_summary: text(1000),
   en_topic: text(100),
@@ -47,13 +49,15 @@ export async function saveArticle(id: string | null, _prev: FormState, form: For
     return { status: "error", message: FIELD_MESSAGES[parsed.error.issues[0]?.message ?? ""] ?? "Check the form.", values };
   }
   const v = parsed.data;
+  const sources = parseSources(v.sources);
+  if ("error" in sources) return { status: "error", message: sources.error, values };
   const db = await adminDb();
   const slugs = [...new Set(v.related_schemes.split(",").map((s) => s.trim()).filter(Boolean))];
   const { data: schemes } = slugs.length ? await db.from("schemes").select("id, slug").in("slug", slugs) : { data: [] };
   const missing = slugs.filter((s) => !schemes?.some((x) => x.slug === s));
   if (missing.length) return { status: "error", message: `No scheme has the web address ${missing.join(", ")}.`, values };
 
-  const article = { slug: v.slug, kind: v.kind, read_minutes: v.read_minutes ? Number(v.read_minutes) : null, updated_by: staff.id };
+  const article = { slug: v.slug, kind: v.kind, read_minutes: v.read_minutes ? Number(v.read_minutes) : null, sources: sources.sources, updated_by: staff.id };
   const saved = id
     ? await db.from("articles").update(article).eq("id", id).select("id").single()
     : await db.from("articles").insert({ ...article, created_by: staff.id }).select("id").single();

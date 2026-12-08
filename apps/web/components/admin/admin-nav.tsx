@@ -6,12 +6,12 @@ import { useState } from "react";
 
 type Item = readonly [href: string, label: string, adminOnly?: boolean];
 
-// Subscribers, donations, users and settings are administrator-only (TDD §7.5); the database also refuses editors.
+// Subscribers, donations, receipts, users and settings are administrator-only (TDD §7.5); the database also refuses editors.
 const GROUPS: ReadonlyArray<readonly [string, ReadonlyArray<Item>]> = [
   ["Overview", [["/admin", "Dashboard"], ["/admin/analytics", "Analytics"]]],
   ["Content", [["/admin/pages", "Site pages"], ["/admin/pillars", "Pillars"], ["/admin/projects", "Projects"], ["/admin/articles", "Articles"], ["/admin/schemes", "Schemes"], ["/admin/curated", "Questions"], ["/admin/media", "Media"]]],
-  ["Organisation", [["/admin/organisation", "Organisation record"], ["/admin/documents", "Documents"], ["/admin/claims", "Unproven claims"], ["/admin/content", "All content (read-only)"]]],
-  ["Inbox", [["/admin/enquiries", "Enquiries"], ["/admin/subscribers", "Subscribers", true], ["/admin/donations", "Donations", true]]],
+  ["Organisation", [["/admin/organisation", "Organisation record"], ["/admin/documents", "Documents"], ["/admin/metrics", "Metrics"], ["/admin/claims", "Unproven claims"], ["/admin/content", "All content (read-only)"]]],
+  ["Inbox", [["/admin/enquiries", "Enquiries"], ["/admin/subscribers", "Subscribers", true], ["/admin/donations", "Donations", true], ["/admin/receipts", "Receipts", true]]],
   ["Administration", [["/admin/users", "Users", true], ["/admin/settings", "Settings", true]]],
 ];
 

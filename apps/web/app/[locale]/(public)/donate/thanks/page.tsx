@@ -1,0 +1,46 @@
+import type { Metadata } from "next";
+import { Link } from "@/i18n/navigation";
+import { publicDb } from "@/lib/supabase/public";
+
+// After Razorpay Checkout. The status comes from the database (donation_status, 0022),
+// never from the URL: the intent id only says which gift to look up.
+
+export const metadata: Metadata = { title: "Thank you", robots: { index: false } };
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+const MESSAGES: Record<string, [string, string]> = {
+  captured: ["Thank you. Your gift has been received.", "We will email your receipt shortly."],
+  refunded: ["This gift has been refunded.", "The amount has been returned to the way you paid."],
+  failed: ["The payment did not go through.", "Nothing has been charged. You can try again from the Give page."],
+  pending: [
+    "Thank you. We are confirming your payment.",
+    "This usually takes under a minute. Refresh this page to check; your receipt arrives by email once it is confirmed.",
+  ],
+};
+
+export default async function ThanksPage({ searchParams }: { searchParams: Promise<{ intent?: string }> }) {
+  const { intent } = await searchParams;
+  const db = publicDb();
+  let status = "pending";
+  if (db && intent && UUID.test(intent)) {
+    const { data } = await db.rpc("donation_status", { p_intent: intent });
+    if (typeof data === "string" && data in MESSAGES) status = data;
+  }
+  const [title, body] = MESSAGES[status] ?? MESSAGES.pending!;
+  return (
+    <div className="pagehead">
+      <div className="wrap">
+        <div className="crumb">
+          <Link href="/">Home</Link> / <Link href="/give">Give</Link> / Thank you
+        </div>
+        <h1 className="h-xl" style={{ maxWidth: "20ch" }} role="status">
+          {title}
+        </h1>
+        <p className="lede" style={{ marginTop: "16px", maxWidth: "54ch" }}>
+          {body}
+        </p>
+      </div>
+    </div>
+  );
+}

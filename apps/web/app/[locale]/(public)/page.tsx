@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { AskPanel } from "@/components/ask/ask-panel";
 import { FallbackNotice } from "@/components/shell/fallback-notice";
 import { Badge, Button, Led, Plane, Sheet, Source, TextLink, type BadgeVariant } from "@/components/ui/primitives";
-import { getArticles, getCredentials, getGivingTiers, getMetrics, getOrganisation, getPillars, getProjects, getSlotImages, getSyncStatus, getWomenSchemes, type Locale } from "@/lib/content";
+import { getArticles, getCredentials, getGivingTiers, getMetrics, getOrganisation, METRICS, getPillars, getProjects, getSlotImages, getSyncStatus, getWomenSchemes, type Locale } from "@/lib/content";
 import type { Credential } from "@/lib/content/queries";
 import { SlotShot } from "@/components/ui/slot-shot";
 import { formatDate } from "@/lib/format/date";
@@ -25,13 +25,6 @@ const PILLAR_STATUS: Record<"active" | "design" | "planned", [string, BadgeVaria
 const PROJECT_STATUS = { upcoming: "Upcoming", active: "Active", completed: "Completed" } as const;
 const KIND = { guide: "Guide", research: "Research", field_note: "Field note", method_note: "Method note", data_note: "Data note" } as const;
 
-// content-gap: metric keys are not agreed yet (content map GAP 9); these are the proposed keys
-const METRICS = [
-  ["women_supported", "Women supported"],
-  ["people_trained", "People trained"],
-  ["districts", "Districts"],
-  ["projects_completed", "Projects completed"],
-] as const;
 
 export default async function HomePage({ params }: { params: Promise<{ locale: string }> }) {
   const locale = (await params).locale as Locale;

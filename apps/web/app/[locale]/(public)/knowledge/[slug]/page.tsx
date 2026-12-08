@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { ArticleFeedback } from "@/components/knowledge/article-feedback";
 import { TextLink } from "@/components/ui/primitives";
 import { getArticleBySlug, getArticles, getRelatedSchemes, type Locale } from "@/lib/content";
+import { articleBlocks } from "@/lib/content/article";
 import { formatDate } from "@/lib/format/date";
 
 // Ported from the Approved Design, page #p-article. Reads articles_public; the
@@ -29,6 +30,8 @@ export default async function ArticlePage({ params }: Props) {
   const a = await getArticleBySlug(slug, locale as Locale);
   if (!a && slug !== FALLBACK_SLUG) notFound();
   const related = a ? await getRelatedSchemes(locale as Locale, "article", a.id) : [];
+  const blocks = articleBlocks(a?.body ?? "");
+  const contents = blocks.filter((b) => b.heading);
   return (
     <>
       <div className="pagehead" lang={a?.fellBack ? "en" : undefined}>
@@ -104,8 +107,8 @@ export default async function ArticlePage({ params }: Props) {
           <div className="two lean" style={{ gap: "clamp(26px,5vw,80px)" }}>
             <div className="artbody">
               {a ? (
-                // body is plain text ({text}); blank lines separate paragraphs.
-                a.body?.split(/\n\s*\n/).map((para, i) => <p key={i}>{para}</p>)
+                // body is plain text ({text}); blank lines separate paragraphs, "## " starts a heading.
+                blocks.map((b, i) => (b.heading ? <h3 key={i} id={b.id}>{b.text}</h3> : <p key={i}>{b.text}</p>))
               ) : (
               <>
               <p>
@@ -196,7 +199,21 @@ export default async function ArticlePage({ params }: Props) {
               </>
               )}
               <div className="sources">
-                {/* content-gap: articles_public.sources has no settled shape, so a database article shows none */}
+                {a && a.sources.length > 0 && (
+                <>
+                <h4 className="h-sm">
+                  Sources and further reading
+                </h4>
+                <ul>
+                  {a.sources.map((src) => (
+                    <li key={src.url + src.title}>
+                      <a href={src.url} rel="noopener noreferrer" target="_blank">{src.title}</a>
+                      {src.date && <> · {formatDate(src.date, locale as Locale, { month: "long" })}</>}
+                    </li>
+                  ))}
+                </ul>
+                </>
+                )}
                 {!a && (
                 <>
                 <h4 className="h-sm">
@@ -225,15 +242,26 @@ export default async function ArticlePage({ params }: Props) {
               <ArticleFeedback slug={slug} />
             </div>
             <aside>
-              {a && related.length > 0 && (
+              {a && (contents.length > 0 || related.length > 0) && (
                 <div className="toc">
-                  <h4>Related schemes</h4>
-                  {related.map((s) => (
-                    <Link key={s.id} href={`/schemes/${s.slug}`}>{s.title}</Link>
-                  ))}
+                  {contents.length > 0 && (
+                    <nav aria-label="On this page">
+                      <h4>On this page</h4>
+                      {contents.map((h) => (
+                        <a key={h.id} href={`#${h.id}`}>{h.text}</a>
+                      ))}
+                    </nav>
+                  )}
+                  {related.length > 0 && (
+                    <div style={contents.length > 0 ? { marginTop: "22px", paddingTop: "18px", borderTop: "1px solid var(--rule)" } : undefined}>
+                      <h4>Related schemes</h4>
+                      {related.map((s) => (
+                        <Link key={s.id} href={`/schemes/${s.slug}`}>{s.title}</Link>
+                      ))}
+                    </div>
+                  )}
                 </div>
               )}
-              {/* content-gap: toc shape is undecided, so the contents list is mockup-only */}
               {!a && (
               <div className="toc">
                 <h4>

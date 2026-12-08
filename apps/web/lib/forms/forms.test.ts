@@ -81,9 +81,11 @@ test("newsletter row stores only a hash of the token, with an expiry", () => {
 test("a gift is saved in paise, without PAN, and the rate limit sees only a hash", async () => {
   const { db, inserts, rpcs } = fakeDb();
   const state = await saveDonationIntent(db, form({ ...gift, pan: "ABCDE1234F" }), "en", "203.0.113.7");
-  assert.deepEqual(state, { status: "saved" });
   assert.equal(inserts.length, 1);
   const row = inserts[0]?.row ?? {};
+  // The intent names its own id, so checkout and the thanks page can refer to it.
+  assert.match(String(row.id), /^[0-9a-f-]{36}$/);
+  assert.deepEqual(state, { status: "saved", intent: { id: row.id, amountPaise: 250000, frequency: "monthly" } });
   assert.equal(inserts[0]?.table, "donation_intents");
   assert.equal(row.amount_paise, 250000);
   assert.equal(row.designation, "learning");
@@ -100,7 +102,7 @@ test("a gift is saved in paise, without PAN, and the rate limit sees only a hash
 test("ticking 'one email a month' also adds an unconfirmed subscriber; a duplicate is fine", async () => {
   const { db, inserts } = fakeDb({ failInsert: { newsletter_subscribers: "23505" } });
   const state = await saveDonationIntent(db, form({ ...gift, amount: "1200.50", marketing: "on" }), "hi", "x");
-  assert.deepEqual(state, { status: "saved" });
+  assert.equal(state.status, "saved");
   assert.equal(inserts[0]?.row.amount_paise, 120050);
   assert.equal(inserts[0]?.row.marketing_consent, true);
   assert.equal(inserts[1]?.table, "newsletter_subscribers");

@@ -30,6 +30,7 @@
     "skipToContent": "Skip to content",
     "mainNav": "Main",
     "donate": "Donate",
+    "search": "Search the site",
     "nav": {
       "work": "Our work",
       "projects": "Projects",
@@ -60,6 +61,7 @@
       "schemes": "Government schemes and deadlines",
       "knowledge": "Knowledge base",
       "ask": "Ask a question",
+      "search": "Search the site",
       "workWithUs": "Work with us",
       "csr": "Corporate and CSR",
       "government": "Government and institutions",
@@ -100,6 +102,13 @@
       "donationPolicy": "Donation policy",
       "refund": "Refund",
       "terms": "Terms"
+    },
+    "consent": {
+      "title": "May we count your visit?",
+      "body": "With your permission we use Google Analytics to see which pages help people, so we can improve them. Nothing is measured unless you accept. You can change this at any time from the footer.",
+      "accept": "Accept analytics",
+      "decline": "Decline",
+      "settings": "Analytics settings"
     }
   },
   "Contact": {

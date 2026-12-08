@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { ContentForm } from "@/components/admin/content-form";
 import { ARTICLE_FIELDS, ARTICLE_TRANSLATED } from "../fields";
 import { PublishControls } from "@/components/admin/publish-controls";
+import { sourcesToText, type Source } from "@/lib/content/article";
 import { adminDb, requireStaff } from "@/lib/supabase/admin";
 import { saveArticle, setArticlePublished } from "../actions";
 
@@ -24,12 +25,16 @@ export default async function EditArticlePage({ params, searchParams }: { params
   // Separate read: before migration 0017 there is no article_schemes table, and the field starts empty.
   const { data: links } = await db.from("article_schemes").select("schemes(slug)").eq("article_id", id).order("position").returns<{ schemes: { slug: string } | null }[]>();
 
+  // Separate read: before migration 0025 there is no sources column, and the field starts empty.
+  const { data: src } = await db.from("articles").select("sources").eq("id", id).maybeSingle<{ sources: Source[] }>();
+
   const tr = (locale: string) => (a.article_translations as Translation[]).find((t) => t.locale === locale);
   const initial: Record<string, string> = {
     slug: a.slug,
     kind: a.kind,
     read_minutes: a.read_minutes ? String(a.read_minutes) : "",
     related_schemes: (links ?? []).flatMap((l) => l.schemes?.slug ?? []).join(", "),
+    sources: sourcesToText(src?.sources ?? []),
   };
   for (const locale of ["en", "hi"]) {
     const t = tr(locale);
