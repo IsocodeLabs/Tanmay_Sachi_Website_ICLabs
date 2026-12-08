@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { getArticleBySlug, getArticles, getCredentials, getMetrics, getProjectBySlug, getRelatedSchemes, getSchemes, getSlotImages, getTeam, getWomenSchemes, SEARCH_MAX, toSearchQuery, type Db } from "./queries.ts";
+import { getArticleBySlug, getArticles, getCredentials, getMetrics, getProjectBySlug, getRelatedSchemes, getSchemes, getSlotImages, getTeam, getWomenSchemes, SEARCH_MAX, searchSite, toSearchQuery, type Db } from "./queries.ts";
 
 type Row = Record<string, unknown>;
 
@@ -162,4 +162,13 @@ test("search input becomes a safe prefix query", () => {
   assert.equal(toSearchQuery("   "), "");
   assert.equal(toSearchQuery("w ".repeat(20)).split(" & ").length, 8);
   assert.equal(toSearchQuery(`${"x".repeat(SEARCH_MAX)}tail`), `${"x".repeat(SEARCH_MAX)}:*`);
+});
+
+test("hostile search input is stripped to words or to nothing, and nothing never reaches the database", async () => {
+  assert.equal(toSearchQuery("\u0000a\\b:*c"), "a:* & b:* & c:*");
+  assert.equal(toSearchQuery("<script>alert(1)</script>"), "script:* & alert:* & 1:* & script:*");
+  assert.equal(toSearchQuery("!!! ::: *** 🙂 \\"), "");
+  assert.equal(toSearchQuery("ÉCOLE"), "école:*");
+  const db = { from: () => { throw new Error("must not query"); } } as unknown as Db;
+  assert.deepEqual(await searchSite(db, "en", "&|!<->:*"), []);
 });
