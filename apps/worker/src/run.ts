@@ -5,6 +5,7 @@
  */
 import { createClient } from "@supabase/supabase-js";
 import { runOnce } from "./engine.ts";
+import { reviewerMail, sendMail } from "./mail.ts";
 import { sweepStaleness } from "./stale.ts";
 
 const url = process.env.SUPABASE_URL;
@@ -20,5 +21,7 @@ const result = args[0] === "stale"
   ? await sweepStaleness(db)
   : await runOnce(db, { only: args, fixtures: process.env.WORKER_FIXTURES === "1" });
 console.log(JSON.stringify(result, null, 2));
+const mail = reviewerMail(args[0] === "stale" ? "staleness" : "ingest", result);
+if (mail) await sendMail({ to: process.env.SCHEME_REVIEWER_EMAIL ?? "", ...mail });
 // A failed run exits non-zero so the scheduler raises an alert (§6.2).
 process.exitCode = result.status === "failed" ? 1 : 0;
