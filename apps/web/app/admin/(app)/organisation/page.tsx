@@ -18,9 +18,10 @@ export default async function OrganisationPage({ searchParams }: { searchParams:
   const staff = await requireStaff();
   const { saved, error } = await searchParams;
   const db = await adminDb();
-  const [{ data: o }, { data: team }] = await Promise.all([
+  const [{ data: o }, { data: team }, { data: media }] = await Promise.all([
     db.from("organisation_record").select("*").maybeSingle(),
     db.from("team_members").select("id, name").order("position"),
+    db.from("media").select("id, alt_text").order("created_at", { ascending: false }).limit(200),
   ]);
   const fields: Field[] = [
     { name: "legal_form", label: "Legal form", hint: "For example: Section 8 company." },
@@ -32,6 +33,22 @@ export default async function OrganisationPage({ searchParams }: { searchParams:
       hint: "Chosen from the team. Required before launch (IT Rules 2021).",
     },
     { name: "states_of_operation", label: "States of operation", hint: "Separate states with commas." },
+    // 80G receipt settings (0023). Printed on every receipt and on Form 10BE.
+    { name: "reg_80g_number", label: "80G registration number (URN)" },
+    { name: "reg_80g_valid_from", label: "80G valid from", hint: "YYYY-MM-DD. Also used as the URN issue date in Form 10BD." },
+    { name: "reg_80g_valid_to", label: "80G valid to", hint: "YYYY-MM-DD." },
+    { name: "reg_12a_number", label: "12A / 12AB registration number" },
+    { name: "trust_pan", label: "Foundation PAN", hint: "The Foundation's own PAN, printed on receipts." },
+    { name: "signatory_name", label: "Receipt signatory" },
+    { name: "signatory_designation", label: "Signatory designation" },
+    {
+      name: "signature_media_id",
+      label: "Signature image",
+      type: "select",
+      options: [["", "None"], ...(media ?? []).map((m) => [m.id, (m.alt_text as Bilingual)?.en ?? m.id] as const)],
+      hint: "Upload it in Media first. Printed on the admin copy of receipts.",
+    },
+    { name: "receipt_prefix", label: "Receipt number prefix", hint: "Capital letters and digits, e.g. TSF. Applies to new receipts." },
   ];
   const contacts = ((o?.contacts as Contact[]) ?? []);
   const isAdmin = staff.role === "administrator";
@@ -39,6 +56,12 @@ export default async function OrganisationPage({ searchParams }: { searchParams:
     legal_form: o?.legal_form ?? "",
     grievance_officer_id: o?.grievance_officer_id ?? "",
     states_of_operation: ((o?.states_of_operation as string[] | null) ?? []).join(", "),
+    ...Object.fromEntries(
+      ["reg_80g_number", "reg_80g_valid_from", "reg_80g_valid_to", "reg_12a_number", "trust_pan", "signatory_name", "signatory_designation", "signature_media_id"].map(
+        (k) => [k, (o?.[k] as string | null) ?? ""],
+      ),
+    ),
+    receipt_prefix: o?.receipt_prefix ?? "TSF",
   };
   for (const l of ["en", "hi"] as const) {
     initial[`${l}_legal_name`] = (o?.legal_name as Bilingual)?.[l] ?? "";
@@ -65,6 +88,8 @@ export default async function OrganisationPage({ searchParams }: { searchParams:
           <dt className="small">Registered address</dt><dd style={{ whiteSpace: "pre-wrap" }}>{initial.en_registered_address || "—"}</dd>
           <dt className="small">Track record</dt><dd>{initial.en_track_record || "—"}</dd>
           <dt className="small">States of operation</dt><dd>{initial.states_of_operation || "—"}</dd>
+          <dt className="small">80G registration</dt><dd>{initial.reg_80g_number || "—"}</dd>
+          <dt className="small">12A / 12AB registration</dt><dd>{initial.reg_12a_number || "—"}</dd>
         </dl>
       )}
 

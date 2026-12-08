@@ -23,6 +23,10 @@ export async function saveOrganisation(_prev: FormState, form: FormData): Promis
   if (get("en_legal_name").length > 300 || get("en_registered_address").length > 1000 || get("en_track_record").length > 300 || get("states_of_operation").length > 1000) {
     return { status: "error", message: "That is longer than allowed.", values };
   }
+  const date = (k: string) => get(k) || null;
+  if (["reg_80g_valid_from", "reg_80g_valid_to"].some((k) => get(k) && !/^\d{4}-\d{2}-\d{2}$/.test(get(k)))) {
+    return { status: "error", message: "Enter 80G validity dates as YYYY-MM-DD.", values };
+  }
   const { error } = await (await adminDb()).from("organisation_record").upsert({
     id: true,
     legal_name: bilingual(get("en_legal_name"), get("hi_legal_name")),
@@ -31,6 +35,16 @@ export async function saveOrganisation(_prev: FormState, form: FormData): Promis
     registered_address: bilingual(get("en_registered_address"), get("hi_registered_address")),
     track_record: bilingual(get("en_track_record"), get("hi_track_record")),
     states_of_operation: get("states_of_operation").split(",").map((s) => s.trim()).filter(Boolean),
+    // Receipt settings (0023); the database checks the PAN and prefix shapes.
+    reg_80g_number: get("reg_80g_number") || null,
+    reg_80g_valid_from: date("reg_80g_valid_from"),
+    reg_80g_valid_to: date("reg_80g_valid_to"),
+    reg_12a_number: get("reg_12a_number") || null,
+    trust_pan: get("trust_pan").toUpperCase() || null,
+    signatory_name: get("signatory_name") || null,
+    signatory_designation: get("signatory_designation") || null,
+    signature_media_id: get("signature_media_id") || null,
+    receipt_prefix: get("receipt_prefix").toUpperCase() || "TSF",
     updated_by: staff.id,
   });
   if (error) {
