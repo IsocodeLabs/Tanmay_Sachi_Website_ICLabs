@@ -71,7 +71,7 @@ export default async function ContentPage() {
     <>
       <h1 className="h-xl">Organisation content</h1>
       <p className="small" style={{ marginTop: "8px" }}>
-        Loaded by the development team on the Foundation&apos;s instruction (Phase 1). Pillars, documents and unproven claims are edited from their own pages in the menu; the rest is read-only here.
+        Loaded by the development team on the Foundation&apos;s instruction (Phase 1). Pillars, documents, metrics and unproven claims are edited from their own pages in the menu; the rest is read-only here.
       </p>
 
       <List id="pillars" title="Pillars" head={["Title", "Slug", "Status", "Hero image", "State"]} empty="No pillars loaded yet."

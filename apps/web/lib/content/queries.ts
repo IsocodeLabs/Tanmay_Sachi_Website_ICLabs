@@ -145,6 +145,15 @@ export async function getValues(db: Db, locale: Locale) {
   });
 }
 
+// GAP 9: the only keys the database accepts (0025), in home-page order, with the mockup's labels.
+// shortcut: proposed keys; the Foundation must still OK them, then change them here and in 0025's check.
+export const METRICS = [
+  ["women_supported", "Women supported"],
+  ["people_trained", "People trained"],
+  ["districts", "Districts"],
+  ["projects_completed", "Projects completed"],
+] as const;
+
 const Metric = z.object({
   key: z.string(),
   label: Bi,
@@ -195,7 +204,8 @@ export async function getUnproven(db: Db, locale: Locale) {
   });
 }
 
-const Question = z.object({ id: z.string(), question: Bi, position: z.number() });
+// Counts and date of the linked published schemes and articles (0025); absent before it, read as none.
+const Question = z.object({ id: z.string(), question: Bi, position: z.number(), scheme_count: laterNum, article_count: laterNum, updated_at: later });
 
 export async function getCuratedQuestions(db: Db, locale: Locale) {
   const rows = await read(db, "curated_questions_public", Question, (q) => q.order("position"));
@@ -356,9 +366,10 @@ const Article = z.object({
   title: z.string(),
   summary: str,
   body: Text,
-  // No editor writes these yet, so their shape is not settled; the page decides.
+  // Unused: the contents list is built from the body's headings (lib/content/article.ts).
   toc: z.unknown(),
-  sources: z.unknown(),
+  // The article's own list since 0025 (title, url, date?); anything else reads as none.
+  sources: z.array(z.object({ title: z.string(), url: z.string().regex(/^https?:\/\//), date: z.string().optional() })).catch([]),
   topic: later,
   side_note: later,
   updated_at: later,
@@ -491,4 +502,40 @@ export async function getSlotImages(db: Db, locale: Locale): Promise<Record<stri
       .filter((r) => r.published_locales.includes(locale) && Object.keys(r.variants).length)
       .map((r) => [r.slot, { variants: r.variants, width: r.width, height: r.height, alt: r.alt_text?.[locale] ?? "" }]),
   );
+}
+
+// Search and gallery (0026) -------------------------------------------------
+
+export const SEARCH_MAX = 100;
+
+/** Visitor text to a prefix tsquery ("women:* & loan:*"): letters, marks and digits only, at most 8 words; "" when nothing is left. */
+export function toSearchQuery(raw: string): string {
+  const words = raw.slice(0, SEARCH_MAX).toLowerCase().match(/[\p{L}\p{M}\p{N}]+/gu) ?? [];
+  return words.slice(0, 8).map((w) => `${w}:*`).join(" & ");
+}
+
+const Hit = z.object({ kind: z.enum(["scheme", "article", "project"]), id: z.string(), slug: z.string(), locale: z.string(), title: z.string(), summary: str });
+const HIT_BASE = { scheme: "/schemes", article: "/knowledge", project: "/projects" } as const;
+
+/** Published women's schemes, articles and projects matching every word; a Hindi page gets English per item where Hindi is not published. */
+export async function searchSite(db: Db, locale: Locale, raw: string) {
+  const query = toSearchQuery(raw);
+  if (!query) return [];
+  // shortcut: first 50 matches by type and title, not by rank (a view cannot order by ts_rank through PostgREST); add an rpc with ts_rank if results get long.
+  const rows = await read(db, "search_public", Hit, (q) =>
+    q.in("locale", locales(locale)).textSearch("search_vector", query, { config: "simple" }).order("kind").order("title").limit(50));
+  return byLocale(rows, (r) => `${r.kind}:${r.id}`, locale).map((r) => ({ ...r, href: `${HIT_BASE[r.kind]}/${r.slug}` }));
+}
+
+const GalleryRow = SlotRow.omit({ slot: true }).extend({ id: z.string(), caption: Bi });
+
+/** Newest published images with consent on file; like page slots, a Hindi page gets only images published with Hindi alt text (commitment 7). */
+export async function getGallery(db: Db, locale: Locale) {
+  // shortcut: newest 60 images, no paging; add paging or albums when the library passes that.
+  const rows = await read(db, "media_gallery_public", GalleryRow, (q) => q.order("published_at", { ascending: false }).limit(60));
+  return rows.flatMap((r) => {
+    const alt = r.alt_text?.[locale]?.trim();
+    if (!alt || !r.published_locales.includes(locale) || !Object.keys(r.variants).length) return [];
+    return [{ id: r.id, variants: r.variants, width: r.width, height: r.height, alt, caption: r.caption?.[locale] ?? null }];
+  });
 }

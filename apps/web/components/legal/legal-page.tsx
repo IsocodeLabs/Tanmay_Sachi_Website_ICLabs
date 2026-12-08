@@ -1,0 +1,56 @@
+import type { Metadata } from "next";
+import { FallbackNotice } from "@/components/shell/fallback-notice";
+import { getPage, type Locale } from "@/lib/content";
+import { hasPublishedContent } from "@/lib/i18n/content";
+import { Link } from "@/i18n/navigation";
+
+// One template for the legal pages (TDD Appendix A): the text is the published
+// site page with the same key (admin "Site pages"); until then a plain notice says so.
+
+export const LEGAL_PAGES = {
+  privacy: "Privacy policy",
+  terms: "Terms of use",
+  "donation-policy": "Donation policy",
+  "refund-policy": "Refund and cancellation policy",
+  grievance: "Grievance redressal",
+} as const;
+export type LegalKey = keyof typeof LEGAL_PAGES;
+
+type Props = { params: Promise<{ locale: string }> };
+
+export const legalMetadata = (key: LegalKey) => async ({ params }: Props): Promise<Metadata> => {
+  const page = await getPage(key, (await params).locale as Locale);
+  return { title: page?.title ?? LEGAL_PAGES[key] };
+};
+
+export const legalPage = (key: LegalKey) =>
+  async function LegalPage({ params }: Props) {
+    const locale = (await params).locale as Locale;
+    const page = await getPage(key, locale);
+    return (
+      <>
+        {page?.fellBack && hasPublishedContent(locale) && <FallbackNotice />}
+        <div className="pagehead" lang={page?.fellBack ? "en" : undefined}>
+          <div className="wrap">
+            <div className="crumb">
+              <Link href="/">Home</Link> / {page?.title ?? LEGAL_PAGES[key]}
+            </div>
+            <h1 className="h-xl" style={{ maxWidth: "20ch" }}>
+              {page?.title ?? LEGAL_PAGES[key]}
+            </h1>
+          </div>
+        </div>
+        <section lang={page?.fellBack ? "en" : undefined}>
+          <div className="wrap">
+            <div className="artbody" style={{ maxWidth: "68ch" }}>
+              {page?.body ? (
+                page.body.split(/\n\s*\n/).map((para, i) => <p key={i}>{para}</p>)
+              ) : (
+                <p className="ph">This page is awaiting the Foundation&apos;s text.</p>
+              )}
+            </div>
+          </div>
+        </section>
+      </>
+    );
+  };

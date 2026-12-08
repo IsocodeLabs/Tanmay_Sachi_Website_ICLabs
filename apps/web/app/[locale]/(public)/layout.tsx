@@ -1,5 +1,6 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { FallbackNotice } from "@/components/shell/fallback-notice";
+import { AnalyticsConsent } from "@/components/shell/analytics-consent";
 import { Footer } from "@/components/shell/footer";
 import { MobileNav } from "@/components/shell/mobile-nav";
 import { TabBar } from "@/components/shell/tab-bar";
@@ -37,6 +38,7 @@ export default async function PublicLayout({
         <Footer />
         <TabBar />
       </div>
+      <AnalyticsConsent />
     </>
   );
 }

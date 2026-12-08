@@ -1,17 +1,21 @@
 import type { Metadata } from "next";
 import { ContentForm } from "@/components/admin/content-form";
+import { LEGAL_PAGES } from "@/components/legal/legal-page";
 import { requireStaff } from "@/lib/supabase/admin";
 import { savePage } from "../actions";
 import { PAGE_FIELDS, PAGE_TRANSLATED } from "../fields";
 
 export const metadata: Metadata = { title: "New page" };
 
-export default async function NewPagePage() {
+export default async function NewPagePage({ searchParams }: { searchParams: Promise<{ key?: string }> }) {
   await requireStaff();
+  // "Write it" on the pages list starts a legal page with its key and usual title.
+  const { key } = await searchParams;
+  const initial: Record<string, string> = key && key in LEGAL_PAGES ? { key, en_title: LEGAL_PAGES[key as keyof typeof LEGAL_PAGES] } : {};
   return (
     <>
       <h1 className="h-xl" style={{ marginBottom: "24px" }}>New page</h1>
-      <ContentForm action={savePage.bind(null, null)} initial={{}} fields={PAGE_FIELDS} translated={PAGE_TRANSLATED} />
+      <ContentForm action={savePage.bind(null, null)} initial={initial} fields={PAGE_FIELDS} translated={PAGE_TRANSLATED} />
     </>
   );
 }

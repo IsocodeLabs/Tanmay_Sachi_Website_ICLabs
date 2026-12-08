@@ -1,10 +1,11 @@
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
+import { AnalyticsSettings } from "./analytics-consent";
 
 // Footer, verbatim from the Approved Design. The legal block stays as `.ph`
 // placeholders: credential values are never invented (BUILD_GUIDE §7); they
-// render from the credentials record once it exists. Policy links point to
-// pages that are still to be designed (TDD Appendix A), as in the mockup.
+// render from the credentials record once it exists. Policy links go to the
+// legal pages (components/legal/legal-page.tsx), editable as site pages.
 export async function Footer() {
   const t = await getTranslations("Shell.footer");
   return (
@@ -79,7 +80,7 @@ export async function Footer() {
                 <Link href="/accountability">{t("unproven")}</Link>
               </li>
               <li>
-                <Link href="/contact">{t("grievance")}</Link>
+                <Link href="/grievance">{t("grievance")}</Link>
               </li>
             </ul>
           </div>
@@ -87,8 +88,8 @@ export async function Footer() {
         <div className="f-bot">
           <span>{t("copyright")}</span>{" "}
           <span>
-            <a href="#">{t("privacy")}</a> &nbsp; <a href="#">{t("donationPolicy")}</a> &nbsp;{" "}
-            <a href="#">{t("refund")}</a> &nbsp; <a href="#">{t("terms")}</a>
+            <Link href="/privacy">{t("privacy")}</Link> &nbsp; <Link href="/donation-policy">{t("donationPolicy")}</Link> &nbsp;{" "}
+            <Link href="/refund-policy">{t("refund")}</Link> &nbsp; <Link href="/terms">{t("terms")}</Link> &nbsp; <AnalyticsSettings />
           </span>
         </div>
       </div>
