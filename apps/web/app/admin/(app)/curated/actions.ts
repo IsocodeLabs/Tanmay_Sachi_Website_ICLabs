@@ -70,11 +70,14 @@ export async function deleteQuestion(id: string) {
 
 const slugList = (v: FormDataEntryValue | null) => [...new Set(String(v ?? "").split(",").map((s) => s.trim()).filter(Boolean))].slice(0, 50);
 
-/** Replace the schemes and articles that answer a question (GAP 18), given as web addresses separated by commas. */
-export async function saveQuestionLinks(id: string, form: FormData) {
-  await requireStaff();
+/** Save a question's short answer and replace the schemes and articles that go with it (GAP 18), given as web addresses separated by commas. */
+export async function saveQuestion(id: string, form: FormData) {
+  const staff = await requireStaff();
   const db = await adminDb();
   const fail = (message: string) => redirect(`/admin/curated?error=${encodeURIComponent(message)}`);
+  const en = String(form.get("answer_en") ?? "").trim();
+  const hi = String(form.get("answer_hi") ?? "").trim();
+  if (en.length > 1000 || hi.length > 1000 || (hi && !en)) return fail("An answer needs English text, up to 1,000 characters in each language.");
   const want = { schemes: slugList(form.get("schemes")), articles: slugList(form.get("articles")) };
   const found = { schemes: [] as { id: string; slug: string }[], articles: [] as { id: string; slug: string }[] };
   for (const table of ["schemes", "articles"] as const) {
@@ -85,6 +88,8 @@ export async function saveQuestionLinks(id: string, form: FormData) {
     if (missing.length) return fail(`No ${table === "schemes" ? "scheme" : "article"} has the web address ${missing.join(", ")}.`);
     found[table] = data;
   }
+  const { error: answerError } = await db.from("curated_questions").update({ answer: en ? (hi ? { en, hi } : { en }) : null, updated_by: staff.id }).eq("id", id);
+  if (answerError) return back(answerError);
   for (const [table, col, rows] of [
     ["curated_question_schemes", "scheme_id", found.schemes],
     ["curated_question_articles", "article_id", found.articles],

@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ContentForm, type Field } from "@/components/admin/content-form";
+import { SuggestAlt } from "@/components/admin/suggest-alt";
 import { WithdrawConsent } from "@/components/admin/withdraw-consent";
 import { Button } from "@/components/ui/primitives";
+import { altTextConfigured } from "@/lib/admin/alt-text";
 import { adminDb, requireStaff } from "@/lib/supabase/admin";
-import { addConsent, publishMedia, saveMedia, unpublishMedia, withdrawConsent } from "../actions";
+import { addConsent, publishMedia, saveMedia, suggestAlt, unpublishMedia, withdrawConsent } from "../actions";
 import { SLOTS } from "../slots";
 
 export const metadata: Metadata = { title: "Image" };
@@ -89,6 +91,12 @@ export default async function MediaDetailPage({ params, searchParams }: { params
             )}
             {publishBlock && !m.is_published && <span id="why-publish" className="small">{publishBlock}</span>}
           </div>
+          {altTextConfigured() &&
+            (m.consent_status === "held" ? (
+              <SuggestAlt action={suggestAlt.bind(null, m.id)} />
+            ) : (
+              <p className="small" style={{ marginTop: "16px" }}>Alt text suggestions need a consent on file, because the image is sent to Google.</p>
+            ))}
         </div>
       </div>
 

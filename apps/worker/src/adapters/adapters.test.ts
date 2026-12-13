@@ -41,6 +41,21 @@ test("PIB RSS fixture: CDATA, entities, missing guid and bad dates", () => {
   assert.equal(records[1]!.published_at, null);
 });
 
+test("PIB's real feed (trimmed) parses: no dates or guids, so the link is the id", () => {
+  const { records, errors } = pib.parse(fixture("pib-live.xml"), meta);
+  assert.deepEqual(errors, []);
+  assert.equal(records.length, 3);
+  for (const r of records) {
+    assert.match(r.url, /^https:\/\/pib\.gov\.in\/PressRelease\w+\.aspx\?PRID=\d+$/);
+    assert.deepEqual([r.external_id, r.published_at], [r.url, null]);
+  }
+});
+
+test("PIB's error page, sent with status 200, fails instead of reading as no news", () => {
+  assert.throws(() => pib.parse("<!DOCTYPE html><html><head><title>Untitled Page</title></head><body>Sorry</body></html>", meta), /did not return an RSS feed \(page title: "Untitled Page"\)/);
+  assert.throws(() => pib.parse("", meta), /page title: "none"/);
+});
+
 test("sources are skipped when off, manual, disallowed or unknown", () => {
   const s: SourceRow = {
     id: "1", name: "x", base_url: "https://example.invalid", access_method: "api", licence: "none published",

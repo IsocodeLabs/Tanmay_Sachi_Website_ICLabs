@@ -5,7 +5,7 @@ import { z } from "zod";
  * One schema validates the form on the server before anything is written.
  */
 
-/** The privacy notice shown under the form. Bump when that text changes; it is stored with every lead. */
+/** The privacy notice shown under the Contact and callback forms (messages Contact.notice). Bump when that text changes; it is stored with every lead. */
 export const CONTACT_CONSENT_NOTICE_VERSION = "contact-2026-10-23";
 
 /** "I am getting in touch about", in the Approved Design's order, with the database value for each. */

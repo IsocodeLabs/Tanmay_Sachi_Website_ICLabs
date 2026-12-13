@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { getArticleBySlug, getArticles, getCredentials, getMetrics, getProjectBySlug, getRelatedSchemes, getSchemes, getSlotImages, getTeam, getWomenSchemes, SEARCH_MAX, searchSite, toSearchQuery, type Db } from "./queries.ts";
+import { getArticleBySlug, getArticles, getCredentials, getMetrics, getProjectBySlug, getRelatedSchemes, getSchemes, getSeo, getSlotImages, getTeam, getWomenSchemes, SEARCH_MAX, searchSite, toSearchQuery, type Db } from "./queries.ts";
 
 type Row = Record<string, unknown>;
 
@@ -171,4 +171,13 @@ test("hostile search input is stripped to words or to nothing, and nothing never
   assert.equal(toSearchQuery("ÉCOLE"), "école:*");
   const db = { from: () => { throw new Error("must not query"); } } as unknown as Db;
   assert.deepEqual(await searchSite(db, "en", "&|!<->:*"), []);
+});
+
+test("SEO fields: the largest share image, its alt text in the page's language, and no canonical column before 0030", async () => {
+  const row = { path: "/work", locale: "en", title: "T", description: null, noindex: false, og_image_path: "media/a" };
+  assert.deepEqual(await getSeo(stub({ seo_fields_public: [row] }), "/work", "en"), { title: "T", description: null, noindex: false, canonical_path: null, image: null, image_alt: "" });
+  const withImage = { ...row, canonical_path: "/en", og_image_variants: { "960": "a/960.webp", "1600": "a/1600.webp", "480": "a/480.webp" }, og_image_alt: { en: "Alt" } };
+  const seo = await getSeo(stub({ seo_fields_public: [withImage] }), "/work", "en");
+  assert.deepEqual([seo?.image, seo?.image_alt, seo?.canonical_path], ["a/1600.webp", "Alt", "/en"]);
+  assert.equal(await getSeo(stub({ seo_fields_public: [row] }), "/work", "hi"), null);
 });

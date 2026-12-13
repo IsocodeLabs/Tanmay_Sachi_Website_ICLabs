@@ -193,3 +193,14 @@ Not applied to the live database: migrations 0008-0014.
 - #42 (WP1): public schemes list and home show women_only + women_priority only; `/schemes` chips are links over status/category/state; worker queues a new record only at `WOMEN_SIGNAL_MIN` (default 2); approve form requires a women's-relevance choice. Decisions D1-D3 taken at their defaults.
 - #43 (WP6): migration 0016 for gaps 3, 4, 5, 7, 10, 11, 13, 14, 15, 16 and contact `designation` (17). Raised figure public only as a total and only when staff tick `show_raised`. Applied to non-prod by hand; its DB test passed there and rolled back.
 - Not checked: chips and the new fields in a browser with real data (non-prod has no women schemes or published projects yet, so pages show placeholders); real devices; Hindi.
+
+## 2026-12-13 · Agreement features that need nothing from the client (#67)
+
+- **Schemes:** PIB feed read live in English (20 items, by hand); NITI WEP stays on fixtures until NITI Aayog permits reuse. `/admin/sources`, `POST /api/revalidate` (`REVALIDATE_SECRET`), `schemes.closes_on`.
+- **Alerts (0028):** sign-up with double opt-in, one event per scheme change, at-most-once sending, `alerts` worker command. Email first; WhatsApp and SMS senders stay off until a provider and an approved wording exist (`/admin/message-templates`).
+- **Newsletter:** `/newsletter` sign-up, segments, `/preferences`. Sending an issue is not built (open decision).
+- **SEO (0030, 0031):** `/admin/seo` with preview, page metadata from the database, structured data, share images, `/admin/redirects` with CSV import, weekly broken-link scan, content check, link suggestions.
+- **Also:** `/callback` (0029), GA4 and Search Console figures, alt-text suggestions, staff-written answers for Ask (0032), `docs/architecture.md`.
+- **Fixed:** the minimum fill time on prerendered forms was counted from the build, so it never caught anything; the browser now sets the start time (`<StartedAt />`).
+- **Migration order:** 0028-0032 must be in a database before this code runs on it. There is no 0027.
+- Checked: typecheck, lint, unit, worker and SQL tests, production build. Not checked: signed-in admin screens, real email, WhatsApp, SMS, Google or Vertex calls, real devices.

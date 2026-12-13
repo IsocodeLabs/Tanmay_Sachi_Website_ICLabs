@@ -1,6 +1,6 @@
 "use client";
 
-import { startTransition, useActionState, type FormEvent } from "react";
+import { startTransition, useActionState, type FormEvent, type ReactNode } from "react";
 import { Button } from "@/components/ui/primitives";
 
 /*
@@ -29,9 +29,11 @@ type Props = {
   fields: Field[];
   translated: Field[];
   submitLabel?: string;
+  /** Shown inside the form, above the save button. */
+  children?: ReactNode;
 };
 
-export function ContentForm({ action, initial, fields, translated, submitLabel = "Save draft" }: Props) {
+export function ContentForm({ action, initial, fields, translated, submitLabel = "Save draft", children }: Props) {
   const [state, run, pending] = useActionState(action, { status: "idle" });
   const v = state.status === "error" ? state.values : initial;
 
@@ -64,8 +66,9 @@ export function ContentForm({ action, initial, fields, translated, submitLabel =
           </div>
         </fieldset>
       ))}
+      {children}
       {state.status === "error" && (
-        <p className="small" role="alert" style={{ marginBottom: "16px", color: "var(--coral-ink)" }}>
+        <p className="small" role="alert" style={{ marginBottom: "16px", color: "var(--coral-ink)", whiteSpace: "pre-line" }}>
           {state.message}
         </p>
       )}

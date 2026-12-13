@@ -15,6 +15,7 @@ export const PAGES = [
   "/about",
   "/give",
   "/contact",
+  "/callback",
   "/ask",
   "/search",
   "/gallery",
@@ -26,6 +27,7 @@ export const PAGES = [
   "/donate/thanks",
   "/unsubscribe",
   "/preferences",
+  "/newsletter",
 ] as const;
 
 export const LOCALES = ["en", "hi"] as const;

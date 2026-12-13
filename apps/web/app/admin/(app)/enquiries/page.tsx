@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { adminDb, requireStaff } from "@/lib/supabase/admin";
-import { listLeads, staffNames, STATUSES, TYPE_LABEL } from "./data";
+import { about, KINDS, listLeads, staffNames, STATUSES, TYPE_LABEL } from "./data";
 
 export const metadata: Metadata = { title: "Enquiries" };
 
 const cell = { padding: "8px 8px 8px 0", borderBottom: "1px solid var(--rule)", verticalAlign: "top" } as const;
 
-export default async function EnquiriesPage({ searchParams }: { searchParams: Promise<{ status?: string; type?: string; deleted?: string }> }) {
+export default async function EnquiriesPage({ searchParams }: { searchParams: Promise<{ status?: string; type?: string; kind?: string; deleted?: string }> }) {
   await requireStaff();
   const { deleted, ...filters } = await searchParams;
   const db = await adminDb();
@@ -43,6 +43,15 @@ export default async function EnquiriesPage({ searchParams }: { searchParams: Pr
             ))}
           </select>
         </div>
+        <div className="field" style={{ marginBottom: 0 }}>
+          <label htmlFor="kind">Show</label>
+          <select id="kind" name="kind" defaultValue={filters.kind ?? ""}>
+            <option value="">Enquiries and callbacks</option>
+            {KINDS.map(([v, l]) => (
+              <option key={v} value={v}>{l}</option>
+            ))}
+          </select>
+        </div>
         <button className="btn sm" type="submit">Filter</button>
       </form>
       {error && <p role="alert" className="small">Could not load enquiries.</p>}
@@ -66,7 +75,7 @@ export default async function EnquiriesPage({ searchParams }: { searchParams: Pr
                   <Link href={`/admin/enquiries/${l.id}`}>{l.name}</Link>
                   {l.organisation && <span className="small"> · {l.organisation}</span>}
                 </td>
-                <td style={cell}>{TYPE_LABEL[l.enquiry_type] ?? l.enquiry_type}</td>
+                <td style={cell}>{about(l)}</td>
                 <td style={cell}>{STATUSES.find(([s]) => s === l.status)?.[1] ?? l.status}</td>
                 <td style={cell}>{l.assigned_owner ? owner.get(l.assigned_owner) : "—"}</td>
               </tr>

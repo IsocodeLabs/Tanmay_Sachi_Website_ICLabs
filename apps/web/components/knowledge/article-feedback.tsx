@@ -1,10 +1,11 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { submitArticleFeedback } from "@/app/[locale]/(public)/knowledge/[slug]/actions";
 import type { FeedbackState } from "@/lib/forms/feedback";
 import { FEEDBACK_ANSWERS, HONEYPOT_FIELD } from "@/lib/forms/client";
+import { StartedAt } from "@/components/ui/started-at";
 
 /*
  * "Was this useful?" under an article, markup unchanged from the Approved
@@ -15,8 +16,6 @@ export function ArticleFeedback({ slug }: { slug: string }) {
   const locale = useLocale();
   const t = useTranslations("Feedback");
   const [state, action, pending] = useActionState<FeedbackState, FormData>(submitArticleFeedback, { status: "idle" });
-  // Set once on first render; the server ignores answers sent faster than a person reads.
-  const [startedAt] = useState(() => Date.now());
 
   return (
     <form
@@ -25,7 +24,7 @@ export function ArticleFeedback({ slug }: { slug: string }) {
     >
       <input type="hidden" name="locale" value={locale} />
       <input type="hidden" name="slug" value={slug} />
-      <input type="hidden" name="started_at" value={startedAt} />
+      <StartedAt />
       <input type="text" name={HONEYPOT_FIELD} tabIndex={-1} autoComplete="off" aria-hidden="true" hidden />
       <strong style={{ fontSize: "15.5px" }}>
         Was this useful?

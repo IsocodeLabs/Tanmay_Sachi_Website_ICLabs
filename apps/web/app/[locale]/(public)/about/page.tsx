@@ -1,15 +1,16 @@
 import { Link } from "@/i18n/navigation";
-import type { Metadata } from "next";
+import { staticMetadata } from "@/lib/page-metadata";
 import { FallbackNotice } from "@/components/shell/fallback-notice";
 import { Led, Shot } from "@/components/ui/primitives";
 import { SlotShot } from "@/components/ui/slot-shot";
 import { getPage, getSlotImages, getTeam, getValues, type Locale } from "@/lib/content";
+import { articleBlocks } from "@/lib/content/article";
 import { hasPublishedContent } from "@/lib/i18n/content";
 
 // Ported verbatim from the Approved Design, page #p-about.
 // Published content replaces the mockup copy; the mockup copy stays wherever nothing is published.
 
-export const metadata: Metadata = { title: "About" };
+export const generateMetadata = staticMetadata("/about");
 
 export default async function AboutPage({ params }: { params: Promise<{ locale: string }> }) {
   const locale = (await params).locale as Locale;
@@ -42,11 +43,17 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
           <div className="two lean">
             <div className="artbody" style={{ maxWidth: "62ch" }}>
               {page?.body ? (
-                page.body.split(/\n\s*\n/).map((para, i) => (
-                  <p key={i} className="body">
-                    {para}
-                  </p>
-                ))
+                articleBlocks(page.body).map((b, i) =>
+                  b.heading ? (
+                    <h2 key={i} className="h-md" style={{ margin: "38px 0 12px" }}>
+                      {b.text}
+                    </h2>
+                  ) : (
+                    <p key={i} className="body">
+                      {b.text}
+                    </p>
+                  ),
+                )
               ) : (
                 <p className="ph">
                   Our story, roughly 300 words. Written once the origin of the name is confirmed. It should say what happened, who decided, and why, rather than describing values.

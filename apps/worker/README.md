@@ -23,16 +23,26 @@ adapter matches its `adapter_key` (`myscheme`, `pib`, `nitiwep`).
 | `SUPABASE_SERVICE_ROLE_KEY` | yes | Service-role key, from Secret Manager. Never commit it |
 | `WORKER_FIXTURES` | no | `1` reads `fixtures/` instead of the network |
 | `WORKER_CONTACT_URL` | no | Project contact link added to the user agent (no personal details) |
+| `SITE_URL` | for `links`, `alerts` and page refresh | The website's address, such as `https://tanmaysaachi.org` |
+| `REVALIDATE_SECRET` | for page refresh | Shared with the website, which needs the same value. Any long random string, from Secret Manager |
+| `POSTMARK_SERVER_TOKEN`, `MAIL_FROM`, `SCHEME_REVIEWER_EMAIL` | no | Failure and day-75 emails. Any unset: nothing is sent |
 | `VERTEX_PROJECT`, `VERTEX_LOCATION`, `VERTEX_MODEL` | no | AI drafting (§8.6). Any unset: drafting is off |
+| `DRAFT_CAP` | no | Drafts per run (default 20) |
+| `UNSUBSCRIBE_SECRET` | for `alerts` | The same secret as the web app, or every alert is refused |
+| `WHATSAPP_PROVIDER_PHONE_NUMBER_ID`, `WHATSAPP_PROVIDER_TOKEN` | no | WhatsApp alerts. Unset: skipped |
+| `SMS_PROVIDER_URL`, `SMS_PROVIDER_TOKEN`, `SMS_PROVIDER_SENDER_ID`, `SMS_PROVIDER_ENTITY_ID` | no | SMS alerts. Unset: skipped |
 
 ## Run once against the local Supabase
 
 1. `npx --yes supabase@3.2.0 start`; take the API URL and service-role key from `supabase status`.
-2. As an administrator, add a row to `sources` for each adapter (`adapter_key`, `name`, `base_url`,
-   `access_method`, `licence`, `crawl_policy`) with `is_enabled = true`, and turn on `live_ingestion`
-   in Settings. Use `licence = 'none published'` where none is published.
+2. As an administrator, add a source for each adapter in the admin under **Scheme sources**, switched on,
+   and turn on `live_ingestion` in Settings. Use the licence `none published` where none is published.
 3. From the repo root (PowerShell): `$env:SUPABASE_URL='...'; $env:SUPABASE_SERVICE_ROLE_KEY='...'; $env:WORKER_FIXTURES='1'; npm run worker:once`
    (or `npm run worker:once -- pib` for one source).
+
+Other commands: `npm run worker:once -- stale` (staleness sweep) and `npm run worker:once -- links`
+(broken-link scan), both described below. Every command ends by refreshing the pages that are waiting
+in `cache_refresh_queue`.
 
 ## Turning it on in Google Cloud (when the blockers clear)
 
@@ -43,23 +53,61 @@ Scheduler times are IST (`--time-zone Asia/Kolkata`).
 ```sh
 ENV=dev; P=tanmaysaachi-web; R=asia-south1; SA=worker-$ENV@$P.iam.gserviceaccount.com
 gcloud builds submit --project $P --tag $R-docker.pkg.dev/$P/worker/tanmaysaachi-worker:$ENV -f apps/worker/Dockerfile .
-gcloud run jobs deploy tanmaysaachi-worker-$ENV --project $P --region $R   --image $R-docker.pkg.dev/$P/worker/tanmaysaachi-worker:$ENV --service-account $SA   --set-env-vars SUPABASE_URL=https://<project>.supabase.co   --set-secrets SUPABASE_SERVICE_ROLE_KEY=supabase-service-role-$ENV:latest --max-retries 1 --task-timeout 20m
-for job in "ingest|0 2 * * *|" "pib|0 * * * *|pib" "stale|0 6 * * *|stale"; do
+gcloud run jobs deploy tanmaysaachi-worker-$ENV --project $P --region $R   --image $R-docker.pkg.dev/$P/worker/tanmaysaachi-worker:$ENV --service-account $SA   --set-env-vars SUPABASE_URL=https://<project>.supabase.co,SITE_URL=https://<site address>   --set-secrets SUPABASE_SERVICE_ROLE_KEY=supabase-service-role-$ENV:latest,REVALIDATE_SECRET=revalidate-secret-$ENV:latest,UNSUBSCRIBE_SECRET=unsubscribe-secret-$ENV:latest --max-retries 1 --task-timeout 60m
+for job in "ingest|0 2 * * *|" "pib|0 * * * *|pib" "stale|0 6 * * *|stale" "links|0 4 * * 0|links" "alerts|30 8-20 * * *|alerts"; do
   IFS='|' read name cron args <<< "$job"
   gcloud scheduler jobs create http worker-$ENV-$name --project $P --location $R --schedule "$cron"     --time-zone Asia/Kolkata --http-method POST --oauth-service-account-email $SA     --uri "https://run.googleapis.com/v2/projects/$P/locations/$R/jobs/tanmaysaachi-worker-$ENV:run"     --message-body "{\"overrides\":{\"containerOverrides\":[{\"args\":[${args:+\"$args\"}]}]}}"
 done
 ```
 
-`$SA` needs `roles/run.invoker` on the job and `roles/secretmanager.secretAccessor` on the secret.
-Then, in admin: add the `sources` rows, enable them, and turn on the `live_ingestion` flag.
+`$SA` needs `roles/run.invoker` on the job and `roles/secretmanager.secretAccessor` on both secrets.
+The website's own service needs the same `REVALIDATE_SECRET`.
+Then, in admin: add the sources, switch them on, and turn on the `live_ingestion` flag.
 shortcut: the Artifact Registry repo `worker` and the per-environment service account are not created by any script yet; create them once by hand.
 
 ## Staleness sweep (§8.7, daily)
 
 `npm run worker:once -- stale`. Staleness is derived from `verified_at` and never stored, so the sweep
 changes no scheme. For published schemes that crossed a threshold since the last successful sweep it
-lists day-75 schemes in its `job_runs` row (`job = 'staleness'`, `detail.remind`) as the reviewer
-reminder, and queues `/{en,hi}/schemes` plus each day-90 scheme's page in `cache_refresh_queue`.
+lists day-75 schemes in its `job_runs` row (`job = 'staleness'`, `detail.remind`), emails that list to
+`SCHEME_REVIEWER_EMAIL`, and queues `/{en,hi}/schemes` plus each day-90 scheme's page in `cache_refresh_queue`.
+
+## Page refresh (`cache_refresh_queue`)
+
+After every command, `src/refresh.ts` posts each waiting path to `POST {SITE_URL}/api/revalidate` with the
+`x-revalidate-secret` header, one at a time. A row is marked done (`processed_at`) only when the site answers
+200, so anything that fails waits for the next run, and the run exits non-zero. The site refuses every call
+while its own `REVALIDATE_SECRET` is unset, and accepts only paths under `/en` and `/hi`.
+Limit: with several website instances running, only the one that answers refreshes at once; the others follow
+within five minutes, when their cached data expires.
+
+## Broken-link scan (`links`, weekly)
+
+`npm run worker:once -- links` reads `{SITE_URL}/sitemap.xml`, then every page in it, and checks each link on
+those pages once with the same polite client (robots.txt, gaps, one request at a time). Broken means 404, 410,
+other 4xx, 5xx, no DNS record or no answer. A site that answers 401, 403 or 429, or whose robots.txt says no,
+is counted but not called broken. Results replace `link_scan_results` only when a scan completes, so a fixed
+link disappears and a failed scan keeps the last list. Staff see them under **Broken links** in the admin.
+Private, loopback and link-local addresses are refused, also after a redirect or a DNS lookup
+(`src/guarded-fetch.ts`); only `SITE_URL` itself may be local.
+The sitemap is empty and robots.txt refuses everything unless the website runs with `ROBOTS_MODE=index`, so on
+dev and test the scan fails with that message.
+
+## Scheme alerts (WP17, hourly by day)
+
+`npm run worker:once -- alerts`. Does nothing while the `outbound_alerts` flag is off. A database trigger records an
+event when a published women-only or women-priority scheme opens, changes or shuts; this command adds "closes within 7
+days" from `schemes.closes_on` (once per closing date), matches events to confirmed subscribers, and sends. An event
+older than 7 days is dropped, so turning the flag on does not send old news.
+
+**At most once.** One `outbox` row exists per event and subscription, and it is marked `sending` before the provider is
+called. After a crash or a timeout nobody can tell whether the message left, so it is marked `failed` and not sent again:
+a person may miss one alert, but never gets it twice. A clear refusal is retried on later runs, three tries in all.
+Results are in `outbox` (provider's message id or the reason) and `job_runs` (counts, no addresses).
+
+`src/messaging.ts` is a copy of `apps/web/lib/messaging.ts`; change both (a test compares them). WhatsApp uses Meta's
+Cloud API template message. The SMS request shape is a placeholder until a provider is chosen. Both send only a wording
+marked Approved in `/admin/message-templates`. No delivery reports or bounces are read yet.
 
 ## AI drafting (§8.6)
 
@@ -70,19 +118,31 @@ per-run cap. It never throws: without the `VERTEX_*` variables, past the cap, or
 `src/validate.ts` rejects a draft with any number, amount, date, month or percentage not in the source (digits,
 grouping, lakh/crore and number words normalised), eligibility wording ("you are eligible", "guaranteed", ...), or empty,
 over-length or non-English output. An accepted draft is `{ summary_en, ai_drafted: true }`, a suggestion for the review
-queue only. Not yet called by the engine.
+queue only: the engine calls it for `new` and `changed` signals, stores the result in `detail.draft`, and the review
+page (`/admin/schemes/review/[id]`) shows it.
 
 Tests: `npm run test:worker`. Typecheck: `npm run typecheck:worker`.
 
-## Fixture-only (not live yet)
+## Where each source stands (checked 2026-12-13)
 
-- **myScheme**: no public API or licence terms. Fixture only until the Foundation has formal access
-  (Digital India Corporation / MeitY); staff import is the fallback.
-- **NITI Aayog WEP**: data endpoint not identified; fixture only.
-- **PIB**: parses standard RSS from the source's `base_url`. The feed address and language
-  parameter must be confirmed before it is switched on.
+- **PIB: works live.** Use this address for the source, with access method "Feed":
+  `https://www.pib.gov.in/RssMain.aspx?ModId=6&Lang=1&Regid=3&reg=3`. It returned 20 English items. The link
+  PIB itself prints on `https://www.pib.gov.in/ViewRss.aspx?reg=3&lang=1` leaves out `&reg=3`; earlier the same day
+  it opened PIB's error page, and later it redirected to the **Hindi** feed (`Lang=2`), whose titles never match
+  our English scheme names. PIB sends its error page with status 200, so the adapter fails the run when the
+  answer is not RSS. Items carry a title and a link only, no dates. PIB publishes no robots.txt. Its
+  [copyright policy](https://www.pib.gov.in/content/102_2_Copyright-Policy.aspx) allows reproduction free of charge,
+  without prior approval, if accurate and with the source named; third-party material is excluded. Its terms say
+  nothing about automated reading. `fixtures/pib-live.xml` is that response cut to three items (source: PIB).
+- **NITI Aayog WEP: not automated; permission is unclear.** `https://wep.gov.in/robots.txt` allows every agent, but
+  the site has no copyright or reuse policy: its `/terms-and-conditions` page covers partnerships only, and
+  `/disclaimer` covers liability only. The scheme pages are drawn by a script from `https://api.wep.gov.in/api/`
+  (paths such as `web/schemes-list`), an internal service with no documentation, terms or robots.txt. It was not
+  called. Next step: ask NITI Aayog for written permission or an official data source. Until then, staff import.
+- **myScheme: not automated.** Its terms do not allow automated access without written permission. Staff import until
+  the Foundation has formal access (Digital India Corporation / MeitY).
 
-`fixtures/*` are invented records in our own shape, with `example.invalid` links.
+The other `fixtures/*` are invented records in our own shape, with `example.invalid` links.
 
 ## Women-relevance suggestion (§8.5)
 
@@ -100,6 +160,7 @@ that catalogue source (same polite client and request budget) and compares only 
 so a fresh `changed` signal sits next to the high-priority one. Results are under `refetch` in the
 PIB entry of the `job_runs` detail. Disabled, manual or disallowed sources are skipped.
 
-Not built yet: draining `cache_refresh_queue`, an emailed day-75 reminder,
-showing the women-relevance suggestion and AI draft in the review page, and the failure email (a failed run
-exits non-zero for the scheduler to alert on).
+## Failure email
+
+A failed source run emails the failing sources to `SCHEME_REVIEWER_EMAIL` (`src/mail.ts`). Every failed run
+also exits non-zero, for the scheduler to alert on.

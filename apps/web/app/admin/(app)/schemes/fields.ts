@@ -20,6 +20,7 @@ export const SCHEME_FIELDS: Field[] = [
   { name: "source_url", label: "Official page link" },
   { name: "licence", label: "Licence", hint: "For example: GODL-India." },
   { name: "fetched_at", label: "Fetched on", hint: "YYYY-MM-DD: when the details were taken from the source." },
+  { name: "closes_on", label: "Closing date", hint: "YYYY-MM-DD: the last day to apply, from the official page. Leave empty if none is given. Subscribers are told when it is 7 days away." },
   { name: "fields", label: "Other details (JSON)", type: "textarea", rows: 4, hint: "Structured details as a JSON object. Leave {} if none." },
 ];
 
@@ -34,7 +35,7 @@ export const SCHEME_TRANSLATED: Field[] = [
   },
 ];
 
-export const REVIEWABLE = ["title", "summary", "status", "state", "category", "women_relevance", "source_name", "source_url", "licence", "fetched_at", "fields"] as const;
+export const REVIEWABLE = ["title", "summary", "status", "state", "category", "women_relevance", "source_name", "source_url", "licence", "fetched_at", "closes_on", "fields"] as const;
 
 const DAY = 86_400_000;
 

@@ -1,12 +1,12 @@
 import { Link } from "@/i18n/navigation";
-import type { Metadata } from "next";
+import { staticMetadata } from "@/lib/page-metadata";
 import { ContactForm } from "@/components/contact/contact-form";
 
 // Ported verbatim from the Approved Design, page #p-contact.
 // Pass 1 (BUILD_GUIDE §0): static copy from the mockup; the enquiry form
 // writes to the leads table (TDD §10.2).
 
-export const metadata: Metadata = { title: "Contact" };
+export const generateMetadata = staticMetadata("/contact");
 
 export default function ContactPage() {
   return (

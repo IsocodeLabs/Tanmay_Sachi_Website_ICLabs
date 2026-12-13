@@ -1,5 +1,4 @@
 import { Link } from "@/i18n/navigation";
-import type { Metadata } from "next";
 import { AskPanel } from "@/components/ask/ask-panel";
 import { FallbackNotice } from "@/components/shell/fallback-notice";
 import { Badge, Button, Led, Plane, Sheet, Source, TextLink, type BadgeVariant } from "@/components/ui/primitives";
@@ -9,13 +8,17 @@ import { SlotShot } from "@/components/ui/slot-shot";
 import { formatDate } from "@/lib/format/date";
 import { formatPaise } from "@/lib/format/money";
 import { hasPublishedContent } from "@/lib/i18n/content";
+import { JsonLd } from "@/components/json-ld";
+import { organisationLd } from "@/lib/json-ld";
+import { staticMetadata } from "@/lib/page-metadata";
+import { siteUrl } from "@/lib/seo";
 import { STATUS as SCHEME_STATUS, bandText, syncFacts } from "@/components/schemes/scheme-meta";
 
 // Ported verbatim from the Approved Design, page #p-home.
 // Trust strip, schemes, pillars, impact figures, featured project and articles read
 // published content; each keeps the mockup copy as the fallback while its read is empty.
 
-export const metadata: Metadata = {};
+export const generateMetadata = staticMetadata("/");
 
 const PILLAR_STATUS: Record<"active" | "design" | "planned", [string, BadgeVariant]> = {
   active: ["Active", "on"],
@@ -57,6 +60,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
     Boolean(featured?.fellBack);
   return (
     <>
+      <JsonLd data={organisationLd(siteUrl(), org)} />
       {/* The layout shows the notice while the whole locale is unpublished; this covers single records. */}
       {fellBack && hasPublishedContent(locale) && <FallbackNotice />}
       <section style={{ padding: "44px 0 0" }}>

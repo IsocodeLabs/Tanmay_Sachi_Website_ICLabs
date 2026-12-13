@@ -13,8 +13,10 @@ import { adminDb, requireStaff } from "@/lib/supabase/admin";
 const schema = z.object({
   key: z.string().trim().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, "key"),
   en_title: z.string().trim().min(1, "en_title").max(200),
+  en_target_keyword: z.string().trim().max(100),
   en_body: z.string().trim().max(100_000),
   hi_title: z.string().trim().max(200),
+  hi_target_keyword: z.string().trim().max(100),
   hi_body: z.string().trim().max(100_000),
 });
 
@@ -39,8 +41,8 @@ export async function savePage(id: string | null, _prev: FormState, form: FormDa
     return { status: "error", message: dbErrorMessage(saved.error), values };
   }
   const failed = await saveTranslations(db, PAGES, saved.data.id, [
-    { locale: "en", title: v.en_title, body: { text: v.en_body } },
-    { locale: "hi", title: v.hi_title, body: { text: v.hi_body } },
+    { locale: "en", title: v.en_title, target_keyword: v.en_target_keyword || null, body: { text: v.en_body } },
+    { locale: "hi", title: v.hi_title, target_keyword: v.hi_target_keyword || null, body: { text: v.hi_body } },
   ]);
   if (failed) return { status: "error", message: failed, values };
   revalidatePage(v.key);

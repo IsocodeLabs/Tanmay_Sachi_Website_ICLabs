@@ -1,6 +1,7 @@
 import { Link } from "@/i18n/navigation";
-import type { Metadata } from "next";
+import { staticMetadata } from "@/lib/page-metadata";
 import { ToggleGroup } from "@/components/ui/toggle-group";
+import { AlertSignup } from "@/components/alerts/alert-signup";
 import { NonEndorsement } from "@/components/schemes/non-endorsement";
 import { STATUS, bandText, sourceLine, syncFacts } from "@/components/schemes/scheme-meta";
 import { Badge, Led, Source, TextLink } from "@/components/ui/primitives";
@@ -10,7 +11,7 @@ import { getSyncStatus, getWomenSchemes, type Locale } from "@/lib/content";
 // (regulated: only what the reviewed record says, with its source and verified
 // date); the mockup entries stay as the fallback while the table is empty.
 
-export const metadata: Metadata = { title: "Schemes and updates" };
+export const generateMetadata = staticMetadata("/schemes");
 
 const FILTERS = ["status", "category", "state"] as const;
 type Filter = Partial<Record<(typeof FILTERS)[number], string>>;
@@ -481,6 +482,7 @@ export default async function SchemesPage({ params, searchParams }: { params: Pr
           </div>
         </div>
       </section>
+      <AlertSignup locale={locale} />
       <section className="alt">
         <div className="wrap">
           <Led>How this page stays current</Led>

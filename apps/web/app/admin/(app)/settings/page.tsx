@@ -83,7 +83,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
                 <strong>{name}</strong>
                 <p className="small">{purpose}</p>
                 <p>{missing.length === 0 ? "Configured" : "Not configured"}</p>
-                {missing.length > 0 && <p className="small">Needs: {missing.map((v) => (v.endsWith("_") ? `${v}*` : v)).join(", ")}</p>}
+                {missing.length > 0 && <p className="small">Needs: {missing.join(", ")}</p>}
               </li>
             );
           })}
