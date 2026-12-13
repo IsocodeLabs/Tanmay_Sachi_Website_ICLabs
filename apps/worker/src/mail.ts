@@ -29,7 +29,7 @@ export async function sendMail({ to, subject, html, text, headers = {} }: Mail):
       // As in the web app: mail people can unsubscribe from goes on the broadcast stream.
       MessageStream: headers["List-Unsubscribe"] ? "broadcast" : "outbound",
     },
-    (a) => a?.MessageID,
+    (a) => a.MessageID,
   );
   if ("error" in result) console.error("mail failed", result.error);
   return result;

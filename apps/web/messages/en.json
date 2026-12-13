@@ -85,6 +85,7 @@
       "womensIndependence": "Women's independence",
       "projects": "Projects",
       "howWeWork": "How we work",
+      "newsletter": "Newsletter",
       "findHelp": "Find help",
       "schemes": "Schemes and updates",
       "knowledge": "Knowledge base",
@@ -143,5 +144,73 @@
   },
   "Schemes": {
     "nonEndorsement": "Tanmaysaachi is not affiliated with or endorsed by any government body. Scheme information is summarised from official sources; check the official page before you act."
+  },
+  "Newsletter": {
+    "home": "Home",
+    "crumb": "Newsletter",
+    "title": "News about the work, by email.",
+    "lede": "About once a month. You confirm by email first, and every issue has a link to stop.",
+    "email": "Email",
+    "segment": "What interests you most? (optional)",
+    "segmentNone": "No preference",
+    "notice": "We use your email address only to send you our newsletter. We do not share it. You can stop at any time with the link in every email.",
+    "submit": "Sign up",
+    "sentTitle": "Check your email.",
+    "sentBody": "We have sent a message to that address. Open the link in it to finish. If it is not there in a few minutes, look in the spam folder.",
+    "invalid": "That email address does not look right.",
+    "limited": "You have sent this form several times in a short while. Please try again in an hour.",
+    "error": "We could not sign you up just now. Please try again in a moment."
+  },
+  "Alerts": {
+    "led": "Scheme alerts",
+    "title": "Hear when a scheme opens, changes or is about to close.",
+    "body": "Choose what you want to hear about. With nothing ticked you hear about every scheme on this page.",
+    "channel": "Send alerts by",
+    "channels": {
+      "email": "Email",
+      "whatsapp": "WhatsApp",
+      "sms": "SMS"
+    },
+    "address": {
+      "email": "Email",
+      "phone": "Mobile number",
+      "any": "Email or mobile number"
+    },
+    "phoneHint": "For WhatsApp or SMS, a 10-digit Indian mobile number.",
+    "states": "States",
+    "statesAll": "every state unless you choose",
+    "categories": "Categories",
+    "notice": "We use your address or number only to send the scheme alerts you choose. We do not share it. You can stop at any time with the link in every message.",
+    "submit": "Send me alerts",
+    "sentTitle": {
+      "email": "Check your email.",
+      "whatsapp": "Check your WhatsApp.",
+      "sms": "Check your messages."
+    },
+    "sentBody": "We have sent a message to that address or number. Open the link in it to finish. No alerts are sent until you do.",
+    "invalid": {
+      "email": "That email address does not look right.",
+      "phone": "Please give a 10-digit Indian mobile number.",
+      "choices": "Those choices have changed. Please choose again."
+    },
+    "limited": "You have sent this form several times in a short while. Please try again in an hour.",
+    "error": "We could not set up alerts just now. Please try again in a moment."
+  },
+  "Preferences": {
+    "title": "Email and alert preferences",
+    "intro": "These are the messages we send only because you asked for them.",
+    "records": "Receipts and Form 10BE certificates for your gifts are records you need for tax, so they are always sent.",
+    "none": "This link shows no active newsletter or alerts. To start, sign up on the Newsletter page or the Schemes page.",
+    "noToken": "To change what you receive, open the link at the bottom of any newsletter or alert from us.",
+    "unavailable": "We could not load your preferences just now. Please try again in a moment.",
+    "saved": "Saved.",
+    "notSaved": "We could not save that. Please try again.",
+    "newsletter": "Newsletter",
+    "segment": "What interests you most?",
+    "alerts": "Scheme alerts by {channel}",
+    "alertsHint": "With nothing ticked you hear about every scheme.",
+    "save": "Save",
+    "stopNewsletter": "Stop the newsletter",
+    "stopAlerts": "Stop all scheme alerts"
   }
 }

@@ -28,12 +28,12 @@ export type SettingKey = keyof typeof SETTINGS;
 export const INTEGRATIONS: Array<[name: string, vars: string[], purpose: string]> = [
   ["Visitor forms", ["FORM_SECRET"], "Contact, Give, newsletter and feedback forms can save"],
   ["Postmark", ["POSTMARK_SERVER_TOKEN", "MAIL_FROM"], "Receipts, newsletter confirmations and staff alerts by email"],
-  ["WhatsApp", ["WHATSAPP_PROVIDER_"], "Scheme alerts on WhatsApp"],
+  ["Unsubscribe links", ["UNSUBSCRIBE_SECRET"], "Scheme alert sign-up, and the stop link in every newsletter and alert"],
+  ["WhatsApp", ["WHATSAPP_PROVIDER_PHONE_NUMBER_ID", "WHATSAPP_PROVIDER_TOKEN"], "Scheme alerts on WhatsApp"],
+  ["SMS", ["SMS_PROVIDER_URL", "SMS_PROVIDER_TOKEN", "SMS_PROVIDER_SENDER_ID", "SMS_PROVIDER_ENTITY_ID"], "Scheme alerts by SMS"],
   ["Razorpay", ["RAZORPAY_KEY_ID", "RAZORPAY_KEY_SECRET", "NEXT_PUBLIC_RAZORPAY_KEY_ID"], "Online donations"],
   ["Google Analytics", ["GA4_PROPERTY_ID", "GOOGLE_OAUTH_CLIENT_ID", "GOOGLE_OAUTH_CLIENT_SECRET"], "Usage figures in Analytics"],
   ["Vertex AI", ["VERTEX_PROJECT", "VERTEX_LOCATION", "VERTEX_MODEL"], "Drafting scheme summaries for review"],
 ];
 
-/** A name ending in "_" is a prefix: any variable starting with it counts. */
-export const isSet = (name: string) =>
-  name.endsWith("_") ? Object.keys(process.env).some((k) => k.startsWith(name) && process.env[k]) : Boolean(process.env[name]);
+export const isSet = (name: string) => Boolean(process.env[name]);

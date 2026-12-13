@@ -20,8 +20,11 @@ const VARS: Record<PhoneChannel, string[]> = {
 
 export const phoneConfigured = (channel: PhoneChannel) => VARS[channel].every((name) => Boolean(process.env[name]));
 
+/** Where each provider puts the id of an accepted message. */
+type Answer = { MessageID?: string; message_id?: string; id?: string; messages?: Array<{ id?: string }> };
+
 /** POST JSON once. No answer, or a gateway's answer, leaves the outcome unknown, so it is not worth a retry. */
-export async function post(url: string, headers: Record<string, string>, body: unknown, idOf: (answer: any) => unknown): Promise<Delivery> {
+export async function post(url: string, headers: Record<string, string>, body: unknown, idOf: (answer: Answer) => string | undefined): Promise<Delivery> {
   let res: Response;
   try {
     res = await fetch(url, {
@@ -35,8 +38,8 @@ export async function post(url: string, headers: Record<string, string>, body: u
     return { sent: false, retry: ["ECONNREFUSED", "ENOTFOUND", "EAI_AGAIN"].includes(code ?? ""), error: code ?? (e instanceof Error ? e.name : "error") };
   }
   if (!res.ok) return { sent: false, retry: res.status !== 502 && res.status !== 504, error: `HTTP ${res.status}` };
-  const answer = await res.json().catch(() => ({}));
-  return { sent: true, id: String(idOf(answer) ?? "unknown") };
+  const answer = (await res.json().catch(() => null)) as Answer | null;
+  return { sent: true, id: String(idOf(answer ?? {}) ?? "unknown") };
 }
 
 /** The wording with its {{variables}} filled, and the values in the order they appear (WhatsApp numbers them {{1}}, {{2}}…). */
@@ -69,7 +72,7 @@ export async function sendPhone(channel: PhoneChannel, to: string, template: Tem
           components: [{ type: "body", parameters: params.map((p) => ({ type: "text", text: p })) }],
         },
       },
-      (a) => a?.messages?.[0]?.id,
+      (a) => a.messages?.[0]?.id,
     );
   }
   // shortcut: no SMS provider is chosen, so this request shape is ours; rename the fields to the provider's when one is.
@@ -77,6 +80,6 @@ export async function sendPhone(channel: PhoneChannel, to: string, template: Tem
     env("SMS_PROVIDER_URL"),
     { Authorization: `Bearer ${env("SMS_PROVIDER_TOKEN")}` },
     { to, sender_id: env("SMS_PROVIDER_SENDER_ID"), dlt_entity_id: env("SMS_PROVIDER_ENTITY_ID"), dlt_template_id: template.provider_ref, message: text },
-    (a) => a?.message_id ?? a?.id,
+    (a) => a.message_id ?? a.id,
   );
 }

@@ -4,9 +4,7 @@ import { randomUUID } from "node:crypto";
 import { rupeesToPaise } from "../format/money.ts";
 import type { CheckoutRef, Intent } from "../payments/razorpay.ts";
 import { looksLikeSpam, overRateLimit } from "./guard.ts";
-import { sendMail } from "../mail.ts";
-import { newsletterConfirmMail } from "../mail-templates.ts";
-import { newsletterRow } from "./newsletter.ts";
+import { requestNewsletter } from "./newsletter.ts";
 
 /*
  * The Give form (TDD §10.2, donation_intents in 0005 and 0014): the visitor's
@@ -107,14 +105,7 @@ export async function saveDonationIntent(
     return { status: "error", values };
   }
 
-  if (marketing) {
-    const { row, token } = newsletterRow(rest.email, locale, GIVE_CONSENT_NOTICE_VERSION);
-    const { error: subscribeError } = await db.from("newsletter_subscribers").insert(row);
-    // 23505: already on the list. The gift is saved either way.
-    if (subscribeError && subscribeError.code !== "23505") {
-      console.error("newsletter insert failed", subscribeError.code);
-    }
-    if (!subscribeError) await sendMail({ to: rest.email, ...newsletterConfirmMail(locale, token) });
-  }
+  // The gift is saved whatever happens here.
+  if (marketing) await requestNewsletter(db, rest.email, locale, GIVE_CONSENT_NOTICE_VERSION);
   return { status: "saved", intent: { id, amountPaise: amount, frequency: rest.frequency } };
 }

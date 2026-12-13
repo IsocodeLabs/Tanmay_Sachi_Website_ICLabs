@@ -1,6 +1,7 @@
 import { Link } from "@/i18n/navigation";
 import type { Metadata } from "next";
 import { ToggleGroup } from "@/components/ui/toggle-group";
+import { AlertSignup } from "@/components/alerts/alert-signup";
 import { NonEndorsement } from "@/components/schemes/non-endorsement";
 import { STATUS, bandText, sourceLine, syncFacts } from "@/components/schemes/scheme-meta";
 import { Badge, Led, Source, TextLink } from "@/components/ui/primitives";
@@ -481,6 +482,7 @@ export default async function SchemesPage({ params, searchParams }: { params: Pr
           </div>
         </div>
       </section>
+      <AlertSignup locale={locale} />
       <section className="alt">
         <div className="wrap">
           <Led>How this page stays current</Led>

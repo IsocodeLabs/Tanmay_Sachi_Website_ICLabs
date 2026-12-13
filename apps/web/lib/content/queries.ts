@@ -453,6 +453,12 @@ export async function getWomenSchemes(db: Db, locale: Locale) {
   return readSchemes(db, locale, (q) => q.in("women_relevance", ["women_only", "women_priority"]).order("women_relevance").order("title"));
 }
 
+/** The categories a scheme alert can be about: those of the schemes on the public lists. */
+export async function getAlertCategories(db: Db) {
+  const rows = await read(db, "schemes_public", z.object({ category: str }), (q) => q.in("women_relevance", ["women_only", "women_priority"]));
+  return [...new Set(rows.flatMap((r) => (r.category ? [r.category] : [])))].sort();
+}
+
 const SyncStatus = z.object({ sources: z.array(z.string()), last_sync: str, awaiting: z.number() });
 
 /** Which sources have really synced, when, and how many changes wait for review (0021); null until that view exists. */

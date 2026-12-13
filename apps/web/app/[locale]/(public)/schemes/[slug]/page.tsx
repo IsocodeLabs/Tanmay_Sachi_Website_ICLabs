@@ -1,6 +1,7 @@
 import { Link } from "@/i18n/navigation";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { AlertSignup } from "@/components/alerts/alert-signup";
 import { NonEndorsement } from "@/components/schemes/non-endorsement";
 import { STATUS, bandText, sourceLine } from "@/components/schemes/scheme-meta";
 import { Badge, Sheet, Source, TextLink } from "@/components/ui/primitives";
@@ -170,6 +171,7 @@ export default async function SchemePage(props: Props) {
           </Sheet>
         </div>
       </section>
+      <AlertSignup locale={locale} />
     </div>
   );
 }

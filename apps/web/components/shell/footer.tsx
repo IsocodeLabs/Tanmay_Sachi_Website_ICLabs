@@ -42,6 +42,7 @@ export async function Footer() {
               <li>
                 <Link href="/work">{t("howWeWork")}</Link>
               </li>
+              <li><Link href="/newsletter">{t("newsletter")}</Link></li>
             </ul>
           </div>
           <div>
