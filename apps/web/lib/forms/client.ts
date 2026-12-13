@@ -26,6 +26,9 @@ export const FREQUENCIES = [
   ["once", "Once"],
 ] as const;
 
+/** When someone would like to be called; messages Callback.times holds the labels. Same list as leads.callback_time (0029). */
+export const CALLBACK_TIMES = ["any", "morning", "afternoon", "evening"] as const;
+
 /** The three answers in the Approved Design's order. */
 export const FEEDBACK_ANSWERS = [
   ["yes", "Yes"],

@@ -123,7 +123,7 @@ export default async function AskPage({ params }: { params: Promise<{ locale: st
                 Leave a number and someone will call you back.
               </p>
             </div>
-            <Button sm href="/contact">
+            <Button sm href="/callback">
               Request a callback
             </Button>
           </div>

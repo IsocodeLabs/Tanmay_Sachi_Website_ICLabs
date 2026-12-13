@@ -23,6 +23,9 @@ test("confirm mail links the confirm page; enquiry mail carries only the type an
   const m = enquiryNotifyMail("grant");
   assert.match(m.text, /A grant or foundation enquiry/);
   assert.match(m.text, /\/admin\/enquiries\?status=new/);
+  const c = enquiryNotifyMail("grant", true);
+  assert.match(c.subject, /callback/);
+  assert.match(c.text, /\/admin\/enquiries\?status=new&kind=callback/);
 });
 
 test("sendMail skips cleanly without configuration and never calls the network", async () => {

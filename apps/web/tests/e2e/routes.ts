@@ -15,6 +15,7 @@ export const PAGES = [
   "/about",
   "/give",
   "/contact",
+  "/callback",
   "/ask",
   "/search",
   "/gallery",

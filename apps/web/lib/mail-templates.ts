@@ -47,14 +47,14 @@ export const newsletterConfirmMail = (locale: string, token: string) =>
   );
 
 /**
- * Tells staff a new enquiry arrived: its type and a link, never the visitor's message or address.
+ * Tells staff a new enquiry or callback request arrived: its type and a link, never the visitor's message or address.
  * shortcut: links to the list of new enquiries, because the public key cannot read back the new row's id; link the row once the insert can return it.
  */
-export const enquiryNotifyMail = (enquiryType: string) =>
+export const enquiryNotifyMail = (enquiryType: string, callback = false) =>
   layout(
-    "New enquiry on the website",
-    [`Type: ${ENQUIRY_TYPES.find(([v]) => v === enquiryType)?.[1] ?? enquiryType}.`, "Open the admin to read it and reply within five working days."],
-    { label: "Open new enquiries", url: `${siteUrl()}/admin/enquiries?status=new` },
+    callback ? "New callback request on the website" : "New enquiry on the website",
+    [`Type: ${ENQUIRY_TYPES.find(([v]) => v === enquiryType)?.[1] ?? enquiryType}.`, callback ? "Open the admin for the number and the time they asked for." : "Open the admin to read it and reply within five working days."],
+    { label: callback ? "Open new callbacks" : "Open new enquiries", url: `${siteUrl()}/admin/enquiries?status=new${callback ? "&kind=callback" : ""}` },
   );
 
 /** Donation receipt (wired by the receipts module). */

@@ -60,7 +60,7 @@ export async function Footer() {
                 <Link href="/attributions">{t("attributions")}</Link>
               </li>
               <li>
-                <Link href="/contact">{t("callback")}</Link>
+                <Link href="/callback">{t("callback")}</Link>
               </li>
             </ul>
           </div>

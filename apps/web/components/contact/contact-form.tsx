@@ -98,7 +98,7 @@ export function ContactForm() {
         <textarea id="cm" name="message" defaultValue={values.message} rows={5} aria-invalid={invalid.includes("message") || undefined} />
       </div>
       <p className="small" style={{ marginBottom: "16px" }}>
-        We use these details only to reply to you and, where relevant, to keep a record of the enquiry. We do not share them. You can ask us to delete them at any time by writing to our grievance contact.
+        {t("notice")}
       </p>
       {(state.status === "invalid" || state.status === "error" || state.status === "limited") && (
         <p className="small" role="alert" style={{ marginBottom: "16px", color: "var(--coral-ink)" }}>

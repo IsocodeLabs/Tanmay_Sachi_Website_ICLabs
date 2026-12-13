@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ENQUIRY_TYPES } from "@/lib/forms/enquiry";
 import { adminDb, requireStaff } from "@/lib/supabase/admin";
+import { about } from "./enquiries/data";
 import { age } from "./schemes/fields";
 
 export const metadata: Metadata = { title: "Dashboard" };
 
-const TYPE_LABEL = Object.fromEntries(ENQUIRY_TYPES) as Record<string, string>;
 const HEALTH = { unknown: "Not run yet", healthy: "Healthy", degraded: "Degraded", failing: "Failing" } as Record<string, string>;
 const card = { border: "1px solid var(--rule)", padding: "20px" } as const;
 const date = (d: string) => new Date(d).toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata" });
@@ -18,7 +17,7 @@ export default async function AdminHome() {
     db.from("change_signals").select("id", { count: "exact", head: true }).eq("status", "open"),
     db.from("leads").select("id", { count: "exact", head: true }).eq("status", "new"),
     db.from("schemes").select("id, title, verified_at").eq("is_published", true),
-    db.from("leads").select("id, name, enquiry_type, status, created_at").order("created_at", { ascending: false }).limit(5),
+    db.from("leads").select("id, name, enquiry_type, callback_time, status, created_at").order("created_at", { ascending: false }).limit(5),
     db.from("sources").select("id, name, health_status, last_success_at, is_enabled").order("name"),
   ]);
 
@@ -69,7 +68,7 @@ export default async function AdminHome() {
           <ul style={{ marginTop: "8px" }}>
             {(leads ?? []).map((l) => (
               <li key={l.id}>
-                <Link href={`/admin/enquiries/${l.id}`}>{l.name}</Link>: {TYPE_LABEL[l.enquiry_type] ?? l.enquiry_type}{" "}
+                <Link href={`/admin/enquiries/${l.id}`}>{l.name}</Link>: {about(l)}{" "}
                 <span className="small">({date(l.created_at)}, {l.status.replace("_", " ")})</span>
               </li>
             ))}
