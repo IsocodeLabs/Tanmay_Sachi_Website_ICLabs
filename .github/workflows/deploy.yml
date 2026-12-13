@@ -34,6 +34,7 @@ jobs:
       - uses: google-github-actions/setup-gcloud@v3.0.1
       - name: Build and deploy
         run: |
+          echo "NEXT_PUBLIC_SITE_URL=https://${GITHUB_REF_NAME}.tanmaysaachi.org" > build.env
           gcloud run deploy "tanmaysaachi-web-${GITHUB_REF_NAME}" \
             --project tanmaysaachi-web --region asia-south1 --source . --quiet
       - name: Smoke test
@@ -41,3 +42,5 @@ jobs:
           url=$(gcloud run services describe "tanmaysaachi-web-${GITHUB_REF_NAME}" \
             --project tanmaysaachi-web --region asia-south1 --format='value(status.url)')
           curl -fsS -o /dev/null -w "%{http_code} $url/en\n" "$url/en"
+          # A page that is never rebuilt must carry this environment's address, not localhost.
+          curl -fsS "$url/en/ask" | grep -F "https://${GITHUB_REF_NAME}.tanmaysaachi.org/en/ask" > /dev/null
