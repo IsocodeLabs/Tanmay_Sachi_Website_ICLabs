@@ -268,7 +268,8 @@ Open **Questions**. These are the suggested questions on the Ask page, in the or
 
 1. Under **Add a question**, write the **English** text (up to 300 characters). Hindi is optional and written by a person.
 2. Select **Add as draft**.
-3. Use the ↑ and ↓ arrows to reorder. Select **Publish** or **Withdraw**. **Delete** removes a question.
+3. Under a question you can write a **short answer**, checked by a person. It shows on the Ask page and is the only text search engines get as an answer.
+4. Use the ↑ and ↓ arrows to reorder. Select **Publish** or **Withdraw**. **Delete** removes a question.
 
 ## 9. Organisation record
 
