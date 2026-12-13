@@ -27,6 +27,7 @@ export const PAGES = [
   "/donate/thanks",
   "/unsubscribe",
   "/preferences",
+  "/newsletter",
 ] as const;
 
 export const LOCALES = ["en", "hi"] as const;

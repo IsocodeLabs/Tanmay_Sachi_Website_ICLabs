@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { hashToken, newsletterRow, unsubscribeHeaders, unsubscribeNewsletter, unsubscribeToken } from "./forms/newsletter.ts";
+import { hashToken, newsletterRow, unsubscribeFrom, unsubscribeHeaders, unsubscribeToken } from "./forms/newsletter.ts";
 import { sendMail } from "./mail.ts";
 import { certificate10BEMail, donationReceiptMail, enquiryNotifyMail, layout, newsletterConfirmMail } from "./mail-templates.ts";
 
@@ -78,6 +78,8 @@ test("unsubscribe token: stable per address, never contains it, and its hash is 
   assert.equal(t, unsubscribeToken("a@example.invalid", "s1"));
   assert.notEqual(t, unsubscribeToken("a@example.invalid", "s2"));
   assert.match(String(t), /^[A-Za-z0-9_-]{43}$/);
+  // The worker's alerts.test.ts holds the same example: a link made there must work here.
+  assert.equal(t, "vqGoIPzdShg5AnE96YHYA21wHOn-IeZ0OkiTWHniW9Q");
   assert.equal(unsubscribeToken("a@example.invalid", ""), null);
   const h = unsubscribeHeaders("a@example.invalid", "s1");
   assert.ok(h?.["List-Unsubscribe"]?.includes(`/api/unsubscribe?token=${t}`));
@@ -102,11 +104,13 @@ test("unsubscribe sends only the token hash, and refuses a malformed token witho
     },
   } as unknown as SupabaseClient;
   const token = String(unsubscribeToken("a@example.invalid", "s1"));
-  assert.equal(await unsubscribeNewsletter(db, token), true);
+  assert.equal(await unsubscribeFrom(db, token), true);
   assert.deepEqual(rpcs, [{ fn: "unsubscribe_newsletter", args: { p_token_hash: hashToken(token) } }]);
-  assert.equal(await unsubscribeNewsletter(db, "short"), false);
-  assert.equal(await unsubscribeNewsletter(null, token), false);
+  assert.equal(await unsubscribeFrom(db, "short"), false);
+  assert.equal(await unsubscribeFrom(null, token), false);
   assert.equal(rpcs.length, 1);
+  assert.equal(await unsubscribeFrom(db, token, "alerts"), true);
+  assert.equal(rpcs[1]?.fn, "unsubscribe_alerts"); // one list never stops the other
 });
 
 test("unsubscribe headers follow RFC 8058: one http(s) URI in angle brackets plus the one-click POST marker", () => {

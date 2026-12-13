@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Button } from "@/components/ui/primitives";
+import { ENQUIRY_TYPES } from "@/lib/forms/enquiry";
 import { adminDb, requireStaff } from "@/lib/supabase/admin";
 import { deleteSubscriber } from "./actions";
 
@@ -11,16 +12,19 @@ type Sub = { id: string; address: string; created_at: string; confirmed: boolean
 const mask = (a: string) => (a.includes("@") ? a.replace(/^(.).*(@.*)$/, "$1•••$2") : a.replace(/.(?=.{3})/g, "•"));
 const cell = { padding: "8px 8px 8px 0", borderBottom: "1px solid var(--rule)", verticalAlign: "top" } as const;
 
-export default async function SubscribersPage({ searchParams }: { searchParams: Promise<{ error?: string; deleted?: string }> }) {
+export default async function SubscribersPage({ searchParams }: { searchParams: Promise<{ error?: string; deleted?: string; segment?: string }> }) {
   await requireStaff("administrator");
-  const { error, deleted } = await searchParams;
+  const { error, deleted, ...rest } = await searchParams;
+  const segment = ENQUIRY_TYPES.find(([v]) => v === rest.segment)?.[0];
   const db = await adminDb();
+  const newsletter = db.from("newsletter_subscribers").select("id, email, locale, segment, confirmed_at, unsubscribed_at, created_at");
   const [news, alerts] = await Promise.all([
-    db.from("newsletter_subscribers").select("id, email, locale, confirmed_at, unsubscribed_at, created_at").order("created_at", { ascending: false }),
+    (segment ? newsletter.eq("segment", segment) : newsletter).order("created_at", { ascending: false }),
     db.from("alert_subscriptions").select("id, channel, address, states, categories, double_opt_in_confirmed, unsubscribed_at, created_at").order("created_at", { ascending: false }),
   ]);
+  const segmentLabel = Object.fromEntries(ENQUIRY_TYPES) as Record<string, string>;
   const lists: Array<[string, "newsletter" | "alerts", Sub[]]> = [
-    ["Newsletter", "newsletter", (news.data ?? []).map((n) => ({ id: n.id, address: n.email, created_at: n.created_at, confirmed: Boolean(n.confirmed_at) && !n.unsubscribed_at, detail: n.locale }))],
+    ["Newsletter", "newsletter", (news.data ?? []).map((n) => ({ id: n.id, address: n.email, created_at: n.created_at, confirmed: Boolean(n.confirmed_at) && !n.unsubscribed_at, detail: [n.locale, ...(n.segment ? [segmentLabel[n.segment]] : [])].join(", ") }))],
     ["Scheme alerts", "alerts", (alerts.data ?? []).map((a) => ({ id: a.id, address: a.address, created_at: a.created_at, confirmed: a.double_opt_in_confirmed && !a.unsubscribed_at, detail: [a.channel, ...(a.states ?? []), ...(a.categories ?? [])].join(", ") }))],
   ];
 
@@ -28,13 +32,23 @@ export default async function SubscribersPage({ searchParams }: { searchParams: 
     <>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: "16px", flexWrap: "wrap" }}>
         <h1 className="h-xl">Subscribers</h1>
-        {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- a file download, not a page */}
-        <a className="btn ghost sm" href="/admin/subscribers/export">Export CSV</a>
+        {/* A plain link: a file download, not a page. */}
+        <a className="btn ghost sm" href={`/admin/subscribers/export${segment ? `?segment=${segment}` : ""}`}>Export CSV</a>
       </div>
       <p className="small" style={{ margin: "8px 0 20px" }}>Visible to administrators only. Addresses are masked here and shown in full only in the export, so keep that file safe. Delete a person here when they ask (DPDP Act, TDD §12).</p>
       {deleted && <p className="small" role="status">Deleted.</p>}
       {error && <p className="small" role="alert" style={{ color: "var(--coral-ink)" }}>{error}</p>}
-      {lists.map(([title, kind, rows]) => (
+      <form style={{ display: "flex", gap: "12px", alignItems: "flex-end", flexWrap: "wrap" }}>
+        <div className="field" style={{ margin: 0 }}>
+          <label htmlFor="segment">Newsletter segment</label>
+          <select id="segment" name="segment" defaultValue={segment ?? ""}>
+            <option value="">Everyone, and scheme alerts</option>
+            {ENQUIRY_TYPES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+          </select>
+        </div>
+        <Button type="submit" ghost>Filter</Button>
+      </form>
+      {lists.filter(([, kind]) => !segment || kind === "newsletter").map(([title, kind, rows]) => (
         <section key={kind} aria-labelledby={kind} style={{ marginTop: "28px" }}>
           <h2 id={kind} className="h-sm">{title} ({rows.filter((r) => r.confirmed).length} confirmed of {rows.length})</h2>
           {rows.length === 0 ? (

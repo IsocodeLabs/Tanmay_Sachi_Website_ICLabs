@@ -1,4 +1,4 @@
-import { unsubscribeNewsletter } from "@/lib/forms/newsletter";
+import { listOf, unsubscribeFrom } from "@/lib/forms/newsletter";
 import { publicDb } from "@/lib/supabase/public";
 
 /*
@@ -6,7 +6,7 @@ import { publicDb } from "@/lib/supabase/public";
  * to the List-Unsubscribe address. The token is in the query string; no login.
  */
 export async function POST(request: Request) {
-  const token = new URL(request.url).searchParams.get("token") ?? "";
-  const ok = await unsubscribeNewsletter(publicDb(), token);
+  const params = new URL(request.url).searchParams;
+  const ok = await unsubscribeFrom(publicDb(), params.get("token") ?? "", listOf(params.get("list")));
   return new Response(null, { status: ok ? 200 : 404 });
 }

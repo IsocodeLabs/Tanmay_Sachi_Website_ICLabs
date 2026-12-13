@@ -1,11 +1,12 @@
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/primitives";
+import type { List } from "@/lib/forms/newsletter";
 
-/** The shell shared by the confirm, unsubscribe and preferences pages: a heading, a message, and one button form. */
+/** The shell shared by the confirm and unsubscribe pages: a heading, a message, and one button form. */
 export function TokenPage(props: {
   title: string;
   children: ReactNode;
-  form?: { action: (form: FormData) => Promise<void>; locale: string; token: string; label: string };
+  form?: { action: (form: FormData) => Promise<void>; locale: string; token: string; list: List; label: string };
 }) {
   return (
     <section>
@@ -18,6 +19,7 @@ export function TokenPage(props: {
           <form action={props.form.action} style={{ marginTop: "24px" }}>
             <input type="hidden" name="locale" value={props.form.locale} />
             <input type="hidden" name="token" value={props.form.token} />
+            <input type="hidden" name="list" value={props.form.list} />
             <Button type="submit">{props.form.label}</Button>
           </form>
         )}

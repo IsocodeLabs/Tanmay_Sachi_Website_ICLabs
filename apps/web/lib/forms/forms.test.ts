@@ -9,9 +9,10 @@ import { hashToken, newsletterRow } from "./newsletter.ts";
 type Row = Record<string, unknown>;
 
 /** A stand-in for the public Supabase client: records inserts and rate-limit calls. */
-function fakeDb(opts: { allowed?: boolean; rpcFails?: boolean; article?: { id: string } | null; failInsert?: Record<string, string> } = {}) {
+function fakeDb(opts: { allowed?: boolean; rpcFails?: boolean; article?: { id: string } | null; failSignup?: boolean; failInsert?: Record<string, string> } = {}) {
   const inserts: Array<{ table: string; row: Row }> = [];
   const rpcs: Row[] = [];
+  const signups: Row[] = [];
   const query = {
     select: () => query,
     eq: () => query,
@@ -19,7 +20,11 @@ function fakeDb(opts: { allowed?: boolean; rpcFails?: boolean; article?: { id: s
     maybeSingle: async () => ({ data: opts.article === undefined ? { id: "art-1" } : opts.article, error: null }),
   };
   const db = {
-    rpc: async (_fn: string, args: Row) => {
+    rpc: async (fn: string, args: Row) => {
+      if (fn === "request_newsletter") {
+        signups.push(args.p_row as Row);
+        return opts.failSignup ? { data: null, error: { code: "42501" } } : { data: "confirm", error: null };
+      }
       rpcs.push(args);
       return opts.rpcFails ? { data: null, error: { code: "42883" } } : { data: opts.allowed ?? true, error: null };
     },
@@ -32,7 +37,7 @@ function fakeDb(opts: { allowed?: boolean; rpcFails?: boolean; article?: { id: s
       },
     }),
   };
-  return { db: db as unknown as SupabaseClient, inserts, rpcs };
+  return { db: db as unknown as SupabaseClient, inserts, rpcs, signups };
 }
 
 const form = (fields: Record<string, string>, startedAt = Date.now() - 10_000) => {
@@ -99,16 +104,16 @@ test("a gift is saved in paise, without PAN, and the rate limit sees only a hash
   assert.ok(!JSON.stringify(rpcs).includes("203.0.113.7"));
 });
 
-test("ticking 'one email a month' also adds an unconfirmed subscriber; a duplicate is fine", async () => {
-  const { db, inserts } = fakeDb({ failInsert: { newsletter_subscribers: "23505" } });
+test("ticking 'one email a month' also asks for the newsletter; the gift is saved even if that fails", async () => {
+  const { db, inserts, signups } = fakeDb({ failSignup: true });
   const state = await saveDonationIntent(db, form({ ...gift, amount: "1200.50", marketing: "on" }), "hi", "x");
   assert.equal(state.status, "saved");
   assert.equal(inserts[0]?.row.amount_paise, 120050);
   assert.equal(inserts[0]?.row.marketing_consent, true);
-  assert.equal(inserts[1]?.table, "newsletter_subscribers");
-  assert.equal(inserts[1]?.row.email, gift.email);
-  assert.equal(inserts[1]?.row.locale, "hi");
-  assert.equal(inserts[1]?.row.confirmed_at, undefined);
+  assert.equal(inserts.length, 1);
+  assert.equal(signups[0]?.email, gift.email);
+  assert.equal(signups[0]?.locale, "hi");
+  assert.equal(signups[0]?.confirmed_at, undefined);
 });
 
 test("an invalid gift writes nothing and hands back what was typed", async () => {

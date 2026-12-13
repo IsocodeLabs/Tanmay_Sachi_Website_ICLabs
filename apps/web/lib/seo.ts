@@ -37,6 +37,7 @@ export const PAGE_DEFAULTS = {
   "/give": { title: "Give" },
   "/contact": { title: "Contact" },
   "/callback": { title: "Request a callback" },
+  "/newsletter": { title: "Newsletter" },
   "/ask": { title: "Ask" },
   "/attributions": { title: "Sources and attributions" },
   "/gallery": { title: "Gallery", description: "Photographs from our work, published with the consent of the people in them." },

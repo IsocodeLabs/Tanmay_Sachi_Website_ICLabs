@@ -4,7 +4,7 @@ import { expect, test } from "@playwright/test";
 // Admin shell (TDD §9.2, §12). These need no staff credentials: signed-in
 // flows are checked against a local Supabase (supabase/README.md).
 
-for (const path of ["/admin", "/admin/articles", "/admin/articles/new", "/admin/pages", "/admin/projects", "/admin/enquiries", "/admin/enquiries/export", "/admin/donations", "/admin/subscribers", "/admin/curated", "/admin/organisation", "/admin/content", "/admin/schemes", "/admin/schemes/new", "/admin/schemes/import", "/admin/schemes/review", "/admin/media", "/admin/media/new", "/admin/seo", "/admin/seo/edit", "/admin/sources", "/admin/links", "/admin/users", "/admin/settings", "/admin/analytics", "/admin/subscribers/export", "/admin/redirects", "/admin/redirects/new", "/admin/redirects/import"]) {
+for (const path of ["/admin", "/admin/articles", "/admin/articles/new", "/admin/pages", "/admin/projects", "/admin/enquiries", "/admin/enquiries/export", "/admin/donations", "/admin/subscribers", "/admin/curated", "/admin/organisation", "/admin/content", "/admin/schemes", "/admin/schemes/new", "/admin/schemes/import", "/admin/schemes/review", "/admin/media", "/admin/media/new", "/admin/seo", "/admin/seo/edit", "/admin/sources", "/admin/links", "/admin/message-templates", "/admin/users", "/admin/settings", "/admin/analytics", "/admin/subscribers/export", "/admin/redirects", "/admin/redirects/new", "/admin/redirects/import"]) {
   test(`a visitor opening ${path} is sent to sign-in, not to a locale`, async ({ page }) => {
     await page.goto(path);
     await expect(page).toHaveURL(/\/admin\/sign-in$/);

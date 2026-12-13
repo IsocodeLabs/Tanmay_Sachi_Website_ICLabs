@@ -404,6 +404,7 @@ const Scheme = z.object({
   verified_at: str,
   women_relevance: z.enum(["women_only", "women_priority", "general"]).nullable(),
   is_stale: z.boolean(),
+  closes_on: later,
 });
 const SchemeTranslation = z.object({ scheme_id: z.string(), locale: z.string(), title: z.string(), summary: str, body: Text });
 const Tranche = z.object({
@@ -450,6 +451,12 @@ export async function getSchemes(db: Db, locale: Locale) {
 export async function getWomenSchemes(db: Db, locale: Locale) {
   // 'women_only' sorts before 'women_priority'.
   return readSchemes(db, locale, (q) => q.in("women_relevance", ["women_only", "women_priority"]).order("women_relevance").order("title"));
+}
+
+/** The categories a scheme alert can be about: those of the schemes on the public lists. */
+export async function getAlertCategories(db: Db) {
+  const rows = await read(db, "schemes_public", z.object({ category: str }), (q) => q.in("women_relevance", ["women_only", "women_priority"]));
+  return [...new Set(rows.flatMap((r) => (r.category ? [r.category] : [])))].sort();
 }
 
 const SyncStatus = z.object({ sources: z.array(z.string()), last_sync: str, awaiting: z.number() });

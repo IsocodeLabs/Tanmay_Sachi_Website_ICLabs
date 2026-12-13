@@ -50,7 +50,7 @@ Filter by **State**, **Category**, or tick **Due or stale only**, then select **
 
 1. Select **New scheme**.
 2. Fill in the **Web address**, **Status** and **State** (a code such as IN-MH, or "central").
-3. Fill in the source: **Source name**, **Official page link**, **Licence** and **Fetched on** (YYYY-MM-DD).
+3. Fill in the source: **Source name**, **Official page link**, **Licence** and **Fetched on** (YYYY-MM-DD). If the official page gives a last date to apply, put it in **Closing date**.
 4. Set **Women's relevance** only after a person has confirmed it on the official page. Otherwise leave **Not confirmed**.
 5. In **English**, write the **Name** and the **Plain-language summary**. Hindi is optional.
 6. Select **Save**. Every save is recorded in **Revisions** at the bottom of the page.
@@ -252,7 +252,15 @@ Withdrawn consent cannot be restored. To use the image again, record a new conse
 2. Tick **They asked to be deleted**.
 3. Select **Delete**. This cannot be undone.
 
-**Not available yet:** exporting subscribers.
+**Newsletter segments.** A subscriber may say what interests them, in the same words as the Contact form. Choose a **Newsletter segment** and select **Filter** to see only those people. **Export CSV** then downloads the same people, with full addresses.
+
+### Scheme alerts and message templates (administrators only)
+
+Visitors sign up for alerts on the scheme pages and confirm from their own inbox or phone. They change or stop alerts with the link in every message.
+
+People who chose that state and category are told when a published women-only or women-priority scheme opens, changes, has 7 days or less to its **Closing date**, or shuts. Correcting a name, a summary or the source sends nothing. Alerts go out only while the switch for alerts to subscribers is on (**Settings**).
+
+**Message templates** holds the WhatsApp and SMS wordings. Meta and the DLT registry approve the wording first; then copy it here with the provider's name or ID and set **Approved**. Only approved messages are sent.
 
 ## 8. Curated questions
 

@@ -4,59 +4,59 @@
  * and a recipient it sends nothing. Logs carry codes only, never addresses.
  */
 
+import { post, type Delivery } from "./messaging.ts";
+
 export type Mail = { to: string; subject: string; html: string; text: string; headers?: Record<string, string> };
 
 // shortcut: Postmark only; if the Foundation picks SES (D7) replace the one fetch
-export async function sendMail({ to, subject, html, text, headers = {} }: Mail): Promise<{ skipped: true } | { sent: boolean }> {
+export async function sendMail({ to, subject, html, text, headers = {} }: Mail): Promise<Delivery> {
   const token = process.env.POSTMARK_SERVER_TOKEN;
   const from = process.env.MAIL_FROM;
   if (!token || !from || !to) {
     console.info("mail skipped: not configured");
     return { skipped: true };
   }
-  try {
-    const res = await fetch("https://api.postmarkapp.com/email", {
-      method: "POST",
-      headers: { Accept: "application/json", "Content-Type": "application/json", "X-Postmark-Server-Token": token },
-      body: JSON.stringify({
-        From: from,
-        To: to,
-        Subject: subject,
-        HtmlBody: html,
-        TextBody: text,
-        Headers: Object.entries(headers).map(([Name, Value]) => ({ Name, Value })),
-        MessageStream: "outbound",
-      }),
-    });
-    if (!res.ok) console.error("mail failed", res.status);
-    return { sent: res.ok };
-  } catch (e) {
-    console.error("mail failed", e instanceof Error ? e.name : "error");
-    return { sent: false };
-  }
+  const result = await post(
+    "https://api.postmarkapp.com/email",
+    { "X-Postmark-Server-Token": token },
+    {
+      From: from,
+      To: to,
+      Subject: subject,
+      HtmlBody: html,
+      TextBody: text,
+      Headers: Object.entries(headers).map(([Name, Value]) => ({ Name, Value })),
+      // As in the web app: mail people can unsubscribe from goes on the broadcast stream.
+      MessageStream: headers["List-Unsubscribe"] ? "broadcast" : "outbound",
+    },
+    (a) => a.MessageID,
+  );
+  if ("error" in result) console.error("mail failed", result.error);
+  return result;
 }
 
 const ENTITIES: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
 export const escapeHtml = (s: string) => s.replace(/[&<>"']/g, (c) => ENTITIES[c] ?? c);
 
-/** Plain staff mail: a heading and escaped paragraphs, with a text twin. */
-function layout(subject: string, paragraphs: string[]) {
+/** Plain mail: a heading, escaped paragraphs and links, with a text twin. Links are ours, always http(s). */
+export function layout(subject: string, paragraphs: string[], links: Array<{ label: string; url: string }> = []) {
   const html =
     `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>${escapeHtml(subject)}</title></head>` +
     `<body style="margin:0;padding:24px;color:#1a1a1a;font:16px/1.5 Arial,sans-serif"><div style="max-width:560px;margin:0 auto">` +
     `<h1 style="font-size:20px;margin:0 0 16px">${escapeHtml(subject)}</h1>` +
     paragraphs.map((p) => `<p style="margin:0 0 16px">${escapeHtml(p)}</p>`).join("") +
+    links.map((l) => `<p style="margin:0 0 16px"><a href="${escapeHtml(l.url)}" style="color:#5b2a86">${escapeHtml(l.label)}</a></p>`).join("") +
     `</div></body></html>`;
-  return { subject, html, text: [subject, ...paragraphs].join("\n\n") };
+  return { subject, html, text: [subject, ...paragraphs, ...links.map((l) => `${l.label}: ${l.url}`)].join("\n\n") };
 }
 
 type RunResult = { status: string; detail: Record<string, unknown> };
 
 /**
  * The scheme reviewer's mail after a run, or null when there is nothing to say:
- * a failed ingest run lists the failing sources; a staleness sweep lists the schemes reaching day 75.
+ * a failed ingest or alerts run says why; a staleness sweep lists the schemes reaching day 75.
  */
-export function reviewerMail(job: "ingest" | "staleness", { status, detail }: RunResult) {
+export function reviewerMail(job: "ingest" | "staleness" | "alerts", { status, detail }: RunResult) {
   if (job === "staleness") {
     const slugs = Array.isArray(detail.remind) ? (detail.remind as string[]) : [];
     if (status !== "succeeded" || !slugs.length) return null;
@@ -67,6 +67,12 @@ export function reviewerMail(job: "ingest" | "staleness", { status, detail }: Ru
     ]);
   }
   if (status !== "failed") return null;
+  if (job === "alerts") {
+    return layout("Scheme alerts run failed", [
+      "The scheme alerts run failed. Alerts still waiting are tried again on the next run.",
+      String(detail.error ?? "No message was accepted. See the outbox table for the reason."),
+    ]);
+  }
   const failed = Object.entries(detail)
     .filter(([, v]) => (v as { status?: string } | null)?.status === "failed")
     .map(([key, v]) => `- ${key}: ${String((v as { error?: unknown }).error ?? "failed")}`);

@@ -23,11 +23,14 @@ adapter matches its `adapter_key` (`myscheme`, `pib`, `nitiwep`).
 | `SUPABASE_SERVICE_ROLE_KEY` | yes | Service-role key, from Secret Manager. Never commit it |
 | `WORKER_FIXTURES` | no | `1` reads `fixtures/` instead of the network |
 | `WORKER_CONTACT_URL` | no | Project contact link added to the user agent (no personal details) |
-| `SITE_URL` | for `links` and page refresh | The website's address, such as `https://tanmaysaachi.org` |
+| `SITE_URL` | for `links`, `alerts` and page refresh | The website's address, such as `https://tanmaysaachi.org` |
 | `REVALIDATE_SECRET` | for page refresh | Shared with the website, which needs the same value. Any long random string, from Secret Manager |
 | `POSTMARK_SERVER_TOKEN`, `MAIL_FROM`, `SCHEME_REVIEWER_EMAIL` | no | Failure and day-75 emails. Any unset: nothing is sent |
 | `VERTEX_PROJECT`, `VERTEX_LOCATION`, `VERTEX_MODEL` | no | AI drafting (§8.6). Any unset: drafting is off |
 | `DRAFT_CAP` | no | Drafts per run (default 20) |
+| `UNSUBSCRIBE_SECRET` | for `alerts` | The same secret as the web app, or every alert is refused |
+| `WHATSAPP_PROVIDER_PHONE_NUMBER_ID`, `WHATSAPP_PROVIDER_TOKEN` | no | WhatsApp alerts. Unset: skipped |
+| `SMS_PROVIDER_URL`, `SMS_PROVIDER_TOKEN`, `SMS_PROVIDER_SENDER_ID`, `SMS_PROVIDER_ENTITY_ID` | no | SMS alerts. Unset: skipped |
 
 ## Run once against the local Supabase
 
@@ -50,8 +53,8 @@ Scheduler times are IST (`--time-zone Asia/Kolkata`).
 ```sh
 ENV=dev; P=tanmaysaachi-web; R=asia-south1; SA=worker-$ENV@$P.iam.gserviceaccount.com
 gcloud builds submit --project $P --tag $R-docker.pkg.dev/$P/worker/tanmaysaachi-worker:$ENV -f apps/worker/Dockerfile .
-gcloud run jobs deploy tanmaysaachi-worker-$ENV --project $P --region $R   --image $R-docker.pkg.dev/$P/worker/tanmaysaachi-worker:$ENV --service-account $SA   --set-env-vars SUPABASE_URL=https://<project>.supabase.co,SITE_URL=https://<site address>   --set-secrets SUPABASE_SERVICE_ROLE_KEY=supabase-service-role-$ENV:latest,REVALIDATE_SECRET=revalidate-secret-$ENV:latest --max-retries 1 --task-timeout 60m
-for job in "ingest|0 2 * * *|" "pib|0 * * * *|pib" "stale|0 6 * * *|stale" "links|0 4 * * 0|links"; do
+gcloud run jobs deploy tanmaysaachi-worker-$ENV --project $P --region $R   --image $R-docker.pkg.dev/$P/worker/tanmaysaachi-worker:$ENV --service-account $SA   --set-env-vars SUPABASE_URL=https://<project>.supabase.co,SITE_URL=https://<site address>   --set-secrets SUPABASE_SERVICE_ROLE_KEY=supabase-service-role-$ENV:latest,REVALIDATE_SECRET=revalidate-secret-$ENV:latest,UNSUBSCRIBE_SECRET=unsubscribe-secret-$ENV:latest --max-retries 1 --task-timeout 60m
+for job in "ingest|0 2 * * *|" "pib|0 * * * *|pib" "stale|0 6 * * *|stale" "links|0 4 * * 0|links" "alerts|30 8-20 * * *|alerts"; do
   IFS='|' read name cron args <<< "$job"
   gcloud scheduler jobs create http worker-$ENV-$name --project $P --location $R --schedule "$cron"     --time-zone Asia/Kolkata --http-method POST --oauth-service-account-email $SA     --uri "https://run.googleapis.com/v2/projects/$P/locations/$R/jobs/tanmaysaachi-worker-$ENV:run"     --message-body "{\"overrides\":{\"containerOverrides\":[{\"args\":[${args:+\"$args\"}]}]}}"
 done
@@ -89,6 +92,22 @@ Private, loopback and link-local addresses are refused, also after a redirect or
 (`src/guarded-fetch.ts`); only `SITE_URL` itself may be local.
 The sitemap is empty and robots.txt refuses everything unless the website runs with `ROBOTS_MODE=index`, so on
 dev and test the scan fails with that message.
+
+## Scheme alerts (WP17, hourly by day)
+
+`npm run worker:once -- alerts`. Does nothing while the `outbound_alerts` flag is off. A database trigger records an
+event when a published women-only or women-priority scheme opens, changes or shuts; this command adds "closes within 7
+days" from `schemes.closes_on` (once per closing date), matches events to confirmed subscribers, and sends. An event
+older than 7 days is dropped, so turning the flag on does not send old news.
+
+**At most once.** One `outbox` row exists per event and subscription, and it is marked `sending` before the provider is
+called. After a crash or a timeout nobody can tell whether the message left, so it is marked `failed` and not sent again:
+a person may miss one alert, but never gets it twice. A clear refusal is retried on later runs, three tries in all.
+Results are in `outbox` (provider's message id or the reason) and `job_runs` (counts, no addresses).
+
+`src/messaging.ts` is a copy of `apps/web/lib/messaging.ts`; change both (a test compares them). WhatsApp uses Meta's
+Cloud API template message. The SMS request shape is a placeholder until a provider is chosen. Both send only a wording
+marked Approved in `/admin/message-templates`. No delivery reports or bounces are read yet.
 
 ## AI drafting (§8.6)
 
