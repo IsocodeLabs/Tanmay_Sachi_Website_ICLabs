@@ -36,7 +36,7 @@ Your name and role show at the top right, for example "Asha · Editor".
 | Dashboard, Schemes, Articles, Media, Site pages, Projects, Enquiries, Questions, Analytics | Yes | Yes |
 | Organisation record | Read only | Read and change |
 | Adjust a giving tier; see a project's raised figure | No | Yes |
-| Subscribers, Donations, Users, Settings | Not shown | Yes |
+| Subscribers, Donations, Redirects, Users, Settings | Not shown | Yes |
 
 Editors do not see the administrator-only links. If an editor opens one of those addresses directly, the database refuses it.
 
@@ -117,11 +117,22 @@ Select **Import** to paste a list of schemes as JSON. Each entry needs at least 
 
 **Site pages** works the same way. **Page** is the web address, for example about, privacy or refund-policy.
 
+Start a paragraph with `##` to make it a section heading, in articles and in site pages.
+
+### Content check and suggested links
+
+Both are in the article and site page editors, under the text.
+
+1. In each language, fill in the **Target keyword**: the word or phrase people would search for. It is never shown on the site.
+2. **Content check** gives a score out of 100 and updates as you type. It looks for the keyword in the title, the description, the first paragraph, a heading and the image's alt text, and for at least 300 words. Each line marked **To fix** says what to change. An item without an image is not marked down for it. You can publish with any score.
+3. An article's description is its **Summary**. A site page's description is its saved search description, which is not a field in this form.
+4. **Suggested links** lists up to five published items that share a keyword, category or pillar and are not linked yet. It uses the last saved text, so save to refresh it. To link a scheme from an article, add it to **Related schemes**. The body is plain text, so links cannot be placed inside it yet.
+
 ### Hindi
 
 The Hindi section is optional. **Hindi is written by a person**, never machine-translated. Hindi publishes only after English is published.
 
-**Not available yet:** draft preview, headings and lists in the body, related-article links, and reader feedback on the article screen. Reader feedback is in **Analytics**.
+**Not available yet:** draft preview, lists and links in the body, related-article links, and reader feedback on the article screen. Reader feedback is in **Analytics**.
 
 ## 5. Projects and donations
 
@@ -279,6 +290,17 @@ Cards for Brevo, WhatsApp, Razorpay, Google Analytics and Vertex AI show **Confi
 ### Featured project
 
 Under **Site settings**, **Featured project on the home page** takes the web address of a published project. Leave it empty for none. An unknown or unpublished project is refused.
+
+### Redirects
+
+**Redirects** sends visitors of an old address to a new one. A change reaches the site within a minute.
+
+- **New redirect:** type the **Old address** without the language (`/old-page` covers English and Hindi), the **New address** and the **Type**. Browsers remember a move for good (308, 301) even after you switch it off; use 307 if you are not sure.
+- The new address must be on this site. For another website, use its full `https://` address and tick **Outside address**.
+- **Switch off** keeps a redirect without using it. **Delete** removes it.
+- **Import:** paste rows with the column names **from**, **to** and **status code** in the first row, at most 500 at a time. If any entry is wrong, every wrong entry is listed with its reason and nothing is imported. Fix them and import the whole list again.
+
+**Refused:** a second redirect from the same address, a redirect back to itself, loops, chains (an old address that leads to another old address), the home page, anything under `/admin`, `/api` or `/_next`, and old addresses with a dot in them, such as `/about.html`.
 
 ## 12. Dashboard and analytics
 
