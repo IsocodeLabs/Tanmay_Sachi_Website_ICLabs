@@ -5,6 +5,10 @@ import { Badge, Button, Sheet, type BadgeVariant } from "@/components/ui/primiti
 import { getProjectBySlug, getProjects, type Locale } from "@/lib/content";
 import { formatDate } from "@/lib/format/date";
 import { formatPaise } from "@/lib/format/money";
+import { JsonLd } from "@/components/json-ld";
+import { breadcrumbLd } from "@/lib/json-ld";
+import { pageMetadata } from "@/lib/page-metadata";
+import { siteUrl } from "@/lib/seo";
 
 // Ported from the Approved Design, page #p-project. The project, its objectives,
 // cost lines and giving tiers come from the *_public views; the mockup's
@@ -34,8 +38,8 @@ async function load({ params }: Props) {
 }
 
 export async function generateMetadata(props: Props): Promise<Metadata> {
-  const { project } = await load(props);
-  return { title: project?.title ?? "Project" };
+  const { locale, project } = await load(props);
+  return pageMetadata(`/projects/${project?.slug ?? SEEDED}`, locale, { title: project?.title ?? "Project", description: project?.summary }, { ownImage: true });
 }
 
 export default async function ProjectPage(props: Props) {
@@ -47,6 +51,7 @@ export default async function ProjectPage(props: Props) {
   const fact = (text: string | null | undefined) => <dd className={text ? undefined : "ph"}>{text || "——"}</dd>;
   return (
     <>
+      {p && <JsonLd data={breadcrumbLd(siteUrl(), locale, [["Projects", "/projects"], [p.title, `/projects/${p.slug}`]])} />}
       <div className="pagehead">
         <div className="wrap">
           <div className="crumb">

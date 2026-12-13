@@ -6,6 +6,10 @@ import { STATUS, bandText, sourceLine } from "@/components/schemes/scheme-meta";
 import { Badge, Sheet, Source, TextLink } from "@/components/ui/primitives";
 import { getSchemeBySlug, getSchemes, type Locale } from "@/lib/content";
 import { formatDate } from "@/lib/format/date";
+import { JsonLd } from "@/components/json-ld";
+import { breadcrumbLd, schemeLd } from "@/lib/json-ld";
+import { pageMetadata } from "@/lib/page-metadata";
+import { siteUrl } from "@/lib/seo";
 
 // Scheme detail (content-map GAP 8). Not in the Approved Design, so it is composed
 // from the schemes index card and existing classes. Regulated content: only what
@@ -29,8 +33,8 @@ async function load({ params }: Props) {
 }
 
 export async function generateMetadata(props: Props): Promise<Metadata> {
-  const { scheme } = await load(props);
-  return { title: scheme.title, description: scheme.summary ?? undefined };
+  const { locale, scheme } = await load(props);
+  return pageMetadata(`/schemes/${scheme.slug}`, locale, { title: scheme.title, description: scheme.summary }, { ownImage: true });
 }
 
 /** The record's reviewed extra details that are plain text; keys become labels ("how_to_apply" → "How to apply"). */
@@ -47,6 +51,8 @@ export default async function SchemePage(props: Props) {
   const extra = details(s.fields);
   return (
     <div lang={s.fellBack ? "en" : undefined}>
+      <JsonLd data={schemeLd(`${siteUrl()}/${locale}/schemes/${s.slug}`, s)} />
+      <JsonLd data={breadcrumbLd(siteUrl(), locale, [["Schemes and updates", "/schemes"], [s.title, `/schemes/${s.slug}`]])} />
       <div className="pagehead">
         <div className="wrap">
           <div className="crumb">

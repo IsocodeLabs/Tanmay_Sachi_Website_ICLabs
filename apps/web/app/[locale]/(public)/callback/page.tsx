@@ -1,13 +1,13 @@
-import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { CallbackForm } from "@/components/callback/callback-form";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
+import { staticMetadata } from "@/lib/page-metadata";
 
 // "Request a callback" (WP23), linked from the footer and the Ask page.
 // Design approval pending: house classes only, laid out like Contact.
 
-export const metadata: Metadata = { title: "Request a callback" };
+export const generateMetadata = staticMetadata("/callback");
 
 export default async function CallbackPage({ params }: { params: Promise<{ locale: string }> }) {
   setRequestLocale((await params).locale as Locale);

@@ -1,5 +1,5 @@
 import { Link } from "@/i18n/navigation";
-import type { Metadata } from "next";
+import { staticMetadata } from "@/lib/page-metadata";
 import { Badge, Led, type BadgeVariant } from "@/components/ui/primitives";
 import { SlotShot } from "@/components/ui/slot-shot";
 import { getPillars, getSlotImages, type Locale } from "@/lib/content";
@@ -7,7 +7,7 @@ import { getPillars, getSlotImages, type Locale } from "@/lib/content";
 // Ported from the Approved Design, page #p-work. Pillars come from pillars_public;
 // the mockup's copy below shows only while none is published.
 
-export const metadata: Metadata = { title: "Our work" };
+export const generateMetadata = staticMetadata("/work");
 
 type Status = "active" | "design" | "planned";
 const STATUS: Record<Status, { variant: BadgeVariant; label: string }> = {
