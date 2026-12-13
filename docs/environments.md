@@ -27,5 +27,6 @@ Rules (TDD v2.0 §12, §15.1):
 | `GA4_PROPERTY_ID` | no | numeric GA4 property whose figures show in `/admin/analytics` |
 | `SEARCH_CONSOLE_SITE` | no | Search Console property (`sc-domain:…` or `https://…/`) whose figures show there |
 | `VERTEX_PROJECT`, `VERTEX_LOCATION`, `VERTEX_MODEL` | no | alt text suggestions in the media library; unset hides the button |
+| `REVALIDATE_SECRET` | no | the background worker sends the same value to `POST /api/revalidate` to refresh pages; unset means every call is refused |
 
 Further names (analytics, email, payments, background service) are listed in TDD v2.0 Appendix C and are added here when they are first used.

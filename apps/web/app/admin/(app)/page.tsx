@@ -3,10 +3,10 @@ import Link from "next/link";
 import { adminDb, requireStaff } from "@/lib/supabase/admin";
 import { about } from "./enquiries/data";
 import { age } from "./schemes/fields";
+import { HEALTH } from "./sources/fields";
 
 export const metadata: Metadata = { title: "Dashboard" };
 
-const HEALTH = { unknown: "Not run yet", healthy: "Healthy", degraded: "Degraded", failing: "Failing" } as Record<string, string>;
 const card = { border: "1px solid var(--rule)", padding: "20px" } as const;
 const date = (d: string) => new Date(d).toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata" });
 
@@ -86,7 +86,7 @@ export default async function AdminHome() {
           <ul style={{ marginTop: "8px" }}>
             {(sources ?? []).map((s) => (
               <li key={s.id}>
-                {s.name}: {s.is_enabled ? HEALTH[s.health_status] ?? s.health_status : "Switched off"}
+                <Link href={`/admin/sources/${s.id}`}>{s.name}</Link>: {s.is_enabled ? HEALTH[s.health_status] ?? s.health_status : "Switched off"}
                 {s.last_success_at && <span className="small"> (last success {date(s.last_success_at)})</span>}
               </li>
             ))}

@@ -31,11 +31,15 @@ export function allowedByRobots(disallows: string[], url: URL): boolean {
   return !disallows.some((p) => path.startsWith(p.replace(/\*.*$/, "")));
 }
 
+export class RobotsError extends Error {}
+
+type Fetcher = (url: string, init: { headers: Record<string, string>; signal: AbortSignal }) => Promise<Response>;
+
 /**
  * One polite client per source run: robots.txt honoured, one request at a time with a
  * jittered gap, timeouts, back-off on 429 and 5xx, and a hard request budget.
  */
-export function politeClient({ budget = 200, timeoutMs = 20_000, gapMs = 1_500, attempts = 4 } = {}) {
+export function politeRequest({ budget = 200, timeoutMs = 20_000, gapMs = 1_500, attempts = 4, fetcher = fetch as Fetcher } = {}) {
   let used = 0;
   let last = 0;
   const robots = new Map<string, string[] | "blocked">();
@@ -48,7 +52,7 @@ export function politeClient({ budget = 200, timeoutMs = 20_000, gapMs = 1_500, 
       last = Date.now();
       let res: Response | null = null;
       try {
-        res = await fetch(url, { headers: { "user-agent": UA, accept: "*/*" }, signal: AbortSignal.timeout(timeoutMs), redirect: "follow" });
+        res = await fetcher(url, { headers: { "user-agent": UA, accept: "*/*" }, signal: AbortSignal.timeout(timeoutMs) });
       } catch (e) {
         if (attempt >= attempts) throw e;
       }
@@ -70,12 +74,21 @@ export function politeClient({ budget = 200, timeoutMs = 20_000, gapMs = 1_500, 
     return rules;
   }
 
-  return async function fetchText(url: string): Promise<string> {
+  return async function request(url: string): Promise<Response> {
     const u = new URL(url);
     if (u.protocol !== "https:" && u.protocol !== "http:") throw new Error(`not a web address: ${url}`);
     const rules = await disallows(u.origin);
-    if (rules === "blocked" || !allowedByRobots(rules, u)) throw new Error(`robots.txt does not allow ${u.pathname}`);
-    const res = await get(url);
+    if (rules === "blocked" || !allowedByRobots(rules, u)) throw new RobotsError(`robots.txt does not allow ${u.pathname}`);
+    return get(url);
+  };
+}
+
+/** The same client for callers that only want a page's text; anything but a success throws. */
+export function politeClient(options: Parameters<typeof politeRequest>[0] = {}) {
+  const request = politeRequest(options);
+  return async function fetchText(url: string): Promise<string> {
+    const res = await request(url);
+    const u = new URL(url);
     if (!res.ok) throw new Error(`${res.status} from ${u.origin}${u.pathname}`);
     return res.text();
   };
