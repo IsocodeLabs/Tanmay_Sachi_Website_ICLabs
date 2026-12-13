@@ -205,13 +205,13 @@ export async function getUnproven(db: Db, locale: Locale) {
 }
 
 // Counts and date of the linked published schemes and articles (0025); absent before it, read as none.
-const Question = z.object({ id: z.string(), question: Bi, position: z.number(), scheme_count: laterNum, article_count: laterNum, updated_at: later });
+const Question = z.object({ id: z.string(), question: Bi, position: z.number(), scheme_count: laterNum, article_count: laterNum, updated_at: later, answer: Bi.optional() });
 
 export async function getCuratedQuestions(db: Db, locale: Locale) {
   const rows = await read(db, "curated_questions_public", Question, (q) => q.order("position"));
   return rows.map((r) => {
     const { t, fellBack } = localise(locale);
-    return { ...r, question: t(r.question), fellBack: fellBack() };
+    return { ...r, question: t(r.question), answer: t(r.answer ?? null), fellBack: fellBack() };
   });
 }
 
@@ -404,6 +404,7 @@ const Scheme = z.object({
   verified_at: str,
   women_relevance: z.enum(["women_only", "women_priority", "general"]).nullable(),
   is_stale: z.boolean(),
+  closes_on: later,
 });
 const SchemeTranslation = z.object({ scheme_id: z.string(), locale: z.string(), title: z.string(), summary: str, body: Text });
 const Tranche = z.object({
@@ -450,6 +451,12 @@ export async function getSchemes(db: Db, locale: Locale) {
 export async function getWomenSchemes(db: Db, locale: Locale) {
   // 'women_only' sorts before 'women_priority'.
   return readSchemes(db, locale, (q) => q.in("women_relevance", ["women_only", "women_priority"]).order("women_relevance").order("title"));
+}
+
+/** The categories a scheme alert can be about: those of the schemes on the public lists. */
+export async function getAlertCategories(db: Db) {
+  const rows = await read(db, "schemes_public", z.object({ category: str }), (q) => q.in("women_relevance", ["women_only", "women_priority"]));
+  return [...new Set(rows.flatMap((r) => (r.category ? [r.category] : [])))].sort();
 }
 
 const SyncStatus = z.object({ sources: z.array(z.string()), last_sync: str, awaiting: z.number() });
@@ -502,6 +509,26 @@ export async function getSlotImages(db: Db, locale: Locale): Promise<Record<stri
       .filter((r) => r.published_locales.includes(locale) && Object.keys(r.variants).length)
       .map((r) => [r.slot, { variants: r.variants, width: r.width, height: r.height, alt: r.alt_text?.[locale] ?? "" }]),
   );
+}
+
+// Page metadata ----------------------------------------------------------------
+
+const Seo = z.object({
+  title: str,
+  description: str,
+  noindex: z.boolean(),
+  canonical_path: later,
+  og_image_variants: z.record(z.string(), z.string()).nullable().catch(null),
+  og_image_alt: Bi,
+});
+
+/** What staff set for one page in one language (admin SEO); null while the page uses its defaults. */
+export async function getSeo(db: Db, path: string, locale: Locale) {
+  const [row] = await read(db, "seo_fields_public", Seo, (q) => q.eq("path", path).eq("locale", locale));
+  if (!row) return null;
+  // The largest published size; search engines and chat apps scale it down.
+  const image = Object.entries(row.og_image_variants ?? {}).sort(([a], [b]) => Number(b) - Number(a))[0]?.[1] ?? null;
+  return { title: row.title, description: row.description, noindex: row.noindex, canonical_path: row.canonical_path, image, image_alt: row.og_image_alt?.[locale] ?? "" };
 }
 
 // Search and gallery (0026) -------------------------------------------------

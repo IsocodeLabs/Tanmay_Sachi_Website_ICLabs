@@ -11,6 +11,8 @@ const nextConfig: NextConfig = {
   output: "standalone",
   // npm workspaces: trace dependencies from the repository root.
   outputFileTracingRoot: path.join(__dirname, "../.."),
+  // Read from disk when a share image is drawn (lib/share-image.tsx); the tracer does not find them by itself.
+  outputFileTracingIncludes: { "/**/opengraph-image*": ["./assets/fonts/*.ttf", "./public/brand/tanmaysaachi-lockup.png"] },
   // Images come from Supabase Storage / CDN once the media library exists
   // (BUILD_GUIDE §9). Hosts are added to remotePatterns at that point.
   // Media uploads go through a server action; images are capped at 10 MB in lib/admin/images.ts.

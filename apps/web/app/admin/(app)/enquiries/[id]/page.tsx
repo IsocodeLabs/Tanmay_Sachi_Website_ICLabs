@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { Button } from "@/components/ui/primitives";
 import { adminDb, requireStaff } from "@/lib/supabase/admin";
 import { deleteEnquiry, updateEnquiry } from "../actions";
-import { staffNames, STATUSES, TYPE_LABEL, type Lead } from "../data";
+import { about, staffNames, STATUSES, type Lead } from "../data";
 
 export const metadata: Metadata = { title: "Enquiry" };
 
@@ -19,7 +19,7 @@ export default async function EnquiryPage({ params, searchParams }: { params: Pr
     <>
       <h1 className="h-xl">{l.name}</h1>
       <p className="small" style={{ margin: "6px 0 20px" }}>
-        {TYPE_LABEL[l.enquiry_type] ?? l.enquiry_type} · received {new Date(l.created_at).toLocaleString("en-IN")} from {l.source_page} · notice version {l.consent_notice_version}
+        {about(l)} · received {new Date(l.created_at).toLocaleString("en-IN")} from {l.source_page} · notice version {l.consent_notice_version}
       </p>
       {saved && <p className="small" role="status">Saved.</p>}
       {error && <p className="small" role="alert" style={{ color: "var(--coral-ink)" }}>{error}</p>}
@@ -27,8 +27,13 @@ export default async function EnquiryPage({ params, searchParams }: { params: Pr
         {l.organisation && (<><dt className="small">Organisation</dt><dd>{l.organisation}</dd></>)}
         {l.email && (<><dt className="small">Email</dt><dd><a href={`mailto:${l.email}`}>{l.email}</a></dd></>)}
         {l.phone && (<><dt className="small">Phone</dt><dd><a href={`tel:${l.phone}`}>{l.phone}</a></dd></>)}
+        {l.callback_time && (<><dt className="small">Good time to call</dt><dd>{l.callback_time === "any" ? "Any time" : l.callback_time[0]?.toUpperCase() + l.callback_time.slice(1)}</dd></>)}
       </dl>
-      <div style={{ whiteSpace: "pre-wrap", border: "1px solid var(--rule)", padding: "16px", maxWidth: "70ch" }}>{l.message}</div>
+      {l.message ? (
+        <div style={{ whiteSpace: "pre-wrap", border: "1px solid var(--rule)", padding: "16px", maxWidth: "70ch" }}>{l.message}</div>
+      ) : (
+        <p className="small">No message: the callback form does not ask for one.</p>
+      )}
 
       <form action={updateEnquiry.bind(null, l.id)} style={{ display: "flex", gap: "12px", alignItems: "flex-end", flexWrap: "wrap", marginTop: "24px" }}>
         <div className="field" style={{ marginBottom: 0 }}>

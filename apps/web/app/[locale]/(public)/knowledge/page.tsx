@@ -1,5 +1,5 @@
 import { Link } from "@/i18n/navigation";
-import type { Metadata } from "next";
+import { staticMetadata } from "@/lib/page-metadata";
 import { ToggleGroup } from "@/components/ui/toggle-group";
 import { Button } from "@/components/ui/primitives";
 import { getArticles, type Locale } from "@/lib/content";
@@ -8,7 +8,7 @@ import { formatDate } from "@/lib/format/date";
 // Ported from the Approved Design, page #p-knowledge. Cards read articles_public;
 // the mockup cards stay as the fallback while the table is empty.
 
-export const metadata: Metadata = { title: "Knowledge base" };
+export const generateMetadata = staticMetadata("/knowledge");
 
 const KIND = { guide: "Guide", research: "Research", field_note: "Field note", method_note: "Method note", data_note: "Data note" } as const;
 

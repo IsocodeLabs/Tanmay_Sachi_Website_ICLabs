@@ -2,6 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import createMiddleware from "next-intl/middleware";
 import { NextResponse, type NextRequest } from "next/server";
 import { routing } from "./i18n/routing";
+import { redirectTarget, type Redirect } from "./lib/redirects";
 import { publicDb, SESSION_COOKIE, supabaseConfig } from "./lib/supabase/public";
 
 // Adds the locale prefix: "/" → "/en", "/work" → "/en/work".
@@ -10,21 +11,25 @@ const intl = createMiddleware(routing);
 export default async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
   if (pathname === "/admin" || pathname.startsWith("/admin/")) return admin(request);
-  const redirect = (await redirects()).get(pathname);
-  return redirect ? NextResponse.redirect(new URL(redirect.to_path, request.url), redirect.status_code) : intl(request);
+  const redirect = redirectTarget(await redirects(), request.url);
+  return redirect ? NextResponse.redirect(redirect.url, redirect.status) : intl(request);
 }
 
 // Active redirects (TDD §10.6), read through the anon-readable redirects_public
 // view and kept for a minute so a page view does not wait on the database.
 // A failed or unconfigured read means no redirects until the next refresh.
-type Redirect = { from_path: string; to_path: string; status_code: number };
 let redirectCache: { at: number; byPath: Map<string, Redirect> } | undefined;
 
 async function redirects(): Promise<Map<string, Redirect>> {
   if (redirectCache && Date.now() - redirectCache.at < 60_000) return redirectCache.byPath;
   const db = publicDb();
-  const { data } = db ? await db.from("redirects_public").select("from_path, to_path, status_code") : { data: null };
-  const rows: Redirect[] = data ?? [];
+  const rows: Redirect[] = [];
+  // The database answers at most 1,000 rows at a time.
+  for (let page = 0; db && rows.length === page * 1000; page++) {
+    const { data } = await db.from("redirects_public").select("from_path, to_path, status_code").order("from_path").range(page * 1000, page * 1000 + 999);
+    if (!data?.length) break;
+    rows.push(...data);
+  }
   redirectCache = { at: Date.now(), byPath: new Map(rows.map((r) => [r.from_path, r])) };
   return redirectCache.byPath;
 }

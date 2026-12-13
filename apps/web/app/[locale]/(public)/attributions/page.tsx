@@ -1,5 +1,5 @@
 import { Link } from "@/i18n/navigation";
-import type { Metadata } from "next";
+import { staticMetadata } from "@/lib/page-metadata";
 import { NonEndorsement } from "@/components/schemes/non-endorsement";
 import { Sheet, TextLink } from "@/components/ui/primitives";
 import { getAttributions, getSchemes, type Locale } from "@/lib/content";
@@ -9,7 +9,7 @@ import { formatDate } from "@/lib/format/date";
 // published scheme: its own source fields plus any attribution rows. Values show
 // exactly what the record holds; an empty field says so instead of being filled in.
 
-export const metadata: Metadata = { title: "Sources and attributions" };
+export const generateMetadata = staticMetadata("/attributions");
 
 export default async function AttributionsPage({ params }: { params: Promise<{ locale: string }> }) {
   const locale = (await params).locale as Locale;

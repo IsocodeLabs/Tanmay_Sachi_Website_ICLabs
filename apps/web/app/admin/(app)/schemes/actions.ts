@@ -28,6 +28,7 @@ const schemeSchema = z.object({
   source_url: text(500).refine((s) => !s || (/^https?:\/\//.test(s) && URL.canParse(s)), "source_url"),
   licence: text(100),
   fetched_at: z.string().trim().regex(/^(\d{4}-\d{2}-\d{2})?$/, "fetched_at"),
+  closes_on: z.union([z.literal(""), z.iso.date()], "closes_on"),
   fields: z.string().trim().max(20_000),
   en_title: text(300).min(1, "en_title"),
   en_summary: text(2000),
@@ -40,6 +41,7 @@ const MESSAGES: Record<string, string> = {
   state: "State must be a code such as IN-MH, or central.",
   source_url: "The official page link must be a full web address (https://…).",
   fetched_at: "Fetched on must be a date written YYYY-MM-DD.",
+  closes_on: "Closing date must be a real date written YYYY-MM-DD.",
   en_title: "An English name is required.",
   fields: "Other details must be a JSON object, e.g. {}.",
 };
@@ -86,6 +88,7 @@ export async function saveScheme(id: string | null, _prev: FormState, form: Form
       source_url: v.source_url || null,
       licence: v.licence || null,
       fetched_at: v.fetched_at || null,
+      closes_on: v.closes_on || null,
       fields,
     },
   });
@@ -192,6 +195,7 @@ const importRow = z.object({
   source_url: z.string().url().max(500).optional(),
   licence: z.string().trim().max(100).optional(),
   fetched_at: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+  closes_on: z.iso.date().optional(),
   women_relevance: z.enum(["women_only", "women_priority", "general"]).optional(),
   fields: z.record(z.string(), z.unknown()).optional(),
 });

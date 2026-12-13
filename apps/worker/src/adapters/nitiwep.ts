@@ -3,15 +3,16 @@ import type { CatalogueAdapter } from "../types.ts";
 
 /**
  * NITI Aayog Women Entrepreneurship Platform (TDD §8.3).
- * shortcut: fixture-only. Its pages are script-rendered and may sit behind a protective layer;
- * the data calls those pages make have not been identified, so the record shape below is our
- * fixture's. Confirm the data endpoint, its terms and robots.txt before adding a live fetch.
+ * shortcut: fixture-only. Read on 2026-12-13: WEP publishes no API and no reuse or copyright
+ * policy, and its pages load schemes from an undocumented internal service, so there is no clear
+ * permission to read it automatically (details in the README). The record shape below is our
+ * fixture's. Add a live fetch once NITI Aayog agrees in writing or publishes a data source.
  */
 export const nitiwep: CatalogueAdapter = {
   key: "nitiwep",
   kind: "catalogue",
   async fetch(ctx) {
-    if (!ctx.fixtures) throw new Error("NITI WEP data endpoint is not confirmed; run with WORKER_FIXTURES=1");
+    if (!ctx.fixtures) throw new Error("NITI WEP has given no permission for automated reading; use staff import, or WORKER_FIXTURES=1 for test data");
     return ctx.readFixture("nitiwep.json");
   },
   parse(body, meta) {

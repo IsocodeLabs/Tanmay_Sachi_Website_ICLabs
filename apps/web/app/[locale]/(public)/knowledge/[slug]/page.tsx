@@ -6,6 +6,10 @@ import { TextLink } from "@/components/ui/primitives";
 import { getArticleBySlug, getArticles, getRelatedSchemes, type Locale } from "@/lib/content";
 import { articleBlocks } from "@/lib/content/article";
 import { formatDate } from "@/lib/format/date";
+import { JsonLd } from "@/components/json-ld";
+import { articleLd, breadcrumbLd } from "@/lib/json-ld";
+import { pageMetadata } from "@/lib/page-metadata";
+import { siteUrl } from "@/lib/seo";
 
 // Ported from the Approved Design, page #p-article. Reads articles_public; the
 // mockup article below stays as the fallback for its own slug while the table is empty.
@@ -22,7 +26,8 @@ export async function generateStaticParams({ params }: { params: { locale: strin
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, slug } = await params;
   const article = await getArticleBySlug(slug, locale as Locale);
-  return { title: article?.title ?? "Writing a project report a bank will accept" };
+  const defaults = { title: article?.title ?? "Writing a project report a bank will accept", description: article?.summary };
+  return pageMetadata(`/knowledge/${slug}`, locale as Locale, defaults, { type: "article", ownImage: true });
 }
 
 export default async function ArticlePage({ params }: Props) {
@@ -34,6 +39,8 @@ export default async function ArticlePage({ params }: Props) {
   const contents = blocks.filter((b) => b.heading);
   return (
     <>
+      {a && <JsonLd data={articleLd(siteUrl(), `${siteUrl()}/${locale}/knowledge/${slug}`, a)} />}
+      {a && <JsonLd data={breadcrumbLd(siteUrl(), locale, [["Knowledge base", "/knowledge"], [a.title, `/knowledge/${slug}`]])} />}
       <div className="pagehead" lang={a?.fellBack ? "en" : undefined}>
         <div className="wrap">
           <div className="crumb">

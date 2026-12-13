@@ -14,9 +14,8 @@ function text(xml: string, tag: string): string {
 
 /**
  * PIB press releases as a change signal: never creates a scheme (TDD §8.3).
- * Reads a standard RSS 2.0 feed from the source's base_url.
- * shortcut: the feed address and its language parameter are not confirmed; staff set base_url
- * in the sources row once verified (fixture until then).
+ * Reads a standard RSS 2.0 feed from the source's base_url; the address to use is in the README.
+ * PIB's items have no date or guid, so the link identifies a release.
  */
 export const pib: SignalAdapter = {
   key: "pib",
@@ -25,6 +24,8 @@ export const pib: SignalAdapter = {
     return ctx.fixtures ? ctx.readFixture("pib.xml") : ctx.fetchText(ctx.source.base_url);
   },
   parse(body) {
+    // PIB serves its error page with status 200, which would otherwise read as "no news" and look healthy.
+    if (!/<rss[\s>]/i.test(body)) throw new Error(`PIB did not return an RSS feed (page title: "${clean(text(body, "title")).slice(0, 80) || "none"}"); check the source's address in the admin`);
     const items = body.match(/<item[\s>][\s\S]*?<\/item>/gi) ?? [];
     return normaliseAll(items, (item) => {
       const url = link(text(item, "link"), "link");

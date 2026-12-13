@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import type { FormState } from "@/components/admin/content-form";
+import { suggestAltText, type AltSuggestion } from "@/lib/admin/alt-text";
 import { dbErrorMessage } from "@/lib/admin/db-errors";
 import { makeVariants, processUpload, publicPathFor } from "@/lib/admin/images";
 import { purgePaths, type PurgeStatus } from "@/lib/admin/purge";
@@ -106,6 +107,18 @@ export async function saveMedia(id: string, _prev: FormState, form: FormData): P
   }
   revalidatePath("/", "layout"); // alt text may show on any page that uses the image
   redirect(`/admin/media/${id}?saved=1`);
+}
+
+/** An English alt text suggestion for a person to edit. Saves nothing; refused unless consent is held (see lib/admin/alt-text.ts). */
+export async function suggestAlt(id: string): Promise<AltSuggestion> {
+  await requireStaff();
+  const db = await adminDb();
+  const { data: m } = await db.from("media").select("storage_path, consent_status").eq("id", id).maybeSingle();
+  if (!m) return { error: "That image no longer exists." };
+  return suggestAltText(m.consent_status, async () => {
+    const { data } = await db.storage.from(PRIVATE).download(m.storage_path);
+    return data && Buffer.from(await data.arrayBuffer());
+  });
 }
 
 /** Records a named consent (TDD §9.3 step 3); the image then counts as held. */

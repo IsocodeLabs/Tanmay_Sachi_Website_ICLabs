@@ -36,7 +36,7 @@ Your name and role show at the top right, for example "Asha · Editor".
 | Dashboard, Schemes, Articles, Media, Site pages, Projects, Enquiries, Questions, Analytics | Yes | Yes |
 | Organisation record | Read only | Read and change |
 | Adjust a giving tier; see a project's raised figure | No | Yes |
-| Subscribers, Donations, Users, Settings | Not shown | Yes |
+| Subscribers, Donations, Redirects, Users, Settings | Not shown | Yes |
 
 Editors do not see the administrator-only links. If an editor opens one of those addresses directly, the database refuses it.
 
@@ -50,7 +50,7 @@ Filter by **State**, **Category**, or tick **Due or stale only**, then select **
 
 1. Select **New scheme**.
 2. Fill in the **Web address**, **Status** and **State** (a code such as IN-MH, or "central").
-3. Fill in the source: **Source name**, **Official page link**, **Licence** and **Fetched on** (YYYY-MM-DD).
+3. Fill in the source: **Source name**, **Official page link**, **Licence** and **Fetched on** (YYYY-MM-DD). If the official page gives a last date to apply, put it in **Closing date**.
 4. Set **Women's relevance** only after a person has confirmed it on the official page. Otherwise leave **Not confirmed**.
 5. In **English**, write the **Name** and the **Plain-language summary**. Hindi is optional.
 6. Select **Save**. Every save is recorded in **Revisions** at the bottom of the page.
@@ -98,6 +98,13 @@ Select **Review queue** on the Schemes page. It lists differences found between 
 3. To accept: edit the English summary and, if you have it, the Hindi name and summary. Select **Approve and publish**. This applies the change, records you as the verifier with today's date, and publishes.
 4. To refuse: type a **Reason** and select **Reject change**. The reason is kept in the scheme's revisions.
 
+### Scheme sources
+
+**Scheme sources** lists each government source the scheme engine reads: its health, its last success, and its last run with any error. Open a source to see its last 20 runs.
+
+- **Healthy:** the last run read everything. **Degraded:** some items, or the last run, failed. **Failing:** no success for more than 36 hours.
+- Only administrators can add or change a source. Tick **Switched on** to have it read on every run. Nothing is read while nightly ingestion is off in Settings.
+
 ### Import
 
 Select **Import** to paste a list of schemes as JSON. Each entry needs at least a slug and a title. Everything is saved as a draft. Nothing is published until someone verifies it. If an entry is wrong, the message names it; entries before it are already imported, so remove them before trying again.
@@ -117,11 +124,26 @@ Select **Import** to paste a list of schemes as JSON. Each entry needs at least 
 
 **Site pages** works the same way. **Page** is the web address, for example about, privacy or refund-policy.
 
+Start a paragraph with `##` to make it a section heading, in articles and in site pages.
+
+### Content check and suggested links
+
+Both are in the article and site page editors, under the text.
+
+1. In each language, fill in the **Target keyword**: the word or phrase people would search for. It is never shown on the site.
+2. **Content check** gives a score out of 100 and updates as you type. It looks for the keyword in the title, the description, the first paragraph, a heading and the image's alt text, and for at least 300 words. Each line marked **To fix** says what to change. An item without an image is not marked down for it. You can publish with any score.
+3. An article's description is its **Summary**. A site page's description is its saved search description, which is not a field in this form.
+4. **Suggested links** lists up to five published items that share a keyword, category or pillar and are not linked yet. It uses the last saved text, so save to refresh it. To link a scheme from an article, add it to **Related schemes**. The body is plain text, so links cannot be placed inside it yet.
+
+### Broken links
+
+**Broken links** lists links on the public pages that lead nowhere, and the pages they are on. Correct the link on that page. It leaves the list after the next scan.
+
 ### Hindi
 
 The Hindi section is optional. **Hindi is written by a person**, never machine-translated. Hindi publishes only after English is published.
 
-**Not available yet:** draft preview, headings and lists in the body, related-article links, and reader feedback on the article screen. Reader feedback is in **Analytics**.
+**Not available yet:** draft preview, lists and links in the body, related-article links, and reader feedback on the article screen. Reader feedback is in **Analytics**.
 
 ## 5. Projects and donations
 
@@ -175,6 +197,8 @@ To record a refund, enter the amount and a note on the donation's row and select
 3. Write the English **Alt text**: what the image shows, for people who cannot see it. The upload is refused without it.
 4. Add an **Album** and **Caption** if useful. Select **Upload**.
 
+**Suggest alt text** appears on an image's page once Google's Vertex AI is set up and a consent is on file. It sends the image to Google and puts an English suggestion in the **Alt text** field. Check it against the image, correct it, then select **Save**. Nothing is saved until you do. Without a consent on file the button is replaced by a note, because the image may show a person.
+
 On the image's page you can also add Hindi alt text and caption, and an **Art direction** note for each design slot. Each slot shows its design brief. Leave a slot empty if the image is not for it.
 
 ### Record consent
@@ -214,6 +238,8 @@ Withdrawn consent cannot be restored. To use the image again, record a new conse
 3. Choose an **Owner** and a **Status** (New, In progress, Closed). Select **Save**.
 4. **Export CSV** downloads the list as filtered.
 
+**Callbacks.** Requests from the **Request a callback** page arrive here too, marked **Callback:** under About. To see only those, choose **Callbacks** under **Show**. A callback has a phone number and a good time to call, and no message. Ring the person, then set the status to Closed.
+
 **Not available yet:** deleting an enquiry on request. Ask the development team.
 
 ### Subscribers (administrators only)
@@ -226,7 +252,15 @@ Withdrawn consent cannot be restored. To use the image again, record a new conse
 2. Tick **They asked to be deleted**.
 3. Select **Delete**. This cannot be undone.
 
-**Not available yet:** exporting subscribers.
+**Newsletter segments.** A subscriber may say what interests them, in the same words as the Contact form. Choose a **Newsletter segment** and select **Filter** to see only those people. **Export CSV** then downloads the same people, with full addresses.
+
+### Scheme alerts and message templates (administrators only)
+
+Visitors sign up for alerts on the scheme pages and confirm from their own inbox or phone. They change or stop alerts with the link in every message.
+
+People who chose that state and category are told when a published women-only or women-priority scheme opens, changes, has 7 days or less to its **Closing date**, or shuts. Correcting a name, a summary or the source sends nothing. Alerts go out only while the switch for alerts to subscribers is on (**Settings**).
+
+**Message templates** holds the WhatsApp and SMS wordings. Meta and the DLT registry approve the wording first; then copy it here with the provider's name or ID and set **Approved**. Only approved messages are sent.
 
 ## 8. Curated questions
 
@@ -234,7 +268,8 @@ Open **Questions**. These are the suggested questions on the Ask page, in the or
 
 1. Under **Add a question**, write the **English** text (up to 300 characters). Hindi is optional and written by a person.
 2. Select **Add as draft**.
-3. Use the ↑ and ↓ arrows to reorder. Select **Publish** or **Withdraw**. **Delete** removes a question.
+3. Under a question you can write a **short answer**, checked by a person. It shows on the Ask page and is the only text search engines get as an answer.
+4. Use the ↑ and ↓ arrows to reorder. Select **Publish** or **Withdraw**. **Delete** removes a question.
 
 ## 9. Organisation record
 
@@ -274,11 +309,22 @@ The reason, your name and the time are shown under **Last change**. A change wit
 
 ### Integrations
 
-Cards for Brevo, WhatsApp, Razorpay, Google Analytics and Vertex AI show **Configured** or **Not configured**. They never show keys or passwords. The development team sets these up.
+Cards for Postmark, WhatsApp, Razorpay, Google Analytics, Search Console and Vertex AI show **Configured** or **Not configured**. They never show keys or passwords. The development team sets these up.
 
 ### Featured project
 
 Under **Site settings**, **Featured project on the home page** takes the web address of a published project. Leave it empty for none. An unknown or unpublished project is refused.
+
+### Redirects
+
+**Redirects** sends visitors of an old address to a new one. A change reaches the site within a minute.
+
+- **New redirect:** type the **Old address** without the language (`/old-page` covers English and Hindi), the **New address** and the **Type**. Browsers remember a move for good (308, 301) even after you switch it off; use 307 if you are not sure.
+- The new address must be on this site. For another website, use its full `https://` address and tick **Outside address**.
+- **Switch off** keeps a redirect without using it. **Delete** removes it.
+- **Import:** paste rows with the column names **from**, **to** and **status code** in the first row, at most 500 at a time. If any entry is wrong, every wrong entry is listed with its reason and nothing is imported. Fix them and import the whole list again.
+
+**Refused:** a second redirect from the same address, a redirect back to itself, loops, chains (an old address that leads to another old address), the home page, anything under `/admin`, `/api` or `/_next`, and old addresses with a dot in them, such as `/about.html`.
 
 ## 12. Dashboard and analytics
 
@@ -288,11 +334,25 @@ Under **Site settings**, **Featured project on the home page** takes the web add
 - published schemes due for checking (75 days) or stale (90);
 - new enquiries;
 - **Schemes to check**, oldest first, and **Recent enquiries**;
-- **Scheme sources**, which stays empty until the scheme engine runs.
+- **Scheme sources** and their health. It stays empty until a source is added.
 
-**Analytics** shows enquiries per week for the last 12 weeks and answers to "Was this article helpful?" per article. These come from the site's own database.
+**Analytics** shows enquiries and callbacks per week for the last 12 weeks and answers to "Was this article helpful?" per article. These come from the site's own database.
 
-The **Google Analytics** card says **Not connected** until the Foundation's account is set up. Nothing is estimated in the meantime.
+**Visitors** shows users, page views and the most viewed pages over the last 28 days, from Google Analytics. It counts only people who accepted analytics cookies, so real numbers are higher. **Google Search** shows clicks, how often the site was shown, and the top searches, from Search Console; these run a few days behind. Both refresh about once an hour. Until they are set up, or if Google does not answer, a note says so. Nothing is estimated.
+
+## 13. Search and sharing
+
+Open **Search and sharing**. It lists every public page, including each published pillar, project, article and scheme, with a link for English and for Hindi. **Default** means the page uses its own title and text.
+
+1. Choose the page and language.
+2. Fill in only what you want to change: **Title** (up to 70 characters), **Description** (up to 170) and **Share image**. The preview follows your typing.
+3. Select **Save**. To go back to the default, empty the field and save again.
+
+- The share image list holds only images published in that language with consent on file. If consent is withdrawn, the page goes back to the default image.
+- **Hide this page from search engines** also takes the page out of the sitemap. Visitors can still open it.
+- **Main version of this page** is only for a page that repeats another page of this site. Leave it empty otherwise.
+
+Articles, projects and schemes get a share image with their title drawn on it. A Hindi title cannot be drawn correctly yet, so that page shows the Foundation's general image.
 
 ## The Foundation's commitments behind these rules
 

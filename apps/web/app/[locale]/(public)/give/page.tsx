@@ -1,5 +1,5 @@
 import { Link } from "@/i18n/navigation";
-import type { Metadata } from "next";
+import { staticMetadata } from "@/lib/page-metadata";
 import { type GivingTier } from "@/components/give/amount-picker";
 import { GiveForm } from "@/components/give/give-form";
 import { TextLink } from "@/components/ui/primitives";
@@ -10,7 +10,7 @@ import { formatPaise } from "@/lib/format/money";
 // Pass 1 (BUILD_GUIDE §0): static copy from the mockup; data comes in pass 2.
 // The amount tiers come from giving_tiers_public; the picker's mockup tiers show while none is published.
 
-export const metadata: Metadata = { title: "Give" };
+export const generateMetadata = staticMetadata("/give");
 
 export default async function GivePage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;

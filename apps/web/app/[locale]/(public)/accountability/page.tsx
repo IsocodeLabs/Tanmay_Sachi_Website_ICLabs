@@ -1,5 +1,5 @@
 import { Link } from "@/i18n/navigation";
-import type { Metadata } from "next";
+import { staticMetadata } from "@/lib/page-metadata";
 import { FallbackNotice } from "@/components/shell/fallback-notice";
 import { Led, Shot } from "@/components/ui/primitives";
 import { getCredentials, getDocuments, getOrganisation, getTeam, getUnproven, type Locale } from "@/lib/content";
@@ -11,7 +11,7 @@ import { supabaseConfig } from "@/lib/supabase/public";
 // Ported verbatim from the Approved Design, page #p-accountability.
 // Published content replaces the mockup copy; the mockup copy stays wherever nothing is published.
 
-export const metadata: Metadata = { title: "Accountability" };
+export const generateMetadata = staticMetadata("/accountability");
 
 const rowStyle = { padding: "11px 0", borderBottom: "1px solid var(--rule)" };
 const pdfUrl = (path: string) => `${supabaseConfig()?.url}/storage/v1/object/public/documents-public/${path}`;

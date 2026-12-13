@@ -49,6 +49,29 @@ Migrations are in `supabase/migrations`, forward-only (`supabase/README.md`).
 Either paste each new migration file, in number order, into the Supabase dashboard's SQL editor, or
 with the Supabase CLI: `supabase link --project-ref <ref>` then `supabase db push`.
 
+## Google Analytics and Search Console figures
+
+`/admin/analytics` reads both as the website's own service account, through the Cloud Run metadata
+server. There is no key or OAuth client to create. **Not yet tried on a real service.** Once per environment:
+
+1. Turn on the APIs: `gcloud services enable analyticsdata.googleapis.com searchconsole.googleapis.com --project tanmaysaachi-web`
+2. Find the service account's email:
+   `gcloud run services describe <svc> --region asia-south1 --project tanmaysaachi-web --format='value(spec.template.spec.serviceAccountName)'`
+3. Google Analytics: Admin → Property access management → add that email as **Viewer**.
+4. Search Console: Settings → Users and permissions → Add user → that email, **Restricted**. Only an owner of the property sees this page.
+5. Set `GA4_PROPERTY_ID` (the number, not the `G-…` ID) and `SEARCH_CONSOLE_SITE` (`sc-domain:<domain>` for a
+   domain property, or the exact `https://…/` address) on the service.
+
+Google IAM roles are not needed: access comes from steps 3 and 4. The website asks for the two read-only scopes
+(`analytics.readonly`, `webmasters.readonly`), which the metadata server issues on Cloud Run through `?scopes=`.
+Figures are kept for an hour. If Google refuses, the page shows the reason and the rest still works.
+
+## Alt text suggestions (Vertex AI)
+
+Set `VERTEX_PROJECT`, `VERTEX_LOCATION` and `VERTEX_MODEL` on the service, turn on `aiplatform.googleapis.com` in
+that project, and give the website's service account `roles/aiplatform.user` there. Unset any of the three to turn
+the button off. Only images with consent on file are sent.
+
 ## Rotate the Supabase anon (publishable) key
 
 1. Create the new key in the Supabase dashboard (Project settings → API).
@@ -68,13 +91,21 @@ data: take a fresh backup first, and on live only with explicit approval.
 ## Background worker (`apps/worker`)
 
 What exists: the code, its container (`apps/worker/Dockerfile`) and `npm run worker:once`
-(optional arguments: adapter keys such as `pib`, or `stale` for the staleness sweep). It needs
-`SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`; a failed run exits non-zero. Details in
-`apps/worker/README.md`.
+(optional arguments: adapter keys such as `pib`, `stale` for the staleness sweep, or `links` for the
+broken-link scan). It needs `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`; a failed run exits non-zero.
+Details in `apps/worker/README.md`.
+
+Every run ends by asking the website to refresh the pages waiting in `cache_refresh_queue`. That needs
+`SITE_URL` and `REVALIDATE_SECRET` on the worker and the same `REVALIDATE_SECRET` on the web service;
+without them the rows wait. To change the secret, set the new value on both, then run the worker once.
+
+A failed source run and the day-75 list are emailed to `SCHEME_REVIEWER_EMAIL` once
+`POSTMARK_SERVER_TOKEN` and `MAIL_FROM` are set. Source health is in the admin under **Scheme sources**,
+broken links under **Broken links**.
 
 - Cloud Run job for the worker: **not set up yet**.
-- Cloud Scheduler (nightly ingestion, hourly PIB, daily staleness): **not set up yet**.
-- Failure alert email: **not set up yet**.
+- Cloud Scheduler (nightly ingestion, hourly PIB, daily staleness, weekly `links`): **not set up yet**.
+- Failure alert email: the code is there; the mail variables are **not set yet**.
 
 Until then the worker only runs by hand, against a local or non-production project, as described in
 `apps/worker/README.md`. Once the job exists, a re-run is `gcloud run jobs execute <job> --region asia-south1`.

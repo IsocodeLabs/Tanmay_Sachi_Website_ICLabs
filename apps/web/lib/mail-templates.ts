@@ -47,14 +47,33 @@ export const newsletterConfirmMail = (locale: string, token: string) =>
   );
 
 /**
- * Tells staff a new enquiry arrived: its type and a link, never the visitor's message or address.
+ * Tells staff a new enquiry or callback request arrived: its type and a link, never the visitor's message or address.
  * shortcut: links to the list of new enquiries, because the public key cannot read back the new row's id; link the row once the insert can return it.
  */
-export const enquiryNotifyMail = (enquiryType: string) =>
+export const enquiryNotifyMail = (enquiryType: string, callback = false) =>
   layout(
-    "New enquiry on the website",
-    [`Type: ${ENQUIRY_TYPES.find(([v]) => v === enquiryType)?.[1] ?? enquiryType}.`, "Open the admin to read it and reply within five working days."],
-    { label: "Open new enquiries", url: `${siteUrl()}/admin/enquiries?status=new` },
+    callback ? "New callback request on the website" : "New enquiry on the website",
+    [`Type: ${ENQUIRY_TYPES.find(([v]) => v === enquiryType)?.[1] ?? enquiryType}.`, callback ? "Open the admin for the number and the time they asked for." : "Open the admin to read it and reply within five working days."],
+    { label: callback ? "Open new callbacks" : "Open new enquiries", url: `${siteUrl()}/admin/enquiries?status=new${callback ? "&kind=callback" : ""}` },
+  );
+
+/** Double opt-in for scheme alerts. `chosen` is what the link will switch on, so the reader can see it before pressing. */
+export const alertConfirmMail = (locale: string, token: string, chosen: string) =>
+  layout(
+    "Please confirm your scheme alerts",
+    [
+      `You asked the Tanmaysaachi Foundation to email you when a government scheme opens, changes, nears its closing date or closes. You chose: ${chosen}.`,
+      "If you did not ask for this, ignore this email and you will not hear from us. The link works for 7 days.",
+    ],
+    { label: "Confirm my alerts", url: `${siteUrl()}/${locale}/newsletter/confirm?list=alerts&token=${encodeURIComponent(token)}` },
+  );
+
+/** Someone signed up with an address that is already confirmed. Nothing changed; only the address's owner learns it. */
+export const alreadySubscribedMail = (locale: string, stopToken: string | null) =>
+  layout(
+    "You are already subscribed",
+    ["Someone, probably you, signed up with this address again. You were already subscribed and nothing has changed.", "To change what you receive, or to stop, use the link below."],
+    stopToken ? { label: "Change or stop", url: `${siteUrl()}/${locale}/preferences?token=${stopToken}` } : undefined,
   );
 
 /** Donation receipt (wired by the receipts module). */

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getSearchFigures, getUsage } from "@/lib/admin/google";
 import { adminDb, requireStaff } from "@/lib/supabase/admin";
 
 export const metadata: Metadata = { title: "Analytics" };
@@ -16,9 +17,11 @@ export default async function AnalyticsPage() {
   // Rendered per request: weeks end today.
   const now = Date.now();
   const since = new Date(now - WEEKS * WEEK).toISOString();
-  const [{ data: leads }, { data: feedback }] = await Promise.all([
+  const [{ data: leads }, { data: feedback }, usage, search] = await Promise.all([
     db.from("leads").select("created_at").gte("created_at", since),
     db.from("article_feedback").select("article_id, helpful, articles(slug, article_translations(locale, title))"),
+    getUsage(),
+    getSearchFigures(),
   ]);
 
   // Week 0 is the most recent seven days.
@@ -41,10 +44,10 @@ export default async function AnalyticsPage() {
   return (
     <>
       <h1 className="h-xl">Analytics</h1>
-      <p className="small" style={{ marginTop: "8px" }}>From this site&apos;s own database. Page views come from Google Analytics once it is connected.</p>
+      <p className="small" style={{ marginTop: "8px" }}>Enquiries and article answers come from this site&apos;s own database. Visitors and searches come from Google, refreshed about once an hour.</p>
 
       <section aria-labelledby="enq" style={section}>
-        <h2 id="enq" className="h-sm">Enquiries per week (last {WEEKS} weeks)</h2>
+        <h2 id="enq" className="h-sm">Enquiries and callbacks per week (last {WEEKS} weeks)</h2>
         <table style={{ width: "100%", maxWidth: "640px", borderCollapse: "collapse", marginTop: "8px" }}>
           <thead>
             <tr style={{ textAlign: "left" }}>
@@ -97,14 +100,53 @@ export default async function AnalyticsPage() {
       </section>
 
       <section aria-labelledby="ga" style={section}>
-        <h2 id="ga" className="h-sm">Google Analytics</h2>
-        <div style={{ border: "1px solid var(--rule)", padding: "16px", marginTop: "8px", maxWidth: "640px" }}>
-          <p><strong>Not connected</strong></p>
-          <p className="small" style={{ marginTop: "4px" }}>
-            Visitor numbers and most-viewed pages will show here once the Foundation&apos;s Google Analytics property and access are set up (decision D6). Nothing is estimated in the meantime.
-          </p>
-        </div>
+        <h2 id="ga" className="h-sm">Visitors (Google Analytics, last 28 days)</h2>
+        {"note" in usage ? (
+          <p className="small" style={{ marginTop: "8px" }}>{usage.note}</p>
+        ) : (
+          <>
+            <p style={{ marginTop: "8px" }}><strong>{count(usage.data.users)}</strong> users · <strong>{count(usage.data.views)}</strong> page views</p>
+            <p className="small" style={{ margin: "4px 0 12px" }}>Counts only visitors who accepted analytics cookies, so the real numbers are higher.</p>
+            <Figures caption="Most viewed pages" head={["Page", "Views"]} rows={usage.data.pages.map((p) => [p.path, p.views])} />
+          </>
+        )}
+      </section>
+
+      <section aria-labelledby="gsc" style={section}>
+        <h2 id="gsc" className="h-sm">Google Search (Search Console)</h2>
+        {"note" in search ? (
+          <p className="small" style={{ marginTop: "8px" }}>{search.note}</p>
+        ) : (
+          <>
+            <p style={{ marginTop: "8px" }}><strong>{count(search.data.clicks)}</strong> clicks · <strong>{count(search.data.impressions)}</strong> times shown</p>
+            <p className="small" style={{ margin: "4px 0 12px" }}>{search.data.from} to {search.data.to}. Google&apos;s figures run a few days behind, and it leaves out rare searches.</p>
+            <Figures caption="Top searches" head={["Search", "Clicks", "Times shown"]} rows={search.data.queries.map((q) => [q.query, q.clicks, q.impressions])} />
+          </>
+        )}
       </section>
     </>
+  );
+}
+
+const count = (n: number) => n.toLocaleString("en-IN");
+
+function Figures({ caption, head, rows }: { caption: string; head: string[]; rows: (string | number)[][] }) {
+  if (rows.length === 0) return <p className="small">{caption}: nothing recorded in this period.</p>;
+  return (
+    <table style={{ width: "100%", maxWidth: "640px", borderCollapse: "collapse" }}>
+      <caption className="small" style={{ textAlign: "left" }}>{caption}</caption>
+      <thead>
+        <tr style={{ textAlign: "left" }}>
+          {head.map((h) => <th key={h} scope="col" style={cell}>{h}</th>)}
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((r) => (
+          <tr key={r[0]}>
+            {r.map((v, i) => <td key={i} style={{ ...cell, overflowWrap: "anywhere" }}>{typeof v === "number" ? count(v) : v}</td>)}
+          </tr>
+        ))}
+      </tbody>
+    </table>
   );
 }

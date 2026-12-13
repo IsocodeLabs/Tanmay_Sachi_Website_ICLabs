@@ -1,15 +1,14 @@
 import type { MetadataRoute } from "next";
 import { routing } from "@/i18n/routing";
 import { hasPublishedContent } from "@/lib/i18n/content";
-import { isIndexable, pagesFromRows, siteUrl, sitemapEntries, type SitemapPage } from "@/lib/seo";
+import { isIndexable, PAGE_DEFAULTS, pagesFromRows, siteUrl, sitemapEntries, type SitemapPage } from "@/lib/seo";
 import { publicDb } from "@/lib/supabase/public";
 
 // Runtime env and published content, not a build-time snapshot.
 export const dynamic = "force-dynamic";
 
 // Public pages without the locale prefix. Admin pages are never listed (TDD §12).
-const STATIC_PATHS = ["/", "/work", "/projects", "/schemes", "/knowledge", "/partner", "/accountability", "/about", "/give", "/contact", "/ask", "/attributions", "/gallery",
-  "/privacy", "/terms", "/donation-policy", "/refund-policy", "/grievance"];
+const STATIC_PATHS = Object.keys(PAGE_DEFAULTS);
 
 // Detail pages: the public view holding one row per published translation, and the route it lives under.
 const DETAIL_VIEWS = [
@@ -47,8 +46,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       }),
     ];
     pages.push(...pagesFromRows("/schemes", schemeRows, locales));
-    const { data } = await db.from("seo_fields_public").select("path, locale").eq("noindex", true);
-    for (const row of data ?? []) hidden.add(`${row.locale}:${row.path}`);
+    // A page marked noindex, or whose canonical is another page, is not listed. "*": canonical_path is absent before 0030.
+    const { data } = await db.from("seo_fields_public").select("*");
+    for (const row of data ?? []) if (row.noindex || row.canonical_path) hidden.add(`${row.locale}:${row.path}`);
   }
   return sitemapEntries(siteUrl(), pages, hidden);
 }

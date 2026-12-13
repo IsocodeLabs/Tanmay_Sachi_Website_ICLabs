@@ -53,6 +53,7 @@ export default async function EditSchemePage({
     source_url: s.source_url ?? "",
     licence: s.licence ?? "",
     fetched_at: s.fetched_at ? String(s.fetched_at).slice(0, 10) : "",
+    closes_on: s.closes_on ?? "",
     fields: JSON.stringify(s.fields ?? {}, null, 2),
     en_title: s.title,
     en_summary: s.summary ?? "",

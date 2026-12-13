@@ -1,5 +1,5 @@
 import { Link } from "@/i18n/navigation";
-import type { Metadata } from "next";
+import { staticMetadata } from "@/lib/page-metadata";
 import { FallbackNotice } from "@/components/shell/fallback-notice";
 import { Button, Led, TextLink } from "@/components/ui/primitives";
 import { getCredentials, getMetrics, getOrganisation, type Locale } from "@/lib/content";
@@ -9,7 +9,7 @@ import { hasPublishedContent } from "@/lib/i18n/content";
 // Ported verbatim from the Approved Design, page #p-partner.
 // Published content replaces the mockup copy; the mockup copy stays wherever nothing is published.
 
-export const metadata: Metadata = { title: "Partner with us" };
+export const generateMetadata = staticMetadata("/partner");
 
 export default async function PartnerPage({ params }: { params: Promise<{ locale: string }> }) {
   const locale = (await params).locale as Locale;
