@@ -27,9 +27,9 @@ export type SettingKey = keyof typeof SETTINGS;
 /* Integrations: presence of the configuration only, never its value (TDD App. C). */
 export const INTEGRATIONS: Array<[name: string, vars: string[], purpose: string]> = [
   ["Visitor forms", ["FORM_SECRET"], "Contact, Give, newsletter and feedback forms can save"],
-  ["Brevo", ["BREVO_API_KEY"], "Newsletter and alert email"],
+  ["Postmark", ["POSTMARK_SERVER_TOKEN", "MAIL_FROM"], "Receipts, newsletter confirmations and staff alerts by email"],
   ["WhatsApp", ["WHATSAPP_PROVIDER_"], "Scheme alerts on WhatsApp"],
-  ["Razorpay", ["RAZORPAY_PAGE_URL"], "Online donations"],
+  ["Razorpay", ["RAZORPAY_KEY_ID", "RAZORPAY_KEY_SECRET", "NEXT_PUBLIC_RAZORPAY_KEY_ID"], "Online donations"],
   ["Google Analytics", ["GA4_PROPERTY_ID", "GOOGLE_OAUTH_CLIENT_ID", "GOOGLE_OAUTH_CLIENT_SECRET"], "Usage figures in Analytics"],
   ["Vertex AI", ["VERTEX_PROJECT", "VERTEX_LOCATION", "VERTEX_MODEL"], "Drafting scheme summaries for review"],
 ];
