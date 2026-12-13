@@ -175,6 +175,8 @@ To record a refund, enter the amount and a note on the donation's row and select
 3. Write the English **Alt text**: what the image shows, for people who cannot see it. The upload is refused without it.
 4. Add an **Album** and **Caption** if useful. Select **Upload**.
 
+**Suggest alt text** appears on an image's page once Google's Vertex AI is set up and a consent is on file. It sends the image to Google and puts an English suggestion in the **Alt text** field. Check it against the image, correct it, then select **Save**. Nothing is saved until you do. Without a consent on file the button is replaced by a note, because the image may show a person.
+
 On the image's page you can also add Hindi alt text and caption, and an **Art direction** note for each design slot. Each slot shows its design brief. Leave a slot empty if the image is not for it.
 
 ### Record consent
@@ -213,6 +215,8 @@ Withdrawn consent cannot be restored. To use the image again, record a new conse
 2. Open an enquiry to see the contact details.
 3. Choose an **Owner** and a **Status** (New, In progress, Closed). Select **Save**.
 4. **Export CSV** downloads the list as filtered.
+
+**Callbacks.** Requests from the **Request a callback** page arrive here too, marked **Callback:** under About. To see only those, choose **Callbacks** under **Show**. A callback has a phone number and a good time to call, and no message. Ring the person, then set the status to Closed.
 
 **Not available yet:** deleting an enquiry on request. Ask the development team.
 
@@ -274,7 +278,7 @@ The reason, your name and the time are shown under **Last change**. A change wit
 
 ### Integrations
 
-Cards for Brevo, WhatsApp, Razorpay, Google Analytics and Vertex AI show **Configured** or **Not configured**. They never show keys or passwords. The development team sets these up.
+Cards for Postmark, WhatsApp, Razorpay, Google Analytics, Search Console and Vertex AI show **Configured** or **Not configured**. They never show keys or passwords. The development team sets these up.
 
 ### Featured project
 
@@ -290,9 +294,9 @@ Under **Site settings**, **Featured project on the home page** takes the web add
 - **Schemes to check**, oldest first, and **Recent enquiries**;
 - **Scheme sources**, which stays empty until the scheme engine runs.
 
-**Analytics** shows enquiries per week for the last 12 weeks and answers to "Was this article helpful?" per article. These come from the site's own database.
+**Analytics** shows enquiries and callbacks per week for the last 12 weeks and answers to "Was this article helpful?" per article. These come from the site's own database.
 
-The **Google Analytics** card says **Not connected** until the Foundation's account is set up. Nothing is estimated in the meantime.
+**Visitors** shows users, page views and the most viewed pages over the last 28 days, from Google Analytics. It counts only people who accepted analytics cookies, so real numbers are higher. **Google Search** shows clicks, how often the site was shown, and the top searches, from Search Console; these run a few days behind. Both refresh about once an hour. Until they are set up, or if Google does not answer, a note says so. Nothing is estimated.
 
 ## The Foundation's commitments behind these rules
 
