@@ -12,7 +12,7 @@ const GROUPS: ReadonlyArray<readonly [string, ReadonlyArray<Item>]> = [
   ["Content", [["/admin/pages", "Site pages"], ["/admin/pillars", "Pillars"], ["/admin/projects", "Projects"], ["/admin/articles", "Articles"], ["/admin/schemes", "Schemes"], ["/admin/curated", "Questions"], ["/admin/media", "Media"]]],
   ["Organisation", [["/admin/organisation", "Organisation record"], ["/admin/documents", "Documents"], ["/admin/metrics", "Metrics"], ["/admin/claims", "Unproven claims"], ["/admin/content", "All content (read-only)"]]],
   ["Inbox", [["/admin/enquiries", "Enquiries"], ["/admin/subscribers", "Subscribers", true], ["/admin/donations", "Donations", true], ["/admin/receipts", "Receipts", true]]],
-  ["Administration", [["/admin/users", "Users", true], ["/admin/settings", "Settings", true]]],
+  ["Administration", [["/admin/users", "Users", true], ["/admin/message-templates", "Message templates", true], ["/admin/settings", "Settings", true]]],
 ];
 
 const isCurrent = (path: string, href: string) => (href === "/admin" ? path === href : path === href || path.startsWith(`${href}/`));

@@ -3,7 +3,7 @@ import { LINK_TOKEN, listOf } from "@/lib/forms/newsletter";
 import { confirmSubscription } from "../actions";
 import { TokenPage } from "../token-page";
 
-export const metadata: Metadata = { title: "Confirm your subscription", robots: { index: false } };
+export const metadata: Metadata = { title: "Confirm your subscription", robots: { index: false }, referrer: "no-referrer" };
 
 type Props = { params: Promise<{ locale: string }>; searchParams: Promise<{ token?: string; done?: string; list?: string }> };
 

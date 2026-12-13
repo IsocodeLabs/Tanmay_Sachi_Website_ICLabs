@@ -15,6 +15,8 @@ import { useEffect, useRef, useState } from "react";
 const GA_ID = process.env.NEXT_PUBLIC_GA4_MEASUREMENT_ID;
 const KEY = "ts-analytics-consent";
 const OPEN = "ts:analytics-consent-open";
+// Links from our mail carry a personal token; Google must not receive that address.
+const hasToken = () => /[?&]token=|\/receipt\//.test(window.location.href);
 type Choice = "granted" | "denied" | null;
 
 function stored(): Choice {
@@ -78,7 +80,7 @@ export function AnalyticsConsent() {
   if (!GA_ID) return null;
   return (
     <>
-      {choice === "granted" && (
+      {choice === "granted" && !hasToken() && (
         <>
           <Script src={`https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(GA_ID)}`} strategy="afterInteractive" />
           <Script id="ga4-init" strategy="afterInteractive">
