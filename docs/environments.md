@@ -24,5 +24,6 @@ Rules (TDD v2.0 §12, §15.1):
 | `ROBOTS_MODE` | no | `index` only on production |
 | `NEXT_PUBLIC_SUPABASE_URL` | yes | Supabase project URL |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | yes | the publishable key; safe in a browser because the database refuses everything except the published views and the visitor forms |
+| `REVALIDATE_SECRET` | no | the background worker sends the same value to `POST /api/revalidate` to refresh pages; unset means every call is refused |
 
 Further names (analytics, email, payments, background service) are listed in TDD v2.0 Appendix C and are added here when they are first used.

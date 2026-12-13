@@ -98,6 +98,13 @@ Select **Review queue** on the Schemes page. It lists differences found between 
 3. To accept: edit the English summary and, if you have it, the Hindi name and summary. Select **Approve and publish**. This applies the change, records you as the verifier with today's date, and publishes.
 4. To refuse: type a **Reason** and select **Reject change**. The reason is kept in the scheme's revisions.
 
+### Scheme sources
+
+**Scheme sources** lists each government source the scheme engine reads: its health, its last success, and its last run with any error. Open a source to see its last 20 runs.
+
+- **Healthy:** the last run read everything. **Degraded:** some items, or the last run, failed. **Failing:** no success for more than 36 hours.
+- Only administrators can add or change a source. Tick **Switched on** to have it read on every run. Nothing is read while nightly ingestion is off in Settings.
+
 ### Import
 
 Select **Import** to paste a list of schemes as JSON. Each entry needs at least a slug and a title. Everything is saved as a draft. Nothing is published until someone verifies it. If an entry is wrong, the message names it; entries before it are already imported, so remove them before trying again.
@@ -116,6 +123,10 @@ Select **Import** to paste a list of schemes as JSON. Each entry needs at least 
 ### Site pages
 
 **Site pages** works the same way. **Page** is the web address, for example about, privacy or refund-policy.
+
+### Broken links
+
+**Broken links** lists links on the public pages that lead nowhere, and the pages they are on. Correct the link on that page. It leaves the list after the next scan.
 
 ### Hindi
 
@@ -288,7 +299,7 @@ Under **Site settings**, **Featured project on the home page** takes the web add
 - published schemes due for checking (75 days) or stale (90);
 - new enquiries;
 - **Schemes to check**, oldest first, and **Recent enquiries**;
-- **Scheme sources**, which stays empty until the scheme engine runs.
+- **Scheme sources** and their health. It stays empty until a source is added.
 
 **Analytics** shows enquiries per week for the last 12 weeks and answers to "Was this article helpful?" per article. These come from the site's own database.
 

@@ -68,13 +68,21 @@ data: take a fresh backup first, and on live only with explicit approval.
 ## Background worker (`apps/worker`)
 
 What exists: the code, its container (`apps/worker/Dockerfile`) and `npm run worker:once`
-(optional arguments: adapter keys such as `pib`, or `stale` for the staleness sweep). It needs
-`SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`; a failed run exits non-zero. Details in
-`apps/worker/README.md`.
+(optional arguments: adapter keys such as `pib`, `stale` for the staleness sweep, or `links` for the
+broken-link scan). It needs `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`; a failed run exits non-zero.
+Details in `apps/worker/README.md`.
+
+Every run ends by asking the website to refresh the pages waiting in `cache_refresh_queue`. That needs
+`SITE_URL` and `REVALIDATE_SECRET` on the worker and the same `REVALIDATE_SECRET` on the web service;
+without them the rows wait. To change the secret, set the new value on both, then run the worker once.
+
+A failed source run and the day-75 list are emailed to `SCHEME_REVIEWER_EMAIL` once
+`POSTMARK_SERVER_TOKEN` and `MAIL_FROM` are set. Source health is in the admin under **Scheme sources**,
+broken links under **Broken links**.
 
 - Cloud Run job for the worker: **not set up yet**.
-- Cloud Scheduler (nightly ingestion, hourly PIB, daily staleness): **not set up yet**.
-- Failure alert email: **not set up yet**.
+- Cloud Scheduler (nightly ingestion, hourly PIB, daily staleness, weekly `links`): **not set up yet**.
+- Failure alert email: the code is there; the mail variables are **not set yet**.
 
 Until then the worker only runs by hand, against a local or non-production project, as described in
 `apps/worker/README.md`. Once the job exists, a re-run is `gcloud run jobs execute <job> --region asia-south1`.
