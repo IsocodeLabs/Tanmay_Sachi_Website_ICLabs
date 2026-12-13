@@ -1,22 +1,33 @@
 import { Link } from "@/i18n/navigation";
-import type { Metadata } from "next";
+import { staticMetadata } from "@/lib/page-metadata";
+import { JsonLd } from "@/components/json-ld";
+import { faqLd } from "@/lib/json-ld";
 import { AskJumpChips } from "@/components/ask/ask-jump-chips";
 import { Button } from "@/components/ui/primitives";
 import { getCuratedQuestions, type Locale } from "@/lib/content";
 import { formatDate } from "@/lib/format/date";
 
 const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? "" : "s"}`;
+/** "3 schemes · 1 guide · Updated 28 August". */
+const answerLine = (q: Awaited<ReturnType<typeof getCuratedQuestions>>[number], locale: Locale) =>
+  [
+    q.scheme_count ? plural(q.scheme_count, "scheme") : null,
+    q.article_count ? plural(q.article_count, "guide") : null,
+    q.updated_at ? `Updated ${formatDate(q.updated_at, locale, { month: "long", year: undefined })}` : null,
+  ].filter(Boolean).join(" · ");
 
 // Ported from the Approved Design, page #p-search. "People near you are asking"
 // reads curated_questions_public; the mockup questions stay as the fallback.
 
-export const metadata: Metadata = { title: "Ask" };
+export const generateMetadata = staticMetadata("/ask");
 
 export default async function AskPage({ params }: { params: Promise<{ locale: string }> }) {
   const locale = (await params).locale as Locale;
   const questions = (await getCuratedQuestions(locale)).filter((q) => q.question);
   return (
     <>
+      {/* content-gap: curated questions have no written answer, so the FAQ's answer is the line the page shows; a question with nothing linked is left out. */}
+      <JsonLd data={faqLd(questions.map((q) => ({ question: q.question, answer: q.scheme_count || q.article_count ? answerLine(q, locale) : "" })))} />
       <div className="pagehead">
         <div className="wrap">
           <h1 className="h-xl" style={{ maxWidth: "14ch" }}>
@@ -53,11 +64,7 @@ export default async function AskPage({ params }: { params: Promise<{ locale: st
               // The answer line counts the published schemes and articles staff linked (GAP 18).
               // content-gap: a question links to the scheme list or the library, not to its own answers page
               questions.map((q, i) => {
-                const line = [
-                  q.scheme_count ? plural(q.scheme_count, "scheme") : null,
-                  q.article_count ? plural(q.article_count, "guide") : null,
-                  q.updated_at ? `Updated ${formatDate(q.updated_at, locale, { month: "long", year: undefined })}` : null,
-                ].filter(Boolean).join(" · ");
+                const line = answerLine(q, locale);
                 return (
                   <Link key={q.id} className="mtile" style={i === 0 ? { marginTop: "12px" } : undefined} href={q.scheme_count ? "/schemes" : "/knowledge"} lang={q.fellBack ? "en" : undefined}>
                     <span className="ic">?</span>

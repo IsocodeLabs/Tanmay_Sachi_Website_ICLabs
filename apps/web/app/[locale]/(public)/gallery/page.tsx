@@ -1,5 +1,5 @@
 import { Link } from "@/i18n/navigation";
-import type { Metadata } from "next";
+import { staticMetadata } from "@/lib/page-metadata";
 import { SlotShot } from "@/components/ui/slot-shot";
 import { getGallery, type Locale } from "@/lib/content";
 
@@ -7,7 +7,7 @@ import { getGallery, type Locale } from "@/lib/content";
 // Design approval pending: house classes only; the empty state uses the mockup's
 // art-direction placeholders, as every other photo slot does.
 
-export const metadata: Metadata = { title: "Gallery", description: "Photographs from our work, published with the consent of the people in them." };
+export const generateMetadata = staticMetadata("/gallery");
 
 const GRID = { display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(260px, 1fr))", gap: "18px" } as const;
 const PLACEHOLDERS = [

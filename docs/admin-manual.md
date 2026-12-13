@@ -294,6 +294,20 @@ Under **Site settings**, **Featured project on the home page** takes the web add
 
 The **Google Analytics** card says **Not connected** until the Foundation's account is set up. Nothing is estimated in the meantime.
 
+## 13. Search and sharing
+
+Open **Search and sharing**. It lists every public page, including each published pillar, project, article and scheme, with a link for English and for Hindi. **Default** means the page uses its own title and text.
+
+1. Choose the page and language.
+2. Fill in only what you want to change: **Title** (up to 70 characters), **Description** (up to 170) and **Share image**. The preview follows your typing.
+3. Select **Save**. To go back to the default, empty the field and save again.
+
+- The share image list holds only images published in that language with consent on file. If consent is withdrawn, the page goes back to the default image.
+- **Hide this page from search engines** also takes the page out of the sitemap. Visitors can still open it.
+- **Main version of this page** is only for a page that repeats another page of this site. Leave it empty otherwise.
+
+Articles, projects and schemes get a share image with their title drawn on it. A Hindi title cannot be drawn correctly yet, so that page shows the Foundation's general image.
+
 ## The Foundation's commitments behind these rules
 
 - **No eligibility claims.** Schemes say who they are for, never "you are eligible".

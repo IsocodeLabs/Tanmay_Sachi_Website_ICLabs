@@ -3,6 +3,10 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Badge, Button, Chip, type BadgeVariant } from "@/components/ui/primitives";
 import { SlotShot } from "@/components/ui/slot-shot";
+import { JsonLd } from "@/components/json-ld";
+import { breadcrumbLd } from "@/lib/json-ld";
+import { pageMetadata } from "@/lib/page-metadata";
+import { siteUrl } from "@/lib/seo";
 import { getPillarBySlug, getPillars, getProjects, getRelatedSchemes, getSlotImages, type Locale } from "@/lib/content";
 
 // Ported from the Approved Design, page #p-pillar. The pillar comes from
@@ -33,8 +37,8 @@ async function load({ params }: Props) {
 }
 
 export async function generateMetadata(props: Props): Promise<Metadata> {
-  const { pillar } = await load(props);
-  return { title: pillar?.title ?? "Women's economic independence" };
+  const { locale, slug, pillar } = await load(props);
+  return pageMetadata(`/work/${slug}`, locale, { title: pillar?.title ?? "Women's economic independence", description: pillar?.summary });
 }
 
 export default async function PillarPage(props: Props) {
@@ -48,6 +52,7 @@ export default async function PillarPage(props: Props) {
   const status = STATUS[pillar?.status ?? "active"];
   return (
     <>
+      {pillar && <JsonLd data={breadcrumbLd(siteUrl(), locale, [["Our work", "/work"], [pillar.title, `/work/${slug}`]])} />}
       <div className="pagehead">
         <div className="wrap">
           <div className="crumb">

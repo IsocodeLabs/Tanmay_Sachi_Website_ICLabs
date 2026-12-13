@@ -1,4 +1,4 @@
-import type { MetadataRoute } from "next";
+import type { Metadata, MetadataRoute } from "next";
 
 /*
  * Robots and sitemap rules (TDD §10.6). Pure functions so they can be tested
@@ -20,6 +20,75 @@ export function robotsFor(mode: string | undefined, site: string): MetadataRoute
     rules: isIndexable(mode) ? { userAgent: "*", allow: "/", disallow: "/admin" } : { userAgent: "*", disallow: "/" },
     sitemap: `${site}/sitemap.xml`,
   };
+}
+
+type PageDefaults = { title?: string; description?: string };
+
+/** The fixed public pages search engines may list, with the title each has until staff edit it (admin SEO). */
+export const PAGE_DEFAULTS = {
+  "/": {},
+  "/work": { title: "Our work" },
+  "/projects": { title: "Projects" },
+  "/schemes": { title: "Schemes and updates" },
+  "/knowledge": { title: "Knowledge base" },
+  "/partner": { title: "Partner with us" },
+  "/accountability": { title: "Accountability" },
+  "/about": { title: "About" },
+  "/give": { title: "Give" },
+  "/contact": { title: "Contact" },
+  "/ask": { title: "Ask" },
+  "/attributions": { title: "Sources and attributions" },
+  "/gallery": { title: "Gallery", description: "Photographs from our work, published with the consent of the people in them." },
+  "/privacy": { title: "Privacy policy" },
+  "/terms": { title: "Terms of use" },
+  "/donation-policy": { title: "Donation policy" },
+  "/refund-policy": { title: "Refund and cancellation policy" },
+  "/grievance": { title: "Grievance redressal" },
+} as const satisfies Record<string, PageDefaults>;
+export type StaticPath = keyof typeof PAGE_DEFAULTS;
+
+/** What staff set for one page in one language; null or false means "use the default". */
+export type SeoFields = { title: string | null; description: string | null; noindex: boolean; canonical_path: string | null };
+export type ShareImage = { url: string; alt: string; width?: number; height?: number };
+
+/**
+ * A page's metadata: staff's fields over the page's defaults. A key is left out
+ * when there is nothing to say, so the layout's value stands. `noindex` only ever
+ * hides a page: ROBOTS_MODE and unpublished languages are settled by the layout.
+ * Twitter tags are filled in by Next from the Open Graph ones.
+ */
+export function mergeSeo(
+  fields: SeoFields | null,
+  defaults: { title?: string | null; description?: string | null },
+  site: { indexable: boolean; siteName: string; type?: "website" | "article"; image?: ShareImage },
+): Metadata {
+  const description = fields?.description || defaults.description;
+  // "./" is the page's own address.
+  const canonical = fields?.canonical_path ?? "./";
+  return {
+    // A written title is used exactly as typed; a default gets the layout's " · Tanmaysaachi".
+    ...(fields?.title ? { title: { absolute: fields.title } } : defaults.title && { title: defaults.title }),
+    ...(description && { description }),
+    ...(fields?.noindex && { robots: { index: false, follow: site.indexable } }),
+    alternates: { canonical },
+    // Without `images`, Next uses the route's own opengraph-image file.
+    openGraph: { type: site.type ?? "website", siteName: site.siteName, url: canonical, ...(site.image && { images: [site.image] }) },
+  };
+}
+
+// What the share image's three fonts cover (lib/share-image.tsx). The image library cannot shape Devanagari (it
+// misplaces vowel signs and splits conjuncts), and it would fetch any other
+// missing glyph from the internet, so such a title gets the site's image.
+const DRAWABLE = /^[\u0020-\u007E\u00A0-\u0148\u014A-\u017F\u2013\u2014\u2018\u2019\u201C\u201D\u2022\u2026\u20B9]+$/;
+export const isDrawable = (title: string) => DRAWABLE.test(title);
+
+/** The path of an address on this site ("/en/work"), or null for any other address; migration 0030 checks the same shape. */
+export function ownPath(input: string, site: string): string | null {
+  if (!URL.canParse(input, site)) return null;
+  const url = new URL(input, site);
+  const path = url.pathname.replace(/\/$/, "");
+  const own = url.origin === new URL(site).origin && !url.search && !url.hash && !url.username;
+  return own && /^\/(en|hi)(\/[a-z0-9]+(-[a-z0-9]+)*)*$/.test(path) ? path : null;
 }
 
 /** A page without its locale prefix ("/" is the home page) and the locales it is published in. */

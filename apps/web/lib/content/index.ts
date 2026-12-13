@@ -8,7 +8,8 @@ import * as q from "./queries";
  *   revalidateTag("schemes") / ("scheme:<slug>"), ("articles") / ("article:<slug>"),
  *   ("projects") / ("project:<slug>") (giving tiers included), ("pillars") / ("pillar:<slug>"),
  *   ("pages") / ("page:<key>"), and one tag each for "organisation", "credentials",
- *   "team", "values", "metrics", "documents", "unproven", "curated-questions", "media".
+ *   "team", "values", "metrics", "documents", "unproven", "curated-questions", "media",
+ *   and ("seo:<path>") for a page's search title, description and share image.
  */
 
 export type { CredentialKey, Locale, SlotImage } from "./queries";
@@ -47,6 +48,7 @@ export const getRelatedSchemes = cached("related-schemes", q.getRelatedSchemes, 
 // The media admin refreshes these with revalidatePath("/", "layout") on save, publish, unpublish and withdrawal.
 export const getSlotImages = cached("slot-images", q.getSlotImages, () => ["media"]);
 export const getGallery = cached("gallery", q.getGallery, () => ["media"]);
+export const getSeo = cached("seo", q.getSeo, (path) => [`seo:${path}`]);
 export { SEARCH_MAX } from "./queries";
 // Not cached: every visitor's words would become a cache entry. Reads only search_public, already limited to published rows.
 export const searchSite = (locale: q.Locale, raw: string) => q.searchSite(publicDb(), locale, raw);

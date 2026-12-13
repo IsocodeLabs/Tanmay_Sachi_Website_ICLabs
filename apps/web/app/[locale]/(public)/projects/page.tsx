@@ -1,5 +1,5 @@
 import { Link } from "@/i18n/navigation";
-import type { Metadata } from "next";
+import { staticMetadata } from "@/lib/page-metadata";
 import { ToggleGroup } from "@/components/ui/toggle-group";
 import { Badge, type BadgeVariant } from "@/components/ui/primitives";
 import { getProjects, type Locale } from "@/lib/content";
@@ -8,7 +8,7 @@ import { formatPaise } from "@/lib/format/money";
 // Ported from the Approved Design, page #p-projects. Rows come from
 // projects_public; the mockup's placeholder rows show while none is published.
 
-export const metadata: Metadata = { title: "Projects" };
+export const generateMetadata = staticMetadata("/projects");
 
 const STATUS: Record<"upcoming" | "active" | "completed", { variant: BadgeVariant; label: string }> = {
   upcoming: { variant: "soon", label: "Upcoming" },

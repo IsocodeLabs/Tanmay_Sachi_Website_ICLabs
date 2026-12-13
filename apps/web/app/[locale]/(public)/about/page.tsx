@@ -1,5 +1,5 @@
 import { Link } from "@/i18n/navigation";
-import type { Metadata } from "next";
+import { staticMetadata } from "@/lib/page-metadata";
 import { FallbackNotice } from "@/components/shell/fallback-notice";
 import { Led, Shot } from "@/components/ui/primitives";
 import { SlotShot } from "@/components/ui/slot-shot";
@@ -9,7 +9,7 @@ import { hasPublishedContent } from "@/lib/i18n/content";
 // Ported verbatim from the Approved Design, page #p-about.
 // Published content replaces the mockup copy; the mockup copy stays wherever nothing is published.
 
-export const metadata: Metadata = { title: "About" };
+export const generateMetadata = staticMetadata("/about");
 
 export default async function AboutPage({ params }: { params: Promise<{ locale: string }> }) {
   const locale = (await params).locale as Locale;

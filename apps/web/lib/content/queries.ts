@@ -504,6 +504,26 @@ export async function getSlotImages(db: Db, locale: Locale): Promise<Record<stri
   );
 }
 
+// Page metadata ----------------------------------------------------------------
+
+const Seo = z.object({
+  title: str,
+  description: str,
+  noindex: z.boolean(),
+  canonical_path: later,
+  og_image_variants: z.record(z.string(), z.string()).nullable().catch(null),
+  og_image_alt: Bi,
+});
+
+/** What staff set for one page in one language (admin SEO); null while the page uses its defaults. */
+export async function getSeo(db: Db, path: string, locale: Locale) {
+  const [row] = await read(db, "seo_fields_public", Seo, (q) => q.eq("path", path).eq("locale", locale));
+  if (!row) return null;
+  // The largest published size; search engines and chat apps scale it down.
+  const image = Object.entries(row.og_image_variants ?? {}).sort(([a], [b]) => Number(b) - Number(a))[0]?.[1] ?? null;
+  return { title: row.title, description: row.description, noindex: row.noindex, canonical_path: row.canonical_path, image, image_alt: row.og_image_alt?.[locale] ?? "" };
+}
+
 // Search and gallery (0026) -------------------------------------------------
 
 export const SEARCH_MAX = 100;
