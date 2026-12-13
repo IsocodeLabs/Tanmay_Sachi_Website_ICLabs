@@ -404,6 +404,7 @@ const Scheme = z.object({
   verified_at: str,
   women_relevance: z.enum(["women_only", "women_priority", "general"]).nullable(),
   is_stale: z.boolean(),
+  closes_on: later,
 });
 const SchemeTranslation = z.object({ scheme_id: z.string(), locale: z.string(), title: z.string(), summary: str, body: Text });
 const Tranche = z.object({

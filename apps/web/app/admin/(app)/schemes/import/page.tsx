@@ -5,8 +5,8 @@ import { importSchemes } from "../actions";
 
 export const metadata: Metadata = { title: "Import schemes" };
 
-const EXAMPLE = `slug, title, summary, state, category, women_relevance, source_name, source_url, licence, fetched_at
-example-scheme, Example scheme, …, central, Credit, women_only, Ministry portal, https://example.gov.in/scheme, GODL-India, 2026-12-01`;
+const EXAMPLE = `slug, title, summary, state, category, women_relevance, source_name, source_url, licence, fetched_at, closes_on
+example-scheme, Example scheme, …, central, Credit, women_only, Ministry portal, https://example.gov.in/scheme, GODL-India, 2026-12-01, 2027-03-31`;
 
 export default async function ImportSchemesPage() {
   await requireStaff();

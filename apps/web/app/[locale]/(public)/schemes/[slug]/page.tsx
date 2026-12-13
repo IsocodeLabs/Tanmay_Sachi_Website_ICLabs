@@ -98,6 +98,12 @@ export default async function SchemePage(props: Props) {
                   <dd>{RELEVANCE[s.women_relevance]}</dd>
                 </div>
               )}
+              {s.closes_on && (
+                <div>
+                  <dt>Closing date</dt>
+                  <dd>{formatDate(s.closes_on, locale)}</dd>
+                </div>
+              )}
               <div>
                 <dt>Last verified</dt>
                 <dd>{s.verified_at ? formatDate(s.verified_at, locale) : "Not yet verified"}</dd>
