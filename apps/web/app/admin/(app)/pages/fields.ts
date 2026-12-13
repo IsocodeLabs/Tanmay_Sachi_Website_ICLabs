@@ -6,5 +6,6 @@ export const PAGE_FIELDS: Field[] = [
 
 export const PAGE_TRANSLATED: Field[] = [
   { name: "title", label: "Title", required: true },
-  { name: "body", label: "Body", type: "textarea", rows: 14, hint: "Plain text. Leave a blank line between paragraphs." },
+  { name: "target_keyword", label: "Target keyword", hint: "The word or phrase people would search for, up to 100 characters. Never shown on the site; the content check below uses it." },
+  { name: "body", label: "Body", type: "textarea", rows: 14, hint: "Plain text. Leave a blank line between paragraphs. Start a paragraph with ## to make it a section heading." },
 ];

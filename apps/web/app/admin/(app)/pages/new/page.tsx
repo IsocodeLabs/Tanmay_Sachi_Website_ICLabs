@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { ContentForm } from "@/components/admin/content-form";
+import { ContentScore } from "@/components/admin/content-score";
 import { LEGAL_PAGES } from "@/components/legal/legal-page";
 import { requireStaff } from "@/lib/supabase/admin";
 import { savePage } from "../actions";
@@ -15,7 +16,9 @@ export default async function NewPagePage({ searchParams }: { searchParams: Prom
   return (
     <>
       <h1 className="h-xl" style={{ marginBottom: "24px" }}>New page</h1>
-      <ContentForm action={savePage.bind(null, null)} initial={initial} fields={PAGE_FIELDS} translated={PAGE_TRANSLATED} />
+      <ContentForm action={savePage.bind(null, null)} initial={initial} fields={PAGE_FIELDS} translated={PAGE_TRANSLATED}>
+        <ContentScore initial={initial} descriptions={{ en: "", hi: "" }} />
+      </ContentForm>
     </>
   );
 }

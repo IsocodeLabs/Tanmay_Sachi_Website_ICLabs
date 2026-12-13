@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { FallbackNotice } from "@/components/shell/fallback-notice";
 import { getPage, type Locale } from "@/lib/content";
+import { articleBlocks } from "@/lib/content/article";
 import { hasPublishedContent } from "@/lib/i18n/content";
 import { Link } from "@/i18n/navigation";
 
@@ -44,7 +45,7 @@ export const legalPage = (key: LegalKey) =>
           <div className="wrap">
             <div className="artbody" style={{ maxWidth: "68ch" }}>
               {page?.body ? (
-                page.body.split(/\n\s*\n/).map((para, i) => <p key={i}>{para}</p>)
+                articleBlocks(page.body).map((b, i) => (b.heading ? <h2 key={i} className="h-md" style={{ margin: "38px 0 12px" }}>{b.text}</h2> : <p key={i}>{b.text}</p>))
               ) : (
                 <p className="ph">This page is awaiting the Foundation&apos;s text.</p>
               )}
