@@ -1,12 +1,13 @@
 "use client";
 
-import { startTransition, useActionState, useEffect, useRef, useState, type FormEvent } from "react";
+import { startTransition, useActionState, useEffect, useRef, type FormEvent } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { submitCallback } from "@/app/[locale]/(public)/callback/actions";
 import { Button } from "@/components/ui/primitives";
 import type { CallbackState } from "@/lib/forms/callback";
 import { CALLBACK_TIMES, HONEYPOT_FIELD } from "@/lib/forms/client";
 import { ENQUIRY_TYPES } from "@/lib/forms/enquiry";
+import { StartedAt } from "@/components/ui/started-at";
 
 /* The callback form. Same behaviour as the Contact form: works without JavaScript, and a failed send keeps what was typed. */
 export function CallbackForm() {
@@ -14,8 +15,6 @@ export function CallbackForm() {
   const t = useTranslations("Callback");
   const notice = useTranslations("Contact")("notice");
   const [state, action, pending] = useActionState<CallbackState, FormData>(submitCallback, { status: "idle" });
-  // Set once on first render; the server rejects forms sent faster than a person types.
-  const [startedAt] = useState(() => Date.now());
   const ref = useRef<HTMLDivElement>(null);
 
   // After an answer, focus the first field to fix, or the thank-you that replaced the form.
@@ -52,7 +51,7 @@ export function CallbackForm() {
     <div ref={ref}>
       <form action={action} onSubmit={send} noValidate>
         <input type="hidden" name="locale" value={locale} />
-        <input type="hidden" name="started_at" value={startedAt} />
+        <StartedAt />
         <input type="text" name={HONEYPOT_FIELD} tabIndex={-1} autoComplete="off" aria-hidden="true" hidden />
         <div className="field">
           <label htmlFor="cb-name">{t("name")}</label>

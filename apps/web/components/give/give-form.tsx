@@ -9,6 +9,7 @@ import { ToggleGroup } from "@/components/ui/toggle-group";
 import type { DonationState } from "@/lib/forms/donation";
 import { formatPaise, rupeesToPaise } from "@/lib/format/money";
 import { DESIGNATIONS, FREQUENCIES, HONEYPOT_FIELD, PAN_COLLECTION_ENABLED } from "@/lib/forms/client";
+import { StartedAt } from "@/components/ui/started-at";
 
 type Checkout = Extract<DonationState, { status: "checkout" }>;
 
@@ -42,8 +43,6 @@ export function GiveForm({ tiers = [] }: { tiers?: GivingTier[] }) {
   const locale = useLocale();
   const t = useTranslations("Give");
   const [state, action, pending] = useActionState<DonationState, FormData>(submitDonationIntent, { status: "idle" });
-  // Set once on first render; the server rejects forms sent faster than a person types.
-  const [startedAt] = useState(() => Date.now());
   const [amount, setAmount] = useState("");
   const monthly = rupeesToPaise(amount);
   useEffect(() => {
@@ -90,7 +89,7 @@ export function GiveForm({ tiers = [] }: { tiers?: GivingTier[] }) {
   return (
     <form action={action} onSubmit={send} noValidate>
       <input type="hidden" name="locale" value={locale} />
-      <input type="hidden" name="started_at" value={startedAt} />
+      <StartedAt />
       <input type="text" name={HONEYPOT_FIELD} tabIndex={-1} autoComplete="off" aria-hidden="true" hidden />
       <h4 className="h-sm">
         Where should it go?
