@@ -1,11 +1,14 @@
 /**
- * Run every enabled source once: `node src/run.ts [adapter_key ...]`; `node src/run.ts stale` runs the staleness sweep (§8.7).
+ * Run every enabled source once: `node src/run.ts [adapter_key ...]`; `node src/run.ts stale` runs the staleness sweep (§8.7),
+ * `links` the broken-link scan (§10.6). Every run then refreshes the pages waiting in cache_refresh_queue.
  * Cloud Run job entry point; Cloud Scheduler decides when (TDD §6.2).
  * This process is the only holder of the service-role key; it never reaches apps/web.
  */
 import { createClient } from "@supabase/supabase-js";
 import { runOnce } from "./engine.ts";
+import { scanLinks } from "./links.ts";
 import { reviewerMail, sendMail } from "./mail.ts";
+import { drainRefreshQueue } from "./refresh.ts";
 import { sweepStaleness } from "./stale.ts";
 
 const url = process.env.SUPABASE_URL;
@@ -19,9 +22,13 @@ const db = createClient(url, key, { auth: { persistSession: false, autoRefreshTo
 const args = process.argv.slice(2);
 const result = args[0] === "stale"
   ? await sweepStaleness(db)
+  : args[0] === "links"
+  ? await scanLinks(db)
   : await runOnce(db, { only: args, fixtures: process.env.WORKER_FIXTURES === "1" });
 console.log(JSON.stringify(result, null, 2));
-const mail = reviewerMail(args[0] === "stale" ? "staleness" : "ingest", result);
+const mail = args[0] === "links" ? null : reviewerMail(args[0] === "stale" ? "staleness" : "ingest", result);
 if (mail) await sendMail({ to: process.env.SCHEME_REVIEWER_EMAIL ?? "", ...mail });
+const refresh = await drainRefreshQueue(db);
+console.log(JSON.stringify({ refresh }));
 // A failed run exits non-zero so the scheduler raises an alert (§6.2).
-process.exitCode = result.status === "failed" ? 1 : 0;
+process.exitCode = result.status === "failed" || ("failed" in refresh && refresh.failed > 0) ? 1 : 0;
