@@ -30,8 +30,9 @@ export const INTEGRATIONS: Array<[name: string, vars: string[], purpose: string]
   ["Postmark", ["POSTMARK_SERVER_TOKEN", "MAIL_FROM"], "Receipts, newsletter confirmations and staff alerts by email"],
   ["WhatsApp", ["WHATSAPP_PROVIDER_"], "Scheme alerts on WhatsApp"],
   ["Razorpay", ["RAZORPAY_KEY_ID", "RAZORPAY_KEY_SECRET", "NEXT_PUBLIC_RAZORPAY_KEY_ID"], "Online donations"],
-  ["Google Analytics", ["GA4_PROPERTY_ID", "GOOGLE_OAUTH_CLIENT_ID", "GOOGLE_OAUTH_CLIENT_SECRET"], "Usage figures in Analytics"],
-  ["Vertex AI", ["VERTEX_PROJECT", "VERTEX_LOCATION", "VERTEX_MODEL"], "Drafting scheme summaries for review"],
+  ["Google Analytics", ["GA4_PROPERTY_ID"], "Visitors and page views in Analytics"],
+  ["Search Console", ["SEARCH_CONSOLE_SITE"], "Google Search figures in Analytics"],
+  ["Vertex AI", ["VERTEX_PROJECT", "VERTEX_LOCATION", "VERTEX_MODEL"], "Drafting scheme summaries for review; alt text suggestions"],
 ];
 
 /** A name ending in "_" is a prefix: any variable starting with it counts. */
