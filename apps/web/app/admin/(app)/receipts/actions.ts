@@ -5,7 +5,10 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { dbErrorMessage } from "@/lib/admin/db-errors";
 import { hashToken } from "@/lib/forms/newsletter";
+import { sendMail } from "@/lib/mail";
+import { donationReceiptMail } from "@/lib/mail-templates";
 import { MODE_LABEL, TYPE_LABEL } from "@/lib/receipts";
+import { siteUrl } from "@/lib/seo";
 import { adminDb, requireStaff } from "@/lib/supabase/admin";
 
 /*
@@ -52,8 +55,9 @@ export async function issueReceipt(donationId: string, form: FormData) {
     back(error?.code === "23505" ? "This donation already has a receipt. Void it first to reissue." : dbErrorMessage(error));
   }
   revalidatePath("/admin/receipts");
-  // shortcut: the donor link is shown once to the administrator; email it automatically once a mail helper exists.
-  redirect(`/admin/receipts/${data!.id}?link=${token}`);
+  // The receipt stands even if the mail fails; the administrator then sends the link shown on the next page.
+  const mail = email ? await sendMail({ to: email, ...donationReceiptMail(name, `${siteUrl()}/en/receipt/${token}`) }) : null;
+  redirect(`/admin/receipts/${data!.id}?link=${token}&mailed=${mail && "sent" in mail && mail.sent ? "yes" : "no"}`);
 }
 
 export async function voidReceipt(id: string, form: FormData) {

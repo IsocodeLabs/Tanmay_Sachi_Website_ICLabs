@@ -4,22 +4,23 @@ import { ReceiptDocument } from "@/components/receipt-document";
 import { Button } from "@/components/ui/primitives";
 import { formatDate } from "@/lib/format/date";
 import type { Receipt } from "@/lib/receipts";
+import { siteUrl } from "@/lib/seo";
 import { adminDb, requireStaff } from "@/lib/supabase/admin";
 import { voidReceipt } from "../actions";
 import { loadSettings, RECEIPT_COLUMNS } from "../data";
 
 export const metadata: Metadata = { title: "Receipt" };
 
-export default async function ReceiptPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ link?: string; error?: string }> }) {
+export default async function ReceiptPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ link?: string; mailed?: string; error?: string }> }) {
   await requireStaff("administrator");
-  const [{ id }, { link, error }] = await Promise.all([params, searchParams]);
+  const [{ id }, { link, mailed, error }] = await Promise.all([params, searchParams]);
   const db = await adminDb();
   const [{ data: r }, { settings, signatureUrl }] = await Promise.all([
     db.from("receipts").select(RECEIPT_COLUMNS).eq("id", id).maybeSingle<Receipt>(),
     loadSettings(db),
   ]);
   if (!r) notFound();
-  const site = process.env.NEXT_PUBLIC_SITE_URL ?? "";
+  const site = siteUrl();
 
   return (
     <>
@@ -27,13 +28,11 @@ export default async function ReceiptPage({ params, searchParams }: { params: Pr
       {error && <p className="small" role="alert" style={{ color: "var(--coral-ink)" }}>{error}</p>}
       {link && /^[\w-]{43}$/.test(link) && (
         <p className="small" role="status" style={{ border: "1px solid var(--rule)", padding: "12px", marginBottom: "16px" }}>
-          Receipt issued. The donor&apos;s link, shown only now: <code style={{ wordBreak: "break-all" }}>{`${site}/en/receipt/${link}`}</code>
+          Receipt issued. {mailed === "yes" ? "The link was emailed to the donor." : "It was not emailed: send the donor this link yourself."} The donor&apos;s link, shown only now: <code style={{ wordBreak: "break-all" }}>{`${site}/en/receipt/${link}`}</code>
         </p>
       )}
       <div style={{ display: "flex", gap: "12px", flexWrap: "wrap", alignItems: "center", marginBottom: "20px" }}>
         <p className="small">Use your browser&apos;s Print to print or save as PDF.</p>
-        <Button disabled ghost sm aria-describedby="resend-note">Resend to donor</Button>
-        <span className="small" id="resend-note">Email not set up yet.</span>
       </div>
 
       <ReceiptDocument r={{ ...r, voided: !!r.voided_at }} s={settings} signatureUrl={signatureUrl} />
