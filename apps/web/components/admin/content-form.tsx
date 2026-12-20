@@ -33,7 +33,7 @@ type Props = {
   children?: ReactNode;
 };
 
-export function ContentForm({ action, initial, fields, translated, submitLabel = "Save draft", children }: Props) {
+export function ContentForm({ action, initial, fields, translated, submitLabel = "Save", children }: Props) {
   const [state, run, pending] = useActionState(action, { status: "idle" });
   const v = state.status === "error" ? state.values : initial;
 
@@ -81,14 +81,20 @@ export function ContentForm({ action, initial, fields, translated, submitLabel =
 
 function Input({ field: f, value }: { field: Field; value?: string }) {
   const hintId = f.hint ? `${f.name}-hint` : undefined;
+  const hint = f.hint && (
+    <div className="hint" id={hintId}>
+      {f.hint}
+    </div>
+  );
   const common = { id: f.name, name: f.name, defaultValue: value, required: f.required, "aria-describedby": hintId };
   if (f.type === "checkbox") {
     return (
       <div className="field wide">
         <label style={{ display: "flex", gap: "8px", alignItems: "center" }}>
-          <input type="checkbox" name={f.name} defaultChecked={value === "on"} style={{ width: "auto" }} />
+          <input type="checkbox" name={f.name} defaultChecked={value === "on"} aria-describedby={hintId} style={{ width: "auto" }} />
           {f.label}
         </label>
+        {hint}
       </div>
     );
   }
@@ -111,11 +117,7 @@ function Input({ field: f, value }: { field: Field; value?: string }) {
       ) : (
         <input {...common} inputMode={f.inputMode} />
       )}
-      {f.hint && (
-        <div className="hint" id={hintId}>
-          {f.hint}
-        </div>
-      )}
+      {hint}
     </div>
   );
 }

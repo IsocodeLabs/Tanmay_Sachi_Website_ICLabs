@@ -1,7 +1,11 @@
 import type { Field } from "@/components/admin/content-form";
+import { LEGAL_PAGES } from "@/components/legal/legal-page";
+
+/** The site pages whose text is written here. A page with any other key would show nowhere. */
+export const PAGE_KEYS = ["about", ...Object.keys(LEGAL_PAGES)];
 
 export const PAGE_FIELDS: Field[] = [
-  { name: "key", label: "Page", required: true, hint: "Its web address, for example about, privacy or refund-policy." },
+  { name: "key", label: "Page", type: "select", required: true, options: [["", "Choose a page"], ...PAGE_KEYS.map((key) => [key, `/${key}`] as const)] },
 ];
 
 export const PAGE_TRANSLATED: Field[] = [

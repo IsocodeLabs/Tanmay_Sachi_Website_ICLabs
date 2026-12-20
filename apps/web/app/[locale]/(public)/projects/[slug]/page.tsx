@@ -352,7 +352,7 @@ export default async function ProjectPage(props: Props) {
                   {t("tiersNote")}
                 </p>
                 <div className="cta">
-                  <Button href="/give">
+                  <Button href={p ? `/give?project=${p.slug}` : "/give"}>
                     {t("fund")}
                   </Button>
                   <Button ghost href="/partner">

@@ -157,8 +157,8 @@ export default async function PillarPage(props: Props) {
             </div>
             )}
             <aside>
-              {/* shortcut: one pillar.image for every pillar page; use pillars.hero_media_id once the pillar editor sets it */}
-              <SlotShot image={slots["pillar.image"]} className="tall" style={{ minHeight: "300px" }}>
+              {/* The pillar's own hero image (0036), else the one chosen for every pillar page. */}
+              <SlotShot image={slots[`pillar.image:${slug}`] ?? slots["pillar.image"]} className="tall" style={{ minHeight: "300px" }}>
                 <p lang="en">
                   Photograph — hands at work. A skill being performed. Faces optional.
                   {/* cms: pillar.image */}

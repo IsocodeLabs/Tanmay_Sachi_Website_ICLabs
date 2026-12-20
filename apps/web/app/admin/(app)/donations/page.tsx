@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { RaisedPreview } from "@/components/admin/raised-preview";
 import { Button } from "@/components/ui/primitives";
 import { formatPaise } from "@/lib/format/money";
+import { razorpayKeys, refundArrives } from "@/lib/payments/razorpay";
 import { adminDb, requireStaff } from "@/lib/supabase/admin";
 import { recordDonation, recordRefund } from "./actions";
 
@@ -40,12 +41,16 @@ export default async function DonationsPage({ searchParams }: { searchParams: Pr
   );
   const title = new Map(projectList.map((p) => [p.id, p.title]));
   const raisedById = Object.fromEntries(raised);
+  const online = razorpayKeys() !== null;
 
   return (
     <>
       <h1 className="h-xl">Donations</h1>
       <p className="small" style={{ margin: "8px 0 20px" }}>
-        Administrators only. Online gifts are made on the Foundation&apos;s hosted Razorpay page and recorded here; refunds are made in the Razorpay dashboard and recorded here with a note.
+        Administrators only.{" "}
+        {online
+          ? "Online gifts and their refunds are recorded here by themselves when Razorpay reports them. Make a refund of an online gift in the Razorpay dashboard and do not enter it here, or it would count twice. Enter offline gifts, and their refunds, by hand."
+          : "Online payments are not set up on this server, so nothing is recorded by itself. Enter gifts made on the Foundation's Razorpay page here with their payment ID. Make their refunds in the Razorpay dashboard, then record them here with a note."}
       </p>
       {saved && <p className="small" role="status">Saved.</p>}
       {error && <p className="small" role="alert" style={{ color: "var(--coral-ink)" }}>{error}</p>}
@@ -75,7 +80,7 @@ export default async function DonationsPage({ searchParams }: { searchParams: Pr
           <div className="field" style={{ flex: "1 1 200px", marginBottom: 0 }}>
             <label htmlFor="razorpay_payment_id">Razorpay payment ID</label>
             <input id="razorpay_payment_id" name="razorpay_payment_id" aria-describedby="rp-hint" />
-            <div className="hint" id="rp-hint">Leave empty for an offline gift.</div>
+            <div className="hint" id="rp-hint">Leave empty for an offline gift.{online && " Online gifts arrive by themselves: enter one only if it is missing, always with its payment ID, so it cannot be counted twice."}</div>
           </div>
           <div className="field" style={{ flex: "2 1 260px", marginBottom: 0 }}>
             <label htmlFor="audit_note">Audit note</label>
@@ -116,7 +121,9 @@ export default async function DonationsPage({ searchParams }: { searchParams: Pr
                   {d.refund_note && <div className="small">{d.refund_note}</div>}
                 </td>
                 <td style={cell}>
-                  {d.refunded_amount_paise < d.amount_paise && (
+                  {d.refunded_amount_paise < d.amount_paise && (refundArrives(d.razorpay_payment_id) ? (
+                    <span className="small">Refund in Razorpay</span>
+                  ) : (
                     <form action={recordRefund.bind(null, d.id)} style={{ display: "flex", gap: "6px", flexWrap: "wrap", alignItems: "center" }}>
                       <label className="sr-only" htmlFor={`r-${d.id}`}>Refund amount (₹)</label>
                       <input id={`r-${d.id}`} name="refund" placeholder="₹" inputMode="decimal" required style={{ width: "90px" }} />
@@ -125,7 +132,7 @@ export default async function DonationsPage({ searchParams }: { searchParams: Pr
                       <Button type="submit" ghost sm>Refund</Button>
                       {d.project_id && <RaisedPreview raised={{ [d.project_id]: raised.get(d.project_id) ?? 0 }} amountField="refund" projectId={d.project_id} sign={-1} />}
                     </form>
-                  )}
+                  ))}
                 </td>
               </tr>
             ))}

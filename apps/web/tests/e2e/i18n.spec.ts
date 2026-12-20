@@ -17,7 +17,7 @@ test.describe("locale routing", () => {
     await expect(page.locator("footer")).toBeVisible();
     for (const path of ["/hi/no-such-page", "/en/schemes/no-such-scheme", "/en/knowledge/no-such-article"]) {
       expect((await page.goto(path))?.status()).toBe(404);
-      await expect(page).toHaveTitle("Page not found · Tanmaysaachi");
+      await expect(page).toHaveTitle(path.startsWith("/hi") ? "पेज नहीं मिला · Tanmaysaachi" : "Page not found · Tanmaysaachi");
     }
   });
 });

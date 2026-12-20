@@ -19,6 +19,7 @@ export async function generateMetadata({ params }: Pick<Props, "params">): Promi
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+// Staff issue each receipt by hand (admin Receipts), so no message may say when it comes.
 /** What donation_status answers, and "unknown"; messages Thanks holds the words for each. */
 const STATUSES = ["captured", "refunded", "failed", "unknown", "pending"];
 

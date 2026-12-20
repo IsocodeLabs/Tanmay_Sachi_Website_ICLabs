@@ -169,11 +169,14 @@
   },
   "Give": {
     "otherAmount": "Amount in ₹",
+    "forProject": "To the project <b>{title}</b>.",
+    "elsewhere": "Give to something else instead",
     "savedTitle": "Thank you. Online giving opens soon.",
     "savedBody": "We have kept your details, and nothing has been charged. Please come back to complete your gift once online giving is open.",
     "error": "We could not save your details just now. Please try again in a moment.",
     "limited": "You have sent this form several times in a short while. Please try again in an hour.",
     "invalid": {
+      "project": "This project is not open for gifts any more, so nothing was saved. Please choose somewhere else for your gift.",
       "amount": "Please enter an amount in rupees.",
       "name": "Please tell us your full name.",
       "email": "Please give an email address for your receipt.",
@@ -322,7 +325,7 @@
     "crumb": "Thank you",
     "captured": {
       "title": "Thank you. Your gift has been received.",
-      "body": "We will email your receipt shortly."
+      "body": "The Foundation prepares each receipt by hand and will email yours to the address you gave."
     },
     "refunded": {
       "title": "This gift has been refunded.",
@@ -334,11 +337,11 @@
     },
     "unknown": {
       "title": "We could not find this gift.",
-      "body": "If you completed a payment, your receipt will arrive by email. You can also write to us from the Contact page."
+      "body": "If you completed a payment, please write to us from the Contact page and we will look for it."
     },
     "pending": {
       "title": "Thank you. We are confirming your payment.",
-      "body": "This usually takes under a minute. Refresh this page to check; your receipt arrives by email once it is confirmed."
+      "body": "Refresh this page to check. Once the payment is confirmed, the Foundation will prepare your receipt and email it to you."
     }
   },
   "Unsubscribe": {

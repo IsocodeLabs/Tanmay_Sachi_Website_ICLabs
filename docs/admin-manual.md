@@ -131,7 +131,7 @@ You cannot put a link inside the text. Use **Related schemes** and **Sources and
 3. If it helps the reader, list **Related schemes** by web address, with commas between them.
 4. Under **Sources and further reading**, write one source per line: title, web address and date, with a vertical bar between them. The date is optional.
 5. In **English**, write the **Title**, **Summary** and **Body**. **Topic** and **Side note** are optional.
-6. Select **Save draft**, then **Publish** beside English.
+6. Select **Save**, then **Publish** beside English.
 
 | You see | Do this |
 |---|---|
@@ -146,7 +146,7 @@ You cannot put a link inside the text. Use **Related schemes** and **Sources and
 1. Open **Site pages**. Missing legal pages are listed first. Select **Write it** beside one, or open an existing page.
 2. Write the **Title** and **Body**, then save and publish.
 
-Only these keys have a page on the site: `about`, `privacy`, `terms`, `donation-policy`, `refund-policy`, `grievance`. A page with any other key can be published, but nobody can open it. Until a legal page is published, the site says "This page is awaiting the Foundation's text."
+For a new page, choose in **Page** which page of the site the text is for. Until a legal page is published, the site says "This page is awaiting the Foundation's text." The accessibility page shows a built-in statement instead.
 
 ### How to change a pillar
 
@@ -154,9 +154,9 @@ The development team creates pillars. You change them.
 
 1. Open **Pillars** and choose one.
 2. Change the **Status** (Active, In design, Planned), the **Order** or the text. Under **What we will measure**, write one item per line, in the same order in both languages.
-3. Select **Save draft**, then publish if it is not yet public.
+3. Select **Save**, then publish if it is not yet public.
 
-The **Hero image** you choose here does not show on the site yet. Use the **Pillar page** slot in [Media](#7-media-library).
+The **Hero image** shows on this pillar's page once the picture is published in [Media](#7-media-library); in Hindi it also needs Hindi alt text. Without one, the page shows the picture chosen in Media for pillar pages.
 
 ## 5. Projects
 
@@ -164,7 +164,7 @@ The **Hero image** you choose here does not show on the site yet. Use the **Pill
 
 1. Open **Projects** and select **New project**. Fill in **Web address**, **Pillar** and **Status**, the facts you know (**Location**, **State**, **District**, **Participants**, **Start date**, **Delivery partner**, **Progress (%)**) and the English text.
 2. Use **What we do not know yet** for exactly that. It shows on the site.
-3. Select **Save draft**. More sections now appear.
+3. Select **Save**. More sections now appear.
 4. **Budget (cost lines):** enter **Line**, **Cost per unit (₹)** and **Quantity**, then select **Add line**.
 5. **Giving tiers:** choose a **Cost line** and **Units**, then select **Add tier**. The amount is worked out from the cost line.
 6. **Objectives:** add each one under **New objective**. **Finish these before step 7. They lock when you publish.**
@@ -272,7 +272,7 @@ An image stays private until someone's consent is recorded **and** you publish i
 1. Open **Media** and select **Upload**. Choose a JPEG, PNG, WebP or AVIF of up to 10 MB. Location data is removed.
 2. Write the English **Alt text**: what the picture shows, for people who cannot see it. Select **Upload**.
 3. Under **Consent register**, fill in **Who gave consent**, **How**, **Date**, **Scope** and **Reference** (the form number). For someone under 18, tick the box and name the **Parent or guardian**. Select **Record consent**.
-4. To give the picture a fixed place on the site, write an **Art direction** note in that slot and save. The slots are Home: hero; Home: where we work; Work: technology in the field; Pillar page; About: founding photograph. A note under Person portrait does nothing on the site yet.
+4. To give the picture a fixed place on the site, write an **Art direction** note in that slot and save. The slots are Home: hero; Home: where we work; Work: technology in the field; Pillar pages without a hero image of their own; About: founding photograph.
 5. Select **Publish**.
 
 **A note in a slot puts the picture there.** If several published pictures have a note in the same slot, the one published last shows. Leave the other slots empty. Published pictures can also appear in the photo gallery.
@@ -284,7 +284,7 @@ For the Hindi pages, add Hindi alt text. If the picture is already public, selec
 1. Open the picture. Tick **The person (or their guardian) has withdrawn consent**.
 2. Select **Withdraw consent**.
 
-It leaves the site and its public copies are deleted. Copies may stay in a cache for a while; the report says so. The report and **Where it is used** may say no page uses the picture even when a slot showed it, so open the home, About and Our work pages to check. Withdrawn consent cannot be restored: record a new one to use the picture again.
+It leaves the site and its public copies are deleted. Copies may stay in a cache for a while; the report says so. The report lists every place that used the picture. Withdrawn consent cannot be restored: record a new one to use the picture again.
 
 Editors: tell an administrator the same day.
 
@@ -424,7 +424,7 @@ Administrators only.
 
 **Refund:** refund the money first, in Razorpay or at the bank. Then enter the amount and a note on the gift's row and select **Refund**.
 
-**Once Razorpay is connected**, online gifts and their refunds arrive by themselves. Do not enter them again: a refund entered twice is counted twice.
+**Once Razorpay is connected**, online gifts and their refunds arrive by themselves. Refund an online gift in the Razorpay dashboard only; its row here then has no refund form.
 
 | You see | Do this |
 |---|---|

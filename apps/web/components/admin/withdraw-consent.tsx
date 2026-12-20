@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import type { WithdrawalReport } from "@/app/admin/(app)/media/actions";
+import { usageText } from "@/app/admin/(app)/media/usage";
 import { Button } from "@/components/ui/primitives";
 
 const PURGE_LABEL = { purged: "purged from the CDN", failed: "CDN purge failed", not_configured: "CDN purge not configured yet: copies may stay cached until they expire" };
@@ -14,11 +15,11 @@ export function WithdrawConsent({ available, action }: { available: boolean; act
     return (
       <div role="status" style={{ border: "1px solid var(--rule)", padding: "16px" }}>
         <p><strong>Consent withdrawn.</strong> The image is unpublished and its public files are deleted.</p>
-        <h3 className="h-sm" style={{ marginTop: "12px" }}>Pages affected</h3>
+        <h3 className="h-sm" style={{ marginTop: "12px" }}>Where it was used</h3>
         {state.affected.length === 0 ? (
-          <p className="small">No page records using this image.</p>
+          <p className="small">Nowhere.</p>
         ) : (
-          <ul>{state.affected.map((a) => <li key={`${a.entity_type}-${a.entity_id}-${a.slot}`}>{a.entity_type} {a.entity_id}{a.slot && ` (${a.slot})`}: refreshed</li>)}</ul>
+          <ul>{state.affected.map((a) => <li key={`${a.entity_type}-${a.entity_id}-${a.slot}`}>{usageText(a)}: refreshed</li>)}</ul>
         )}
         <h3 className="h-sm" style={{ marginTop: "12px" }}>Public files</h3>
         {state.purges.length === 0 ? (

@@ -18,12 +18,14 @@ export const GIVE_CONSENT_NOTICE_VERSION = "give-2026-12-03";
 export { DESIGNATIONS, FREQUENCIES, PAN_COLLECTION_ENABLED } from "./client.ts";
 import { DESIGNATIONS, FREQUENCIES } from "./client.ts";
 
-const FIELDS = ["designation", "amount", "frequency", "name", "email", "address"] as const;
-const PROBLEMS = ["amount", "name", "email", "address"] as const;
+const FIELDS = ["designation", "project", "amount", "frequency", "name", "email", "address"] as const;
+const PROBLEMS = ["project", "amount", "name", "email", "address"] as const;
 type Problem = (typeof PROBLEMS)[number];
 
 export const donationSchema = z.object({
   designation: z.enum(DESIGNATIONS.map(([value]) => value) as [string, ...string[]]),
+  // The web address of the project the Give page was opened for; empty for a general gift.
+  project: z.string().regex(/^([a-z0-9]+(-[a-z0-9]+)*)?$/, "project"),
   // A tier's label ("₹2,500") or the amount typed after choosing "Other".
   amount: z.string().transform((v, ctx) => {
     const paise = rupeesToPaise(v);
@@ -90,12 +92,24 @@ export async function saveDonationIntent(
   if (!db) return { status: "error", values };
   if (await overRateLimit(db, "give", ip, 5)) return { status: "limited", values };
 
-  const { amount, marketing, ...rest } = parsed.data;
+  const { amount, marketing, project, ...rest } = parsed.data;
+  let projectId: string | null = null;
+  if (project) {
+    // Found by its web address among the published projects, so a visitor can never name another one.
+    const { data, error } = await db.from("projects_public").select("id").eq("slug", project).limit(1).maybeSingle();
+    if (error) {
+      console.error("donation project lookup failed", error.code);
+      return { status: "error", values };
+    }
+    if (!data) return { status: "invalid", fields: ["project"], values };
+    projectId = data.id;
+  }
   // Named here because the public key cannot read the row back (0022).
   const id = randomUUID();
   const { error } = await db.from("donation_intents").insert({
     id,
     ...rest,
+    project_id: projectId,
     amount_paise: amount,
     marketing_consent: marketing,
     consent_notice_version: GIVE_CONSENT_NOTICE_VERSION,

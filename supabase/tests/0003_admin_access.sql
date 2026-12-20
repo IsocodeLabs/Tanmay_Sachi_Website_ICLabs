@@ -120,8 +120,7 @@ end $$;
 insert into public.media_consents (media_id, who, how, consented_on, scope, reference)
   values ('00000000-0000-4000-8000-0000000000aa', 'Named Person', 'signed form', current_date, 'website', 'CONSENT-7');
 update public.media set consent_status = 'held' where id = '00000000-0000-4000-8000-0000000000aa';
-insert into public.media_usages (media_id, entity_type, entity_id, slot)
-  values ('00000000-0000-4000-8000-0000000000aa', 'project', '00000000-0000-4000-8000-0000000000b1', 'hero');
+update public.projects set hero_media_id = '00000000-0000-4000-8000-0000000000aa' where id = '00000000-0000-4000-8000-0000000000b1';
 do $$ begin
   if (select consent_reference from public.media where id = '00000000-0000-4000-8000-0000000000aa') <> 'CONSENT-7' then
     raise exception 'access test failed: consent reference not taken from the register';
