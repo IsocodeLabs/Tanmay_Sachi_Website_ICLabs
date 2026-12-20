@@ -267,3 +267,9 @@ Left open:
 - **Exception to TDD §15.1** (the privileged key exists only in production), agreed for one trial: a key of the shared non-production database is used on test, with `live_ingestion` and `outbound_alerts` off. The job, the account and the key are deleted afterwards. The script refuses to run on test while either switch is on.
 - Tried with stand-ins for the Google tools in sixteen situations. First real run: the key check, account and image build worked; the upload from Cloud Shell was refused, so Cloud Build is now the fallback.
 - **Before 0008 to 0036 go to the live database:** Supabase announced that from 30 October 2026 new tables no longer get table rights by themselves. Our migrations do not grant them, so staff and the worker could be refused on the tables those migrations create. Needs a grants migration first (ordinary tables only, never the views). Not confirmed on live.
+
+## 2026-12-21 · Hindi approved
+
+- The Foundation approved the Hindi (told to us by the project owner), so `HINDI_APPROVED` is `true`: no draft notice, and a launched site shows Hindi and offers it to search engines. This replaces the "keeps English under /hi" note above.
+- Non-production database: "Our story" is published in Hindi; the values, notes, policy titles and picture descriptions have Hindi. Nothing is loaded on live yet.
+- The privacy and refund policies (unpublished drafts in the admin) and the nine consent lines were drafted after the approval and still need it.
