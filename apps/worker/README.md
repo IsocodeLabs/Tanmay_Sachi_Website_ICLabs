@@ -49,32 +49,47 @@ Other commands: `npm run worker:once -- stale` (staleness sweep) and `npm run wo
 (broken-link scan), both described below. Every command ends by refreshing the pages that are waiting
 in `cache_refresh_queue`.
 
-## Turning it on in Google Cloud (when the blockers clear)
+## Turning it on in Google Cloud
 
-Run once per environment (`ENV=dev|test|prod`) in Cloud Shell, from the repo root. Needs the
-service-role key in Secret Manager first (an administrator adds it; never paste it here). Cloud
-Scheduler times are IST (`--time-zone Asia/Kolkata`).
+The privileged key belongs in production only (TDD §15.1). The one exception, agreed on 2026-12-21: a single trial on
+test before launch, after which the job, the account and the key are deleted again (below).
+
+1. An administrator creates a secret key in Supabase and saves it in Secret Manager as `supabase-service-role-prod`.
+   Never paste it anywhere else. For page refresh and alerts, also save `revalidate-secret-prod` and
+   `unsubscribe-secret-prod`: the website's own service needs the same two values.
+2. In Cloud Shell, as the project owner, with a fresh copy of the released branch:
+   `rm -rf ~/worker && git clone --depth 1 -b prod <this repository> ~/worker && bash ~/worker/apps/worker/setup.sh prod`.
+   It checks the key against that environment's database, creates the account and the job, and runs `ingest` and `stale` once.
+   Run the same line after every worker change: merging does not update the job.
+3. For mail, add `MAIL_FROM` and `SCHEME_REVIEWER_EMAIL` (variables) and `POSTMARK_SERVER_TOKEN` (secret) to the job before the
+   schedules. Schemes that passed day 75 before that are only listed in `job_runs` (`detail.remind`), never emailed.
+4. Create the schedules (times are IST):
 
 ```sh
-ENV=dev; P=tanmaysaachi-web; R=asia-south1; SA=worker-$ENV@$P.iam.gserviceaccount.com
-IMAGE=$R-docker.pkg.dev/$P/worker/tanmaysaachi-worker:$ENV
-gcloud auth configure-docker $R-docker.pkg.dev --quiet
-docker build -f apps/worker/Dockerfile -t $IMAGE . && docker push $IMAGE
-gcloud run jobs deploy tanmaysaachi-worker-$ENV --project $P --region $R   --image $IMAGE --service-account $SA   --set-env-vars SUPABASE_URL=https://<project>.supabase.co,SITE_URL=https://<site address>   --set-secrets SUPABASE_SERVICE_ROLE_KEY=supabase-service-role-$ENV:latest,REVALIDATE_SECRET=revalidate-secret-$ENV:latest,UNSUBSCRIBE_SECRET=unsubscribe-secret-$ENV:latest --max-retries 0 --task-timeout 60m
+E=prod; P=tanmaysaachi-web; R=asia-south1; SA=worker-$E@$P.iam.gserviceaccount.com
+gcloud services enable cloudscheduler.googleapis.com --project $P
+gcloud run jobs add-iam-policy-binding tanmaysaachi-worker-$E --project $P --region $R \
+  --member serviceAccount:$SA --role roles/run.jobsExecutorWithOverrides
 for job in "ingest|0 2 * * *|" "pib|15 * * * *|pib" "stale|0 6 * * *|stale" "links|0 4 * * 0|links" "alerts|30 8-20 * * *|alerts"; do
   IFS='|' read name cron args <<< "$job"
-  gcloud scheduler jobs create http worker-$ENV-$name --project $P --location $R --schedule "$cron"     --time-zone Asia/Kolkata --http-method POST --oauth-service-account-email $SA     --uri "https://run.googleapis.com/v2/projects/$P/locations/$R/jobs/tanmaysaachi-worker-$ENV:run"     --message-body "{\"overrides\":{\"containerOverrides\":[{\"args\":[${args:+\"$args\"}]}]}}"
+  gcloud scheduler jobs create http worker-$E-$name --project $P --location $R --schedule "$cron" \
+    --time-zone Asia/Kolkata --http-method POST --oauth-service-account-email $SA \
+    --uri "https://run.googleapis.com/v2/projects/$P/locations/$R/jobs/tanmaysaachi-worker-$E:run" \
+    --message-body "{\"overrides\":{\"containerOverrides\":[{\"args\":[${args:+\"$args\"}]}]}}"
 done
 ```
 
-`$SA` needs `roles/run.jobsExecutorWithOverrides` on the job (`roles/run.invoker` may not pass `args`),
-`roles/secretmanager.secretAccessor` on each secret and, for AI drafting, `roles/aiplatform.user`.
-For mail add `MAIL_FROM`, `SCHEME_REVIEWER_EMAIL` (variables) and `POSTMARK_SERVER_TOKEN` (secret) to the deploy.
-`gcloud builds submit` cannot choose a Dockerfile: without `docker build -f` it builds the website.
-No automatic retries: a retry can succeed with nothing left to do and hide the failure. The next scheduled run is the retry.
-The website's own service needs the same `REVALIDATE_SECRET`.
-Then, in admin: add the sources, switch them on, and turn on the `live_ingestion` flag.
-shortcut: the Artifact Registry repo `worker` and the per-environment service account are not created by any script yet; create them once by hand.
+5. In the admin: add the sources, switch them on, and turn on the `live_ingestion` flag.
+
+For AI drafting `$SA` also needs `roles/aiplatform.user`. No automatic retries: a retry can succeed with nothing left to do
+and hide the failure. The next scheduled run is the retry.
+
+**Removing the trial on test:** `gcloud config set project tanmaysaachi-web`,
+`gcloud run jobs delete tanmaysaachi-worker-test --region asia-south1`,
+`gcloud secrets delete supabase-service-role-test`,
+`gcloud iam service-accounts delete worker-test@tanmaysaachi-web.iam.gserviceaccount.com`, then delete the key itself in
+Supabase (non-production project, Settings, API Keys, Secret keys). Only that last step makes the key useless. Leave the
+publishable key alone: the website uses it.
 
 ## Staleness sweep (§8.7, daily)
 

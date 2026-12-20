@@ -260,3 +260,10 @@ Left open:
 - Left in English on purpose: consent wording, policies, receipts, sample text.
 - `npm run i18n:check -- --sheet` writes every string for the checker; `-- --import <file>` loads the corrected file.
 - Checked at 360, 1000 and 1280 px: no sideways scroll, no script errors. Not checked: Hindi pages filled from the database.
+
+## 2026-12-21 · Worker set-up script
+
+- `apps/worker/setup.sh test|prod`, run in Cloud Shell by the project owner, replaces the hand-typed commands in the worker's README. It checks the key without printing it, gives the worker its own account that can read only its own secrets, creates the Cloud Run job and runs `ingest` and `stale` once.
+- **Exception to TDD §15.1** (the privileged key exists only in production), agreed for one trial: a key of the shared non-production database is used on test, with `live_ingestion` and `outbound_alerts` off. The job, the account and the key are deleted afterwards. The script refuses to run on test while either switch is on.
+- Tried with stand-ins for the Google tools in nine situations. Not yet run in Google Cloud.
+- **Before 0008 to 0036 go to the live database:** Supabase announced that from 30 October 2026 new tables no longer get table rights by themselves. Our migrations do not grant them, so staff and the worker could be refused on the tables those migrations create. Needs a grants migration first (ordinary tables only, never the views). Not confirmed on live.
