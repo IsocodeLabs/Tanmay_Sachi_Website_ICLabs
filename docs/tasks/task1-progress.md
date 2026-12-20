@@ -246,4 +246,8 @@ Left open:
 - **Worker:** 15 fixes before its first real run (overlapping runs, lists over 1,000 rows, reverted or unreadable sources, missing mail settings, provider outages, alerts older than 7 days). The README's deploy steps are corrected. Still never run against a real service.
 - **Manuals:** admin manual, runbook, architecture and environments checked against the code; `docs/training.md` is new.
 - **Accessibility:** `/accessibility` page (our wording, the Foundation approves it), titles for not-found pages, landmarks, table headings and heading levels. Long registration numbers no longer overflow the Partner page at 320 px.
+- **Gifts for a project (0036):** "Fund this project" now opens the Give page for that project, and the gift counts for it. Before, the project was lost. With Razorpay connected, the admin no longer takes a refund of an online gift by hand, because it would count twice. The thank-you page no longer promises a receipt by a certain time.
+- **Objectives (0036):** they stay closed after a project is withdrawn, not only while it is published.
+- **Pictures (0036):** "Where it is used" and the consent report read the real places. A pillar's own hero image shows on its page.
+- **Admin:** "Save draft" is "Save", and a published record says that saving changes the live page at once. Site pages are chosen from a list.
 - **Libraries:** zod 4.6.7 and semver patched. `next` 15.5.31 closes three advisories but was released on 15 December: take it from 29 December (two-week rule). `next-intl` stays at 4.4.0 because newer versions need `@swc/core`; its open-redirect trick was tried on dev with seven addresses and none left the site.

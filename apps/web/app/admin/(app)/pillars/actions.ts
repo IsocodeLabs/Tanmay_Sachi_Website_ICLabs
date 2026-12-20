@@ -88,6 +88,7 @@ export async function setPillarPublished(id: string, locale: "en" | "hi", publis
 function revalidatePillar(slug: string) {
   revalidateTag("pillars"); // the home page lists pillars too
   revalidateTag(`pillar:${slug}`);
+  revalidateTag("media"); // the hero image is read with the photo slots
   for (const locale of ["en", "hi"]) {
     revalidatePath(`/${locale}/work`);
     revalidatePath(`/${locale}/work/${slug}`);

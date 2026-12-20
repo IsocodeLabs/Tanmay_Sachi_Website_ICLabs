@@ -31,7 +31,8 @@ In the commands below `<svc>` is one of the three service names.
   explicit go-ahead (see `branches.md`):
   1. Apply any new migrations to the live database first ([below](#apply-database-migrations)).
   2. Write `build.env` in the repository root with `NEXT_PUBLIC_SITE_URL=https://tanmaysaachi.org`: the site
-     address is fixed at build time, and without this file pages say `localhost`. `ROBOTS_MODE=index` is set on
+     address is fixed at build time, and without this file pages say `localhost`. Add
+     `NEXT_PUBLIC_GA4_MEASUREMENT_ID=G-…` on its own line once the Foundation has an Analytics account. `ROBOTS_MODE=index` is set on
      the service itself.
   3. `gcloud run deploy tanmaysaachi-web --source . --region asia-south1 --project tanmaysaachi-web`
   4. Delete `build.env`. Open `/en`, `/hi`, `/admin` and `/robots.txt`.
@@ -85,7 +86,7 @@ A rollback changes the code only, never the database. Migrations are forward-onl
 
 ## Apply database migrations
 
-Migrations are in `supabase/migrations`, `0001` to `0034`. There is no `0027`. Rules: `supabase/README.md`.
+Migrations are in `supabase/migrations`, `0001` to `0036`. There is no `0027` or `0035`. Rules: `supabase/README.md`.
 
 1. Run `npm run db:test`: it applies every migration to a throwaway database and runs the SQL tests.
 2. Take a backup of the target project (Supabase dashboard, Database → Backups).
@@ -95,6 +96,8 @@ Migrations are in `supabase/migrations`, `0001` to `0034`. There is no `0027`. R
 Either paste each new migration file, in number order, into the Supabase dashboard's SQL editor, or
 with the Supabase CLI: `supabase link --project-ref <ref>` then `supabase db push`. Use one way per project: the
 CLI does not know about files pasted by hand.
+
+`0036` replaces the table `media_usages`, which nothing filled, and stops with an error if it holds anything.
 
 `0034` drops the unused PAN columns and stops with an error if they hold anything. If it stops, find out where
 the data came from before going on.

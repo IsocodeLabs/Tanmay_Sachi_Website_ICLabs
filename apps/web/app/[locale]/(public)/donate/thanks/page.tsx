@@ -12,14 +12,15 @@ export const metadata: Metadata = { title: "Thank you", robots: { index: false }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+// Staff issue each receipt by hand (admin Receipts), so nothing here says when it comes.
 const MESSAGES: Record<string, [string, string]> = {
-  captured: ["Thank you. Your gift has been received.", "We will email your receipt shortly."],
+  captured: ["Thank you. Your gift has been received.", "The Foundation prepares each receipt by hand and will email yours to the address you gave."],
   refunded: ["This gift has been refunded.", "The amount has been returned to the way you paid."],
   failed: ["The payment did not go through.", "Nothing has been charged. You can try again from the Give page."],
-  unknown: ["We could not find this gift.", "If you completed a payment, your receipt will arrive by email. You can also write to us from the Contact page."],
+  unknown: ["We could not find this gift.", "If you completed a payment, please write to us from the Contact page and we will look for it."],
   pending: [
     "Thank you. We are confirming your payment.",
-    "This usually takes under a minute. Refresh this page to check; your receipt arrives by email once it is confirmed.",
+    "Refresh this page to check. Once the payment is confirmed, the Foundation will prepare your receipt and email it to you.",
   ],
 };
 

@@ -7,11 +7,12 @@ import type { FormState } from "@/components/admin/content-form";
 import { dbErrorMessage } from "@/lib/admin/db-errors";
 import { PAGES, saveTranslations, setPublished } from "@/lib/admin/translated";
 import { adminDb, requireStaff } from "@/lib/supabase/admin";
+import { PAGE_KEYS } from "./fields";
 
-// Site pages (TDD §9.1): About, Accountability, legal and support pages, by key.
+// Site pages (TDD §9.1): About and the legal pages, by key.
 
 const schema = z.object({
-  key: z.string().trim().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, "key"),
+  key: z.enum(PAGE_KEYS, "key"),
   en_title: z.string().trim().min(1, "en_title").max(200),
   en_target_keyword: z.string().trim().max(100),
   en_body: z.string().trim().max(100_000),
@@ -21,7 +22,7 @@ const schema = z.object({
 });
 
 const MESSAGES: Record<string, string> = {
-  key: "The page key may use only lower-case letters, numbers and single hyphens.",
+  key: "Choose which page of the site this text is for.",
   en_title: "An English title is required.",
 };
 

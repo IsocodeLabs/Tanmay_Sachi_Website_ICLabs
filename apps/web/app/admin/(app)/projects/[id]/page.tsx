@@ -62,6 +62,8 @@ export default async function EditProjectPage({
   ]);
   const costLines = (lines.data ?? []) as CostLine[];
   const lineById = new Map(costLines.map((l) => [l.id, l]));
+  // Closed for good by the first publication (commitment 2, 0036), also while the project is withdrawn.
+  const closed = p.is_published || Boolean(p.published_at) || ((objectives.data ?? []) as Objective[]).some((o) => o.locked_at);
 
   const tr = (locale: string) => (p.project_translations as Translation[]).find((t) => t.locale === locale);
   const initial: Record<string, string> = {
@@ -107,9 +109,9 @@ export default async function EditProjectPage({
         }))}
         action={setProjectPublished.bind(null, p.id)}
       />
-      {p.is_published && (
+      {closed && (
         <p className="small" style={{ marginBottom: "24px" }}>
-          Published. Its objectives are locked; changes are recorded below as dated additions.
+          {p.is_published ? "Published." : "Withdrawn after being published."} Its objectives are locked; changes are recorded below as dated additions.
         </p>
       )}
 
@@ -241,7 +243,7 @@ export default async function EditProjectPage({
             </li>
           ))}
         </ol>
-        {p.is_published ? (
+        {closed ? (
           <>
             <h3 className="small" style={{ fontWeight: 600, marginTop: "20px" }}>Dated additions</h3>
             <ul style={{ paddingLeft: "20px" }}>

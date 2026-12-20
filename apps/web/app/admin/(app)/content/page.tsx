@@ -60,7 +60,7 @@ export default async function ContentPage() {
     db.from("pillars").select("id, slug, status, is_published, hero_media_id, pillar_translations(locale, title)").order("position"),
     db.from("team_members").select("id, name, role, is_grievance_officer, photo_media_id, is_published").order("position"),
     db.from("values").select("id, title, is_published").order("position"),
-    db.from("documents").select("id, kind, title, period, media_id, is_published").order("created_at", { ascending: false }),
+    db.from("documents").select("id, kind, title, period, file_path, is_published").order("created_at", { ascending: false }),
     db.from("credentials").select("key, value, granted_at, is_granted, certificate_media_id"),
     db.from("metrics").select("id, key, label, value, unit, source_name, source_url, verified_at, is_published, verifier:admin_users!verified_by(display_name)").order("key"),
     db.from("unproven_claims").select("id, claim, why, is_published").order("position"),
@@ -87,7 +87,7 @@ export default async function ContentPage() {
         rows={(values.data ?? []).map((v) => ({ key: v.id, cells: [bi(v.title as Bi), state(v)] }))} />
 
       <List id="documents" title="Documents" head={["Title", "Kind", "Period", "File", "State"]} empty="No documents loaded yet."
-        rows={(documents.data ?? []).map((d) => ({ key: d.id, cells: [bi(d.title as Bi), String(d.kind).replace(/_/g, " "), d.period ?? "—", media(d.media_id), state(d)] }))} />
+        rows={(documents.data ?? []).map((d) => ({ key: d.id, cells: [bi(d.title as Bi), String(d.kind).replace(/_/g, " "), d.period ?? "—", d.file_path ? <Link href={`/admin/documents/${d.id}`}>PDF</Link> : "None", state(d)] }))} />
 
       <List id="credentials" title="Credentials" head={["Credential", "Held", "Number", "Granted", "Certificate"]} empty=""
         rows={CREDENTIALS.map(([key, label]) => {

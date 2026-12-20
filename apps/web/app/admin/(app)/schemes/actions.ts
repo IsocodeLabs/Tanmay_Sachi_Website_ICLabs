@@ -222,7 +222,11 @@ export async function importSchemes(_prev: FormState, form: FormData): Promise<F
     const { error } = await db.rpc("save_scheme", { p_id: null, p_row: row });
     if (error) {
       console.error("scheme import failed", error.code);
-      return { status: "error", message: `Entry ${i + 1} (${row.slug}): ${message(error)} ${i} entr${i === 1 ? "y was" : "ies were"} imported before it; remove them from the list before trying again.`, values };
+      const saved =
+        i === 0
+          ? "Nothing was imported. Correct it in the box and import again."
+          : `The ${i === 1 ? "entry" : `${i} entries`} before it ${i === 1 ? "is" : "are"} already saved as drafts, listed under Schemes. In the box on this page, delete ${i === 1 ? "that entry" : `those ${i} entries`} (keep the row of column names, if there is one), correct ${row.slug}, then import again.`;
+      return { status: "error", message: `Entry ${i + 1} (${row.slug}): ${message(error)} ${saved}`, values };
     }
   }
   revalidatePath("/admin/schemes");
