@@ -1,4 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { allRows } from "./all-rows.ts";
+import { reviewerMail, sendMail } from "./mail.ts";
 
 const DAY = 86_400_000;
 export const REMIND_DAYS = 75; // TDD §8.7 / commitment 4: internal reminder
@@ -23,19 +25,20 @@ function must<T = any>(r: Result): T {
 }
 
 /**
- * Daily sweep (TDD §8.7): lists schemes reaching day 75 in the job_runs row as the reviewer reminder,
+ * Daily sweep (TDD §8.7): lists schemes reaching day 75 in the job_runs row, mails that list to the reviewer,
  * and queues page refreshes for schemes reaching day 90. Changes nothing on schemes.
+ * A list that could not be mailed fails the sweep, so the next one sends it.
  */
 export async function sweepStaleness(db: SupabaseClient, now = Date.now()) {
   const last = must<{ started_at: string } | null>(
     await db.from("job_runs").select("started_at").eq("job", "staleness").eq("status", "succeeded").order("started_at", { ascending: false }).limit(1).maybeSingle(),
   );
-  const job = must<{ id: string }>(await db.from("job_runs").insert({ job: "staleness" }).select("id").single());
+  const job = must<{ id: string }>(await db.from("job_runs").insert({ job: "staleness", started_at: new Date(now).toISOString() }).select("id").single());
   const detail: Record<string, unknown> = { since: last?.started_at ?? null };
   let status: "succeeded" | "failed" = "succeeded";
   try {
-    const schemes = must<{ id: string; slug: string; verified_at: string }[]>(
-      await db.from("schemes").select("id, slug, verified_at").eq("is_published", true),
+    const schemes = await allRows<{ id: string; slug: string; verified_at: string }>((from, to) =>
+      db.from("schemes").select("id, slug, verified_at").eq("is_published", true).order("id").range(from, to),
     );
     const lastSweep = last ? Date.parse(last.started_at) : null;
     const remind: string[] = [];
@@ -49,6 +52,9 @@ export async function sweepStaleness(db: SupabaseClient, now = Date.now()) {
     const paths = stale.length ? ["en", "hi"].flatMap((l) => [`/${l}/schemes`, ...stale.map((slug) => `/${l}/schemes/${slug}`)]) : [];
     if (paths.length) must(await db.from("cache_refresh_queue").insert(paths.map((path) => ({ path, reason: "staleness" }))));
     Object.assign(detail, { checked: schemes.length, reminders: remind.length, stale: stale.length, queued: paths.length, remind, newly_stale: stale });
+    const mail = reviewerMail("staleness", { status, detail });
+    const sent = mail && (await sendMail({ to: process.env.SCHEME_REVIEWER_EMAIL ?? "", ...mail }));
+    if (sent && "error" in sent) throw new Error(`reminder email not sent: ${sent.error}`);
   } catch (e) {
     status = "failed";
     detail.error = e instanceof Error ? e.message : String(e);

@@ -5,6 +5,13 @@ import { figures, rejectReason, MAX_SUMMARY_CHARS } from "./validate.ts";
 
 const SOURCE = "Loans of up to ₹10 lakh for women entrepreneurs. Interest subvention of 3% per year. Apply by 31 March 2027. Repay within five years.";
 
+test("a cap that is not a number drafts nothing, rather than without limit", async () => {
+  const env = { VERTEX_PROJECT: "p", VERTEX_LOCATION: "global", VERTEX_MODEL: "m" };
+  const never = (async () => assert.fail("no request expected")) as unknown as typeof fetch;
+  const r = await draftSummary({ title: "T", category: null, fields: {} }, { budget: { remaining: Number("20 drafts") }, env, fetch: never });
+  assert.deepEqual(r, { rejected: "per-run drafting cap reached" });
+});
+
 // --- figures -----------------------------------------------------------------
 
 test("figures: lakh, crore, Indian and western grouping normalise to one value", () => {
