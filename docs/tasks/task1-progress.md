@@ -260,3 +260,9 @@ Left open:
 - Left in English on purpose: consent wording, policies, receipts, sample text.
 - `npm run i18n:check -- --sheet` writes every string for the checker; `-- --import <file>` loads the corrected file.
 - Checked at 360, 1000 and 1280 px: no sideways scroll, no script errors. Not checked: Hindi pages filled from the database.
+
+## 2026-12-21 · Hindi approved
+
+- The Foundation approved the Hindi (told to us by the project owner), so `HINDI_APPROVED` is `true`: no draft notice, and a launched site shows Hindi and offers it to search engines. This replaces the "keeps English under /hi" note above.
+- Non-production database: "Our story" is published in Hindi; the values, notes, policy titles and picture descriptions have Hindi. Nothing is loaded on live yet.
+- The privacy and refund policies (unpublished drafts in the admin) and the nine consent lines were drafted after the approval and still need it.

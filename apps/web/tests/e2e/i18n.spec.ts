@@ -37,18 +37,18 @@ test.describe("English pages", () => {
   });
 });
 
-test.describe("Hindi pages, while the Hindi is an unapproved draft", () => {
+test.describe("Hindi pages", () => {
   test.use({ viewport: { width: 1280, height: 900 } });
 
-  test("show Hindi and say it is a draft", async ({ page }) => {
+  test("show Hindi without a draft or fallback notice", async ({ page }) => {
     await page.goto("/hi/work");
     await expect(page.locator("html")).toHaveAttribute("lang", "hi");
     await expect(page.locator("#app")).not.toHaveAttribute("lang", "en");
-    await expect(page.locator(".langnote")).toHaveCount(1);
+    await expect(page.locator(".langnote")).toHaveCount(0);
     await expect(page.locator("h1")).toHaveText(/[\u0900-\u097F]/);
   });
 
-  test("are not offered to search engines", async ({ page }) => {
+  test("are not offered to search engines outside live", async ({ page }) => {
     await page.goto("/hi/work");
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
   });
