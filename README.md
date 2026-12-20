@@ -1,23 +1,26 @@
 # Tanmay Sachi Web Platform
 
 Web platform for the Tanmaysaachi Mahila Empower Foundation (Agreement AM/TMS/2026/01, Phase 1).
-Bilingual public website (English and Hindi), with admin panel, scheme engine, SEO suite and
-messaging to follow, on Next.js 15 + Supabase.
+Bilingual public website (English and Hindi), staff admin, government scheme engine, SEO tools,
+scheme alerts and donation records, on Next.js 15 + Supabase.
 
 ## Layout
 
 One repository, npm workspaces (TDD §4):
 
 ```
-apps/web          Next.js 15 (App Router, TypeScript strict, Tailwind 3): public site, admin later
-packages/         shared business rules, schemas and i18n catalogues (added as they are needed)
+apps/web          Next.js 15 (App Router, TypeScript strict, Tailwind 3): public site and staff admin
+apps/worker       background worker: scheme sources, alerts, link scan, page refresh
+supabase/         database migrations, seed data and SQL tests
+docs/             see Documents below
 ```
 
 Inside `apps/web`:
 
 ```
 app/globals.css               Approved Design styles, ported mechanically from the mockup (do not restyle)
-app/[locale]/(public)/        public pages, one per mockup page, served at /en/... and /hi/...
+app/[locale]/(public)/        public pages, served at /en/... and /hi/...
+app/admin/                    staff admin at /admin
 i18n/ + middleware.ts         next-intl routing: "/" → "/en", locale-aware Link/router
 messages/en.json, hi.json     interface strings; Hindi falls back to English per key (see messages/README.md)
 components/ui/                primitives: Button, TextLink, Chip, Badge, Source, Led, Plane, Sheet, Shot
@@ -45,7 +48,23 @@ npm run lint
 npm run typecheck
 npm run test:e2e     # Chromium, WebKit and Firefox; first run: npx playwright install
 npm run i18n:check   # Hindi strings still missing (add -- --strict to fail on gaps)
+npm run db:test      # every migration and the SQL tests, on a throwaway database
+npm run test:unit
+npm run test:worker
 ```
+
+## Documents
+
+| For | Read |
+|---|---|
+| Foundation staff | `docs/admin-manual.md`, `docs/training.md` |
+| How the system fits together | `docs/architecture.md` |
+| Deploy, roll back, restore, rotate keys, renewals | `docs/operations.md` |
+| Variables and environments | `docs/environments.md` |
+| Branches and the merge gate | `docs/branches.md` |
+| Testing on real phones | `docs/device-check.md` |
+| The worker and the scheme sources | `apps/worker/README.md` |
+| The database | `supabase/README.md` |
 
 ## Rules that apply to every change
 
@@ -60,7 +79,5 @@ npm run i18n:check   # Hindi strings still missing (add -- --strict to fail on g
 
 ## Status
 
-Base build (pass 1): all 14 pages of the Approved Design are ported with the mockup's copy as
-static content, plus the shell and interactions. Bilingual framework (builder step 3.1) in place;
-Hindi copy pending from the Foundation. Data (Supabase), forms, admin panel and scheme engine
-follow in later steps.
+The public site, admin, database and worker code are built. What is written but not connected or running yet is
+listed at the end of `docs/architecture.md`; the dated log is `docs/tasks/task1-progress.md`.

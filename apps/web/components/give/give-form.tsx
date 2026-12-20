@@ -94,9 +94,9 @@ export function GiveForm({ tiers = [] }: { tiers?: GivingTier[] }) {
       <input type="hidden" name="locale" value={locale} />
       <WaitedField />
       <input type="text" name={HONEYPOT_FIELD} tabIndex={-1} autoComplete="off" aria-hidden="true" hidden />
-      <h4 className="h-sm">
+      <h2 className="h-sm">
         Where should it go?
-      </h4>
+      </h2>
       <ToggleGroup
         className="askrow"
         style={{ marginTop: "12px" }}
@@ -106,13 +106,13 @@ export function GiveForm({ tiers = [] }: { tiers?: GivingTier[] }) {
         values={DESIGNATIONS.map(([value]) => value)}
         defaultPressed={pressed(DESIGNATIONS, values.designation)}
       />
-      <h4 className="h-sm" style={{ marginTop: "26px" }}>
+      <h2 className="h-sm" style={{ marginTop: "26px" }}>
         How much?
-      </h4>
+      </h2>
       <AmountPicker {...(tiers.length ? { tiers: [...tiers, { label: "Other", funds: "an amount you choose" }], defaultIndex: 0 } : {})} defaultAmount={values.amount} invalid={invalid.includes("amount")} onAmount={setAmount} />
-      <h4 className="h-sm" style={{ marginTop: "26px" }}>
+      <h2 className="h-sm" style={{ marginTop: "26px" }}>
         How often?
-      </h4>
+      </h2>
       <ToggleGroup
         className="askrow"
         style={{ marginTop: "12px" }}
@@ -125,9 +125,9 @@ export function GiveForm({ tiers = [] }: { tiers?: GivingTier[] }) {
       <p className="small" style={{ marginTop: "10px" }}>
         {monthly ? `${formatPaise(monthly)} a month is ${formatPaise(monthly * 12)} over a year. ` : ""}Monthly giving runs on UPI Autopay and you can stop it at any time.
       </p>
-      <h4 className="h-sm" style={{ marginTop: "26px" }}>
+      <h2 className="h-sm" style={{ marginTop: "26px" }}>
         Your details
-      </h4>
+      </h2>
       <div style={{ marginTop: "12px", maxWidth: "520px" }}>
         <div className="field">
           <label htmlFor="dn">

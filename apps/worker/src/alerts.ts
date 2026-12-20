@@ -17,6 +17,7 @@ import { sendPhone, type Delivery, type PhoneChannel, type Template } from "./me
 
 const BATCH = 10;
 const MAX_ATTEMPTS = 3;
+const MAX_WAIT_MS = 7 * 86_400_000; // as queue_alerts does for events: old news is not sent
 
 export type Claim = {
   id: string;
@@ -116,10 +117,13 @@ export async function runAlerts(db: SupabaseClient) {
       detail.reason = "outbound_alerts feature flag is off";
     } else {
       // Checked before anything is matched, so a missing variable loses no alert.
-      const site = process.env.SITE_URL?.replace(/\/+$/, "");
-      const secret = process.env.UNSUBSCRIBE_SECRET;
-      if (!site || !secret) throw new Error("Set SITE_URL and UNSUBSCRIBE_SECRET to send alerts.");
+      const { SITE_URL: siteUrl = "", UNSUBSCRIBE_SECRET: secret = "" } = process.env;
+      const missing = ["SITE_URL", "UNSUBSCRIBE_SECRET", "POSTMARK_SERVER_TOKEN", "MAIL_FROM"].filter((name) => !process.env[name]);
+      if (missing.length) throw new Error(`Set ${missing.join(", ")} to send alerts.`);
+      if (!/^https?:\/\//.test(siteUrl) || !URL.canParse(siteUrl)) throw new Error("SITE_URL must be a full address, starting with https://");
+      const site = new URL(siteUrl).origin;
       detail.queued = must<number>(await db.rpc("queue_alerts"));
+      must(await db.from("outbox").update({ status: "skipped", last_error: "waited more than 7 days" }).eq("status", "pending").lt("created_at", new Date(Date.now() - MAX_WAIT_MS).toISOString()));
       const templates = must<StoredTemplate[]>(await db.from("message_templates").select("key, channel, language, provider_ref, body").eq("status", "approved"));
       for (;;) {
         const claims = must<Claim[]>(await db.rpc("claim_alerts", { p_limit: BATCH }));
@@ -130,9 +134,14 @@ export async function runAlerts(db: SupabaseClient) {
             const next = outcome(await deliver(c, site, secret, templates), c.attempts);
             counts[next.status] = (counts[next.status] ?? 0) + 1;
             must(await db.from("outbox").update(next).eq("id", c.id).eq("status", "sending"));
+            return next.status;
           }),
         );
         for (const d of done) if (d.status === "rejected") throw d.reason;
+        // A full batch without one success is the provider, not the addresses. Going on would use up every alert's tries.
+        if (claims.length === BATCH && done.every((d) => d.status === "fulfilled" && ["pending", "failed"].includes(d.value))) {
+          throw new Error(`The provider took none of ${BATCH} messages, so the run stopped. The rest wait for the next run; the outbox table has the reason.`);
+        }
       }
       if (!counts.accepted && (counts.pending || counts.failed)) status = "failed"; // nothing got through: tell someone
     }

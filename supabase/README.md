@@ -6,13 +6,14 @@ commitments.
 
 | Path | What it is |
 |---|---|
-| `migrations/0001`–`0007` | Foundation and lockout, organisation and trust, content, schemes, engagement, operations, public views and visitor writes |
+| `migrations/` | Applied in number order; each file's first comment says what it adds. There is no `0027` |
 | `seed.sql` | Drafts only: every credential as "not held", feature flags off |
 | `tests/0001_public_lockout.sql` | Fails if any table lacks row-level security or the public key can read a base table |
 | `tests/0002_commitments.sql` | Fails if any of the seven commitments can be broken in the database |
+| `tests/0003`–… | One file per later group of rules, named after it |
 
-Both test files run in a transaction and roll back, so they are safe to run
-against any environment.
+`npm run db:test` (from the repository root) applies everything to a throwaway database and
+runs every test; no Docker needed. Each test file runs in a transaction and rolls back.
 
 ## Rules
 

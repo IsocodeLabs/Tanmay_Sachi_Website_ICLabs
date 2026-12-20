@@ -12,7 +12,7 @@ COPY apps/web/package.json apps/web/package.json
 COPY apps/worker/package.json apps/worker/package.json
 RUN npm ci --no-audit --no-fund
 COPY . .
-# Prerendered pages keep the site address and robots rule they were built with, so a deploy
+# The site address is fixed at build time, so a deploy
 # writes NEXT_PUBLIC_SITE_URL (and ROBOTS_MODE=index for live) to build.env first. No secrets there.
 RUN set -a; if [ -f build.env ]; then . ./build.env; fi; npm run build
 

@@ -46,6 +46,7 @@ for (const width of WIDTHS) {
       await expect(page.locator(".webhead")).toBeVisible({ visible: web });
       await expect(page.locator(".mhead")).toBeVisible({ visible: !web });
       await expect(page.locator(".tabbar")).toBeVisible({ visible: !web });
+      await expect(page.getByRole("banner")).toHaveCount(1);
     });
   });
 }

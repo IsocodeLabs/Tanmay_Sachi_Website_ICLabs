@@ -56,7 +56,7 @@ export function MobileNav() {
 
   return (
     <>
-      <div className="mhead">
+      <header className="mhead">
         <div className="mtop">
           <Link className="brand" href="/">
             <Brand size={28} />
@@ -91,27 +91,27 @@ export function MobileNav() {
           <Chip href="/knowledge">{t("mobile.chipHowToApply")}</Chip>{" "}
           <Chip href="/projects">{t("mobile.chipTrainingNearMe")}</Chip>
         </div>
-      </div>
+      </header>
 
       <div className={open ? "drawer open" : "drawer"} id="drawer" ref={drawer} onClick={onDrawerClick}>
         <div className="drawer-in" role="dialog" aria-modal="true" aria-label={t("mobile.menu")}>
           <Button ghost sm id="drawerClose" style={{ float: "right" }} onClick={() => setOpen(false)}>
             {t("mobile.close")}
           </Button>
-          <h4>{t("drawer.ourWork")}</h4>
+          <h2>{t("drawer.ourWork")}</h2>
           <Link href="/work">{t("drawer.allPillars")}</Link>{" "}
           <Link href="/work/womens-economic-independence">{t("drawer.womensIndependence")}</Link>{" "}
           <Link href="/projects">{t("drawer.projects")}</Link>
-          <h4>{t("drawer.findHelp")}</h4>
+          <h2>{t("drawer.findHelp")}</h2>
           <Link href="/schemes">{t("drawer.schemes")}</Link>{" "}
           <Link href="/knowledge">{t("drawer.knowledge")}</Link>{" "}
           <Link href="/ask">{t("drawer.ask")}</Link>{" "}
           <Link href="/search">{t("drawer.search")}</Link>
-          <h4>{t("drawer.workWithUs")}</h4>
+          <h2>{t("drawer.workWithUs")}</h2>
           <Link href="/partner">{t("drawer.csr")}</Link>{" "}
           <Link href="/partner">{t("drawer.government")}</Link>{" "}
           <Link href="/partner">{t("drawer.volunteer")}</Link>
-          <h4>{t("drawer.about")}</h4>
+          <h2>{t("drawer.about")}</h2>
           <Link href="/about">{t("drawer.story")}</Link>{" "}
           <Link href="/accountability">{t("drawer.accountability")}</Link>{" "}
           <Link href="/contact">{t("drawer.contact")}</Link>
