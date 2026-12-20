@@ -1,28 +1,10 @@
-import type { adminDb } from "@/lib/supabase/admin";
-
-type Db = Awaited<ReturnType<typeof adminDb>>;
-
 /* What each feature switch does; the database `note` holds the reason for the last change. */
 export const FLAG_LABEL: Record<string, string> = {
   outbound_alerts: "WhatsApp, SMS and email alerts to subscribers",
   live_ingestion: "Nightly ingestion from government scheme sources",
-  search_indexing: "Search engines may index the site",
-  retention_job: "Deletes enquiries and donation intents after the Foundation's retention period",
+  search_indexing: "Not connected yet. Whether search engines may index the site is set on the server (ROBOTS_MODE)",
+  retention_job: "Not connected yet. Will delete enquiries and donation intents after the Foundation's retention period",
 };
-
-/* The only site_settings keys the admin may write (task1 Stage 6.3: no free-form keys). */
-export const SETTINGS = {
-  featured_project: {
-    label: "Featured project on the home page",
-    hint: "The web address (slug) of a published project. Leave empty to show no featured project.",
-    check: async (v: string, db: Db) => {
-      const { data } = await db.from("projects").select("is_published").eq("slug", v).maybeSingle();
-      return !data ? "No project has that web address." : !data.is_published ? "That project is not published yet." : null;
-    },
-  },
-} satisfies Record<string, { label: string; hint: string; check: (v: string, db: Db) => Promise<string | null> }>;
-
-export type SettingKey = keyof typeof SETTINGS;
 
 /* Integrations: presence of the configuration only, never its value (TDD App. C). */
 export const INTEGRATIONS: Array<[name: string, vars: string[], purpose: string]> = [

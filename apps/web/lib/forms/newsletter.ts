@@ -83,6 +83,8 @@ export function newsletterRow(email: string, locale: string, consentNoticeVersio
  * answer never says whether the address was known.
  */
 export async function requestNewsletter(db: SupabaseClient, email: string, locale: string, consentNoticeVersion: string, segment: string | null = null): Promise<boolean> {
+  // Silent: that inbox already has this hour's links.
+  if (await overRateLimit(db, "newsletter_to", email, MAX_PER_ADDRESS)) return true;
   const { row, token } = newsletterRow(email, locale, consentNoticeVersion);
   const { data, error } = await db.rpc("request_newsletter", { p_row: { ...row, segment } });
   if (error) {
@@ -119,7 +121,5 @@ export async function saveNewsletterSignup(db: SupabaseClient | null, form: Form
   if (!db) return { status: "error", values };
   if (await overRateLimit(db, "newsletter", ip, 5)) return { status: "limited", values };
   const { email, segment } = parsed.data;
-  // Silent: that inbox already has this hour's links.
-  if (await overRateLimit(db, "newsletter_to", email, MAX_PER_ADDRESS)) return { status: "sent" };
   return (await requestNewsletter(db, email, locale, NEWSLETTER_CONSENT_NOTICE_VERSION, segment)) ? { status: "sent" } : { status: "error", values };
 }

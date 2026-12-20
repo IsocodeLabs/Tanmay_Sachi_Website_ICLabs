@@ -3,6 +3,8 @@
 
 /** A field people never see (spam check). */
 export const HONEYPOT_FIELD = "website";
+/** The least time a person takes to send a form; short, since the browser can fill in an email address at once. */
+export const MIN_FILL_MS = 1500;
 
 /**
  * PAN may be collected only once it can be encrypted with the Foundation's
@@ -41,6 +43,9 @@ export const ALERT_STATES = [
   ["IN-RJ", "Rajasthan"], ["IN-SK", "Sikkim"], ["IN-TN", "Tamil Nadu"], ["IN-TS", "Telangana"], ["IN-TR", "Tripura"],
   ["IN-UP", "Uttar Pradesh"], ["IN-UK", "Uttarakhand"], ["IN-WB", "West Bengal"],
 ] as const;
+
+/** "IN-HR" → "Haryana"; a code not in the list is shown as it is. */
+export const stateName = (code: string): string => ALERT_STATES.find(([c]) => c === code)?.[1] ?? code;
 
 /** The three answers in the Approved Design's order. */
 export const FEEDBACK_ANSWERS = [

@@ -1,14 +1,13 @@
 import type { Metadata } from "next";
 import { Button } from "@/components/ui/primitives";
 import { adminDb, requireStaff } from "@/lib/supabase/admin";
-import { saveSetting, setFlag } from "./actions";
-import { FLAG_LABEL, INTEGRATIONS, SETTINGS, isSet, type SettingKey } from "./fields";
+import { setFlag } from "./actions";
+import { FLAG_LABEL, INTEGRATIONS, isSet } from "./fields";
 
 export const metadata: Metadata = { title: "Settings" };
 
 type Flag = { key: string; enabled: boolean; note: string | null; updated_at: string; admin_users: { display_name: string } | null };
 
-const FLASH: Record<string, string> = { flag: "Switch changed.", setting: "Setting saved." };
 const cell = { padding: "8px 8px 8px 0", borderBottom: "1px solid var(--rule)", verticalAlign: "top" } as const;
 const section = { borderTop: "1px solid var(--rule)", paddingTop: "24px", marginTop: "40px" } as const;
 
@@ -16,18 +15,13 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
   await requireStaff("administrator");
   const sp = await searchParams;
   const db = await adminDb();
-  const [{ data: flags }, { data: settings }] = await Promise.all([
-    db.from("feature_flags").select("key, enabled, note, updated_at, admin_users(display_name)").order("key"),
-    db.from("site_settings").select("key, value").in("key", Object.keys(SETTINGS)),
-  ]);
-  const value = Object.fromEntries((settings ?? []).map((s) => [s.key, typeof s.value === "string" ? s.value : JSON.stringify(s.value)]));
-  const flash = Object.keys(FLASH).find((k) => sp[k]);
+  const { data: flags } = await db.from("feature_flags").select("key, enabled, note, updated_at, admin_users(display_name)").order("key");
 
   return (
     <>
       <h1 className="h-xl">Settings</h1>
       <p className="small" style={{ margin: "8px 0 0" }}>Administrators only.</p>
-      {flash && <p className="small" role="status">{FLASH[flash]}</p>}
+      {sp.flag && <p className="small" role="status">Switch changed.</p>}
       {sp.error && <p className="small" role="alert" style={{ color: "var(--coral-ink)" }}>{sp.error}</p>}
 
       <section aria-labelledby="flags" style={section}>
@@ -90,19 +84,6 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
         </ul>
       </section>
 
-      <section aria-labelledby="site" style={section}>
-        <h2 id="site" className="h-sm">Site settings</h2>
-        {(Object.keys(SETTINGS) as SettingKey[]).map((key) => (
-          <form key={key} action={saveSetting.bind(null, key)} style={{ maxWidth: "560px", marginTop: "12px" }}>
-            <div className="field">
-              <label htmlFor={`s-${key}`}>{SETTINGS[key].label}</label>
-              <p className="small" id={`h-${key}`}>{SETTINGS[key].hint}</p>
-              <input id={`s-${key}`} name="value" defaultValue={value[key] ?? ""} aria-describedby={`h-${key}`} />
-            </div>
-            <Button type="submit" sm>Save</Button>
-          </form>
-        ))}
-      </section>
     </>
   );
 }

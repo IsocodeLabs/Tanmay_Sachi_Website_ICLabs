@@ -46,7 +46,6 @@
       "close": "Close",
       "searchLabel": "Search",
       "searchPlaceholder": "Ask about schemes, training, help…",
-      "voice": "Speak your question",
       "chipSchemesForWomen": "Schemes for women",
       "chipLoans": "Loans without collateral",
       "chipHowToApply": "How to apply",
@@ -120,7 +119,7 @@
       "name": "Please tell us your name.",
       "email": "That email address does not look right.",
       "message": "Please tell us what you would like to discuss.",
-      "contact": "Please give an email address or a phone number so we can reply."
+      "contact": "Please give an email address or a phone number with at least 10 digits, so we can reply."
     },
     "limited": "You have sent several enquiries in a short while. Please try again in an hour.",
     "notice": "We use these details only to reply to you and, where relevant, to keep a record of the enquiry. We do not share them. You can ask us to delete them at any time by writing to our grievance contact."
@@ -152,7 +151,7 @@
   "Give": {
     "otherAmount": "Amount in ₹",
     "savedTitle": "Thank you. Online giving opens soon.",
-    "savedBody": "We have kept your details, and nothing has been charged. We will email you when you can complete your gift.",
+    "savedBody": "We have kept your details, and nothing has been charged. Please come back to complete your gift once online giving is open.",
     "error": "We could not save your details just now. Please try again in a moment.",
     "limited": "You have sent this form several times in a short while. Please try again in an hour.",
     "invalid": {
@@ -224,7 +223,7 @@
   "Preferences": {
     "title": "Email and alert preferences",
     "intro": "These are the messages we send only because you asked for them.",
-    "records": "Receipts and Form 10BE certificates for your gifts are records you need for tax, so they are always sent.",
+    "records": "Receipts for your gifts are records you need to keep, so they are always sent.",
     "none": "This link shows no active newsletter or alerts. To start, sign up on the Newsletter page or the Schemes page.",
     "noToken": "To change what you receive, open the link at the bottom of any newsletter or alert from us.",
     "unavailable": "We could not load your preferences just now. Please try again in a moment.",

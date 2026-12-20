@@ -192,7 +192,7 @@ const importRow = z.object({
   state: z.string().regex(/^(central|IN-[A-Z]{2})$/).optional(),
   category: z.string().trim().max(100).optional(),
   source_name: z.string().trim().max(200).optional(),
-  source_url: z.string().url().max(500).optional(),
+  source_url: z.url({ protocol: /^https?$/ }).max(500).optional(),
   licence: z.string().trim().max(100).optional(),
   fetched_at: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
   closes_on: z.iso.date().optional(),

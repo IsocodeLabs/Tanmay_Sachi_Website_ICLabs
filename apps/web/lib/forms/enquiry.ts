@@ -22,14 +22,24 @@ export const ENQUIRY_TYPES = [
 const optional = (max: number) =>
   z.string().trim().max(max).transform((v) => (v === "" ? null : v));
 
+const digits = (v: string) => v.replace(/\D/g, "").length;
+
+/** 10 digits (an Indian mobile, or a landline with its STD code) to 15, the longest international number. */
+export const phoneNumber = (problem: string) =>
+  z
+    .string()
+    .max(40, problem)
+    .regex(/^[+\d\s().-]+$/, problem)
+    .refine((v) => digits(v) >= 10 && digits(v) <= 15, problem);
+
 export const enquirySchema = z
   .object({
     enquiry_type: z.enum(ENQUIRY_TYPES.map(([value]) => value) as [string, ...string[]]),
-    name: z.string().trim().min(1, "name").max(200),
+    name: z.string().trim().min(1, "name").max(200, "name"),
     organisation: optional(200),
     email: optional(320).pipe(z.email("email").nullable()),
-    phone: optional(40),
-    message: z.string().trim().min(1, "message").max(5000),
+    phone: optional(40).pipe(phoneNumber("contact").nullable()),
+    message: z.string().trim().min(1, "message").max(5000, "message"),
   })
   .refine((v) => v.email !== null || v.phone !== null, { message: "contact", path: ["email"] });
 

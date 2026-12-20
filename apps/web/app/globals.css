@@ -5,7 +5,7 @@
    tanmaysaachi-full-site-mockup.html <style> by a script, not retyped.
    * Values and rule order are verbatim.
    * body[data-view="mobile"|"web"] became media queries at the mockup's own
-     820px switch, with `:root body` keeping the original specificity.
+     820px switch (now 1000px: the desktop header needs 984px), with `:root body` keeping the original specificity.
    * Prototype scaffolding removed: device stage, view toggle, CMS notes.
    * Only two value changes: body background is the paper colour (the grey
      #DDD8D1 was the prototype's device stage) and .drawer is position:fixed
@@ -88,6 +88,8 @@ img,svg{display:block}
 .webnav a::after{content:"";position:absolute;left:0;right:100%;bottom:0;height:1px;background:var(--coral);transition:right .18s}
 .webnav a:hover::after,.webnav a.on::after{right:0}
 .webnav a.on{color:var(--ink)}
+.webnav a{white-space:nowrap}
+@media (min-width:1000px) and (max-width:1099.98px){.webnav{gap:16px}}
 .lang{font-size:13.5px;color:var(--ink50);border:1px solid var(--rule-strong);border-radius:var(--r);padding:3px 8px}
 
 /* ============ mobile app shell ============ */
@@ -103,7 +105,6 @@ img,svg{display:block}
 .msearch input{flex:1;border:0;background:none;font:inherit;font-size:15px;color:var(--ink);outline:none;min-width:0}
 .msearch input::placeholder{color:var(--ink50)}
 .msearch form>*+*{margin-left:9px}
-.mvoice{background:none;border:0;padding:0;cursor:pointer;flex:none}
 .mstrip{display:flex;overflow-x:auto;padding:0 14px 11px;scrollbar-width:none}
 .mstrip::-webkit-scrollbar{display:none}
 .mstrip>*+*{margin-left:8px}
@@ -250,7 +251,7 @@ section.tight{padding:60px 0}
 .artbody ol{margin:0 0 20px;padding-left:24px;list-style:decimal}
 .artbody li{margin-bottom:8px;color:#24282C}
 .texttable{width:100%;border-collapse:collapse;margin:0 0 20px;font-size:15px;line-height:1.5}
-.texttable th,.texttable td{text-align:left;vertical-align:top;padding:10px 12px 10px 0;border-bottom:1px solid var(--rule);overflow-wrap:break-word}
+.texttable th,.texttable td{text-align:left;vertical-align:top;padding:10px 12px 10px 0;border-bottom:1px solid var(--rule);overflow-wrap:anywhere}
 .texttable th{font-weight:500;border-bottom-color:var(--ink)}
 .artbody blockquote{border-left:2px solid var(--coral);padding-left:20px;margin:26px 0;font-family:var(--serif);
   font-size:26px;line-height:1.3}
@@ -276,11 +277,14 @@ section.tight{padding:60px 0}
 .field input,.field select,.field textarea{width:100%;font:inherit;font-size:16px;padding:12px 14px;
   border:1px solid var(--rule-strong);border-radius:var(--r);background:var(--paper);color:var(--ink)}
 .field input:focus,.field select:focus,.field textarea:focus{border-color:var(--ink);outline:none}
+.field [aria-invalid]{border-color:var(--coral-ink)}
+.askbox:focus-within,.msearch form:focus-within{outline:2px solid var(--focus);outline-offset:2px}
 .field .hint{font-size:13px;color:var(--ink50);margin-top:5px}
 
 /* ============ footer ============ */
 footer{background:var(--ink);color:#EDE9E3;padding:70px 0 36px}
 footer a:hover{color:#FF8A72}
+footer :focus-visible{outline-color:#8AB4F8}
 .f-top{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:40px;padding-bottom:38px;border-bottom:1px solid rgba(255,255,255,.15)}
 footer h4{font-size:12.5px;color:#9AA0A6;font-weight:500;margin-bottom:13px}
 footer li{padding:5px 0;font-size:15px}
@@ -289,7 +293,7 @@ footer li{padding:5px 0;font-size:15px}
 .f-bot{display:flex;flex-wrap:wrap;gap:18px;justify-content:space-between;padding-top:22px;font-size:14px;color:#9AA0A6}
 
 /* ============ MOBILE ============ */
-@media (max-width:819.98px){
+@media (max-width:999.98px){
   :root body .webhead{display:none}
   :root body .mhead{display:block}
   :root body .tabbar{display:block}
@@ -331,7 +335,7 @@ footer li{padding:5px 0;font-size:15px}
 
 /* app-style cards + carousels, mobile only */
 .carousel{display:none}
-@media (max-width:819.98px){
+@media (max-width:999.98px){
   :root body .carousel{display:flex;gap:12px;overflow-x:auto;padding:2px 16px 8px;margin:0 -16px;scrollbar-width:none}
   :root body .carousel::-webkit-scrollbar{display:none}
   :root body .card{flex:0 0 78%;background:var(--paper);border:1px solid var(--rule);border-radius:12px;
@@ -341,10 +345,10 @@ footer li{padding:5px 0;font-size:15px}
   :root body .card p{font-size:14.5px;color:var(--ink70)}
   :root body .deskonly{display:none}
 }
-@media (min-width:820px){
+@media (min-width:1000px){
   :root body .mobonly{display:none}
 }
-@media (max-width:819.98px){
+@media (max-width:999.98px){
   :root body .mtile{display:flex;gap:13px;align-items:center;padding:14px;border:1px solid var(--rule);
   border-radius:12px;background:var(--paper);margin-bottom:10px}
   :root body .mtile .ic{width:40px;height:40px;border-radius:10px;background:var(--paper-alt);flex:none;
@@ -354,10 +358,12 @@ footer li{padding:5px 0;font-size:15px}
   :root body .stickycta{position:sticky;bottom:0;background:linear-gradient(to top,var(--paper) 66%,rgba(251,249,246,0));
   padding:14px 16px 12px;margin:0 -16px}
 }
-@media (min-width:820px) and (max-width:860px){
-  :root body .webnav{display:none}
-  :root body .hero-grid,:root body .two,:root body .two.lean{grid-template-columns:1fr}
-  :root body .three,:root body .schemegrid,:root body .nums,:root body .method,:root body .four{grid-template-columns:1fr}
+/* Keep the focused control clear of the sticky bars; on short screens they stop sticking. */
+html{scroll-padding:90px 0 20px}
+@media (max-width:999.98px){html{scroll-padding:175px 0 85px}}
+@media (max-height:480px){
+  :root body .mhead,:root body .tabbar{position:static}
+  html{scroll-padding:20px 0}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 
@@ -370,6 +376,8 @@ footer li{padding:5px 0;font-size:15px}
   --sans:var(--font-inter-tight),"Inter Tight",system-ui,-apple-system,sans-serif;
 }
 :lang(hi){font-family:var(--font-devanagari),var(--sans)}
+/* On English pages the few Hindi words (the language switch, examples) use the device's own font: 119 kB less to load. */
+html[lang="en"] :lang(hi){font-family:var(--sans)}
 /* English content inside a Hindi page (fallback) keeps the design's font. */
 [lang="en"]{font-family:var(--sans)}
 
@@ -387,7 +395,7 @@ html,body{max-width:100vw}
 /* Layout fix: the About values grid was inline `repeat(5,1fr)`, which beat the
    mockup's own mobile `.four{grid-template-columns:1fr}` and overflowed at 390px.
    Five columns on the web layout, one on mobile, as that rule intends. */
-@media (min-width:820px){.four.five{grid-template-columns:repeat(5,1fr)}}
+@media (min-width:1000px){.four.five{grid-template-columns:repeat(5,1fr)}}
 
 /* Language switch (Agreement cl. 3.2). The mockup's `.lang` was a <span>; as a
    link inside `.webnav` it would pick up the nav link styles, so restore the

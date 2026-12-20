@@ -10,6 +10,9 @@ export function dbErrorMessage(error: { code?: string; message?: string } | null
     case "23514":
     case "23502":
       return "Some details break a publishing rule. Check required fields and try again.";
+    case "22007":
+    case "22008": // the form checks the shape YYYY-MM-DD; only the database notices 2026-02-31
+      return "One of the dates is not a real date.";
     case "42501":
       return "Your role is not allowed to make this change.";
     case "P0001": // a rule raised by a database trigger; its message is written for people

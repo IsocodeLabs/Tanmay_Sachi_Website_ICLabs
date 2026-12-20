@@ -13,7 +13,7 @@ export function projectFields(pillars: Array<{ id: string; title: string }>): Fi
     { name: "start_date", label: "Start date", hint: "As YYYY-MM-DD." },
     { name: "delivery_partner", label: "Delivery partner" },
     { name: "show_raised", label: "Show the amount raised to visitors", type: "checkbox", hint: "Only the total is shown, never individual gifts." },
-    { name: "is_featured", label: "Featured on the Projects page", type: "checkbox" },
+    { name: "is_featured", label: "Featured: first on the Projects page, and shown on the home page", type: "checkbox" },
   ];
 }
 

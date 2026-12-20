@@ -26,6 +26,8 @@ const nextConfig: NextConfig = {
   // /admin is excluded: its middleware sets a stricter per-request CSP.
   async headers() {
     return [
+      // Not fingerprinted, so a week rather than a year.
+      { source: "/(fonts|brand)/:file*", headers: [{ key: "Cache-Control", value: "public, max-age=604800" }] },
       {
         source: "/:path((?!admin(?:/|$)).*)",
         headers: [
