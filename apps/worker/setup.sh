@@ -56,7 +56,11 @@ echo "== 3/5 Building (2 to 5 minutes)"
 git --no-pager log -1 --format='Version %h of %cs'
 gcloud auth configure-docker "$R-docker.pkg.dev"
 docker build -f apps/worker/Dockerfile -t "$IMAGE" .
-docker push "$IMAGE"
+# Cloud Shell is sometimes refused by the image store ("connection refused"); Cloud Build uploads from Google's side.
+docker push "$IMAGE" || docker push "$IMAGE" || {
+  echo "The upload from Cloud Shell was refused. Building in Cloud Build instead (2 to 4 minutes)."
+  gcloud builds submit . --region "$R" --config apps/worker/cloudbuild.yaml --substitutions "_IMAGE=$IMAGE"
+}
 
 echo "== 4/5 Creating the job"
 retry gcloud run jobs deploy "$JOB" --region "$R" --image "$IMAGE" --service-account "$SA" \
