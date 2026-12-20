@@ -1,6 +1,6 @@
 # Environments
 
-Names only. Never put values in this repository; secrets live in the host's secret store (Cloud Run / Secret Manager). `apps/web/.env.example` is the template for local development.
+Names only. Never put values in this repository; secrets live in the host's secret store (Cloud Run / Secret Manager). `.env.example` in the repository root is the template for local development.
 
 | Environment | Branch | Database | Notes |
 |---|---|---|---|
@@ -21,12 +21,23 @@ Rules (TDD v2.0 §12, §15.1):
 | Name | Public to the browser | Purpose |
 |---|---|---|
 | `NEXT_PUBLIC_SITE_URL` | yes | canonical URL and metadata base |
-| `ROBOTS_MODE` | no | `index` only on production |
+| `ROBOTS_MODE` | no | `index` only on production. Also read at build time: see `operations.md` |
 | `NEXT_PUBLIC_SUPABASE_URL` | yes | Supabase project URL |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | yes | the publishable key; safe in a browser because the database refuses everything except the published views and the visitor forms |
+| `FORM_SECRET` | no | visitor forms are refused without it; its SHA-256 is stored in the database |
+| `UNSUBSCRIBE_SECRET` | no | makes the stop and preferences links; the same value on the worker. Alert sign-up is refused without it |
+| `POSTMARK_SERVER_TOKEN`, `MAIL_FROM` | no | all outgoing email; unset means nothing is sent |
+| `STAFF_NOTIFY_EMAIL` | no | who is told about a new enquiry |
+| `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` | no | online gifts. The webhook secret is in the database, not here |
+| `NEXT_PUBLIC_RAZORPAY_KEY_ID` | yes | the same key id, for Razorpay Checkout |
+| `RAZORPAY_PAGE_URL` | no | hosted payment page used when the three keys are unset |
+| `WHATSAPP_PROVIDER_PHONE_NUMBER_ID`, `WHATSAPP_PROVIDER_TOKEN` | no | alerts by WhatsApp; unset means the channel is not offered |
+| `SMS_PROVIDER_URL`, `SMS_PROVIDER_TOKEN`, `SMS_PROVIDER_SENDER_ID`, `SMS_PROVIDER_ENTITY_ID` | no | alerts by SMS; the same |
+| `NEXT_PUBLIC_GA4_MEASUREMENT_ID` | yes | the analytics banner and page counting. Fixed at build time: see `operations.md` |
 | `GA4_PROPERTY_ID` | no | numeric GA4 property whose figures show in `/admin/analytics` |
 | `SEARCH_CONSOLE_SITE` | no | Search Console property (`sc-domain:…` or `https://…/`) whose figures show there |
 | `VERTEX_PROJECT`, `VERTEX_LOCATION`, `VERTEX_MODEL` | no | alt text suggestions in the media library; unset hides the button |
 | `REVALIDATE_SECRET` | no | the background worker sends the same value to `POST /api/revalidate` to refresh pages; unset means every call is refused |
 
-Further names (analytics, email, payments, background service) are listed in TDD v2.0 Appendix C and are added here when they are first used.
+The background worker's variables are in `apps/worker/README.md`. How to change a secret is in `operations.md`.
+`NEXT_PUBLIC_ADMIN_URL`, `DATABASE_URL` and `DATABASE_URL_DIRECT` are in `.env.example`, but no code reads them today.

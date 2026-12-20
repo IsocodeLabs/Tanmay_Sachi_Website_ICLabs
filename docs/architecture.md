@@ -1,6 +1,6 @@
 # Architecture
 
-How the platform fits together, as built on 13 December 2026. Written from the code; when the two
+How the platform fits together, as built on 20 December 2026. Written from the code; when the two
 disagree, the code is right and this page needs an edit. "Not running yet" at the end lists what the
 code has but no environment uses.
 
@@ -12,7 +12,7 @@ code has but no environment uses.
 | Worker | `apps/worker` (plain Node, its own container, made to run as a Cloud Run job) | Reads government scheme sources, queues changes for review, finds schemes due for re-checking, sends scheme alerts, scans for broken links |
 | Database, sign-in, files | Supabase: Postgres, Auth, Storage | Holds all content, visitor forms, donations and images, and enforces who may see or change what |
 
-The website and the worker share no code. They meet in the database, and the worker also calls one
+The website and the worker share no code, except that `messaging.ts` is copied in both and a test compares the two. They meet in the database, and the worker also calls one
 website route, `/api/revalidate`, to refresh pages.
 The schema is `supabase/migrations` (forward-only, numbered); the rules that must not break have SQL
 tests in `supabase/tests`, run in CI.
@@ -26,20 +26,33 @@ nothing to show, pages fall back to the approved launch text or an honest empty 
 
 **A visitor form** (contact, callback, donation intent, newsletter, article feedback). A server action
 drops spam (hidden field, minimum fill time), validates with Zod, applies a per-visitor hourly limit,
-and inserts with the public key. The limit stores a hash, never the address. The database accepts
+and inserts with the public key. The database accepts
 the insert only with the website's secret header, so posting straight to the database fails.
-Visitors can add rows and never read them back. Staff get an email holding the enquiry's topic and an
+Visitors can add rows and never read them back, and nobody can write through the public views (migration 0034). Staff get an email holding the enquiry's topic and an
 admin link, not the person's details. A callback is an enquiry (`leads`) with a preferred time.
 
-**A donation.** The Give form saves an intent, then the server creates a Razorpay order (or a
-subscription for monthly gifts) and the browser opens Razorpay Checkout. Card and bank details never
+**How the hourly limit knows a visitor** (`clientIp` in `apps/web/lib/forms/guard.ts`). Firebase Hosting writes the
+visitor's address into `X-Forwarded-For` and Cloud Run adds Hosting's own after it, so the code takes the second
+from last. IPv6 addresses count by network (the first four groups), because one device can use many. The database
+gets only a hash made with the website's secret, never the address.
+**Putting another proxy or load balancer in front changes the position: change `clientIp` with it.**
+
+**A donation.** The Give form saves an intent. With the Razorpay keys set, the server creates an order (or a
+subscription for monthly gifts) and the browser opens Razorpay Checkout. Without them the visitor goes to the hosted
+page in `RAZORPAY_PAGE_URL`, or, with that unset too, is told online giving is not open yet. Card and bank details never
 reach this system. Razorpay calls the webhook; a database function checks the signature, ignores
-repeats and writes one donation per payment. Receipts are numbered without gaps in the database, and
-the donor gets a link to theirs. Donor PAN is not collected.
+repeats, writes one donation per payment and records refunds. An administrator can also record a gift by hand.
+An administrator issues each receipt; the database numbers them without gaps, and the donor gets a link to theirs.
+Donor PAN is not collected, and migration 0034 removed the unused columns for it.
 
 **An image.** Uploads are re-encoded to WebP, which drops location data, and stored in a private
 bucket. Copies reach the public bucket only when a consent is on file; the storage policy checks that
 too. Withdrawing consent unpublishes the image and deletes the public copies.
+A published image with an art-direction note for a slot fills that slot on the site; the newest one wins.
+
+**An alert.** A database trigger records an event when a published women-only or women-priority scheme opens, changes
+or shuts. The worker's `alerts` command adds schemes about to close, matches events to confirmed subscribers and sends
+each message at most once. Rules and limits: `apps/worker/README.md`.
 
 ## Scheme engine
 
@@ -67,7 +80,8 @@ refuses text telling a reader they are eligible.
   runs as the signed-in person, not with a privileged key. `app.staff_role()` returns a role only for
   an active staff member in a two-step session, and row-level security on every table uses it.
 - **Two roles.** Editors work on content and enquiries. Administrators also handle donations,
-  receipts, subscribers, users, settings and consent withdrawal. Pages check the role
+  receipts, subscribers, users, settings, redirects, message templates, scheme sources, the organisation record,
+  tier adjustments, consent withdrawal and deleting enquiries. Pages check the role
   (`requireStaff`), and the database checks it again.
 - **The service-role key** bypasses row-level security. Only the worker uses it.
 - A few database functions run with raised rights for one narrow job each: confirming or ending a
@@ -98,6 +112,7 @@ unset the feature is off and the site still works.
 | Postmark | Email | The recipient's address and the message |
 | Google Analytics 4 | Page views | Visits, only from people who accept the analytics banner |
 | GA4 Data API, Search Console API | Figures in `/admin/analytics` | Read-only requests; no visitor data is sent |
+| WhatsApp (Meta Cloud API), an SMS provider (not chosen) | Scheme alerts to phones, when connected | The phone number and the approved message |
 | Vertex AI (Gemini) | Draft scheme summaries; alt-text suggestions | Public scheme text; images with consent on file, when a staff member asks |
 | Government sources | Scheme data | Read-only requests |
 

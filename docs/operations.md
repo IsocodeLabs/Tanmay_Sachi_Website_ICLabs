@@ -3,6 +3,9 @@
 What to do when something has to change or break on a running environment. Names only: never paste
 keys, passwords or connection strings into this file, a commit, a ticket or a chat.
 
+**In a hurry:** [the site is down](#the-site-is-down) · [roll back](#roll-back-a-bad-deploy) ·
+[restore the database](#restore-from-a-backup) · [a key has leaked](#rotate-a-secret)
+
 ## Environments
 
 | Branch | Cloud Run service | Address | Database |
@@ -15,18 +18,49 @@ All three run in Google Cloud project `tanmaysaachi-web`, region `asia-south1` (
 domains point at the services through Firebase Hosting rewrites (that configuration is not in this
 repository). Variable names are in `environments.md`; values live only on each Cloud Run service.
 
+In the commands below `<svc>` is one of the three service names.
+
 ## How deploys happen
 
 - **dev and test:** merging a pull request into `dev` or `test` runs `.github/workflows/deploy.yml`.
-  It signs in to Google Cloud through Workload Identity Federation (no stored keys), runs
-  `gcloud run deploy tanmaysaachi-web-<branch> --source .` and then a smoke test on `/en`.
-  Environment variables stay as already set on the service.
+  It signs in to Google Cloud through Workload Identity Federation (no stored keys), writes
+  `build.env` with the site address, runs `gcloud run deploy tanmaysaachi-web-<branch> --source .` and
+  then a smoke test: `/en` answers, and `/en/ask` carries the right address. Environment variables
+  stay as already set on the service.
 - **Live (`main`):** never deployed by the workflow. Deployed by hand, and only on the Foundation's
-  explicit go-ahead (see `branches.md`). Before `gcloud run deploy --source .`, write `build.env` in the
-  repository root with `NEXT_PUBLIC_SITE_URL=https://tanmaysaachi.org` and `ROBOTS_MODE=index`, and delete
-  it afterwards. Prerendered pages keep the values they were built with; without it they say `localhost`
-  and stay hidden from search engines.
+  explicit go-ahead (see `branches.md`):
+  1. Apply any new migrations to the live database first ([below](#apply-database-migrations)).
+  2. Write `build.env` in the repository root with `NEXT_PUBLIC_SITE_URL=https://tanmaysaachi.org` and
+     `ROBOTS_MODE=index`. Prerendered pages keep the values they were built with; without this file they say
+     `localhost` and stay hidden from search engines.
+  3. `gcloud run deploy tanmaysaachi-web --source . --region asia-south1 --project tanmaysaachi-web`
+  4. Delete `build.env`. Open `/en`, `/hi`, `/admin` and `/robots.txt`.
 - CI (`.github/workflows/ci.yml`) must be green before any merge.
+
+**Values fixed at build time.** Anything the browser itself reads must be in `build.env` when the image is
+built. Today that is `NEXT_PUBLIC_GA4_MEASUREMENT_ID` (the analytics banner and page counting), and
+`deploy.yml` does not write it yet: setting it only on the service has no effect in the browser.
+
+## The site is down
+
+1. **Which part?** Open the site's address, then the service's own address:
+   `gcloud run services describe <svc> --region asia-south1 --project tanmaysaachi-web --format='value(status.url)'`
+
+   | You see | Likely cause | Go to |
+   |---|---|---|
+   | Service address works, domain does not | DNS, the domain's registration or Firebase Hosting | Check the domain has not expired, then Firebase Hosting |
+   | Both fail, right after a deploy | The new revision | [Roll back](#roll-back-a-bad-deploy) |
+   | Both fail, no deploy | Google Cloud billing is off, or an outage | [Renewals](#renewals), then https://status.cloud.google.com |
+   | Pages open with placeholder text, admin sign-in fails | The database | Supabase dashboard: is the project paused or unhealthy? Then https://status.supabase.com |
+   | Pages are fine, forms fail | `FORM_SECRET` does not match the database | [Rotate a secret](#rotate-a-secret) |
+   | One page fails | That page's content or code | The logs, below |
+
+2. **Read the logs:**
+   `gcloud run services logs read <svc> --region asia-south1 --project tanmaysaachi-web --limit 100`
+3. **Afterwards** write down the time, the cause and the fix, and tell the Foundation what visitors saw.
+
+Nothing watches the site yet, so a person has to notice. Who is called, and who answers out of hours, is for
+the Foundation and the development team to agree.
 
 ## Roll back a bad deploy
 
@@ -38,19 +72,118 @@ gcloud run revisions list --service <svc> --region asia-south1 --project tanmays
 gcloud run services update-traffic <svc> --to-revisions=<rev>=100 --region asia-south1 --project tanmaysaachi-web
 ```
 
-`<svc>` is one of the three service names above. Then revert the change on the branch, so the next
-deploy does not bring it back. A later deploy sends traffic to the new revision again.
+Then revert the change on the branch, so the next deploy does not bring it back.
+
+**The service now stays on that revision.** Later deploys and variable changes get no traffic, and the
+deploy's smoke test still passes because the old revision answers. Once the fix is deployed, release it:
+
+```
+gcloud run services update-traffic <svc> --to-latest --region asia-south1 --project tanmaysaachi-web
+```
+
+A rollback changes the code only, never the database. Migrations are forward-only: undo one with a new migration.
 
 ## Apply database migrations
 
-Migrations are in `supabase/migrations`, forward-only (`supabase/README.md`).
+Migrations are in `supabase/migrations`, `0001` to `0034`. There is no `0027`. Rules: `supabase/README.md`.
 
-1. Take a backup of the target project first (Supabase dashboard, Database → Backups).
-2. Apply to the **non-production** project first, check dev and test.
-3. Apply to **live** only on explicit approval.
+1. Run `npm run db:test`: it applies every migration to a throwaway database and runs the SQL tests.
+2. Take a backup of the target project (Supabase dashboard, Database → Backups).
+3. Apply to the **non-production** project first, check dev and test.
+4. Apply to **live** only on explicit approval, and before the code that needs them is deployed.
 
 Either paste each new migration file, in number order, into the Supabase dashboard's SQL editor, or
-with the Supabase CLI: `supabase link --project-ref <ref>` then `supabase db push`.
+with the Supabase CLI: `supabase link --project-ref <ref>` then `supabase db push`. Use one way per project: the
+CLI does not know about files pasted by hand.
+
+`0034` drops the unused PAN columns and stops with an error if they hold anything. If it stops, find out where
+the data came from before going on.
+
+## Restore from a backup
+
+Follow Supabase's documentation (https://supabase.com/docs/guides/platform/backups). On live, only with explicit approval.
+
+**Check now, not on the day:** daily backups exist only on Supabase's paid plans. On the free plan take your own with
+`supabase db dump`. Who pays for the live project's plan is for the Foundation to decide.
+
+1. Tell staff to stop working in the admin. The site is without its database during the restore.
+2. Take a fresh backup, then restore in the dashboard: Database → Backups. Everything entered after the chosen
+   time is lost.
+3. Apply any migration newer than the backup.
+4. If `FORM_SECRET` or the Razorpay webhook secret changed since the backup, add the new row again
+   ([Rotate a secret](#rotate-a-secret)).
+5. Delete again anyone who asked to be deleted after the backup was taken.
+6. Compare donations and receipts with Razorpay and the bank, and enter what is missing.
+7. Check the site, a visitor form and the admin sign-in.
+
+**Files are not in the backup.** Images, PDFs and signatures live in Supabase Storage. A restore does not bring back
+a deleted file. The Foundation should keep its originals.
+
+## Rotate a secret
+
+Do this when a key may have been seen by someone else, or when a person with access leaves. Then check the
+part that uses it, and only then revoke the old one.
+
+Set a variable on a service (type the value in your own terminal, never into a file here):
+
+`gcloud run services update <svc> --update-env-vars <NAME>=<new value> --region asia-south1 --project tanmaysaachi-web`
+
+Dev and test share one database, so change both together when the secret belongs to the database. "Worker" below
+applies once its job exists; its secrets are in Secret Manager (`apps/worker/README.md`).
+
+| Secret | Set it on | How |
+|---|---|---|
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | web | Create the new key in Supabase (Project settings → API), set it, check the site and a form, revoke the old key |
+| `SUPABASE_SERVICE_ROLE_KEY` | worker only | Create it in Supabase, add it as a new version in Secret Manager, run the worker once, revoke the old key |
+| `FORM_SECRET` | web, and its SHA-256 in the database | See below |
+| Razorpay webhook secret | the database and Razorpay, not a variable | See below |
+| `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `NEXT_PUBLIC_RAZORPAY_KEY_ID` | web | Make a new key pair in Razorpay. Change all three together: the third is the same id as the first |
+| `REVALIDATE_SECRET` | web and worker | Same new value on both, then run the worker once. Pages waiting to refresh are kept |
+| `POSTMARK_SERVER_TOKEN` | web and worker | New server token in Postmark, set on both, then revoke the old one |
+| `WHATSAPP_PROVIDER_TOKEN`, `SMS_PROVIDER_TOKEN` | web and worker | From the provider, set on both |
+| `UNSUBSCRIBE_SECRET` | web and worker | **Only if it has leaked.** Every stop and preferences link already sent stops working, and alerts to people who signed up before are refused. Plan with the development team |
+
+**`FORM_SECRET`**, without a gap for visitors:
+
+1. Make a long random value. Get its SHA-256 as hex in your terminal.
+2. In the SQL editor: `insert into app.form_secrets (secret_hash) values ('<new hash>');` Old and new both work now.
+3. Set `FORM_SECRET` on the service, and send a test message from the Contact page.
+4. `delete from app.form_secrets where secret_hash = '<old hash>';`
+
+**Razorpay webhook secret:**
+
+1. In the SQL editor: `insert into app.razorpay_webhook_secrets (secret) values ('<new secret>');`
+2. Change it in the Razorpay dashboard. The webhook address is `<site>/api/razorpay/webhook`.
+3. After the next event is accepted, delete the old row.
+
+There are no Google keys to rotate: deploys use Workload Identity Federation, and the services use their own
+short-lived tokens.
+
+## Background worker (`apps/worker`)
+
+Reads scheme sources, finds schemes due for checking, sends alerts, scans links and refreshes pages. What each
+command does, its variables and the set-up commands are in `apps/worker/README.md`.
+
+**Not set up yet:** no Cloud Run job and no Cloud Scheduler entry exist. Until then it runs only by hand.
+
+| Command | Planned time (India) | Needs |
+|---|---|---|
+| `npm run worker:once` (all sources) | daily 02:00 | `live_ingestion` on, a source switched on |
+| `npm run worker:once -- pib` | every hour | the same |
+| `npm run worker:once -- stale` | daily 06:00 | `SCHEME_REVIEWER_EMAIL` and the mail variables for its email |
+| `npm run worker:once -- alerts` | hourly, 08:30 to 20:30 | `outbound_alerts` on, `SITE_URL`, `UNSUBSCRIBE_SECRET`, a channel |
+| `npm run worker:once -- links` | Sunday 04:00 | `SITE_URL` of a site with `ROBOTS_MODE=index`, so not dev or test |
+
+Every run needs `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`, and ends by refreshing the pages waiting in
+`cache_refresh_queue`, which needs `SITE_URL` and `REVALIDATE_SECRET`. Without those two the pages wait.
+
+**If a run fails** it exits with an error, and a failed ingest or alerts run is emailed to `SCHEME_REVIEWER_EMAIL` once
+mail is set up. The public pages keep their last checked content. Look in the admin under **Scheme sources**, then in
+the `job_runs` table. Run the command again: repeats do not create duplicates. An alert that was being sent when a run
+broke is not sent again, on purpose. Once the job exists, a re-run is `gcloud run jobs execute <job> --region asia-south1`.
+
+**Before turning `outbound_alerts` on:** real people receive these messages. Check the subscriber list, and that this is
+the environment you mean.
 
 ## Google Analytics and Search Console figures
 
@@ -75,45 +208,26 @@ Set `VERTEX_PROJECT`, `VERTEX_LOCATION` and `VERTEX_MODEL` on the service, turn 
 that project, and give the website's service account `roles/aiplatform.user` there. Unset any of the three to turn
 the button off. Only images with consent on file are sent.
 
-## Rotate the Supabase anon (publishable) key
+## Renewals
 
-1. Create the new key in the Supabase dashboard (Project settings → API).
-2. Set it on each service that uses that project:
-   `gcloud run services update <svc> --update-env-vars NEXT_PUBLIC_SUPABASE_ANON_KEY=<new key> --region asia-south1 --project tanmaysaachi-web`
-   (type the value in your terminal; never into a file in this repository).
-3. Check the site loads and a visitor form submits, then revoke the old key in Supabase.
+Each of these takes the site, or part of it, down if it lapses. The owner of each account is agreed at handover
+by the Foundation and the development team; write the name and date in the Foundation's own records, not here.
 
-Dev and test share one project, so rotate both services together.
+| What | When | If it lapses |
+|---|---|---|
+| **Google Cloud free trial** | Ends around **20 January 2027** | All three sites stop. Google deletes the stopped resources for good after a 30-day grace period. A billing account administrator must activate the paid account **before** that date (Google Cloud console, **Activate**). See https://docs.cloud.google.com/free/docs/free-cloud-features |
+| Domain `tanmaysaachi.org` | Yearly; check the date at the registrar | Site and email addresses on the domain stop |
+| Supabase plan | Monthly, on a paid plan | No daily backups; a free project can be paused when unused |
+| Postmark | Once in use | No emails |
+| Razorpay, WhatsApp and SMS accounts | Once in use | No online gifts; no phone alerts |
+| 80G registration | Its end date is in the **Organisation record** | Receipts print an ended registration. The Foundation's accountant renews it |
 
-## Restore from a backup
-
-In the Supabase dashboard, Database → Backups, following Supabase's own documentation
-(https://supabase.com/docs/guides/platform/backups). A restore overwrites the project's current
-data: take a fresh backup first, and on live only with explicit approval.
-
-## Background worker (`apps/worker`)
-
-What exists: the code, its container (`apps/worker/Dockerfile`) and `npm run worker:once`
-(optional arguments: adapter keys such as `pib`, `stale` for the staleness sweep, or `links` for the
-broken-link scan). It needs `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`; a failed run exits non-zero.
-Details in `apps/worker/README.md`.
-
-Every run ends by asking the website to refresh the pages waiting in `cache_refresh_queue`. That needs
-`SITE_URL` and `REVALIDATE_SECRET` on the worker and the same `REVALIDATE_SECRET` on the web service;
-without them the rows wait. To change the secret, set the new value on both, then run the worker once.
-
-A failed source run and the day-75 list are emailed to `SCHEME_REVIEWER_EMAIL` once
-`POSTMARK_SERVER_TOKEN` and `MAIL_FROM` are set. Source health is in the admin under **Scheme sources**,
-broken links under **Broken links**.
-
-- Cloud Run job for the worker: **not set up yet**.
-- Cloud Scheduler (nightly ingestion, hourly PIB, daily staleness, weekly `links`): **not set up yet**.
-- Failure alert email: the code is there; the mail variables are **not set yet**.
-
-Until then the worker only runs by hand, against a local or non-production project, as described in
-`apps/worker/README.md`. Once the job exists, a re-run is `gcloud run jobs execute <job> --region asia-south1`.
+HTTPS certificates for the domains are renewed by Firebase Hosting without any action.
 
 ## Not set up yet
 
-Worker job and schedule (above), uptime and error alerting (nothing in this repository configures
-them), and the `prod` branch (live still deploys from `main`).
+- The worker's job and schedule (above).
+- Uptime and error alerts: nothing in this repository configures them.
+- Mail, Razorpay, WhatsApp, SMS, Google figures and Vertex AI: whether each has its variables shows in the admin,
+  **Settings**, **Integrations**.
+- Live still deploys from `main`, not `prod`. When it moves is for the Foundation and the development team to decide.
