@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { staticMetadata } from "@/lib/page-metadata";
 import { FallbackNotice } from "@/components/shell/fallback-notice";
@@ -18,6 +19,7 @@ const pdfUrl = (path: string) => `${supabaseConfig()?.url}/storage/v1/object/pub
 
 export default async function AccountabilityPage({ params }: { params: Promise<{ locale: string }> }) {
   const locale = (await params).locale as Locale;
+  const t = await getTranslations("AccountabilityPage");
   const [org, creds, team, documents, unproven] = await Promise.all([
     getOrganisation(locale),
     getCredentials(locale),
@@ -26,9 +28,12 @@ export default async function AccountabilityPage({ params }: { params: Promise<{
     getUnproven(locale),
   ]);
   // A granted credential shows its number and date; one not held shows its note, or a dash (commitment 5).
-  const held = (c: Credential) =>
-    c.is_granted ? `${c.value ?? "Granted"}${c.granted_at ? ` · granted ${formatDate(c.granted_at, locale)}` : ""}` : c.public_note;
-  const cell = (text: string | null | undefined, fallback = "——") => <td className={text ? undefined : "ph"}>{text || fallback}</td>;
+  const held = (c: Credential) => {
+    if (!c.is_granted) return c.public_note;
+    const value = c.value ?? t("granted");
+    return c.granted_at ? t("grantedOn", { value, date: formatDate(c.granted_at, locale) }) : value;
+  };
+  const cell = (text: string | null | undefined, fallback = "——") => <td className={text ? undefined : "ph"} lang={text ? undefined : "en"}>{text || fallback}</td>;
   const financial = documents.filter((d) => d.title && d.kind !== "policy" && d.kind !== "registration");
   const policies = documents.filter((d) => d.title && d.kind === "policy");
   const fellBack =
@@ -43,43 +48,43 @@ export default async function AccountabilityPage({ params }: { params: Promise<{
         <div className="wrap">
           <div className="crumb">
             <Link href="/">
-              Home
+              {t("home")}
             </Link>
             {" "}
-            / Accountability
+            / {t("crumb")}
           </div>
           <h1 className="h-xl" style={{ maxWidth: "17ch" }}>
-            Trust deserves transparency.
+            {t("title")}
           </h1>
           <p className="lede" style={{ marginTop: "18px", maxWidth: "58ch" }}>
-            Everything a funder, a journalist or a sceptical donor would want to check, on one page, including the things we do not have.
+            {t("lede")}
           </p>
         </div>
       </div>
       <section className="tight">
         <div className="wrap">
-          <Led>Legal identity and registrations</Led>
+          <Led>{t("legal")}</Led>
           <table className="ledger">
             <thead>
               <tr>
                 <th>
-                  Credential
+                  {t("credential")}
                 </th>
                 <th>
-                  Status
+                  {t("status")}
                 </th>
               </tr>
             </thead>
             <tbody>
               <tr>
                 <td>
-                  Registered name
+                  {t("registeredName")}
                 </td>
                 {cell(org?.legal_name, "Tanmaysaachi Mahila Empower Foundation")}
               </tr>
               <tr>
                 <td>
-                  Legal form
+                  {t("legalForm")}
                 </td>
                 {cell(org?.legal_form, "Section 8 company")}
               </tr>
@@ -97,13 +102,13 @@ export default async function AccountabilityPage({ params }: { params: Promise<{
               </tr>
               <tr>
                 <td>
-                  Registered office
+                  {t("registeredOffice")}
                 </td>
                 {cell(org?.registered_address)}
               </tr>
               <tr>
                 <td>
-                  NGO Darpan ID
+                  {t("darpanId")}
                 </td>
                 {cell(held(creds.ngo_darpan))}
               </tr>
@@ -130,35 +135,35 @@ export default async function AccountabilityPage({ params }: { params: Promise<{
                   FCRA
                 </td>
                 <td>
-                  {held(creds.fcra) || "Not registered. We do not accept foreign contributions."}
+                  {held(creds.fcra) || t("fcraNone")}
                 </td>
               </tr>
             </tbody>
           </table>
           <p className="small" style={{ marginTop: "14px" }}>
-            A credential appears here only when the certificate is in hand and the number is on file. Anything showing a dash is not held, or not yet granted. We do not write &quot;coming soon&quot;.
+            {t("credentialNote")}
           </p>
         </div>
       </section>
       <section className="alt">
         <div className="wrap">
-          <Led>Governance</Led>
+          <Led>{t("governance")}</Led>
           <div className="two lean" style={{ alignItems: "end", marginBottom: "24px" }}>
             <h2 className="h-lg" style={{ maxWidth: "20ch" }}>
-              Named people, with declared interests.
+              {t("governanceTitle")}
             </h2>
             <p className="lede">
-              If a person cannot be named, they are not on this site. No stock portraits, no &quot;our team of dedicated professionals&quot;.
+              {t("governanceLede")}
             </p>
           </div>
-          <div className="four">
+          <div className="four" lang={team.length ? undefined : "en"}>
             {team.length ? (
               team.map((m) => (
                 <div key={m.id}>
                   {/* content-gap: photo URL needs a variant width that team_members_public does not expose */}
                   <Shot style={{ minHeight: "150px" }}>
                     <p>
-                      Board portrait
+                      {t("boardPortrait")}
                     </p>
                   </Shot>
                   <h4 className="h-sm" style={{ marginTop: "12px" }}>
@@ -169,7 +174,7 @@ export default async function AccountabilityPage({ params }: { params: Promise<{
                   </p>
                   {m.declared_interests && (
                     <p className="small" style={{ marginTop: "6px" }}>
-                      Declared interests: {m.declared_interests}
+                      {t("declaredInterests", { interests: m.declared_interests })}
                     </p>
                   )}
                 </div>
@@ -199,8 +204,8 @@ export default async function AccountabilityPage({ params }: { params: Promise<{
         <div className="wrap">
           <div className="two">
             <div>
-              <Led>Financial reports</Led>
-              <ul>
+              <Led>{t("financial")}</Led>
+              <ul lang={financial.length ? undefined : "en"}>
                 {financial.length ? (
                   financial.map((d) => (
                     <li key={d.id} className="small" style={rowStyle}>
@@ -228,8 +233,8 @@ export default async function AccountabilityPage({ params }: { params: Promise<{
               </ul>
             </div>
             <div>
-              <Led>Policies</Led>
-              <ul>
+              <Led>{t("policies")}</Led>
+              <ul lang={policies.length ? undefined : "en"}>
                 {policies.length ? (
                   policies.map((d) => (
                     <li key={d.id} className="small" style={rowStyle}>
@@ -266,18 +271,18 @@ export default async function AccountabilityPage({ params }: { params: Promise<{
       <section className="alt">
         <div className="wrap">
           <div style={{ maxWidth: "66ch" }}>
-            <Led>What we haven&apos;t proven</Led>
+            <Led>{t("unproven")}</Led>
             <h2 className="h-lg">
-              The page nobody else publishes.
+              {t("unprovenTitle")}
             </h2>
             <p className="body" style={{ marginTop: "18px" }}>
-              Claims we cannot yet support with evidence, and what would settle each one. This page is reviewed every quarter and items move off it only when the evidence exists, never because they became inconvenient.
+              {t("unprovenBody")}
             </p>
-            <ul style={{ marginTop: "20px" }}>
+            <ul style={{ marginTop: "20px" }} lang={unproven.length ? undefined : "en"}>
               {unproven.length ? (
                 unproven.map((u) => (
                   <li key={u.id} className="small" style={{ padding: "12px 0", borderBottom: "1px solid var(--rule)" }}>
-                    {[u.claim, u.why, u.expected_by && `expected by ${formatDate(u.expected_by, locale)}`].filter(Boolean).join(" · ")}
+                    {[u.claim, u.why, u.expected_by && t("expectedBy", { date: formatDate(u.expected_by, locale) })].filter(Boolean).join(" · ")}
                   </li>
                 ))
               ) : (

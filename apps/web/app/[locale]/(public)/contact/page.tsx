@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { staticMetadata } from "@/lib/page-metadata";
 import { ContactForm } from "@/components/contact/contact-form";
@@ -10,23 +11,24 @@ import { getOrganisation, type Locale } from "@/lib/content";
 export const generateMetadata = staticMetadata("/contact");
 
 export default async function ContactPage({ params }: { params: Promise<{ locale: string }> }) {
-  const org = await getOrganisation((await params).locale as Locale);
+  const locale = (await params).locale as Locale;
+  const [org, t] = await Promise.all([getOrganisation(locale), getTranslations({ locale, namespace: "Contact" })]);
   return (
     <>
       <div className="pagehead">
         <div className="wrap">
           <div className="crumb">
             <Link href="/">
-              Home
+              {t("home")}
             </Link>
             {" "}
-            / Contact
+            / {t("crumb")}
           </div>
           <h1 className="h-xl" style={{ maxWidth: "16ch" }}>
-            Tell us what you need.
+            {t("title")}
           </h1>
           <p className="lede" style={{ marginTop: "16px", maxWidth: "52ch" }}>
-            Different enquiries go to different people. Choosing correctly gets you a faster and better answer.
+            {t("lede")}
           </p>
         </div>
       </div>
@@ -36,13 +38,13 @@ export default async function ContactPage({ params }: { params: Promise<{ locale
             <div style={{ maxWidth: "560px" }}>
               <ContactForm />
               <p className="small" style={{ marginTop: "10px" }}>
-                We reply to every enquiry within five working days.
+                {t("replyTime")}
               </p>
             </div>
             <aside>
               <div style={{ border: "1px solid var(--rule)", padding: "22px" }}>
                 <h4 className="h-sm">
-                  Direct contacts
+                  {t("directContacts")}
                 </h4>
                 <dl className="small" style={{ marginTop: "12px" }}>
                   {org?.contacts.length ? (
@@ -56,30 +58,30 @@ export default async function ContactPage({ params }: { params: Promise<{ locale
                     ))
                   ) : (
                     <>
-                      <dt style={{ color: "var(--ink50)" }}>
+                      <dt lang="en" style={{ color: "var(--ink50)" }}>
                         Partnerships
                       </dt>
-                      <dd className="ph">
+                      <dd className="ph" lang="en">
                         Named person · designation · direct line
                       </dd>
-                      <dt style={{ color: "var(--ink50)", marginTop: "12px" }}>
+                      <dt lang="en" style={{ color: "var(--ink50)", marginTop: "12px" }}>
                         Programmes
                       </dt>
-                      <dd className="ph">
+                      <dd className="ph" lang="en">
                         Named person · designation
                       </dd>
-                      <dt style={{ color: "var(--ink50)", marginTop: "12px" }}>
+                      <dt lang="en" style={{ color: "var(--ink50)", marginTop: "12px" }}>
                         Grievance redressal
                       </dt>
-                      <dd className="ph">
+                      <dd className="ph" lang="en">
                         Named person · email · 90-day response
                       </dd>
                     </>
                   )}
                   <dt style={{ color: "var(--ink50)", marginTop: "12px" }}>
-                    Registered office
+                    {t("registeredOffice")}
                   </dt>
-                  <dd className={org?.registered_address ? undefined : "ph"}>
+                  <dd className={org?.registered_address ? undefined : "ph"} lang={org?.registered_address ? undefined : "en"}>
                     {org?.registered_address || "Address"}
                   </dd>
                 </dl>

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import { FallbackNotice } from "@/components/shell/fallback-notice";
 import { TextBlock } from "@/components/ui/text-block";
 import { getPage, type Locale } from "@/lib/content";
@@ -24,24 +25,29 @@ type Props = { params: Promise<{ locale: string }> };
 
 export const legalMetadata = (key: LegalKey) => async ({ params }: Props): Promise<Metadata> => {
   const locale = (await params).locale as Locale;
-  const page = await getPage(key, locale);
-  return pageMetadata(`/${key}`, locale, { title: page?.title ?? LEGAL_PAGES[key] });
+  const [page, t] = await Promise.all([getPage(key, locale), getTranslations({ locale, namespace: "Titles" })]);
+  return pageMetadata(`/${key}`, locale, { title: page?.title ?? t(key) });
 };
 
 export const legalPage = (key: LegalKey) =>
   async function LegalPage({ params }: Props) {
     const locale = (await params).locale as Locale;
-    const page = await getPage(key, locale);
+    const [page, t, titles] = await Promise.all([
+      getPage(key, locale),
+      getTranslations({ locale, namespace: "Legal" }),
+      getTranslations({ locale, namespace: "Titles" }),
+    ]);
+    const title = page?.title ?? titles(key);
     return (
       <>
         {page?.fellBack && hasPublishedContent(locale) && <FallbackNotice />}
         <div className="pagehead" lang={page?.fellBack ? "en" : undefined}>
           <div className="wrap">
             <div className="crumb">
-              <Link href="/">Home</Link> / {page?.title ?? LEGAL_PAGES[key]}
+              <Link href="/" lang={page?.fellBack ? locale : undefined}>{t("home")}</Link> / {title}
             </div>
             <h1 className="h-xl" style={{ maxWidth: "20ch" }}>
-              {page?.title ?? LEGAL_PAGES[key]}
+              {title}
             </h1>
           </div>
         </div>
@@ -51,7 +57,7 @@ export const legalPage = (key: LegalKey) =>
               {page?.body ? (
                 articleBlocks(page.body).map((b, i) => (b.heading ? <h2 key={i} className="h-md" style={{ margin: "38px 0 12px" }}>{b.text}</h2> : <TextBlock key={i} block={b} />))
               ) : (
-                <p className="ph">This page is awaiting the Foundation&apos;s text.</p>
+                <p className="ph" lang="en">This page is awaiting the Foundation&apos;s text.</p>
               )}
             </div>
           </div>

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
+import type { Locale } from "@/i18n/routing";
 import { AlertChoices } from "@/components/alerts/alert-choices";
 import { SegmentSelect } from "@/components/newsletter/segment-select";
 import { Button } from "@/components/ui/primitives";
@@ -15,9 +16,12 @@ import { savePreferences, unsubscribe } from "../newsletter/actions";
  * an address that receives nothing. Changes happen on a button press only.
  */
 
-export const metadata: Metadata = { title: "Email preferences", robots: { index: false }, referrer: "no-referrer" };
-
 type Props = { params: Promise<{ locale: string }>; searchParams: Promise<{ token?: string; saved?: string }> };
+
+export async function generateMetadata({ params }: Pick<Props, "params">): Promise<Metadata> {
+  const t = await getTranslations({ locale: (await params).locale as Locale, namespace: "Preferences" });
+  return { title: t("metaTitle"), robots: { index: false }, referrer: "no-referrer" };
+}
 
 const box = { borderTop: "1px solid var(--rule)", paddingTop: "24px", marginTop: "28px" } as const;
 

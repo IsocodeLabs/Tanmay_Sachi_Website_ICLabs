@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { staticMetadata } from "@/lib/page-metadata";
 import { FallbackNotice } from "@/components/shell/fallback-notice";
@@ -15,6 +16,7 @@ export const generateMetadata = staticMetadata("/about");
 
 export default async function AboutPage({ params }: { params: Promise<{ locale: string }> }) {
   const locale = (await params).locale as Locale;
+  const t = await getTranslations("AboutPage");
   const [page, values, team, slots] = await Promise.all([getPage("about", locale), getValues(locale), getTeam(locale), getSlotImages(locale)]);
   const fellBack = Boolean(page?.fellBack) || values.some((v) => v.fellBack) || team.some((m) => m.fellBack);
   return (
@@ -25,17 +27,17 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
         <div className="wrap">
           <div className="crumb">
             <Link href="/">
-              Home
+              {t("home")}
             </Link>
             {" "}
-            / About
+            / {t("crumb")}
           </div>
-          <h1 className="h-xl" style={{ maxWidth: "18ch" }}>
+          <h1 className="h-xl" style={{ maxWidth: "18ch" }} lang={page?.title ? undefined : "en"}>
             {page?.title ?? "Most organisations are named after what they do."}
           </h1>
           {/* The Foundation has not confirmed the origin of the name, so its own story never carries this line. */}
           {!page?.body && (
-            <p className="lede" style={{ marginTop: "18px", maxWidth: "56ch" }}>
+            <p lang="en" className="lede" style={{ marginTop: "18px", maxWidth: "56ch" }}>
               This one is named after a person.
             </p>
           )}
@@ -44,7 +46,7 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
       <section>
         <div className="wrap">
           <div className="two lean">
-            <div className="artbody" style={{ maxWidth: "62ch" }}>
+            <div className="artbody" style={{ maxWidth: "62ch" }} lang={page?.body ? undefined : "en"}>
               {page?.body ? (
                 articleBlocks(page.body).map((b, i) =>
                   b.heading ? (
@@ -68,7 +70,7 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
               )}
             </div>
             <SlotShot image={slots["about.image"]} className="tall" style={{ minHeight: "320px" }}>
-              <p>
+              <p lang="en">
                 Founding photograph — the team in the field, not in a boardroom.
                 {/* cms: about.image */}
               </p>
@@ -78,10 +80,10 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
       </section>
       <section className="alt">
         <div className="wrap">
-          <Led>What we believe</Led>
+          <Led>{t("beliefs")}</Led>
           {/* Mockup: style="grid-template-columns:repeat(5,1fr)". Moved to `.four.five` so the
               mobile single-column rule applies (the inline style overflowed at 390px). */}
-          <div className="four five">
+          <div className="four five" lang={values.length ? undefined : "en"}>
             {values.length ? (
               values.map((v) => (
                 <div key={v.id}>
@@ -142,15 +144,15 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
       </section>
       <section>
         <div className="wrap">
-          <Led>Team</Led>
-          <div className="four">
+          <Led>{t("team")}</Led>
+          <div className="four" lang={team.length ? undefined : "en"}>
             {team.length ? (
               team.map((m) => (
                 <div key={m.id}>
                   {/* content-gap: photo URL needs a variant width that team_members_public does not expose */}
                   <Shot style={{ minHeight: "150px" }}>
                     <p>
-                      Portrait
+                      {t("portrait")}
                     </p>
                   </Shot>
                   <h4 className="h-sm" style={{ marginTop: "12px" }}>

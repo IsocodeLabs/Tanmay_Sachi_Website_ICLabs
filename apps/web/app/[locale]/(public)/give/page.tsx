@@ -1,3 +1,5 @@
+import type { ReactNode } from "react";
+import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { staticMetadata } from "@/lib/page-metadata";
 import { type GivingTier } from "@/components/give/amount-picker";
@@ -15,15 +17,20 @@ export const generateMetadata = staticMetadata("/give");
 
 export default async function GivePage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
-  const [rows, creds] = await Promise.all([getGivingTiers(locale as Locale), getCredentials(locale as Locale)]);
+  const [rows, creds, t] = await Promise.all([
+    getGivingTiers(locale as Locale),
+    getCredentials(locale as Locale),
+    getTranslations({ locale: locale as Locale, namespace: "Give" }),
+  ]);
+  const b = (c: ReactNode) => <strong>{c}</strong>;
   // Only a granted credential shows its number (commitment 5); otherwise its public note, such as "In process".
-  const held = (c: Credential) => (c.is_granted ? c.value ?? "Granted" : c.public_note);
+  const held = (c: Credential) => (c.is_granted ? c.value ?? t("granted") : c.public_note);
   const tiers: GivingTier[] = [];
   for (const g of rows) {
     const label = formatPaise(g.amount_paise, locale as Locale);
     // The picker keys buttons by amount, so the first tier at an amount wins.
-    if (g.label && !tiers.some((t) => t.label === label)) {
-      tiers.push({ label, funds: `${g.units} × ${g.label}${g.is_adjusted ? " (adjusted)" : ""}` });
+    if (g.label && !tiers.some((tier) => tier.label === label)) {
+      tiers.push({ label, funds: `${g.units} × ${g.label}${g.is_adjusted ? ` ${t("adjusted")}` : ""}` });
     }
   }
   return (
@@ -32,16 +39,16 @@ export default async function GivePage({ params }: { params: Promise<{ locale: s
         <div className="wrap">
           <div className="crumb">
             <Link href="/">
-              Home
+              {t("home")}
             </Link>
             {" "}
-            / Give
+            / {t("crumb")}
           </div>
           <h1 className="h-xl" style={{ maxWidth: "15ch" }}>
-            Give with purpose.
+            {t("title")}
           </h1>
           <p className="lede" style={{ marginTop: "16px", maxWidth: "54ch" }}>
-            Every amount below traces to a line in a real project budget. Choose one and we will tell you exactly what it buys.
+            {t("lede")}
           </p>
         </div>
       </div>
@@ -51,20 +58,20 @@ export default async function GivePage({ params }: { params: Promise<{ locale: s
             <GiveForm tiers={tiers} />
             <aside className="rail">
               <h4 className="h-sm">
-                Who you are giving to
+                {t("who")}
               </h4>
               <dl>
                 <dt>
-                  Registered name
+                  {t("registeredName")}
                 </dt>
                 <dd>
                   Tanmaysaachi Mahila Empower Foundation
                 </dd>
                 <dt>
-                  Legal form
+                  {t("legalForm")}
                 </dt>
                 <dd>
-                  Section 8 non-profit
+                  {t("section8")}
                 </dd>
                 <dt>
                   CIN
@@ -80,37 +87,26 @@ export default async function GivePage({ params }: { params: Promise<{ locale: s
                 </dd>
               </dl>
               <p className="railnote">
-                <strong>
-                  80G status.
-                </strong>
-                {" "}
-                {held(creds["80g"]) || "Not held"}.{!creds["80g"].is_granted && " We cannot issue a tax certificate for your donation."}
+                {t.rich("status80g", { b, status: held(creds["80g"]) || t("notHeld") })}
+                {!creds["80g"].is_granted && ` ${t("noCertificate")}`}
               </p>
               <p className="railnote">
-                <strong>
-                  FCRA.
-                </strong>
-                {" "}
-                Not registered. We cannot accept donations from foreign sources.
+                {t.rich("fcra", { b })}
               </p>
               {creds["80g"].is_granted && (
                 <p className="railnote">
-                  <strong>
-                    Tax deduction.
-                  </strong>
-                  {" "}
-                  The deduction for donations is available only under the old tax regime. If you are on the new regime, your donation still funds the work but will not reduce your tax.
+                  {t.rich("taxDeduction", { b })}
                 </p>
               )}
               <p className="railnote">
                 <TextLink href="/refund-policy">
-                  Refund and cancellation policy
+                  {t("refundPolicy")}
                 </TextLink>
                 {" "}
                 ·
                 {" "}
                 <TextLink href="/privacy">
-                  Privacy notice
+                  {t("privacyNotice")}
                 </TextLink>
               </p>
             </aside>

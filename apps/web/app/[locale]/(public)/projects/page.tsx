@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { staticMetadata } from "@/lib/page-metadata";
 import { ToggleGroup } from "@/components/ui/toggle-group";
@@ -11,15 +12,16 @@ import { formatPaise } from "@/lib/format/money";
 
 export const generateMetadata = staticMetadata("/projects");
 
-const STATUS: Record<"upcoming" | "active" | "completed", { variant: BadgeVariant; label: string }> = {
-  upcoming: { variant: "soon", label: "Upcoming" },
-  active: { variant: "on", label: "Active" },
-  completed: { variant: "shut", label: "Completed" },
-};
+const STATUS: Record<"upcoming" | "active" | "completed", BadgeVariant> = { upcoming: "soon", active: "on", completed: "shut" };
 
 export default async function ProjectsPage({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<{ status?: string }> }) {
   const { locale } = await params;
-  const [all, { status }] = await Promise.all([getProjects(locale as Locale), searchParams]);
+  const [all, { status }, t, tf] = await Promise.all([
+    getProjects(locale as Locale),
+    searchParams,
+    getTranslations({ locale, namespace: "ProjectsPage" }),
+    getTranslations({ locale, namespace: "Filters" }),
+  ]);
   const projects = status ? all.filter((p) => p.status === status) : all;
   const statuses = (Object.keys(STATUS) as Array<keyof typeof STATUS>).filter((s) => all.some((p) => p.status === s));
   return (
@@ -28,25 +30,25 @@ export default async function ProjectsPage({ params, searchParams }: { params: P
         <div className="wrap">
           <div className="crumb">
             <Link href="/">
-              Home
+              {t("home")}
             </Link>
             {" "}
-            / Projects
+            / {t("title")}
           </div>
           <h1 className="h-xl" style={{ maxWidth: "16ch" }}>
-            Projects
+            {t("title")}
           </h1>
           <p className="lede" style={{ marginTop: "18px", maxWidth: "58ch" }}>
-            Every project is published with its budget, its objectives and its measurement definitions locked before it starts, and its results published whether or not they are good.
+            {t("lede")}
           </p>
         </div>
       </div>
       <section className="tight">
         <div className="wrap">
           {all.length ? (
-            <FilterLinks label="Filter projects" path="/projects" param="status" options={statuses.map((s) => [s, STATUS[s].label] as const)} active={status} />
+            <FilterLinks label={t("filter")} path="/projects" param="status" options={statuses.map((s) => [s, tf(`status.${s}`)] as const)} active={status} />
           ) : (
-          <ToggleGroup className="filters" label="Filter projects" items={["All", "Upcoming", "Active", "Completed", "Women's independence", "Learning", "Skills", "Health"]} />
+          <ToggleGroup className="filters" label={t("filter")} items={["All", "Upcoming", "Active", "Completed", "Women's independence", "Learning", "Skills", "Health"]} />
           )}
           {all.length ? (
             <div className="rowlist">
@@ -65,7 +67,7 @@ export default async function ProjectsPage({ params, searchParams }: { params: P
                         ))
                       ) : (
                         <p className="small">
-                          Completed projects publish outcomes against the objectives stated at the start, financial utilisation, and an honest note on what fell short.
+                          {t("completedNote")}
                         </p>
                       )
                     ) : (
@@ -74,18 +76,18 @@ export default async function ProjectsPage({ params, searchParams }: { params: P
                           <i style={p.progress_percent == null ? undefined : { width: `${p.progress_percent}%` }} />
                         </div>
                         {/* The list read has no target, so only the raised figure is shown. */}
-                        {p.raised_paise != null && <p className="small">{formatPaise(p.raised_paise, locale as Locale)} raised</p>}
+                        {p.raised_paise != null && <p className="small">{t("raised", { amount: formatPaise(p.raised_paise, locale as Locale) })}</p>}
                       </>
                     )}
                   </div>
                   <div>
-                    <Badge variant={STATUS[p.status].variant}>{STATUS[p.status].label}</Badge>
+                    <Badge variant={STATUS[p.status]}>{tf(`status.${p.status}`)}</Badge>
                   </div>
                 </Link>
               ))}
             </div>
           ) : (
-          <div className="rowlist">
+          <div className="rowlist" lang="en">
             <Link className="row" href="/projects/featured">
               <h3 className="ph">
                 Project name

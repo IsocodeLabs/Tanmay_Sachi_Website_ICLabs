@@ -5,7 +5,7 @@ import { Footer } from "@/components/shell/footer";
 import { MobileNav } from "@/components/shell/mobile-nav";
 import { TabBar } from "@/components/shell/tab-bar";
 import { WebHeader } from "@/components/shell/web-header";
-import { hasPublishedContent } from "@/lib/i18n/content";
+import { HINDI_APPROVED, hasPublishedContent } from "@/lib/i18n/content";
 import type { Locale } from "@/i18n/routing";
 
 // Public site shell, in the Approved Design's DOM order:
@@ -33,6 +33,7 @@ export default async function PublicLayout({
         <MobileNav />
         <main id="main">
           {fallback && <FallbackNotice />}
+          {locale === "hi" && !fallback && !HINDI_APPROVED && <div className="langnote" role="note"><div className="wrap">{t("hindiDraft")}</div></div>}
           {children}
         </main>
         <Footer />

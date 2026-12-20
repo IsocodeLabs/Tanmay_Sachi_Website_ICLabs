@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { staticMetadata } from "@/lib/page-metadata";
 import { Badge, Led, type BadgeVariant } from "@/components/ui/primitives";
@@ -10,10 +11,10 @@ import { getPillars, getSlotImages, type Locale } from "@/lib/content";
 export const generateMetadata = staticMetadata("/work");
 
 type Status = "active" | "design" | "planned";
-const STATUS: Record<Status, { variant: BadgeVariant; label: string }> = {
-  active: { variant: "on", label: "Active" },
-  design: { variant: "des", label: "In design" },
-  planned: { variant: "pl", label: "Planned" },
+const STATUS: Record<Status, BadgeVariant> = {
+  active: "on",
+  design: "des",
+  planned: "pl",
 };
 
 // The mockup links every row to the one seeded pillar page.
@@ -57,15 +58,15 @@ const FALLBACK: { slug: string; title: string; spine: string | null; summary: st
 ];
 
 export default async function WorkPage({ params }: { params: Promise<{ locale: string }> }) {
-  const { locale } = await params;
-  const [pillars, slots] = await Promise.all([getPillars(locale as Locale), getSlotImages(locale as Locale)]);
+  const locale = (await params).locale as Locale;
+  const [pillars, slots, t] = await Promise.all([getPillars(locale), getSlotImages(locale), getTranslations({ locale, namespace: "WorkPage" })]);
   const rows = pillars.length
     ? pillars.map((p) => ({
         slug: p.slug,
         title: p.title,
         spine: p.spine,
         summary: p.summary,
-        measured: p.measures.length ? `Measured by: ${p.measures.join("; ")}.` : null,
+        measured: p.measures.length ? t("measuredBy", { list: p.measures.join("; ") }) : null,
         status: p.status,
       }))
     : FALLBACK;
@@ -75,16 +76,16 @@ export default async function WorkPage({ params }: { params: Promise<{ locale: s
         <div className="wrap">
           <div className="crumb">
             <Link href="/">
-              Home
+              {t("home")}
             </Link>
             {" "}
-            / Our work
+            / {t("crumb")}
           </div>
           <h1 className="h-xl" style={{ maxWidth: "16ch" }}>
-            Access, capability, independence.
+            {t("heading")}
           </h1>
           <p className="lede" style={{ marginTop: "18px", maxWidth: "60ch" }}>
-            Four pillars and one route through all of them. Technology is not a fifth pillar; it is the layer underneath the other four, which is what lets us tell you what happened rather than what we intended.
+            {t("lede")}
           </p>
         </div>
       </div>
@@ -92,7 +93,7 @@ export default async function WorkPage({ params }: { params: Promise<{ locale: s
         <div className="wrap">
           <div className="rowlist">
             {rows.map((p) => (
-              <Link key={p.title} className="row" href={`/work/${p.slug}`}>
+              <Link key={p.title} className="row" lang={pillars.length ? undefined : "en"} href={`/work/${p.slug}`}>
                 <h3>
                   {p.title}
                   {p.spine && <div className="spine">{p.spine}</div>}
@@ -106,7 +107,7 @@ export default async function WorkPage({ params }: { params: Promise<{ locale: s
                   )}
                 </div>
                 <div>
-                  <Badge variant={STATUS[p.status].variant}>{STATUS[p.status].label}</Badge>
+                  <Badge variant={STATUS[p.status]}>{t(`status.${p.status}`)}</Badge>
                 </div>
               </Link>
             ))}
@@ -115,21 +116,21 @@ export default async function WorkPage({ params }: { params: Promise<{ locale: s
       </section>
       <section className="alt">
         <div className="wrap">
-          <Led>The layer underneath</Led>
+          <Led>{t("layerTitle")}</Led>
           <div className="two">
             <div>
               <p className="pull">
-                We don&apos;t run programmes and then measure them. The measurement is how the programme runs.
+                {t("layerPull")}
               </p>
               <p className="body" style={{ marginTop: "20px" }}>
-                Registration, attendance, assessment, referral and follow-up all happen in one system. A partner&apos;s quarterly report is not assembled from memory at the end of a quarter. It is the same data the field team used that morning.
+                {t("layer1")}
               </p>
               <p className="body" style={{ marginTop: "14px" }}>
-                This is also what makes honesty affordable. When measurement is a separate exercise done at the end, there is always a reason to round up. When it is the operating system, the number is whatever it is.
+                {t("layer2")}
               </p>
             </div>
             <SlotShot image={slots["work.tech_image"]} className="wide">
-              <p>
+              <p lang="en">
                 Detail photograph — a register or tablet in use in the field. Hands, not faces.
                 {/* cms: work.tech_image */}
               </p>
@@ -139,17 +140,17 @@ export default async function WorkPage({ params }: { params: Promise<{ locale: s
       </section>
       <section>
         <div className="wrap">
-          <Led>How we work</Led>
+          <Led>{t("howTitle")}</Led>
           <ol className="method">
             <li className="step">
               <div className="n">
                 1
               </div>
               <h4>
-                Listen
+                {t("step1")}
               </h4>
               <p>
-                Time in the community before any design. What people say they need is rarely what a proposal assumes.
+                {t("step1Text")}
               </p>
             </li>
             <li className="step">
@@ -157,10 +158,10 @@ export default async function WorkPage({ params }: { params: Promise<{ locale: s
                 2
               </div>
               <h4>
-                Design
+                {t("step2")}
               </h4>
               <p>
-                A costed intervention with objectives written down and locked before the first rupee is spent.
+                {t("step2Text")}
               </p>
             </li>
             <li className="step">
@@ -168,10 +169,10 @@ export default async function WorkPage({ params }: { params: Promise<{ locale: s
                 3
               </div>
               <h4>
-                Deliver
+                {t("step3")}
               </h4>
               <p>
-                Implementation with named local partners who stay after we leave.
+                {t("step3Text")}
               </p>
             </li>
             <li className="step">
@@ -179,10 +180,10 @@ export default async function WorkPage({ params }: { params: Promise<{ locale: s
                 4
               </div>
               <h4>
-                Measure
+                {t("step4")}
               </h4>
               <p>
-                Participation and outcomes tracked as the work happens.
+                {t("step4Text")}
               </p>
             </li>
             <li className="step">
@@ -190,10 +191,10 @@ export default async function WorkPage({ params }: { params: Promise<{ locale: s
                 5
               </div>
               <h4>
-                Improve
+                {t("step5")}
               </h4>
               <p>
-                Evidence changes the next cohort. What doesn&apos;t work gets published too.
+                {t("step5Text")}
               </p>
             </li>
           </ol>

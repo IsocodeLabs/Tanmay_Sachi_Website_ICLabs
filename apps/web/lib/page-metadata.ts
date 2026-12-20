@@ -33,4 +33,10 @@ export async function pageMetadata(
 export const staticMetadata =
   (path: StaticPath) =>
   async ({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> =>
-    pageMetadata(path, (await params).locale as Locale, PAGE_DEFAULTS[path]);
+{
+    const locale = (await params).locale as Locale;
+    const t = await getTranslations({ locale, namespace: "Titles" });
+    const key = path.slice(1);
+    const text = (suffix: string) => (t.has(`${key}${suffix}`) ? t(`${key}${suffix}`) : undefined);
+    return pageMetadata(path, locale, { ...PAGE_DEFAULTS[path], ...(key && text("") && { title: text("") }), ...(key && text("-description") && { description: text("-description") }) });
+  };

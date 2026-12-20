@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { AskPanel } from "@/components/ask/ask-panel";
 import { FallbackNotice } from "@/components/shell/fallback-notice";
@@ -20,17 +21,17 @@ import { STATUS as SCHEME_STATUS, bandText, syncFacts } from "@/components/schem
 
 export const generateMetadata = staticMetadata("/");
 
-const PILLAR_STATUS: Record<"active" | "design" | "planned", [string, BadgeVariant]> = {
-  active: ["Active", "on"],
-  design: ["In design", "des"],
-  planned: ["Planned", "pl"],
+const PILLAR_STATUS: Record<"active" | "design" | "planned", BadgeVariant> = {
+  active: "on",
+  design: "des",
+  planned: "pl",
 };
-const PROJECT_STATUS = { upcoming: "Upcoming", active: "Active", completed: "Completed" } as const;
-const KIND = { guide: "Guide", research: "Research", field_note: "Field note", method_note: "Method note", data_note: "Data note" } as const;
 
 
 export default async function HomePage({ params }: { params: Promise<{ locale: string }> }) {
   const locale = (await params).locale as Locale;
+  const t = await getTranslations({ locale, namespace: "Home" });
+  const ts = await getTranslations({ locale, namespace: "SchemesPage" });
   const [org, creds, metrics, allSchemes, pillars, projects, allArticles, slots, sync] = await Promise.all([
     getOrganisation(locale),
     getCredentials(locale),
@@ -51,7 +52,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   const featured = projects[0];
   const tiers = featured ? await getGivingTiers(locale, featured.id) : [];
   // Only a granted credential shows its number (commitment 5); otherwise its public note, such as "In process".
-  const held = (c: Credential) => (c.is_granted ? c.value ?? "Granted" : c.public_note);
+  const held = (c: Credential) => (c.is_granted ? c.value ?? t("granted") : c.public_note);
   const ab = held(creds["12ab"]);
   const g80 = held(creds["80g"]);
   const fellBack =
@@ -69,27 +70,27 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
             <div className="hero-grid">
               <div>
                 <h1 className="h-xl" style={{ maxWidth: "15ch" }}>
-                  Opportunity should not depend on where you&apos;re born.
+                  {t("heroTitle")}
                 </h1>
                 <p className="lede" style={{ marginTop: "22px", maxWidth: "52ch" }}>
-                  We work with communities, companies and government institutions to widen access to education, skills, health and livelihoods, with women&apos;s economic independence as our founding focus.
+                  {t("heroLede")}
                 </p>
                 <div className="cta">
                   <Button href="/work">
-                    Explore our work
+                    {t("exploreWork")}
                   </Button>
                   {" "}
                   <Button ghost href="/partner">
-                    Partner with us
+                    {t("partnerWithUs")}
                   </Button>
                   {" "}
                   <TextLink href="/projects">
-                    Support a project
+                    {t("supportProject")}
                   </TextLink>
                 </div>
               </div>
               <SlotShot image={slots["home.hero_image"]} style={{ minHeight: "330px" }}>
-                <p>
+                <p lang="en">
                   Hero photograph — one participant at her work, eye level, natural light, environment visible.
                   {/* cms: home.hero_image */}
                 </p>
@@ -103,9 +104,9 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         <div className="wrap">
           <AskPanel>
               <span className="ansnote">
-                Illustrative response. Shows the answer format, not live data.
+                {t("illustrative")}
               </span>
-              <div className="hit">
+              <div className="hit" lang="en">
                 <h4>
                   Pradhan Mantri Mudra Yojana — Kishor
                 </h4>
@@ -136,7 +137,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                   </TextLink>
                 </div>
               </div>
-              <div className="hit">
+              <div className="hit" lang="en">
                 <h4>
                   Credit Guarantee Fund Trust (CGTMSE)
                 </h4>
@@ -165,7 +166,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                   </TextLink>
                 </div>
               </div>
-              <div className="hit">
+              <div className="hit" lang="en">
                 <h4>
                   Guide — Writing a project report a bank will accept
                 </h4>
@@ -186,7 +187,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                   </TextLink>
                 </div>
               </div>
-              <div className="hit">
+              <div className="hit" lang="en">
                 <h4>
                   Our programme — Skills to livelihood
                 </h4>
@@ -203,7 +204,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                   </TextLink>
                 </div>
               </div>
-              <div className="escalate">
+              <div className="escalate" lang="en">
                 <div style={{ flex: "1", minWidth: "230px" }}>
                   <strong style={{ fontSize: "15.5px" }}>
                     Not sure this fits your situation?
@@ -218,7 +219,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
               </div>
           </AskPanel>
           <p className="small" style={{ marginTop: "12px" }}>
-            Answers are drawn only from official scheme records and our own published material. Every claim carries its source and the date it was last checked. We do not give legal, medical or financial advice.
+            {t("askNote")}
           </p>
         </div>
       </section>
@@ -228,10 +229,10 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           <dl className="four" style={{ borderTop: "1px solid var(--ink)" }}>
             <div>
               <dt className="small">
-                Legal form
+                {t("legalForm")}
               </dt>
               <dd className="h-sm" style={{ marginTop: "4px" }}>
-                {org?.legal_form || "Section 8 non-profit"}
+                {org?.legal_form || t("legalFormDefault")}
               </dd>
             </div>
             <div>
@@ -264,23 +265,23 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       {/* ===== UPDATES: SCHEMES ===== */}
       <section className="alt">
         <div className="wrap">
-          <Led>Updates</Led>
+          <Led>{t("updates")}</Led>
           <div className="two lean" style={{ alignItems: "end", marginBottom: "22px" }}>
             <h2 className="h-lg" style={{ maxWidth: "20ch" }}>
-              What changed this week in schemes for women.
+              {t("updatesTitle")}
             </h2>
             <p className="lede">
-              Pulled from official sources, checked by a person, then published. Never the other way round.
+              {t("updatesLede")}
             </p>
           </div>
-          <div className="syncbar">
+          <div className="syncbar" lang={allSchemes.length ? undefined : "en"}>
             <span>
               <span className="dot" />
               {" "}
-              {allSchemes.length ? syncFacts(sync, locale).from : "Synced from myScheme, MSME, Startup India and NITI Aayog WEP"}
+              {allSchemes.length ? syncFacts(sync, locale, ts).from : "Synced from myScheme, MSME, Startup India and NITI Aayog WEP"}
             </span>
             {" "}
-            {allSchemes.length ? syncFacts(sync, locale).facts.map((f) => <span key={f}>{f}</span>) : (
+            {allSchemes.length ? syncFacts(sync, locale, ts).facts.map((f) => <span key={f}>{f}</span>) : (
               // The mockup's figures show only while no scheme is published.
               <>
                 <span>
@@ -300,12 +301,12 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                   <article key={s.id} className="scheme" lang={s.fellBack ? "en" : undefined}>
                     <div className="top">
                       <h4>{s.title}</h4>
-                      <Badge variant={SCHEME_STATUS[s.status][1]}>{SCHEME_STATUS[s.status][0]}</Badge>
+                      <Badge variant={SCHEME_STATUS[s.status][1]}>{ts(`status.${s.status}`)}</Badge>
                     </div>
                     {s.summary && <p className="what">{s.summary}</p>}
                     {s.is_stale && (
                       <p className="small" style={{ background: "var(--coral-wash)", borderLeft: "2px solid var(--coral)", padding: "10px 12px" }}>
-                        Not checked by a person in over 90 days. Confirm every detail on the official page before you act on it.
+                        {ts("stale")}
                       </p>
                     )}
                     {s.tranches.length > 0 && (
@@ -313,32 +314,32 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                         {s.tranches.map((b) => (
                           <div key={b.id}>
                             <dt>{b.label}</dt>
-                            <dd>{bandText(b, locale)}</dd>
+                            <dd>{bandText(b, locale, ts)}</dd>
                           </div>
                         ))}
                       </dl>
                     )}
                     <div className="foot">
                       <Source dot>
-                        {[s.source_name, s.verified_at ? `verified ${formatDate(s.verified_at, locale)}` : "not yet verified"].filter(Boolean).join(" · ")}
+                        {[s.source_name, s.verified_at ? ts("verifiedOn", { date: formatDate(s.verified_at, locale) }) : ts("notVerified")].filter(Boolean).join(" · ")}
                       </Source>
                       <TextLink href={`/schemes/${s.slug}`}>
-                        Details
+                        {t("details")}
                       </TextLink>
                     </div>
                   </article>
                 ))}
               </div>
-              <div className="carousel" tabIndex={0} role="region" aria-label="Scheme updates">
+              <div className="carousel" tabIndex={0} role="region" aria-label={t("schemeUpdates")}>
                 {schemes.map((s) => (
                   <article key={s.id} className="card wide" lang={s.fellBack ? "en" : undefined}>
                     <Badge variant={SCHEME_STATUS[s.status][1]} style={{ alignSelf: "flex-start" }}>
-                      {SCHEME_STATUS[s.status][0]}
+                      {ts(`status.${s.status}`)}
                     </Badge>
                     <h4>{s.title}</h4>
                     {s.summary && <p>{s.summary}</p>}
                     <Source dot>
-                      {s.verified_at ? `verified ${formatDate(s.verified_at, locale)}` : "not yet verified"}
+                      {s.verified_at ? ts("verifiedOn", { date: formatDate(s.verified_at, locale) }) : ts("notVerified")}
                     </Source>
                   </article>
                 ))}
@@ -346,7 +347,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
             </>
           ) : (
           <>
-          <div className="schemegrid deskonly" style={{ marginTop: "2px" }}>
+          <div className="schemegrid deskonly" lang="en" style={{ marginTop: "2px" }}>
             <article className="scheme">
               <div className="top">
                 <h4>
@@ -472,7 +473,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
               </div>
             </article>
           </div>
-          <div className="carousel" tabIndex={0} role="region" aria-label="Scheme updates">
+          <div className="carousel" tabIndex={0} lang="en" role="region" aria-label="Scheme updates">
             <article className="card wide">
               <Badge variant="open" style={{ alignSelf: "flex-start" }}>
                 Open
@@ -534,11 +535,11 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           )}
           <div style={{ marginTop: "22px", display: "flex", gap: "12px", flexWrap: "wrap", alignItems: "center" }}>
             <Button href="/schemes">
-              See all schemes and deadlines
+              {t("allSchemes")}
             </Button>
             {" "}
             <span className="small">
-              Always confirm on the official page before you apply. We mirror; we do not decide.
+              {t("confirmOfficial")}
             </span>
           </div>
         </div>
@@ -546,21 +547,21 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       {/* ===== WHY WE EXIST ===== */}
       <section>
         <div className="wrap">
-          <Led>Why we exist</Led>
+          <Led>{t("why")}</Led>
           <div className="two lean">
             <div>
               <h2 className="h-lg">
-                Potential is everywhere. Opportunity isn&apos;t.
+                {t("whyTitle")}
               </h2>
               <p className="lede" style={{ marginTop: "20px" }}>
-                A girl finishes school in a district where nobody will hire her. A woman runs a business for eleven years without ever holding a bank loan. A screening camp finds a condition and nobody follows up.
+                {t("whyStories")}
               </p>
               <p className="lede" style={{ marginTop: "16px" }}>
-                The capability was never missing. The access was. Tanmaysaachi exists to close that distance, and to prove that it closed.
+                {t("whyAccess")}
               </p>
             </div>
             <SlotShot image={slots["home.why_image"]}>
-              <p>
+              <p lang="en">
                 Place photograph — the community where we work. Establishes geography.
                 {/* cms: home.why_image */}
               </p>
@@ -571,9 +572,9 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       {/* ===== PILLARS ===== */}
       <section className="alt">
         <div className="wrap">
-          <Led>What we do</Led>
+          <Led>{t("whatWeDo")}</Led>
           <h2 className="h-lg" style={{ maxWidth: "22ch", marginBottom: "34px" }}>
-            Four pillars, one route through all of them.
+            {t("pillarsTitle")}
           </h2>
           {pillars.length ? (
             <>
@@ -588,7 +589,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                       <p>{p.summary}</p>
                     </div>
                     <div>
-                      <Badge variant={PILLAR_STATUS[p.status][1]}>{PILLAR_STATUS[p.status][0]}</Badge>
+                      <Badge variant={PILLAR_STATUS[p.status]}>{t(`pillarStatus.${p.status}`)}</Badge>
                     </div>
                   </Link>
                 ))}
@@ -601,14 +602,14 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                       <h4>{p.title}</h4>
                       {p.spine && <p>{p.spine}</p>}
                     </div>
-                    <Badge variant={PILLAR_STATUS[p.status][1]}>{PILLAR_STATUS[p.status][0]}</Badge>
+                    <Badge variant={PILLAR_STATUS[p.status]}>{t(`pillarStatus.${p.status}`)}</Badge>
                   </Link>
                 ))}
               </div>
             </>
           ) : (
           <>
-          <div className="rowlist deskonly">
+          <div className="rowlist deskonly" lang="en">
             <Link className="row" href="/work/womens-economic-independence">
               <h3>
                 Women&apos;s economic independence
@@ -685,7 +686,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
               </div>
             </Link>
           </div>
-          <div className="mobonly" style={{ marginTop: "16px" }}>
+          <div className="mobonly" style={{ marginTop: "16px" }} lang="en">
             <Link className="mtile" href="/work/womens-economic-independence">
               <span className="ic">
                 1
@@ -761,17 +762,17 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       {/* ===== NUMBERS ===== */}
       <section>
         <div className="wrap">
-          <Led>Impact in numbers</Led>
+          <Led>{t("impact")}</Led>
           <div className="two lean" style={{ alignItems: "end", marginBottom: "30px" }}>
             <h2 className="h-lg" style={{ maxWidth: "20ch" }}>
-              Every figure here carries a source and a date.
+              {t("impactTitle")}
             </h2>
             <p className="lede">
-              A number without a method behind it is decoration. These slots stay empty until the data is verified and signed off.
+              {t("impactLede")}
             </p>
           </div>
           <div className="nums">
-            {METRICS.map(([key, label], i) => {
+            {METRICS.map(([key], i) => {
               // "—" until a verified, published figure exists (commitment 1).
               const m = metrics[i];
               const value = m?.value;
@@ -783,9 +784,9 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                     {shown ? `${new Intl.NumberFormat(`${locale}-IN`).format(value)}${m?.unit ? ` ${m.unit}` : ""}` : "—"}
                   </div>
                   <div className="lab">
-                    {m?.label || label}
+                    {m?.label || t(`metric.${key}`)}
                     <div className="small">
-                      {shown ? [m?.source_name, formatDate(verified, locale)].filter(Boolean).join(" · ") : "Awaiting verified figure"}
+                      {shown ? [m?.source_name, formatDate(verified, locale)].filter(Boolean).join(" · ") : t("awaitingFigure")}
                     </div>
                   </div>
                 </div>
@@ -797,13 +798,13 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       {/* ===== METHOD ===== */}
       <section className="alt">
         <div className="wrap">
-          <Led>How we work</Led>
+          <Led>{t("how")}</Led>
           <div className="two lean" style={{ alignItems: "end", marginBottom: "36px" }}>
             <h2 className="h-lg" style={{ maxWidth: "19ch" }}>
-              We don&apos;t distribute things. We run a method.
+              {t("howTitle")}
             </h2>
             <p className="lede">
-              The same five steps govern every project, which is why a partner can predict what working with us looks like before signing anything.
+              {t("howLede")}
             </p>
           </div>
           <ol className="method">
@@ -812,10 +813,10 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                 1
               </div>
               <h4>
-                Listen
+                {t("listen")}
               </h4>
               <p>
-                Time in the community before any design. What people say they need is rarely what a proposal assumes.
+                {t("listenText")}
               </p>
             </li>
             <li className="step">
@@ -823,10 +824,10 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                 2
               </div>
               <h4>
-                Design
+                {t("design")}
               </h4>
               <p>
-                A costed intervention with objectives written down and locked before the first rupee is spent.
+                {t("designText")}
               </p>
             </li>
             <li className="step">
@@ -834,10 +835,10 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                 3
               </div>
               <h4>
-                Deliver
+                {t("deliver")}
               </h4>
               <p>
-                Implementation with named local partners who stay after we leave.
+                {t("deliverText")}
               </p>
             </li>
             <li className="step">
@@ -845,10 +846,10 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                 4
               </div>
               <h4>
-                Measure
+                {t("measure")}
               </h4>
               <p>
-                Participation and outcomes tracked as the work happens, not reconstructed at the end.
+                {t("measureText")}
               </p>
             </li>
             <li className="step">
@@ -856,10 +857,10 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                 5
               </div>
               <h4>
-                Improve
+                {t("improve")}
               </h4>
               <p>
-                Evidence changes the next cohort. What doesn&apos;t work gets published too.
+                {t("improveText")}
               </p>
             </li>
           </ol>
@@ -868,23 +869,23 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       {/* ===== FEATURED PROJECT ===== */}
       <section>
         <div className="wrap">
-          <Led>Featured project</Led>
+          <Led>{t("featured")}</Led>
           <Sheet>
-            <h3 className={featured ? "h-md" : "h-md ph"} lang={featured?.fellBack ? "en" : undefined}>
+            <h3 className={featured ? "h-md" : "h-md ph"} lang={!featured || featured.fellBack ? "en" : undefined}>
               {featured?.title ?? "Project name"}
             </h3>
             <dl className="meta">
               <div>
                 <dt>
-                  Status
+                  {t("status")}
                 </dt>
-                <dd>
-                  {featured ? PROJECT_STATUS[featured.status] : "Active"}
+                <dd lang={featured ? undefined : "en"}>
+                  {featured ? t(`projectStatus.${featured.status}`) : "Active"}
                 </dd>
               </div>
               <div>
                 <dt>
-                  District
+                  {t("district")}
                 </dt>
                 <dd className={featured?.district || featured?.location ? undefined : "ph"}>
                   {featured?.district || featured?.location || "——"}
@@ -892,7 +893,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
               </div>
               <div>
                 <dt>
-                  Participants
+                  {t("participants")}
                 </dt>
                 <dd className={featured?.participants == null ? "ph" : undefined}>
                   {featured?.participants == null ? "——" : new Intl.NumberFormat(`${locale}-IN`).format(featured.participants)}
@@ -900,7 +901,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
               </div>
               <div>
                 <dt>
-                  Started
+                  {t("started")}
                 </dt>
                 <dd className={featured?.start_date ? undefined : "ph"}>
                   {featured?.start_date ? formatDate(featured.start_date, locale, { day: undefined }) : "——"}
@@ -910,17 +911,17 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
             <div className="two" style={{ marginTop: "26px" }}>
               <div>
                 <h4 className="h-sm">
-                  Funding
+                  {t("funding")}
                 </h4>
                 <div className="bar">
                   <i style={featured?.progress_percent == null ? undefined : { width: `${featured.progress_percent}%` }} />
                 </div>
                 {/* The list read has no target, so only the raised figure is shown. */}
-                {featured?.raised_paise != null && <p className="small">{formatPaise(featured.raised_paise, locale)} raised</p>}
+                {featured?.raised_paise != null && <p className="small">{t("raised", { amount: formatPaise(featured.raised_paise, locale) })}</p>}
               </div>
               <div>
                 <h4 className="h-sm">
-                  What your contribution funds
+                  {t("contributionFunds")}
                 </h4>
                 <ul className="tiers" style={{ marginTop: "10px" }}>
                   {tiers.length ? (
@@ -929,13 +930,13 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                         <b>{formatPaise(g.amount_paise, locale)}</b>
                         <span>
                           {g.units} × {g.label}
-                          {g.is_adjusted && ` · adjusted${g.adjustment_reason ? `: ${g.adjustment_reason}` : ""}`}
+                          {g.is_adjusted && ` · ${g.adjustment_reason ? t("adjustedReason", { reason: g.adjustment_reason }) : t("adjusted")}`}
                         </span>
                       </li>
                     ))
                   ) : (
                   <>
-                  <li>
+                  <li lang="en">
                     <b>
                       ₹500
                     </b>
@@ -943,7 +944,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                       derived from a cost line
                     </span>
                   </li>
-                  <li>
+                  <li lang="en">
                     <b>
                       ₹2,500
                     </b>
@@ -951,7 +952,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                       derived from a cost line
                     </span>
                   </li>
-                  <li>
+                  <li lang="en">
                     <b>
                       ₹10,000
                     </b>
@@ -963,7 +964,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                   )}
                 </ul>
                 <Button style={{ marginTop: "18px" }} href={featured ? `/projects/${featured.slug}` : "/projects/featured"}>
-                  Open the project
+                  {t("openProject")}
                 </Button>
               </div>
             </div>
@@ -973,13 +974,13 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       {/* ===== KNOWLEDGE TEASER ===== */}
       <section className="alt">
         <div className="wrap">
-          <Led>Knowledge base</Led>
+          <Led>{t("knowledge")}</Led>
           <div className="two lean" style={{ alignItems: "end", marginBottom: "26px" }}>
             <h2 className="h-lg" style={{ maxWidth: "21ch" }}>
-              Guides that get someone through a door, and research that explains why the door was shut.
+              {t("knowledgeTitle")}
             </h2>
             <p className="lede">
-              Two kinds of writing, one library. Both free, both in Hindi and English.
+              {t("knowledgeLede")}
             </p>
           </div>
           {articles.length ? (
@@ -988,13 +989,13 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                 {articles.map((a) => (
                   <Link key={a.id} href={`/knowledge/${a.slug}`} lang={a.fellBack ? "en" : undefined}>
                     <div className="small" style={{ color: "var(--coral-ink)", fontWeight: "500" }}>
-                      {KIND[a.kind]}
+                      {t(`kind.${a.kind}`)}
                     </div>
                     <h3 className="h-md" style={{ marginTop: "8px" }}>
                       {a.title}
                     </h3>
                     <p className="small" style={{ marginTop: "8px" }}>
-                      {[a.read_minutes !== null ? `${a.read_minutes} min` : null, locale === "hi" && !a.fellBack ? "Hindi and English" : null].filter(Boolean).join(" · ")}
+                      {[a.read_minutes !== null ? t("minutes", { n: a.read_minutes }) : null, locale === "hi" && !a.fellBack ? t("bothLanguages") : null].filter(Boolean).join(" · ")}
                     </p>
                   </Link>
                 ))}
@@ -1003,17 +1004,17 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                 {articles.map((a) => (
                   <Link key={a.id} className="card" href={`/knowledge/${a.slug}`} lang={a.fellBack ? "en" : undefined}>
                     <span className="small" style={{ color: "var(--coral-ink)" }}>
-                      {KIND[a.kind]}
+                      {t(`kind.${a.kind}`)}
                     </span>
                     <h4>{a.title}</h4>
-                    {a.read_minutes !== null && <p>{a.read_minutes} min</p>}
+                    {a.read_minutes !== null && <p>{t("minutes", { n: a.read_minutes })}</p>}
                   </Link>
                 ))}
               </div>
             </>
           ) : (
           <>
-          <div className="three deskonly">
+          <div className="three deskonly" lang="en">
             <Link href="/knowledge/writing-a-project-report-a-bank-will-accept">
               <div className="small" style={{ color: "var(--coral-ink)", fontWeight: "500" }}>
                 Guide
@@ -1050,7 +1051,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
               </p>
             </Link>
           </div>
-          <div className="carousel">
+          <div className="carousel" lang="en">
             <Link className="card" href="/knowledge/writing-a-project-report-a-bank-will-accept">
               <span className="small" style={{ color: "var(--coral-ink)" }}>
                 Guide
@@ -1091,7 +1092,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           )}
           <div style={{ marginTop: "22px" }}>
             <Button ghost href="/knowledge">
-              Open the knowledge base
+              {t("openKnowledge")}
             </Button>
           </div>
         </div>
@@ -1099,42 +1100,42 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       {/* ===== PARTNER ===== */}
       <section>
         <div className="wrap">
-          <Led>Partner with us</Led>
+          <Led>{t("partnerWithUs")}</Led>
           <h2 className="h-lg" style={{ maxWidth: "24ch", marginBottom: "32px" }}>
-            Three ways in, each with a different first conversation.
+            {t("partnerTitle")}
           </h2>
           <div className="three deskonly">
             <div>
               <h3 className="h-md">
-                Corporate &amp; CSR
+                {t("corporate")}
               </h3>
               <p className="body" style={{ marginTop: "9px", fontSize: "16px" }}>
-                For CSR heads and corporate foundations who need a partner their committee will sign off.
+                {t("corporateText")}
               </p>
               <Button style={{ marginTop: "18px" }} href="/partner">
-                Discuss a CSR partnership
+                {t("corporateCta")}
               </Button>
             </div>
             <div>
               <h3 className="h-md">
-                Government &amp; institutions
+                {t("government")}
               </h3>
               <p className="body" style={{ marginTop: "9px", fontSize: "16px" }}>
-                For departments, missions and PSUs looking for a documented implementation partner at district scale.
+                {t("governmentText")}
               </p>
               <Button ghost style={{ marginTop: "18px" }} href="/partner">
-                Explore institutional partnership
+                {t("governmentCta")}
               </Button>
             </div>
             <div>
               <h3 className="h-md">
-                Contribute
+                {t("contribute")}
               </h3>
               <p className="body" style={{ marginTop: "9px", fontSize: "16px" }}>
-                For people who want to give something other than money. Most of what we need isn&apos;t funding.
+                {t("contributeText")}
               </p>
               <Button ghost style={{ marginTop: "18px" }} href="/partner">
-                Find a role
+                {t("contributeCta")}
               </Button>
             </div>
           </div>
@@ -1145,10 +1146,10 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
               </span>
               <div>
                 <h4>
-                  Corporate &amp; CSR
+                  {t("corporate")}
                 </h4>
                 <p>
-                  Programme design, delivery and committee-ready reporting
+                  {t("corporateShort")}
                 </p>
               </div>
             </Link>
@@ -1159,10 +1160,10 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
               </span>
               <div>
                 <h4>
-                  Government &amp; institutions
+                  {t("government")}
                 </h4>
                 <p>
-                  District-scale delivery, documented
+                  {t("governmentShort")}
                 </p>
               </div>
             </Link>
@@ -1173,10 +1174,10 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
               </span>
               <div>
                 <h4>
-                  Volunteer or contribute
+                  {t("volunteer")}
                 </h4>
                 <p>
-                  Time, skills, equipment, mentoring
+                  {t("volunteerShort")}
                 </p>
               </div>
             </Link>
@@ -1186,49 +1187,49 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       {/* ===== ACCOUNTABILITY ===== */}
       <section className="alt">
         <div className="wrap">
-          <Led>Accountability</Led>
+          <Led>{t("accountability")}</Led>
           <div className="two lean" style={{ alignItems: "end" }}>
             <h2 className="h-lg" style={{ maxWidth: "20ch" }}>
-              Trust is something you should be able to check.
+              {t("accountabilityTitle")}
             </h2>
             <p className="lede">
-              Including the last one. Most organisations publish what they&apos;ve achieved. Fewer publish what they haven&apos;t.
+              {t("accountabilityLede")}
             </p>
           </div>
           <div className="four" style={{ marginTop: "26px" }}>
             <Link href="/accountability">
               <h4 className="h-sm">
-                Registrations
+                {t("registrations")}
               </h4>
               <p className="small" style={{ marginTop: "5px" }}>
-                Every credential we hold, with numbers and dates. And every one we don&apos;t.
+                {t("registrationsText")}
               </p>
             </Link>
             {" "}
             <Link href="/accountability">
               <h4 className="h-sm">
-                Governance
+                {t("governance")}
               </h4>
               <p className="small" style={{ marginTop: "5px" }}>
-                Board and leadership. Real names, real bios, declared interests.
+                {t("governanceText")}
               </p>
             </Link>
             {" "}
             <Link href="/accountability">
               <h4 className="h-sm">
-                Financials
+                {t("financials")}
               </h4>
               <p className="small" style={{ marginTop: "5px" }}>
-                Audited statements, annual reports, project utilisation.
+                {t("financialsText")}
               </p>
             </Link>
             {" "}
             <Link href="/accountability">
               <h4 className="h-sm">
-                What we haven&apos;t proven
+                {t("notProven")}
               </h4>
               <p className="small" style={{ marginTop: "5px" }}>
-                The claims we can&apos;t yet support, and what would change that.
+                {t("notProvenText")}
               </p>
             </Link>
           </div>

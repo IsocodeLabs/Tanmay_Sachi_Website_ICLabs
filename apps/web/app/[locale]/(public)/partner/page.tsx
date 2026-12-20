@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { staticMetadata } from "@/lib/page-metadata";
 import { FallbackNotice } from "@/components/shell/fallback-notice";
@@ -13,9 +14,10 @@ export const generateMetadata = staticMetadata("/partner");
 
 export default async function PartnerPage({ params }: { params: Promise<{ locale: string }> }) {
   const locale = (await params).locale as Locale;
+  const t = await getTranslations("PartnerPage");
   const [org, creds, [districts]] = await Promise.all([getOrganisation(locale), getCredentials(locale), getMetrics(locale, ["districts"])]);
   // A granted credential shows its number; one not held shows its note, or a dash (commitment 5).
-  const held = (c: Credential) => (c.is_granted ? c.value ?? "Granted" : c.public_note);
+  const held = (c: Credential) => (c.is_granted ? c.value ?? t("granted") : c.public_note);
   const contact = org?.contacts.find((c) => /partner/i.test(c.role)) ?? org?.contacts[0];
   const districtCount = districts?.value != null ? new Intl.NumberFormat(`${locale}-IN`).format(districts.value) : null;
   const fact = (text: string | null | undefined) => <td className={text ? undefined : "ph"}>{text || "——"}</td>;
@@ -29,32 +31,32 @@ export default async function PartnerPage({ params }: { params: Promise<{ locale
         <div className="wrap">
           <div className="crumb">
             <Link href="/">
-              Home
+              {t("home")}
             </Link>
             {" "}
-            / Partner with us
+            / {t("crumb")}
           </div>
           <h1 className="h-xl" style={{ maxWidth: "20ch" }}>
-            Turn commitments into outcomes you can audit.
+            {t("title")}
           </h1>
           <p className="lede" style={{ marginTop: "18px", maxWidth: "58ch" }}>
-            Three routes in, each with a different first conversation. All three end in the same place: a costed programme with objectives written down before it starts.
+            {t("lede")}
           </p>
         </div>
       </div>
       <section>
         <div className="wrap">
-          <Led>Corporate and CSR</Led>
+          <Led>{t("csr")}</Led>
           <div className="two lean">
             <div>
               <h2 className="h-lg" style={{ maxWidth: "22ch" }}>
-                Where we stand on CSR eligibility
+                {t("csrTitle")}
               </h2>
               <p className="body" style={{ marginTop: "16px" }}>
-                Under Rule 4 of the Companies (CSR Policy) Rules, an implementing agency must hold 12A and 80G registration, be registered with the MCA through Form CSR-1, and demonstrate a track record of at least three years in similar activities. Companies are expected to verify this with documents, not accept a claim.
+                {t("csrRule")}
               </p>
               <p className="body" style={{ marginTop: "14px" }}>
-                Our current position is published below and updates the moment a registration changes. If any line reads &quot;pending&quot;, it is pending.
+                {t("csrPosition")}
               </p>
               <dl className="four" style={{ gridTemplateColumns: "1fr 1fr", marginTop: "20px" }}>
                 <div>
@@ -77,38 +79,38 @@ export default async function PartnerPage({ params }: { params: Promise<{ locale
                 </div>
                 <div>
                   <dt className="small">
-                    Track record
+                    {t("trackRecord")}
                   </dt>
-                  {org?.track_record ? <dd className="h-sm">{org.track_record}</dd> : <dd className="h-sm ph">year — of 3</dd>}
+                  {org?.track_record ? <dd className="h-sm">{org.track_record}</dd> : <dd className="h-sm ph" lang="en">year — of 3</dd>}
                 </div>
               </dl>
             </div>
             <div>
               <h4 className="h-sm">
-                What we do for corporate partners
+                {t("corpTitle")}
               </h4>
               <ul style={{ marginTop: "12px" }}>
                 <li className="small" style={{ padding: "9px 0", borderBottom: "1px solid var(--rule)" }}>
-                  Programme design, from community consultation to costed proposal
+                  {t("corpDesign")}
                 </li>
                 <li className="small" style={{ padding: "9px 0", borderBottom: "1px solid var(--rule)" }}>
-                  Implementation with named local delivery partners
+                  {t("corpDelivery")}
                 </li>
                 <li className="small" style={{ padding: "9px 0", borderBottom: "1px solid var(--rule)" }}>
-                  Monitoring and evaluation built into delivery, not bolted on
+                  {t("corpMonitoring")}
                 </li>
                 <li className="small" style={{ padding: "9px 0", borderBottom: "1px solid var(--rule)" }}>
-                  Quarterly reporting in the format a CSR committee accepts
+                  {t("corpReporting")}
                 </li>
                 <li className="small" style={{ padding: "9px 0", borderBottom: "1px solid var(--rule)" }}>
-                  Employee volunteering, designed and managed
+                  {t("corpVolunteering")}
                 </li>
                 <li className="small" style={{ padding: "9px 0", borderBottom: "1px solid var(--rule)" }}>
-                  Multi-location delivery where we have district presence
+                  {t("corpMulti")}
                 </li>
               </ul>
               <Button style={{ marginTop: "20px" }} href="/contact">
-                Discuss a CSR partnership
+                {t("corpCta")}
               </Button>
             </div>
           </div>
@@ -116,56 +118,56 @@ export default async function PartnerPage({ params }: { params: Promise<{ locale
       </section>
       <section className="alt">
         <div className="wrap">
-          <Led>Partnership models</Led>
+          <Led>{t("models")}</Led>
           <div className="three">
             <div>
               <h3 className="h-md">
-                Sponsor a programme
+                {t("sponsor")}
               </h3>
               <p className="small" style={{ marginTop: "8px" }}>
-                Fund an existing, costed programme. Fastest route, reporting from day one.
+                {t("sponsorText")}
               </p>
             </div>
             <div>
               <h3 className="h-md">
-                Co-create a programme
+                {t("cocreate")}
               </h3>
               <p className="small" style={{ marginTop: "8px" }}>
-                Design jointly around your thematic priority and geography, then pilot before scaling.
+                {t("cocreateText")}
               </p>
             </div>
             <div>
               <h3 className="h-md">
-                Adopt a community
+                {t("adopt")}
               </h3>
               <p className="small" style={{ marginTop: "8px" }}>
-                Multi-year commitment to one location across more than one pillar.
+                {t("adoptText")}
               </p>
             </div>
           </div>
           <div className="three" style={{ marginTop: "2px" }}>
             <div>
               <h3 className="h-md">
-                Employee volunteering
+                {t("volunteering")}
               </h3>
               <p className="small" style={{ marginTop: "8px" }}>
-                Structured, skill-matched and measured. Costs nothing from the CSR budget.
+                {t("volunteeringText")}
               </p>
             </div>
             <div>
               <h3 className="h-md">
-                In-kind contribution
+                {t("inKind")}
               </h3>
               <p className="small" style={{ marginTop: "8px" }}>
-                Devices, connectivity, content, licences, venue. Often the fastest thing to approve.
+                {t("inKindText")}
               </p>
             </div>
             <div>
               <h3 className="h-md">
-                Founding partner
+                {t("founding")}
               </h3>
               <p className="small" style={{ marginTop: "8px" }}>
-                Named permanently in every annual report, a seat in programme design, first five partners only.
+                {t("foundingText")}
               </p>
             </div>
           </div>
@@ -173,22 +175,22 @@ export default async function PartnerPage({ params }: { params: Promise<{ locale
       </section>
       <section>
         <div className="wrap">
-          <Led>Government and institutions</Led>
+          <Led>{t("gov")}</Led>
           <div className="two lean">
             <div>
               <h2 className="h-lg" style={{ maxWidth: "22ch" }}>
-                An implementation partner that documents itself.
+                {t("govTitle")}
               </h2>
               <p className="body" style={{ marginTop: "16px" }}>
-                For departments, missions, PSUs and district administrations. We work as a delivery and technology partner across education, skills, digital literacy, health, women&apos;s empowerment and community development.
+                {t("govBody")}
               </p>
               <Button style={{ marginTop: "20px" }} href="/contact">
-                Explore institutional partnership
+                {t("govCta")}
               </Button>
               <p className="small" style={{ marginTop: "12px" }}>
                 {/* content-gap: no public route for document files, so the profile PDF cannot be linked yet */}
                 <TextLink href="#">
-                  Download the one-page organisational profile (PDF)
+                  {t("profile")}
                 </TextLink>
               </p>
             </div>
@@ -197,10 +199,10 @@ export default async function PartnerPage({ params }: { params: Promise<{ locale
                 <tbody>
                   <tr>
                     <td>
-                      Legal status
+                      {t("legalStatus")}
                     </td>
                     <td>
-                      {org?.legal_form || "Section 8 non-profit"}
+                      {org?.legal_form || t("legalFallback")}
                     </td>
                   </tr>
                   <tr>
@@ -217,19 +219,19 @@ export default async function PartnerPage({ params }: { params: Promise<{ locale
                   </tr>
                   <tr>
                     <td>
-                      States of operation
+                      {t("states")}
                     </td>
                     {fact(org?.states_of_operation.join(", "))}
                   </tr>
                   <tr>
                     <td>
-                      Districts
+                      {t("districts")}
                     </td>
                     {fact(districtCount)}
                   </tr>
                   <tr>
                     <td>
-                      Named contact
+                      {t("contact")}
                     </td>
                     {fact(contact && [contact.name, contact.email].filter(Boolean).join(", "))}
                   </tr>
@@ -241,83 +243,83 @@ export default async function PartnerPage({ params }: { params: Promise<{ locale
       </section>
       <section className="alt">
         <div className="wrap">
-          <Led>Give more than money</Led>
+          <Led>{t("more")}</Led>
           <h2 className="h-lg" style={{ maxWidth: "24ch", marginBottom: "26px" }}>
-            Most of what we need isn&apos;t funding.
+            {t("moreTitle")}
           </h2>
           <div className="four">
             <div>
               <h4 className="h-sm">
-                Donate time
+                {t("time")}
               </h4>
               <p className="small" style={{ marginTop: "5px" }}>
-                Teach a module, mentor a cohort, help at a field day.
+                {t("timeText")}
               </p>
             </div>
             <div>
               <h4 className="h-sm">
-                Donate skills
+                {t("skills")}
               </h4>
               <p className="small" style={{ marginTop: "5px" }}>
-                Accounting, legal, design, data, translation, curriculum.
+                {t("skillsText")}
               </p>
             </div>
             <div>
               <h4 className="h-sm">
-                Donate technology
+                {t("technology")}
               </h4>
               <p className="small" style={{ marginTop: "5px" }}>
-                Devices, connectivity, software licences, cloud credit.
+                {t("technologyText")}
               </p>
             </div>
             <div>
               <h4 className="h-sm">
-                Donate equipment
+                {t("equipment")}
               </h4>
               <p className="small" style={{ marginTop: "5px" }}>
-                Machines, tools, furniture for a training room.
+                {t("equipmentText")}
               </p>
             </div>
             <div>
               <h4 className="h-sm">
-                Provide employment
+                {t("employment")}
               </h4>
               <p className="small" style={{ marginTop: "5px" }}>
-                Interview our cohorts. This is the single most useful thing an employer can do.
+                {t("employmentText")}
               </p>
             </div>
             <div>
               <h4 className="h-sm">
-                Mentor someone
+                {t("mentor")}
               </h4>
               <p className="small" style={{ marginTop: "5px" }}>
-                An hour a month with one entrepreneur, for six months.
+                {t("mentorText")}
               </p>
             </div>
             <div>
               <h4 className="h-sm">
-                Sponsor a training batch
+                {t("batch")}
               </h4>
               <p className="small" style={{ marginTop: "5px" }}>
-                One batch, fully costed, with the results sent to you.
+                {t("batchText")}
               </p>
             </div>
             <div>
               <h4 className="h-sm">
-                Fundraise
+                {t("fundraise")}
               </h4>
               <p className="small" style={{ marginTop: "5px" }}>
-                Birthday, festival or workplace giving, with a project page of your own.
+                {t("fundraiseText")}
               </p>
             </div>
           </div>
           <div style={{ marginTop: "24px", display: "flex", gap: "12px", flexWrap: "wrap", alignItems: "center" }}>
             <Button href="/contact">
-              Find a role
+              {t("roleCta")}
             </Button>
             {" "}
             <span className="small">
-              We reply to every enquiry within five working days.
+              {t("reply")}
             </span>
           </div>
         </div>

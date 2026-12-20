@@ -1,9 +1,11 @@
+import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { staticMetadata } from "@/lib/page-metadata";
 import { ToggleGroup } from "@/components/ui/toggle-group";
 import { FilterLinks } from "@/components/ui/filter-links";
 import { Button } from "@/components/ui/primitives";
 import { getArticles, type Locale } from "@/lib/content";
+import { hasPublishedContent } from "@/lib/i18n/content";
 import { formatDate } from "@/lib/format/date";
 
 // Ported from the Approved Design, page #p-knowledge. Cards read articles_public;
@@ -11,11 +13,16 @@ import { formatDate } from "@/lib/format/date";
 
 export const generateMetadata = staticMetadata("/knowledge");
 
-const KIND = { guide: "Guide", research: "Research", field_note: "Field note", method_note: "Method note", data_note: "Data note" } as const;
-
 export default async function KnowledgePage({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<{ topic?: string }> }) {
   const locale = (await params).locale as Locale;
-  const [all, { topic }] = await Promise.all([getArticles(locale), searchParams]);
+  const [all, { topic }, t, tf] = await Promise.all([
+    getArticles(locale),
+    searchParams,
+    getTranslations({ locale, namespace: "KnowledgePage" }),
+    getTranslations({ locale, namespace: "Filters" }),
+  ]);
+  // Labels inside a card that fell back to English are still in the page's language.
+  const ui = hasPublishedContent(locale) ? locale : undefined;
   const topics = [...new Set(all.flatMap((a) => (a.topic ? [a.topic] : [])))].sort();
   const articles = topic ? all.filter((a) => a.topic === topic) : all;
   return (
@@ -24,18 +31,18 @@ export default async function KnowledgePage({ params, searchParams }: { params: 
         <div className="wrap">
           <div className="crumb">
             <Link href="/">
-              Home
+              {t("home")}
             </Link>
             {" "}
-            / Knowledge base
+            / {t("title")}
           </div>
           <div className="kbhero">
             <div>
               <h1 className="h-xl" style={{ maxWidth: "15ch" }}>
-                Knowledge base
+                {t("title")}
               </h1>
               <p className="lede" style={{ marginTop: "16px", maxWidth: "52ch" }}>
-                Everything we know, written down. Practical guides for people who need to get something done, and research for people who need to understand why it&apos;s hard.
+                {t("lede")}
               </p>
             </div>
             <form className="askbox" style={{ borderRadius: "0" }} action={`/${locale}/search`} role="search">
@@ -44,13 +51,13 @@ export default async function KnowledgePage({ params, searchParams }: { params: 
                 <path d="m20 20-3.6-3.6" />
               </svg>
               {" "}
-              <input name="q" required aria-label="Search the knowledge base" placeholder="Search guides, research and field notes" />
+              <input name="q" required aria-label={t("searchLabel")} placeholder={t("searchPlaceholder")} />
             </form>
           </div>
           {!all.length && <ToggleGroup
             className="kbmode"
             buttonClassName=""
-            label="What do you need?"
+            label={t("need")}
             items={[
               { label: <><h4>I need to do something</h4><p>Step-by-step guides. Forms, documents, what to say, what to bring.</p></> },
               { label: <><h4>I want to understand something</h4><p>Research, data and field notes. Sourced, dated, with our workings shown.</p></> },
@@ -61,25 +68,25 @@ export default async function KnowledgePage({ params, searchParams }: { params: 
       <section className="tight">
         <div className="wrap">
           {all.length ? (
-            topics.length > 0 && <FilterLinks label="Filter by topic" path="/knowledge" param="topic" options={topics.map((t) => [t, t] as const)} active={topic} />
+            topics.length > 0 && <FilterLinks label={t("filter")} path="/knowledge" param="topic" options={topics.map((name) => [name, name] as const)} active={topic} />
           ) : (
-          <ToggleGroup className="filters" label="Filter by topic" items={["All topics", "Credit and finance", "Starting a business", "Digital skills", "Employment", "Health", "CSR and measurement", { label: "हिंदी", lang: "hi" }, "Under 10 min"]} />
+          <ToggleGroup className="filters" label={t("filter")} items={["All topics", "Credit and finance", "Starting a business", "Digital skills", "Employment", "Health", "CSR and measurement", { label: "हिंदी", lang: "hi" }, "Under 10 min"]} />
           )}
-          <div className="artlist">
+          <div className="artlist" lang={all.length ? undefined : "en"}>
             {all.length ? (
               articles.map((a) => (
                 <Link key={a.id} className="art" href={`/knowledge/${a.slug}`} lang={a.fellBack ? "en" : undefined}>
                   <div>
-                    <div className="kind">{[KIND[a.kind], a.topic].filter(Boolean).join(" · ")}</div>
+                    <div className="kind" lang={a.fellBack ? ui : undefined}>{[tf(`kind.${a.kind}`), a.topic].filter(Boolean).join(" · ")}</div>
                   </div>
                   <div>
                     <h3>{a.title}</h3>
                     {a.summary && <p>{a.summary}</p>}
                   </div>
-                  <div className="side">
-                    {a.read_minutes !== null && <>{a.read_minutes} min read<br /></>}
+                  <div className="side" lang={a.fellBack ? ui : undefined}>
+                    {a.read_minutes !== null && <>{t("minRead", { n: a.read_minutes })}<br /></>}
                     {a.side_note && <>{a.side_note}<br /></>}
-                    {locale === "hi" && !a.fellBack && <>Hindi and English<br /></>}
+                    {locale === "hi" && !a.fellBack && <>{t("bothLanguages")}<br /></>}
                     {a.published_at && formatDate(a.published_at, locale, { day: undefined })}
                   </div>
                 </Link>
@@ -246,13 +253,13 @@ export default async function KnowledgePage({ params, searchParams }: { params: 
           </div>
           <div style={{ marginTop: "34px", padding: "22px 24px", background: "var(--paper-alt)", borderLeft: "2px solid var(--coral)", maxWidth: "70ch" }}>
             <h4 className="h-sm">
-              Nothing here answers your question?
+              {t("askTitle")}
             </h4>
             <p className="small" style={{ marginTop: "6px" }}>
-              Ask us directly. The questions people send us are how this library decides what to write next.
+              {t("askBody")}
             </p>
             <Button sm style={{ marginTop: "14px" }} href="/contact">
-              Ask a question
+              {t("askButton")}
             </Button>
           </div>
         </div>

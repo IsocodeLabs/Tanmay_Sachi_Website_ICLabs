@@ -1,31 +1,37 @@
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
+import type { Locale } from "@/i18n/routing";
 import { LINK_TOKEN, listOf } from "@/lib/forms/newsletter";
 import { confirmSubscription } from "../actions";
 import { TokenPage } from "../token-page";
 
-export const metadata: Metadata = { title: "Confirm your subscription", robots: { index: false }, referrer: "no-referrer" };
-
 type Props = { params: Promise<{ locale: string }>; searchParams: Promise<{ token?: string; done?: string; list?: string }> };
+
+export async function generateMetadata({ params }: Pick<Props, "params">): Promise<Metadata> {
+  const t = await getTranslations({ locale: (await params).locale as Locale, namespace: "Newsletter" });
+  return { title: t("confirm.title"), robots: { index: false }, referrer: "no-referrer" };
+}
 
 export default async function ConfirmPage({ params, searchParams }: Props) {
   const { locale } = await params;
+  const t = await getTranslations("Newsletter.confirm");
   const { token, done, ...rest } = await searchParams;
   const list = listOf(rest.list);
-  if (done === "yes" && list === "alerts") return <TokenPage title="Your scheme alerts are on">Thank you. We will write when a scheme you chose opens, changes, is about to close or closes.</TokenPage>;
-  if (done === "yes") return <TokenPage title="You are subscribed">Thank you. Our newsletter will reach you about once a month.</TokenPage>;
+  if (done === "yes" && list === "alerts") return <TokenPage title={t("alertsDoneTitle")}>{t("alertsDoneBody")}</TokenPage>;
+  if (done === "yes") return <TokenPage title={t("doneTitle")}>{t("doneBody")}</TokenPage>;
   if (done === "no" || !token || !LINK_TOKEN.test(token)) {
-    return <TokenPage title="This link has expired">The link may be older than 7 days or already used. Sign up again to get a new one.</TokenPage>;
+    return <TokenPage title={t("expiredTitle")}>{t("expiredBody")}</TokenPage>;
   }
   if (list === "alerts") {
     return (
-      <TokenPage title="Confirm your scheme alerts" form={{ action: confirmSubscription, locale, token, list, label: "Confirm my alerts" }}>
-        Press the button to start receiving the scheme alerts you chose.
+      <TokenPage title={t("alertsTitle")} form={{ action: confirmSubscription, locale, token, list, label: t("alertsButton") }}>
+        {t("alertsBody")}
       </TokenPage>
     );
   }
   return (
-    <TokenPage title="Confirm your subscription" form={{ action: confirmSubscription, locale, token, list, label: "Confirm my subscription" }}>
-      Press the button to start receiving our newsletter.
+    <TokenPage title={t("title")} form={{ action: confirmSubscription, locale, token, list, label: t("button") }}>
+      {t("body")}
     </TokenPage>
   );
 }

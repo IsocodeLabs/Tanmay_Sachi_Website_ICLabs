@@ -1,5 +1,6 @@
 import { Link } from "@/i18n/navigation";
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { Badge, Button, Chip, type BadgeVariant } from "@/components/ui/primitives";
 import { SlotShot } from "@/components/ui/slot-shot";
@@ -17,10 +18,10 @@ type Props = { params: Promise<{ locale: string; slug: string }> };
 
 // Shown from the mockup when the database has no row for it yet.
 const SEEDED = "womens-economic-independence";
-const STATUS: Record<"active" | "design" | "planned", { variant: BadgeVariant; label: string }> = {
-  active: { variant: "on", label: "Active" },
-  design: { variant: "des", label: "In design" },
-  planned: { variant: "pl", label: "Planned" },
+const STATUS: Record<"active" | "design" | "planned", BadgeVariant> = {
+  active: "on",
+  design: "des",
+  planned: "pl",
 };
 
 // Published slugs prerender; any other slug renders on request and 404s unless found (or seeded).
@@ -43,36 +44,38 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 
 export default async function PillarPage(props: Props) {
   const { locale, slug, pillar } = await load(props);
-  const [projects, slots, related] = await Promise.all([
+  const [projects, slots, related, t] = await Promise.all([
     getProjects(locale, slug),
     getSlotImages(locale),
     pillar ? getRelatedSchemes(locale, "pillar", pillar.id) : [],
+    getTranslations({ locale, namespace: "PillarPage" }),
   ]);
   const title = pillar?.title ?? "Women's economic independence";
-  const status = STATUS[pillar?.status ?? "active"];
+  const status = pillar?.status ?? "active";
+  const sample = pillar ? undefined : "en";
   return (
     <>
-      {pillar && <JsonLd data={breadcrumbLd(siteUrl(), locale, [["Our work", "/work"], [pillar.title, `/work/${slug}`]])} />}
+      {pillar && <JsonLd data={breadcrumbLd(siteUrl(), locale, [[t("work"), "/work"], [pillar.title, `/work/${slug}`]])} />}
       <div className="pagehead">
         <div className="wrap">
           <div className="crumb">
             <Link href="/">
-              Home
+              {t("home")}
             </Link>
             {" "}
             /
             {" "}
             <Link href="/work">
-              Our work
+              {t("work")}
             </Link>
             {" "}
             / {title}
           </div>
-          <Badge variant={status.variant}>{status.label}</Badge>
-          <h1 className="h-xl" style={{ maxWidth: "16ch", marginTop: "12px" }}>
+          <Badge variant={STATUS[status]}>{t(`status.${status}`)}</Badge>
+          <h1 className="h-xl" lang={sample} style={{ maxWidth: "16ch", marginTop: "12px" }}>
             {title}
           </h1>
-          <p className="lede" style={{ marginTop: "16px", maxWidth: "58ch" }}>
+          <p className="lede" lang={sample} style={{ marginTop: "16px", maxWidth: "58ch" }}>
             {pillar ? pillar.spine : "Skill → Income → Ownership → Independence. Four stages, and most programmes stop after the first."}
           </p>
         </div>
@@ -85,7 +88,7 @@ export default async function PillarPage(props: Props) {
                 <p style={{ whiteSpace: "pre-line" }}>{pillar.body ?? pillar.summary}</p>
                 {pillar.measures.length > 0 && (
                   <>
-                    <h3>What we measure</h3>
+                    <h3>{t("measure")}</h3>
                     <ul>
                       {pillar.measures.map((m) => (
                         <li key={m}>{m}</li>
@@ -95,7 +98,7 @@ export default async function PillarPage(props: Props) {
                 )}
               </div>
             ) : (
-            <div className="artbody" style={{ maxWidth: "64ch" }}>
+            <div className="artbody" lang="en" style={{ maxWidth: "64ch" }}>
               <p>
                 Training is the cheap part. A three-week tailoring course costs a few thousand rupees a head and produces a certificate. What it does not produce is income, because the distance between knowing a trade and earning from it is made of things a course does not touch: a machine, working capital, a first buyer, a bank account in her own name, and the confidence to walk into a branch.
               </p>
@@ -156,17 +159,17 @@ export default async function PillarPage(props: Props) {
             <aside>
               {/* shortcut: one pillar.image for every pillar page; use pillars.hero_media_id once the pillar editor sets it */}
               <SlotShot image={slots["pillar.image"]} className="tall" style={{ minHeight: "300px" }}>
-                <p>
+                <p lang="en">
                   Photograph — hands at work. A skill being performed. Faces optional.
                   {/* cms: pillar.image */}
                 </p>
               </SlotShot>
               <div style={{ marginTop: "22px", border: "1px solid var(--rule)", padding: "20px" }}>
                 <h4 className="h-sm">
-                  Related schemes
+                  {t("related")}
                 </h4>
                 <p className="small" style={{ marginTop: "6px" }}>
-                  Government support most relevant to this pillar, kept current on our schemes page.
+                  {t("relatedText")}
                 </p>
                 <div style={{ display: "flex", flexWrap: "wrap", gap: "7px", marginTop: "12px" }}>
                   {related.length ? related.map((s) => (
@@ -191,7 +194,7 @@ export default async function PillarPage(props: Props) {
               </div>
               <div style={{ marginTop: "16px", border: "1px solid var(--rule)", padding: "20px" }}>
                 <h4 className="h-sm">
-                  Projects in this pillar
+                  {t("projects")}
                 </h4>
                 {projects.length ? (
                   <ul className="small" style={{ marginTop: "6px" }}>
@@ -202,12 +205,12 @@ export default async function PillarPage(props: Props) {
                     ))}
                   </ul>
                 ) : (
-                  <p className="small ph" style={{ marginTop: "6px" }}>
+                  <p className="small ph" lang="en" style={{ marginTop: "6px" }}>
                     Filled from the projects collection.
                   </p>
                 )}
                 <Button ghost sm style={{ marginTop: "12px" }} href="/projects">
-                  See projects
+                  {t("seeProjects")}
                 </Button>
               </div>
             </aside>

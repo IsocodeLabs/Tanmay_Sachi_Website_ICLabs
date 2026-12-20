@@ -43,6 +43,8 @@ function openCheckout(c: Checkout, locale: string) {
 export function GiveForm({ tiers = [] }: { tiers?: GivingTier[] }) {
   const locale = useLocale();
   const t = useTranslations("Give");
+  const designations = useTranslations("Designations");
+  const frequencies = useTranslations("Frequencies");
   const [state, action, pending] = useActionState<DonationState, FormData>(submitDonationIntent, { status: "idle" });
   const answer = useAnswerFocus(state);
   const [amount, setAmount] = useState("");
@@ -66,12 +68,12 @@ export function GiveForm({ tiers = [] }: { tiers?: GivingTier[] }) {
   if (state.status === "checkout") {
     return (
       <div ref={answer} role="status" tabIndex={-1}>
-        <h2 className="h-sm">Complete your gift in the Razorpay window.</h2>
+        <h2 className="h-sm">{t("checkoutTitle")}</h2>
         <p className="small" style={{ marginTop: "10px" }}>
-          Nothing is charged until you confirm there. Closed it by mistake?
+          {t("checkoutBody")}
         </p>
         <Button style={{ marginTop: "16px" }} onClick={() => openCheckout(state, locale)}>
-          Open the payment window again
+          {t("checkoutReopen")}
         </Button>
       </div>
     );
@@ -95,51 +97,51 @@ export function GiveForm({ tiers = [] }: { tiers?: GivingTier[] }) {
       <WaitedField />
       <input type="text" name={HONEYPOT_FIELD} tabIndex={-1} autoComplete="off" aria-hidden="true" hidden />
       <h4 className="h-sm">
-        Where should it go?
+        {t("where")}
       </h4>
       <ToggleGroup
         className="askrow"
         style={{ marginTop: "12px" }}
-        label="Where should it go?"
-        items={DESIGNATIONS.map(([, label]) => label)}
+        label={t("where")}
+        items={DESIGNATIONS.map(([value]) => designations(value))}
         name="designation"
         values={DESIGNATIONS.map(([value]) => value)}
         defaultPressed={pressed(DESIGNATIONS, values.designation)}
       />
       <h4 className="h-sm" style={{ marginTop: "26px" }}>
-        How much?
+        {t("howMuch")}
       </h4>
-      <AmountPicker {...(tiers.length ? { tiers: [...tiers, { label: "Other", funds: "an amount you choose" }], defaultIndex: 0 } : {})} defaultAmount={values.amount} invalid={invalid.includes("amount")} onAmount={setAmount} />
+      <AmountPicker {...(tiers.length ? { tiers, defaultIndex: 0 } : {})} defaultAmount={values.amount} invalid={invalid.includes("amount")} onAmount={setAmount} />
       <h4 className="h-sm" style={{ marginTop: "26px" }}>
-        How often?
+        {t("howOften")}
       </h4>
       <ToggleGroup
         className="askrow"
         style={{ marginTop: "12px" }}
-        label="How often?"
-        items={FREQUENCIES.map(([, label]) => label)}
+        label={t("howOften")}
+        items={FREQUENCIES.map(([value]) => frequencies(value))}
         name="frequency"
         values={FREQUENCIES.map(([value]) => value)}
         defaultPressed={pressed(FREQUENCIES, values.frequency)}
       />
       <p className="small" style={{ marginTop: "10px" }}>
-        {monthly ? `${formatPaise(monthly)} a month is ${formatPaise(monthly * 12)} over a year. ` : ""}Monthly giving runs on UPI Autopay and you can stop it at any time.
+        {monthly ? `${t("yearly", { month: formatPaise(monthly), year: formatPaise(monthly * 12) })} ` : ""}{t("autopay")}
       </p>
       <h4 className="h-sm" style={{ marginTop: "26px" }}>
-        Your details
+        {t("details")}
       </h4>
       <div style={{ marginTop: "12px", maxWidth: "520px" }}>
         <div className="field">
           <label htmlFor="dn">
-            Full name
+            {t("name")}
           </label>
-          <input id="dn" name="name" defaultValue={values.name} autoComplete="name" placeholder="As it should appear on the receipt" required {...bad("name")} />
+          <input id="dn" name="name" defaultValue={values.name} autoComplete="name" placeholder={t("nameHint")} required {...bad("name")} />
         </div>
         <div className="field">
           <label htmlFor="de">
-            Email
+            {t("email")}
           </label>
-          <input id="de" name="email" defaultValue={values.email} type="email" autoComplete="email" placeholder="For your receipt" required {...bad("email")} />
+          <input id="de" name="email" defaultValue={values.email} type="email" autoComplete="email" placeholder={t("receiptHint")} required {...bad("email")} />
         </div>
         {PAN_COLLECTION_ENABLED && (
           <div className="field">
@@ -148,21 +150,21 @@ export function GiveForm({ tiers = [] }: { tiers?: GivingTier[] }) {
             </label>
             <input id="dp" placeholder="ABCDE1234F" />
             <div className="hint">
-              Required to issue your tax certificate under Form 10BE. Stored encrypted, never shared.
+              {t("panHint")}
             </div>
           </div>
         )}
         <div className="field">
           <label htmlFor="da">
-            Address
+            {t("address")}
           </label>
-          <input id="da" name="address" defaultValue={values.address} autoComplete="street-address" placeholder="For your receipt" required {...bad("address")} />
+          <input id="da" name="address" defaultValue={values.address} autoComplete="street-address" placeholder={t("receiptHint")} required {...bad("address")} />
         </div>
         <label className="small" style={{ display: "flex", gap: "9px", alignItems: "flex-start", marginBottom: "16px" }}>
           <input type="checkbox" name="marketing" defaultChecked={values.marketing === "on"} style={{ width: "auto", marginTop: "4px" }} />
           {" "}
           <span>
-            Send me one email a month about the work. Unticked by default, and you can withdraw at any time.
+            {t("marketing")}
           </span>
         </label>
         {(state.status === "invalid" || state.status === "error" || state.status === "limited") && (
@@ -172,10 +174,10 @@ export function GiveForm({ tiers = [] }: { tiers?: GivingTier[] }) {
         )}
         {" "}
         <Button full type="submit" disabled={pending}>
-          Continue to payment
+          {t("submit")}
         </Button>
         <p className="small" style={{ marginTop: "10px" }}>
-          UPI, cards and netbanking. Four screens, no account needed.
+          {t("methods")}
         </p>
       </div>
     </form>

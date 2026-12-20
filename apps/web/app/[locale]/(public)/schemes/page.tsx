@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { staticMetadata } from "@/lib/page-metadata";
 import { ToggleGroup } from "@/components/ui/toggle-group";
@@ -21,7 +22,12 @@ export default async function SchemesPage({ params, searchParams }: { params: Pr
   const locale = (await params).locale as Locale;
   const sp = await searchParams;
   const active: Filter = Object.fromEntries(FILTERS.flatMap((k) => (typeof sp[k] === "string" && sp[k] ? [[k, sp[k]]] : [])));
-  const [all, sync] = await Promise.all([getWomenSchemes(locale), getSyncStatus()]);
+  const [all, sync, t, tState] = await Promise.all([
+    getWomenSchemes(locale),
+    getSyncStatus(),
+    getTranslations({ locale, namespace: "SchemesPage" }),
+    getTranslations({ locale, namespace: "States" }),
+  ]);
   const schemes = all.filter((s) => FILTERS.every((k) => !active[k] || s[k] === active[k]));
   // Chips are links, so filtering works without JavaScript; each keeps the other filters.
   const href = (f: Filter) => {
@@ -30,9 +36,9 @@ export default async function SchemesPage({ params, searchParams }: { params: Pr
   };
   const distinct = (k: "status" | "category" | "state") => [...new Set(all.flatMap((s) => (s[k] ? [s[k]] : [])))].sort();
   const chips: [string, string, Filter][] = [
-    ...distinct("status").map((v): [string, string, Filter] => [`status:${v}`, STATUS[v as keyof typeof STATUS][0], { ...active, status: v }]),
+    ...distinct("status").map((v): [string, string, Filter] => [`status:${v}`, t(`status.${v}`), { ...active, status: v }]),
     ...distinct("category").map((v): [string, string, Filter] => [`category:${v}`, v, { ...active, category: v }]),
-    ...distinct("state").map((v): [string, string, Filter] => [`state:${v}`, v === "central" ? "Central" : stateName(v), { ...active, state: v }]),
+    ...distinct("state").map((v): [string, string, Filter] => [`state:${v}`, v === "central" ? t("central") : tState.has(v) ? tState(v) : stateName(v), { ...active, state: v }]),
   ];
   const isActive = (f: Filter) => FILTERS.every((k) => f[k] === active[k]);
   return (
@@ -41,46 +47,46 @@ export default async function SchemesPage({ params, searchParams }: { params: Pr
         <div className="wrap">
           <div className="crumb">
             <Link href="/">
-              Home
+              {t("home")}
             </Link>
             {" "}
-            / Schemes and updates
+            / {t("crumb")}
           </div>
           <h1 className="h-xl" style={{ maxWidth: "17ch" }}>
-            Schemes for women, kept current.
+            {t("heading")}
           </h1>
           <p className="lede" style={{ marginTop: "18px", maxWidth: "60ch" }}>
-            Central and state schemes for women&apos;s enterprise, employment, education and welfare. We mirror the official record, add a plain-language summary, and mark the date each entry was last checked by a person.
+            {t("lede")}
           </p>
         </div>
       </div>
       <section className="tight">
         <div className="wrap">
           <div className="syncbar">
-            <span>
+            <span lang={all.length ? undefined : "en"}>
               <span className="dot" />
               {" "}
-              {all.length ? syncFacts(sync, locale).from : "Sources: myScheme (API Setu) · MSME · Startup India · NITI Aayog WEP · state portals"}
+              {all.length ? syncFacts(sync, locale, t).from : "Sources: myScheme (API Setu) · MSME · Startup India · NITI Aayog WEP · state portals"}
             </span>
             {" "}
             {all.length ? (
-              <span>{[`${all.length} ${all.length === 1 ? "entry" : "entries"} live`, ...syncFacts(sync, locale).facts].join(" · ")}</span>
+              <span>{[t("live", { n: all.length }), ...syncFacts(sync, locale, t).facts].join(" · ")}</span>
             ) : (
               <>
-                <span>
+                <span lang="en">
                   Last sync today, 06:00 IST
                 </span>
                 {" "}
-                <span>
+                <span lang="en">
                   142 entries live · 1 awaiting human review
                 </span>
               </>
             )}
           </div>
           {all.length ? (
-            <nav className="filters" aria-label="Filter schemes">
+            <nav className="filters" aria-label={t("filterLabel")}>
               <Link className="chip" href="/schemes" aria-current={isActive({}) ? "true" : undefined}>
-                All
+                {t("all")}
               </Link>
               {chips.map(([key, label, f]) => (
                 <Link key={key} className="chip" href={href(f)} aria-current={isActive(f) ? "true" : undefined}>
@@ -89,11 +95,11 @@ export default async function SchemesPage({ params, searchParams }: { params: Pr
               ))}
             </nav>
           ) : (
-            <ToggleGroup className="filters" label="Filter schemes" items={["All", "Business and credit", "Startup and innovation", "Skills and training", "Education", "Health and welfare", "Rural and SHG", "Open now", "Closing this month", "My state"]} />
+            <ToggleGroup className="filters" label={t("filterLabel")} items={["All", "Business and credit", "Startup and innovation", "Skills and training", "Education", "Health and welfare", "Rural and SHG", "Open now", "Closing this month", "My state"]} />
           )}
           {all.length && !schemes.length ? (
             <p className="lede" style={{ marginTop: "18px" }}>
-              No schemes match these filters. <Link href="/schemes">Show all schemes</Link>.
+              {t.rich("noMatch", { link: (c) => <Link href="/schemes">{c}</Link> })}
             </p>
           ) : schemes.length ? (
             <>
@@ -104,11 +110,11 @@ export default async function SchemesPage({ params, searchParams }: { params: Pr
                       <h4>
                         <Link href={`/schemes/${s.slug}`}>{s.title}</Link>
                       </h4>
-                      <Badge variant={STATUS[s.status][1]}>{STATUS[s.status][0]}</Badge>
+                      <Badge variant={STATUS[s.status][1]}>{t(`status.${s.status}`)}</Badge>
                     </div>
                     {s.is_stale && (
                       <p className="small" style={{ background: "var(--coral-wash)", borderLeft: "2px solid var(--coral)", padding: "10px 12px" }}>
-                        Not checked by a person in over 90 days. Confirm every detail on the official page before you act on it.
+                        {t("stale")}
                       </p>
                     )}
                     {s.summary && <p className="what">{s.summary}</p>}
@@ -117,15 +123,15 @@ export default async function SchemesPage({ params, searchParams }: { params: Pr
                         {s.tranches.map((b) => (
                           <div key={b.id}>
                             <dt>{b.label}</dt>
-                            <dd>{bandText(b, locale)}</dd>
+                            <dd>{bandText(b, locale, t)}</dd>
                           </div>
                         ))}
                       </dl>
                     )}
                     {s.body && <p className="small">{s.body}</p>}
                     <div className="foot">
-                      <Source dot>{sourceLine(s, locale)}</Source>
-                      {s.source_url && <TextLink href={s.source_url}>Official page</TextLink>}
+                      <Source dot>{sourceLine(s, locale, t)}</Source>
+                      {s.source_url && <TextLink href={s.source_url}>{t("officialPage")}</TextLink>}
                     </div>
                   </article>
                 ))}
@@ -138,14 +144,14 @@ export default async function SchemesPage({ params, searchParams }: { params: Pr
                       <h4>{s.title}</h4>
                       {s.category && <p>{s.category}</p>}
                     </div>
-                    <Badge variant={STATUS[s.status][1]}>{STATUS[s.status][0]}</Badge>
+                    <Badge variant={STATUS[s.status][1]}>{t(`status.${s.status}`)}</Badge>
                   </a>
                 ))}
               </div>
             </>
           ) : (
           <>
-          <div className="schemegrid" style={{ marginTop: "2px" }}>
+          <div className="schemegrid" lang="en" style={{ marginTop: "2px" }}>
             <article className="scheme">
               <div className="top">
                 <h4>
@@ -373,7 +379,7 @@ export default async function SchemesPage({ params, searchParams }: { params: Pr
               </div>
             </article>
           </div>
-          <div className="mobonly" style={{ marginTop: "14px" }}>
+          <div className="mobonly" lang="en" style={{ marginTop: "14px" }}>
             <a className="mtile" href="#">
               <span className="ic">
                 ₹
@@ -486,67 +492,67 @@ export default async function SchemesPage({ params, searchParams }: { params: Pr
       <AlertSignup locale={locale} />
       <section className="alt">
         <div className="wrap">
-          <Led>How this page stays current</Led>
+          <Led>{t("howTitle")}</Led>
           <div className="two">
             <div>
               <p className="pull">
-                Automatic where it&apos;s safe. Human where it matters.
+                {t("howPull")}
               </p>
               <p className="body" style={{ marginTop: "20px" }}>
-                A scheduled job pulls scheme records every night from myScheme through API Setu, with the MSME, Startup India and NITI Aayog portals as secondary sources and state portals added as we cover new states.
+                {t("how1")}
               </p>
               <p className="body" style={{ marginTop: "14px" }}>
-                The job does not publish. It writes to a review queue and flags what changed since the last pull. A person reads the diff, checks the official page, and approves. Only then does the entry update, and the verified date resets.
+                {t("how2")}
               </p>
               <p className="body" style={{ marginTop: "14px" }}>
-                This is slower than a straight feed by a few hours. It is the difference between an out-of-date deadline being a minor error and being the reason a woman missed her application window.
+                {t("how3")}
               </p>
             </div>
             <div>
               <div className="four" style={{ gridTemplateColumns: "1fr", gap: "1px" }}>
                 <div>
                   <h4 className="h-sm">
-                    1 · Fetch
+                    {t("step1")}
                   </h4>
                   <p className="small" style={{ marginTop: "4px" }}>
-                    Nightly pull from official APIs. Raw records stored with a checksum.
+                    {t("step1Text")}
                   </p>
                 </div>
                 <div>
                   <h4 className="h-sm">
-                    2 · Diff
+                    {t("step2")}
                   </h4>
                   <p className="small" style={{ marginTop: "4px" }}>
-                    Compare against the published version. Only changes enter the queue.
+                    {t("step2Text")}
                   </p>
                 </div>
                 <div>
                   <h4 className="h-sm">
-                    3 · Review
+                    {t("step3")}
                   </h4>
                   <p className="small" style={{ marginTop: "4px" }}>
-                    A person opens the official page, confirms, and writes the plain-language summary.
+                    {t("step3Text")}
                   </p>
                 </div>
                 <div>
                   <h4 className="h-sm">
-                    4 · Publish
+                    {t("step4")}
                   </h4>
                   <p className="small" style={{ marginTop: "4px" }}>
-                    Entry goes live with a new verified date and a link to the source.
+                    {t("step4Text")}
                   </p>
                 </div>
                 <div>
                   <h4 className="h-sm">
-                    5 · Expire
+                    {t("step5")}
                   </h4>
                   <p className="small" style={{ marginTop: "4px" }}>
-                    Anything unverified for 90 days is flagged on the page itself, not quietly left up.
+                    {t("step5Text")}
                   </p>
                 </div>
               </div>
               <p className="small" style={{ marginTop: "16px" }}>
-                Government content is republished with attribution to the source department. We add summaries and translations; we never alter the substance.
+                {t("republished")}
               </p>
             </div>
           </div>
