@@ -6,25 +6,26 @@ import type { SupabaseClient } from "@supabase/supabase-js";
  * fill the form, and a per-visitor rate limit kept in the database.
  */
 
-/** A field people never see, and a minimum time to fill the form. */
+/** A field people never see. */
 export { HONEYPOT_FIELD } from "./client.ts";
 import { HONEYPOT_FIELD } from "./client.ts";
-export const MIN_FILL_MS = 3000;
 
-/** A filled hidden field, or a form sent faster than a person can type. Answer as if accepted, write nothing. */
-export function looksLikeSpam(form: FormData, now = Date.now()): boolean {
-  const startedAt = Number(form.get("started_at"));
-  return Boolean(form.get(HONEYPOT_FIELD)) || !startedAt || now - startedAt < MIN_FILL_MS;
+/** A filled hidden field, or a form sent faster than a person can type (components/ui/waited-field.tsx). Answer as if accepted, write nothing. */
+export function looksLikeSpam(form: FormData): boolean {
+  return Boolean(form.get(HONEYPOT_FIELD)) || form.get("waited") !== "1";
 }
 
 /**
- * The visitor's address from `X-Forwarded-For`. Cloud Run appends the address it
- * saw, so the last entry is the one the visitor cannot forge.
- * shortcut: assumes Cloud Run with no load balancer in front; with one, take the second-to-last.
+ * The visitor's address from `X-Forwarded-For`. Firebase Hosting drops what the visitor
+ * sent and writes their address; Cloud Run then appends Hosting's own, which changes from
+ * request to request. So: second from last. IPv6 counts by network (the first four groups),
+ * since one device can take any address in it.
+ * shortcut: someone calling the run.app address directly can choose this value; put a load balancer with Cloud Armor in front if that is abused.
  */
 export function clientIp(forwardedFor: string | null): string {
   const parts = (forwardedFor ?? "").split(",");
-  return (parts[parts.length - 1] ?? "").trim();
+  const ip = (parts[parts.length - 2] ?? parts[0] ?? "").trim();
+  return ip.includes(":") ? ip.split(":").slice(0, 4).join(":") : ip;
 }
 
 /**

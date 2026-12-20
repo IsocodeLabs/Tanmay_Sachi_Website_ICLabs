@@ -5,7 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { submitArticleFeedback } from "@/app/[locale]/(public)/knowledge/[slug]/actions";
 import type { FeedbackState } from "@/lib/forms/feedback";
 import { FEEDBACK_ANSWERS, HONEYPOT_FIELD } from "@/lib/forms/client";
-import { StartedAt } from "@/components/ui/started-at";
+import { WaitedField } from "@/components/ui/waited-field";
 
 /*
  * "Was this useful?" under an article, markup unchanged from the Approved
@@ -24,7 +24,7 @@ export function ArticleFeedback({ slug }: { slug: string }) {
     >
       <input type="hidden" name="locale" value={locale} />
       <input type="hidden" name="slug" value={slug} />
-      <StartedAt />
+      <WaitedField />
       <input type="text" name={HONEYPOT_FIELD} tabIndex={-1} autoComplete="off" aria-hidden="true" hidden />
       <strong style={{ fontSize: "15.5px" }}>
         Was this useful?

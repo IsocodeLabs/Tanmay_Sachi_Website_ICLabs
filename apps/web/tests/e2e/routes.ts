@@ -36,4 +36,4 @@ export const LOCALES = ["en", "hi"] as const;
 export const ROUTES = LOCALES.flatMap((locale) => PAGES.map((page) => `/${locale}${page === "/" ? "" : page}`));
 
 // Device floor widths (Agreement cl. 3.1) plus one desktop width.
-export const WIDTHS = [360, 375, 414, 1280] as const;
+export const WIDTHS = [360, 375, 414, 834, 1000, 1280] as const;

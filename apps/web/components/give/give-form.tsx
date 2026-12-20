@@ -9,7 +9,8 @@ import { ToggleGroup } from "@/components/ui/toggle-group";
 import type { DonationState } from "@/lib/forms/donation";
 import { formatPaise, rupeesToPaise } from "@/lib/format/money";
 import { DESIGNATIONS, FREQUENCIES, HONEYPOT_FIELD, PAN_COLLECTION_ENABLED } from "@/lib/forms/client";
-import { StartedAt } from "@/components/ui/started-at";
+import { useAnswerFocus } from "@/components/ui/use-answer-focus";
+import { WaitedField } from "@/components/ui/waited-field";
 
 type Checkout = Extract<DonationState, { status: "checkout" }>;
 
@@ -43,6 +44,7 @@ export function GiveForm({ tiers = [] }: { tiers?: GivingTier[] }) {
   const locale = useLocale();
   const t = useTranslations("Give");
   const [state, action, pending] = useActionState<DonationState, FormData>(submitDonationIntent, { status: "idle" });
+  const answer = useAnswerFocus(state);
   const [amount, setAmount] = useState("");
   const monthly = rupeesToPaise(amount);
   useEffect(() => {
@@ -56,13 +58,14 @@ export function GiveForm({ tiers = [] }: { tiers?: GivingTier[] }) {
     startTransition(() => action(data));
   }
   const invalid = state.status === "invalid" ? state.fields : [];
+  const bad = (field: (typeof invalid)[number]) => (invalid.includes(field) ? { "aria-invalid": true, "aria-describedby": "give-error" } : {});
   const values = state.status === "invalid" || state.status === "error" || state.status === "limited" ? (state.values ?? {}) : {};
   const pressed = (options: readonly (readonly [string, string])[], value: string | undefined) =>
     Math.max(0, options.findIndex(([v]) => v === value));
 
   if (state.status === "checkout") {
     return (
-      <div role="status">
+      <div ref={answer} role="status" tabIndex={-1}>
         <h2 className="h-sm">Complete your gift in the Razorpay window.</h2>
         <p className="small" style={{ marginTop: "10px" }}>
           Nothing is charged until you confirm there. Closed it by mistake?
@@ -77,7 +80,7 @@ export function GiveForm({ tiers = [] }: { tiers?: GivingTier[] }) {
   // Reached only while no payment page is configured; otherwise the action redirects there.
   if (state.status === "saved") {
     return (
-      <div role="status">
+      <div ref={answer} role="status" tabIndex={-1}>
         <h2 className="h-sm">{t("savedTitle")}</h2>
         <p className="small" style={{ marginTop: "10px" }}>
           {t("savedBody")}
@@ -87,9 +90,9 @@ export function GiveForm({ tiers = [] }: { tiers?: GivingTier[] }) {
   }
 
   return (
-    <form action={action} onSubmit={send} noValidate>
+    <form ref={answer} action={action} onSubmit={send} noValidate>
       <input type="hidden" name="locale" value={locale} />
-      <StartedAt />
+      <WaitedField />
       <input type="text" name={HONEYPOT_FIELD} tabIndex={-1} autoComplete="off" aria-hidden="true" hidden />
       <h4 className="h-sm">
         Where should it go?
@@ -120,7 +123,7 @@ export function GiveForm({ tiers = [] }: { tiers?: GivingTier[] }) {
         defaultPressed={pressed(FREQUENCIES, values.frequency)}
       />
       <p className="small" style={{ marginTop: "10px" }}>
-        {monthly ? `${formatPaise(monthly)} a month is ${formatPaise(monthly * 12)} over a year. ` : ""}Monthly giving runs on UPI Autopay and you can stop it in one tap.
+        {monthly ? `${formatPaise(monthly)} a month is ${formatPaise(monthly * 12)} over a year. ` : ""}Monthly giving runs on UPI Autopay and you can stop it at any time.
       </p>
       <h4 className="h-sm" style={{ marginTop: "26px" }}>
         Your details
@@ -130,13 +133,13 @@ export function GiveForm({ tiers = [] }: { tiers?: GivingTier[] }) {
           <label htmlFor="dn">
             Full name
           </label>
-          <input id="dn" name="name" defaultValue={values.name} autoComplete="name" placeholder="As it should appear on the receipt" aria-invalid={invalid.includes("name") || undefined} />
+          <input id="dn" name="name" defaultValue={values.name} autoComplete="name" placeholder="As it should appear on the receipt" required {...bad("name")} />
         </div>
         <div className="field">
           <label htmlFor="de">
             Email
           </label>
-          <input id="de" name="email" defaultValue={values.email} type="email" autoComplete="email" placeholder="For your receipt" aria-invalid={invalid.includes("email") || undefined} />
+          <input id="de" name="email" defaultValue={values.email} type="email" autoComplete="email" placeholder="For your receipt" required {...bad("email")} />
         </div>
         {PAN_COLLECTION_ENABLED && (
           <div className="field">
@@ -153,7 +156,7 @@ export function GiveForm({ tiers = [] }: { tiers?: GivingTier[] }) {
           <label htmlFor="da">
             Address
           </label>
-          <input id="da" name="address" defaultValue={values.address} autoComplete="street-address" placeholder="Required for the donation statement we file" aria-invalid={invalid.includes("address") || undefined} />
+          <input id="da" name="address" defaultValue={values.address} autoComplete="street-address" placeholder="For your receipt" required {...bad("address")} />
         </div>
         <label className="small" style={{ display: "flex", gap: "9px", alignItems: "flex-start", marginBottom: "16px" }}>
           <input type="checkbox" name="marketing" defaultChecked={values.marketing === "on"} style={{ width: "auto", marginTop: "4px" }} />
@@ -163,7 +166,7 @@ export function GiveForm({ tiers = [] }: { tiers?: GivingTier[] }) {
           </span>
         </label>
         {(state.status === "invalid" || state.status === "error" || state.status === "limited") && (
-          <p className="small" role="alert" style={{ marginBottom: "16px", color: "var(--coral-ink)" }}>
+          <p className="small" role="alert" id="give-error" style={{ marginBottom: "16px", color: "var(--coral-ink)" }}>
             {state.status === "invalid" ? invalid.map((f) => t(`invalid.${f}`)).join(" ") : t(state.status)}
           </p>
         )}

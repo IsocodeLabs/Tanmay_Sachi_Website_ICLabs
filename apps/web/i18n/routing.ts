@@ -8,6 +8,8 @@ export const routing = defineRouting({
   defaultLocale: "en",
   localePrefix: "always",
   localeDetection: false,
+  // The pages and sitemap name only the languages really published; this header would name both everywhere.
+  alternateLinks: false,
 });
 
 export type Locale = (typeof routing.locales)[number];

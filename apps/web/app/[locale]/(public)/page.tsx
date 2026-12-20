@@ -47,11 +47,11 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
     .sort((a, b) => (a.women_relevance ?? "").localeCompare(b.women_relevance ?? "") || (b.verified_at ?? "").localeCompare(a.verified_at ?? ""))
     .slice(0, 4);
   const articles = allArticles.slice(0, 3);
-  // content-gap: no featured_project setting in the layer; getProjects lists is_featured first, then newest.
+  // getProjects lists is_featured first, then newest.
   const featured = projects[0];
   const tiers = featured ? await getGivingTiers(locale, featured.id) : [];
-  // Only a granted credential shows its number (commitment 5).
-  const held = (c: Credential) => (c.is_granted ? c.value ?? "Granted" : null);
+  // Only a granted credential shows its number (commitment 5); otherwise its public note, such as "In process".
+  const held = (c: Credential) => (c.is_granted ? c.value ?? "Granted" : c.public_note);
   const ab = held(creds["12ab"]);
   const g80 = held(creds["80g"]);
   const fellBack =

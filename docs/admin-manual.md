@@ -300,7 +300,7 @@ Change **Role** or untick **Active**, then select **Save**. Deactivating someone
 
 ### Feature switches
 
-Each switch turns a feature on or off: alerts to subscribers, nightly scheme ingestion, search-engine indexing, and the data-retention job.
+Each switch turns a feature on or off: alerts to subscribers, nightly scheme ingestion, search-engine indexing, and the data-retention job. The last two are not connected yet and say so.
 
 1. Type a one-line **Reason** (up to 200 characters).
 2. Select **Turn on** or **Turn off**.
@@ -313,7 +313,7 @@ Cards for Postmark, WhatsApp, Razorpay, Google Analytics, Search Console and Ver
 
 ### Featured project
 
-Under **Site settings**, **Featured project on the home page** takes the web address of a published project. Leave it empty for none. An unknown or unpublished project is refused.
+The home page shows one project: the newest one with **Featured** ticked on its own page, or the newest project if none is ticked.
 
 ### Redirects
 

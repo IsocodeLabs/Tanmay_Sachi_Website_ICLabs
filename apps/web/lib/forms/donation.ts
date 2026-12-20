@@ -27,7 +27,8 @@ export const donationSchema = z.object({
   // A tier's label ("₹2,500") or the amount typed after choosing "Other".
   amount: z.string().transform((v, ctx) => {
     const paise = rupeesToPaise(v);
-    if (!paise) {
+    // Razorpay takes no less than ₹1.
+    if (!paise || paise < 100) {
       ctx.addIssue({ code: "custom", message: "amount" });
       return z.NEVER;
     }

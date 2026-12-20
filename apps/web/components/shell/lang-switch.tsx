@@ -1,7 +1,7 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import { Link, usePathname } from "@/i18n/navigation";
+import { SamePageLink } from "./same-page-link";
 
 // The `.lang` pill from the Approved Design, now a real switch (Agreement
 // cl. 3.2): it opens the same page in the other language. Labels are each
@@ -13,19 +13,17 @@ const LABELS = {
 
 export function LangSwitch({ short = false }: { short?: boolean }) {
   const locale = useLocale();
-  const pathname = usePathname();
   const t = useTranslations("Language");
   const target = locale === "hi" ? "en" : "hi";
   return (
-    <Link
+    <SamePageLink
       className="lang"
-      href={pathname}
       locale={target}
       lang={target}
       hrefLang={target}
       title={target === "hi" ? t("switchToHindi") : t("switchToEnglish")}
     >
       {short ? LABELS[target].short : LABELS[target].full}
-    </Link>
+    </SamePageLink>
   );
 }

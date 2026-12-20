@@ -36,7 +36,7 @@ export default async function ThanksPage({ searchParams }: { searchParams: Promi
         <div className="crumb">
           <Link href="/">Home</Link> / <Link href="/give">Give</Link> / Thank you
         </div>
-        <h1 className="h-xl" style={{ maxWidth: "20ch" }} role="status">
+        <h1 className="h-xl" style={{ maxWidth: "20ch" }}>
           {title}
         </h1>
         <p className="lede" style={{ marginTop: "16px", maxWidth: "54ch" }}>

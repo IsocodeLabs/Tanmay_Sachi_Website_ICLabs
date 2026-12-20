@@ -23,7 +23,7 @@ function fakeDb({ outcome = "confirm" as "confirm" | "active", full = "", templa
 
 const form = (fields: Record<string, string | string[]>) => {
   const f = new FormData();
-  f.set("started_at", String(Date.now() - 10_000));
+  f.set("waited", "1");
   for (const [k, v] of Object.entries(fields)) for (const one of [v].flat()) f.append(k, one);
   return f;
 };

@@ -1,17 +1,19 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useEffect, useState, type FormEvent, type MouseEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent, type MouseEvent } from "react";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { Button, Chip } from "@/components/ui/primitives";
 import { Brand } from "@/components/ui/logo";
 import { LangSwitch } from "./lang-switch";
 
-// `.mhead` (mobile top bar, search, chip strip) and `.drawer` (menu), below 820px.
+// `.mhead` (mobile top bar, search, chip strip) and `.drawer` (menu), below 1000px.
 // Behaviour from the mockup script: burger opens; Close, scrim tap and link
-// tap close; the search form goes to the Ask page.
+// tap close. The search form opens the results; empty, it goes to the Ask page.
 export function MobileNav() {
   const [open, setOpen] = useState(false);
+  const burger = useRef<HTMLButtonElement>(null);
+  const drawer = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
   const router = useRouter();
   const t = useTranslations("Shell");
@@ -19,14 +21,32 @@ export function MobileNav() {
   useEffect(() => setOpen(false), [pathname]);
   useEffect(() => {
     if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    // aria-modal: the focus goes in, Tab stays in, and it returns to the burger. Not <dialog>: iOS 14 lacks it.
+    const stops = drawer.current!.querySelectorAll<HTMLElement>("a, button");
+    const first = stops[0]!;
+    const last = stops[stops.length - 1]!;
+    const opener = burger.current;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+      if (e.key === "Tab" && document.activeElement === (e.shiftKey ? first : last)) {
+        e.preventDefault();
+        (e.shiftKey ? last : first).focus();
+      }
+    };
+    first.focus();
+    document.documentElement.style.overflow = "hidden";
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.documentElement.style.overflow = "";
+      opener?.focus();
+    };
   }, [open]);
 
-  function goAsk(e: FormEvent) {
+  function search(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    router.push("/ask");
+    const q = String(new FormData(e.currentTarget).get("q") ?? "").trim();
+    router.push(q ? { pathname: "/search", query: { q } } : "/ask");
   }
 
   function onDrawerClick(e: MouseEvent<HTMLDivElement>) {
@@ -43,6 +63,7 @@ export function MobileNav() {
           </Link>{" "}
           <LangSwitch short />{" "}
           <button
+            ref={burger}
             className="mburger"
             id="burger"
             aria-label={t("mobile.openMenu")}
@@ -56,18 +77,12 @@ export function MobileNav() {
           </button>
         </div>
         <div className="msearch">
-          <form onSubmit={goAsk} role="search">
+          <form onSubmit={search} role="search">
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#5F656C" strokeWidth="1.8" strokeLinecap="round">
               <circle cx="11" cy="11" r="7" />
               <path d="m20 20-3.6-3.6" />
             </svg>{" "}
-            <input id="mq" placeholder={t("mobile.searchPlaceholder")} aria-label={t("mobile.searchLabel")} />{" "}
-            <button type="button" className="mvoice" aria-label={t("mobile.voice")}>
-              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#C6321F" strokeWidth="1.7" strokeLinecap="round">
-                <rect x="9" y="2.5" width="6" height="11" rx="3" />
-                <path d="M5 11a7 7 0 0 0 14 0M12 18v3.5" />
-              </svg>
-            </button>
+            <input id="mq" name="q" placeholder={t("mobile.searchPlaceholder")} aria-label={t("mobile.searchLabel")} />
           </form>
         </div>
         <div className="mstrip">
@@ -78,7 +93,7 @@ export function MobileNav() {
         </div>
       </div>
 
-      <div className={open ? "drawer open" : "drawer"} id="drawer" onClick={onDrawerClick}>
+      <div className={open ? "drawer open" : "drawer"} id="drawer" ref={drawer} onClick={onDrawerClick}>
         <div className="drawer-in" role="dialog" aria-modal="true" aria-label={t("mobile.menu")}>
           <Button ghost sm id="drawerClose" style={{ float: "right" }} onClick={() => setOpen(false)}>
             {t("mobile.close")}

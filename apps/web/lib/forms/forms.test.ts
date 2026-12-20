@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { paymentPageUrl, saveDonationIntent } from "./donation.ts";
+import { enquirySchema } from "./enquiry.ts";
 import { saveArticleFeedback } from "./feedback.ts";
 import { HONEYPOT_FIELD, clientIp, looksLikeSpam } from "./guard.ts";
 import { hashToken, newsletterRow } from "./newsletter.ts";
@@ -40,9 +41,9 @@ function fakeDb(opts: { allowed?: boolean; rpcFails?: boolean; article?: { id: s
   return { db: db as unknown as SupabaseClient, inserts, rpcs, signups };
 }
 
-const form = (fields: Record<string, string>, startedAt = Date.now() - 10_000) => {
+const form = (fields: Record<string, string>, waited = "1") => {
   const f = new FormData();
-  f.set("started_at", String(startedAt));
+  f.set("waited", waited);
   for (const [k, v] of Object.entries(fields)) f.set(k, v);
   return f;
 };
@@ -56,16 +57,25 @@ const gift = {
   address: "12 Main Road, Jaipur",
 };
 
-test("spam checks: honeypot, too fast, missing start time", () => {
+test("spam checks: honeypot, too fast, missing field", () => {
   assert.equal(looksLikeSpam(form({})), false);
   assert.equal(looksLikeSpam(form({ [HONEYPOT_FIELD]: "x" })), true);
-  assert.equal(looksLikeSpam(form({}, Date.now())), true);
+  assert.equal(looksLikeSpam(form({}, "")), true);
   assert.equal(looksLikeSpam(new FormData()), true);
 });
 
-test("client address is the last X-Forwarded-For entry", () => {
-  assert.equal(clientIp("1.1.1.1, 203.0.113.7"), "203.0.113.7");
+test("client address is the entry before the hosting proxy's own; IPv6 counts by network", () => {
+  assert.equal(clientIp("203.0.113.7,66.249.82.67"), "203.0.113.7");
+  assert.equal(clientIp("2001:db8:1:2::a8:4c,66.249.82.67"), clientIp("2001:db8:1:2:9:9:9:9,192.178.14.7"));
+  assert.equal(clientIp("203.0.113.7"), "203.0.113.7");
   assert.equal(clientIp(null), "");
+});
+
+test("an enquiry needs an email address or a real phone number", () => {
+  const enquiry = { enquiry_type: "other", name: "Test", organisation: "", email: "", message: "Hello" };
+  assert.equal(enquirySchema.safeParse({ ...enquiry, phone: "abc" }).error?.issues[0]?.message, "contact");
+  assert.equal(enquirySchema.safeParse({ ...enquiry, phone: "" }).error?.issues[0]?.message, "contact");
+  assert.equal(enquirySchema.safeParse({ ...enquiry, phone: "+91 98765 43210" }).success, true);
 });
 
 test("payment page only for an https URL", () => {
@@ -119,6 +129,8 @@ test("ticking 'one email a month' also asks for the newsletter; the gift is save
 test("an invalid gift writes nothing and hands back what was typed", async () => {
   const { db, inserts } = fakeDb();
   const state = await saveDonationIntent(db, form({ ...gift, amount: "Other", email: "nope", address: " " }), "en", "x");
+  const tiny = await saveDonationIntent(db, form({ ...gift, amount: "0.50" }), "en", "x");
+  assert.ok(tiny.status === "invalid" && tiny.fields.includes("amount"));
   assert.equal(state.status, "invalid");
   assert.ok(state.status === "invalid" && state.fields.includes("amount") && state.fields.includes("email") && state.fields.includes("address"));
   assert.ok(state.status === "invalid" && state.values.name === gift.name);

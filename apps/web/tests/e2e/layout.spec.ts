@@ -42,7 +42,7 @@ for (const width of WIDTHS) {
 
     test("shows the chrome for this breakpoint", async ({ page }) => {
       await page.goto("/en");
-      const web = width >= 820;
+      const web = width >= 1000;
       await expect(page.locator(".webhead")).toBeVisible({ visible: web });
       await expect(page.locator(".mhead")).toBeVisible({ visible: !web });
       await expect(page.locator(".tabbar")).toBeVisible({ visible: !web });
@@ -64,6 +64,18 @@ test.describe("mobile interactions", () => {
     await drawer.getByRole("link", { name: "Knowledge base" }).click();
     await expect(page).toHaveURL(/\/knowledge$/);
     await expect(drawer).not.toHaveClass(/open/);
+  });
+
+  test("the menu takes the focus, keeps it, and gives it back", async ({ page }) => {
+    await page.goto("/en");
+    await page.locator("#burger").click();
+    await expect(page.locator("#drawerClose")).toBeFocused();
+    await page.keyboard.press("Shift+Tab");
+    await expect(page.locator("#drawer a").last()).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(page.locator("#drawerClose")).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(page.locator("#burger")).toBeFocused();
   });
 
   test("tab bar marks the current tab", async ({ page }) => {
