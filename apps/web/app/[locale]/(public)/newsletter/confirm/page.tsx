@@ -3,6 +3,9 @@ import { LINK_TOKEN, listOf } from "@/lib/forms/newsletter";
 import { confirmSubscription } from "../actions";
 import { TokenPage } from "../token-page";
 
+// Reads the address bar, so it is never cached. Must be said: no page is built ahead (app/[locale]/layout.tsx), so Next cannot find out.
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = { title: "Confirm your subscription", robots: { index: false }, referrer: "no-referrer" };
 
 type Props = { params: Promise<{ locale: string }>; searchParams: Promise<{ token?: string; done?: string; list?: string }> };

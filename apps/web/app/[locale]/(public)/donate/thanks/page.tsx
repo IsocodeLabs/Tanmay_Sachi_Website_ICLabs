@@ -2,6 +2,9 @@ import type { Metadata } from "next";
 import { Link } from "@/i18n/navigation";
 import { publicDb } from "@/lib/supabase/public";
 
+// Reads the address bar, so it is never cached. Must be said: no page is built ahead (app/[locale]/layout.tsx), so Next cannot find out.
+export const dynamic = "force-dynamic";
+
 // After Razorpay Checkout. The status comes from the database (donation_status, 0022),
 // never from the URL: the intent id only says which gift to look up.
 
