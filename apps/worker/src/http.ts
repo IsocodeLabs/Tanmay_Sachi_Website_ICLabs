@@ -1,4 +1,5 @@
 import { setTimeout as sleep } from "node:timers/promises";
+import { guardedFetch } from "./guarded-fetch.ts";
 
 // Generic agent name with an optional project contact link; never a person's details (TDD §8.2).
 const UA = `TanmaysaachiSchemeIndexer/0.1${process.env.WORKER_CONTACT_URL ? ` (+${process.env.WORKER_CONTACT_URL})` : ""}`;
@@ -33,13 +34,27 @@ export function allowedByRobots(disallows: string[], url: URL): boolean {
 
 export class RobotsError extends Error {}
 
+const MAX_MB = 10;
+
+/** res.text() that gives up on an answer too large to be a page, a feed or a listing. */
+export async function readText(res: Response): Promise<string> {
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  for await (const chunk of res.body ?? []) {
+    size += chunk.length;
+    if (size > MAX_MB * 1024 * 1024) throw new Error(`the answer is over ${MAX_MB} MB`);
+    chunks.push(chunk);
+  }
+  return new TextDecoder().decode(Buffer.concat(chunks));
+}
+
 type Fetcher = (url: string, init: { headers: Record<string, string>; signal: AbortSignal }) => Promise<Response>;
 
 /**
  * One polite client per source run: robots.txt honoured, one request at a time with a
- * jittered gap, timeouts, back-off on 429 and 5xx, and a hard request budget.
+ * jittered gap, timeouts, back-off on 429 and 5xx, and a hard request budget. No private addresses.
  */
-export function politeRequest({ budget = 200, timeoutMs = 20_000, gapMs = 1_500, attempts = 4, fetcher = fetch as Fetcher } = {}) {
+export function politeRequest({ budget = 200, timeoutMs = 20_000, gapMs = 1_500, attempts = 4, fetcher = guardedFetch("") as Fetcher } = {}) {
   let used = 0;
   let last = 0;
   const robots = new Map<string, string[] | "blocked">();
@@ -68,7 +83,7 @@ export function politeRequest({ budget = 200, timeoutMs = 20_000, gapMs = 1_500,
     if (!rules) {
       const res = await get(`${origin}/robots.txt`);
       // No robots.txt means no rules; an unreadable one is treated as "keep out".
-      rules = res.ok ? robotsDisallows(await res.text()) : res.status >= 400 && res.status < 500 ? [] : "blocked";
+      rules = res.ok ? robotsDisallows(await readText(res)) : res.status >= 400 && res.status < 500 ? [] : "blocked";
       robots.set(origin, rules);
     }
     return rules;
@@ -90,6 +105,6 @@ export function politeClient(options: Parameters<typeof politeRequest>[0] = {}) 
     const res = await request(url);
     const u = new URL(url);
     if (!res.ok) throw new Error(`${res.status} from ${u.origin}${u.pathname}`);
-    return res.text();
+    return readText(res);
   };
 }

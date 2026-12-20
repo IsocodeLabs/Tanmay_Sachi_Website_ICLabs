@@ -16,10 +16,12 @@ const claim = (over: Partial<Claim> = {}): Claim => {
 function fakeDb(claims: Claim[], { enabled = true, templates = [] as object[] } = {}) {
   const calls: string[] = [];
   const outbox: Record<string, Record<string, unknown>> = {};
+  const cutoffs: string[] = []; // of the update that writes off rows waiting too long, kept in outbox.pending
   let waiting = [...claims];
   const chain = (data: unknown) => {
     const q: Record<string, unknown> = { data, error: null };
     for (const k of ["select", "eq", "single", "maybeSingle"]) q[k] = () => q;
+    q.lt = (_: string, before: string) => (cutoffs.push(before), calls.push("expire"), q);
     return q;
   };
   const db = {
@@ -41,7 +43,7 @@ function fakeDb(claims: Claim[], { enabled = true, templates = [] as object[] } 
       }),
     }),
   };
-  return { db: db as unknown as SupabaseClient, calls, outbox };
+  return { db: db as unknown as SupabaseClient, calls, outbox, cutoffs };
 }
 
 const realFetch = globalThis.fetch;
@@ -76,6 +78,39 @@ test("a missing secret or site address fails the run before anything is matched"
   assert.equal(r.status, "failed");
   assert.match(String(r.detail.error), /UNSUBSCRIBE_SECRET/);
   assert.deepEqual(f.calls, []);
+});
+
+test("mail that is not set up, or a site address links cannot use, fails the run before anything is matched", async () => {
+  for (const [name, value] of [["POSTMARK_SERVER_TOKEN", ""], ["MAIL_FROM", ""], ["SITE_URL", "site.example"]] as const) {
+    const before = process.env[name];
+    process.env[name] = value;
+    const f = fakeDb([claim()]);
+    const r = await runAlerts(f.db);
+    process.env[name] = before;
+    assert.equal(r.status, "failed", name);
+    assert.match(String(r.detail.error), new RegExp(name));
+    assert.deepEqual(f.calls, []);
+  }
+});
+
+test("a provider that takes nothing stops the run, so the other alerts keep their tries", async () => {
+  for (const reply of [() => new Response("{}", { status: 429 }), () => Promise.reject(new DOMException("late", "TimeoutError"))]) {
+    requests = [];
+    answer(reply);
+    const f = fakeDb(Array.from({ length: 23 }, (_, i) => claim({ id: `o${i}` })));
+    const r = await runAlerts(f.db);
+    assert.equal(r.status, "failed");
+    assert.match(String(r.detail.error), /took none/);
+    assert.equal(requests.length, 10);
+  }
+});
+
+test("alerts that waited more than 7 days, such as while switched off, are written off before anything is sent", async () => {
+  const f = fakeDb([claim()]);
+  await runAlerts(f.db);
+  assert.deepEqual(f.calls.slice(0, 3), ["queue_alerts", "expire", "claim_alerts"]);
+  assert.deepEqual(f.outbox.pending, { status: "skipped", last_error: "waited more than 7 days" });
+  assert.ok(Math.abs(Date.now() - 7 * 86_400_000 - Date.parse(f.cutoffs[0]!)) < 60_000);
 });
 
 test("every claim is sent once, more than one batch included, with its provider id", async () => {

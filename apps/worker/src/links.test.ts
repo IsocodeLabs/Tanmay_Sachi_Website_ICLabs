@@ -4,6 +4,7 @@ import type { AddressInfo } from "node:net";
 import { after, test } from "node:test";
 import { fakeDb } from "./fake-db.ts";
 import { guardedFetch, isPublicAddress } from "./guarded-fetch.ts";
+import { politeClient } from "./http.ts";
 import { pageLinks, scanLinks, sitemapPages, verdictOf } from "./links.ts";
 
 const servers: ReturnType<typeof createServer>[] = [];
@@ -46,6 +47,23 @@ test("our own site may be local; redirects are followed, loops and odd schemes s
   assert.equal((await get(`${site}/odd`, init())).status, 403);
   await assert.rejects(get(`${site}/loop`, init()), /too many redirects/);
   await assert.rejects(get(`${site}/file`, init()), /not a web address/);
+});
+
+test("a scheme source may not point inside the network, whatever its address is set to", async () => {
+  let hits = 0;
+  const inside = await serve((_q, r) => (hits++, r.end("<rss>secret</rss>")));
+  await assert.rejects(politeClient({ gapMs: 0, attempts: 1 })(`${inside}/feed`), /private or local/);
+  assert.equal(hits, 0);
+});
+
+test("an answer that never stops growing is cut off", async () => {
+  const site = await serve((q, r) => {
+    if (q.url === "/robots.txt") return r.writeHead(404).end();
+    const more = () => { while (!r.destroyed && r.write(Buffer.alloc(1 << 20, "x"))); };
+    r.on("drain", more);
+    more();
+  });
+  await assert.rejects(politeClient({ gapMs: 0, attempts: 1, timeoutMs: 5000, fetcher: guardedFetch(site) })(`${site}/endless`), /over 10 MB/);
 });
 
 test("links are read from a page once, without fragments, mail or phone links", () => {
