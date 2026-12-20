@@ -18,7 +18,8 @@ do $$
 declare t text;
 begin
   for t in select c.relname from pg_catalog.pg_class c
-            where c.relnamespace = 'public'::regnamespace and c.relkind in ('r', 'p') loop
+            -- only tables protected by row-level security (all of ours, tests/0001): never open an unprotected one
+            where c.relnamespace = 'public'::regnamespace and c.relkind in ('r', 'p') and c.relrowsecurity loop
     execute format('grant all on public.%I to authenticated', t);
   end loop;
 end $$;
