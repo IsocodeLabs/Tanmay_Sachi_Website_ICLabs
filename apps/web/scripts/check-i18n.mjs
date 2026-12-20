@@ -2,8 +2,8 @@
 // a Hindi counterpart in hi.json.
 //   npm run i18n:check            report missing keys (exit 0)
 //   npm run i18n:check -- --strict fail on any gap (turn on once Hindi copy arrives)
-//   npm run i18n:check -- --sheet > hindi.csv      the missing strings as a sheet for the translator
-//   npm run i18n:check -- --import hindi.csv       put the translator's filled "hindi" column into hi.json
+//   npm run i18n:check -- --sheet > hindi.csv      every string with its Hindi so far, for the translator or checker
+//   npm run i18n:check -- --import hindi.csv       put the filled "hindi" column into hi.json
 // Keys in hi.json that English no longer has are always an error.
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -30,7 +30,7 @@ const strict = process.argv.includes("--strict");
 const arg = (name) => process.argv[process.argv.indexOf(name) + 1];
 
 if (process.argv.includes("--sheet")) {
-  process.stdout.write(toCsv(["key", "english", "hindi"], missing.map((k) => [k, en[k], ""])));
+  process.stdout.write(toCsv(["key", "english", "hindi"], Object.keys(en).map((k) => [k, en[k], hi[k] ?? ""])));
   process.exit(0);
 }
 if (process.argv.includes("--import")) {

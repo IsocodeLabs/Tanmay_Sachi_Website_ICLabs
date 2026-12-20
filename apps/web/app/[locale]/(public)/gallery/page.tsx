@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { staticMetadata } from "@/lib/page-metadata";
 import { SlotShot } from "@/components/ui/slot-shot";
@@ -18,17 +19,18 @@ const PLACEHOLDERS = [
 
 export default async function GalleryPage({ params }: { params: Promise<{ locale: string }> }) {
   const locale = (await params).locale as Locale;
+  const t = await getTranslations({ locale, namespace: "GalleryPage" });
   const images = await getGallery(locale);
   return (
     <>
       <div className="pagehead">
         <div className="wrap">
           <div className="crumb">
-            <Link href="/">Home</Link> / Gallery
+            <Link href="/">{t("home")}</Link> / {t("title")}
           </div>
-          <h1 className="h-xl">Gallery</h1>
+          <h1 className="h-xl">{t("title")}</h1>
           <p className="lede" style={{ marginTop: "16px", maxWidth: "56ch" }}>
-            Photographs from our work. Every one is published with the recorded consent of the people in it, and comes down if that consent is withdrawn.
+            {t("lede")}
           </p>
         </div>
       </div>
@@ -48,13 +50,13 @@ export default async function GalleryPage({ params }: { params: Promise<{ locale
                 ))
               : PLACEHOLDERS.map((note) => (
                   <SlotShot key={note}>
-                    <p>{note}</p>
+                    <p lang="en">{note}</p>
                   </SlotShot>
                 ))}
           </div>
           {!images.length && (
             <p className="small" style={{ marginTop: "18px" }}>
-              No photographs are published yet.
+              {t("empty")}
             </p>
           )}
         </div>

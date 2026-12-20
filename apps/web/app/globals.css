@@ -380,6 +380,8 @@ html{scroll-padding:90px 0 20px}
   --sans:var(--font-inter-tight),"Inter Tight",system-ui,-apple-system,sans-serif;
 }
 :lang(hi){font-family:var(--font-devanagari),var(--sans)}
+/* The rule above reaches every element; the logo stays in its own typeface. */
+.brand b em:lang(hi){font-family:inherit}
 /* On English pages the few Hindi words (the language switch, examples) use the device's own font: 119 kB less to load. */
 html[lang="en"] :lang(hi){font-family:var(--sans)}
 /* English content inside a Hindi page (fallback) keeps the design's font. */

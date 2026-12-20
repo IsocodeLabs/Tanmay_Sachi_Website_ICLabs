@@ -1,11 +1,13 @@
 import type { Locale } from "@/i18n/routing";
 
+/** Set to true only once the Foundation's named person has approved the Hindi (messages/hi.json). */
+export const HINDI_APPROVED = false;
+
 /**
- * Whether page content is published in a locale (TDD §5.2: each record has
- * its own language publication state). No Hindi copy has been supplied yet,
- * so every page is English-only and /hi shows the English page with a visible
- * notice. In pass 2 this becomes the per-record status from the database.
+ * Whether a locale's pages are shown in that language. Until the Hindi is approved it is an
+ * AI draft: shown with a notice on dev and test, never on a launched site (ROBOTS_MODE=index),
+ * where /hi keeps showing the English page with the fallback notice.
  */
 export function hasPublishedContent(locale: Locale): boolean {
-  return locale === "en";
+  return locale === "en" || HINDI_APPROVED || process.env.ROBOTS_MODE !== "index";
 }

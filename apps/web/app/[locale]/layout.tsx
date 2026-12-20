@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
-import { getTranslations, setRequestLocale } from "next-intl/server";
+import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
 import { hasPublishedContent } from "@/lib/i18n/content";
 import { isIndexable } from "@/lib/seo";
 import { routing, type Locale } from "@/i18n/routing";
@@ -20,6 +20,9 @@ const PRELOAD_FONTS = [
 
 // Non-production environments are never indexed (TDD §10.7, ROBOTS_MODE).
 const indexable = isIndexable(process.env.ROBOTS_MODE);
+
+// The text browser components read. Everything else stays on the server, or each page would carry all of it.
+const BROWSER_TEXT = ["Alerts", "AskPage", "Callback", "Contact", "Designations", "EnquiryTypes", "Feedback", "Frequencies", "Give", "Language", "Newsletter", "ServerError", "Shell", "States"];
 
 type Props = { children: React.ReactNode; params: Promise<{ locale: string }> };
 
@@ -55,10 +58,11 @@ export default async function LocaleLayout({ children, params }: Props) {
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale as Locale);
   for (const href of PRELOAD_FONTS) preload(href, { as: "font", type: "font/woff2", crossOrigin: "anonymous" });
+  const messages = Object.fromEntries(Object.entries(await getMessages()).filter(([namespace]) => BROWSER_TEXT.includes(namespace)));
   return (
     <html lang={locale}>
       <body>
-        <NextIntlClientProvider>{children}</NextIntlClientProvider>
+        <NextIntlClientProvider messages={messages}>{children}</NextIntlClientProvider>
       </body>
     </html>
   );

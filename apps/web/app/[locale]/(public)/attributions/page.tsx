@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { staticMetadata } from "@/lib/page-metadata";
 import { NonEndorsement } from "@/components/schemes/non-endorsement";
@@ -13,7 +14,7 @@ export const generateMetadata = staticMetadata("/attributions");
 
 export default async function AttributionsPage({ params }: { params: Promise<{ locale: string }> }) {
   const locale = (await params).locale as Locale;
-  const [schemes, attributions] = await Promise.all([getSchemes(locale), getAttributions()]);
+  const [schemes, attributions, t] = await Promise.all([getSchemes(locale), getAttributions(), getTranslations({ locale, namespace: "AttributionsPage" })]);
   const rows = schemes.flatMap((s) => [
     { key: s.id, s, source_name: s.source_name, source_url: s.source_url, licence: s.licence, fetched_at: s.fetched_at },
     ...attributions.filter((a) => a.scheme_id === s.id).map((a, i) => ({ key: `${s.id}:${i}`, s, ...a })),
@@ -24,22 +25,22 @@ export default async function AttributionsPage({ params }: { params: Promise<{ l
         <div className="wrap">
           <div className="crumb">
             <Link href="/">
-              Home
+              {t("home")}
             </Link>
             {" "}
             /
             {" "}
             <Link href="/schemes">
-              Schemes and updates
+              {t("schemes")}
             </Link>
             {" "}
-            / Sources and attributions
+            / {t("title")}
           </div>
           <h1 className="h-xl" style={{ maxWidth: "20ch" }}>
-            Sources and attributions
+            {t("title")}
           </h1>
           <p className="lede" style={{ marginTop: "18px", maxWidth: "60ch" }}>
-            Where each published scheme entry comes from: the provider, the source page, the licence the record holds and when it was fetched.
+            {t("lede")}
           </p>
         </div>
       </div>
@@ -51,10 +52,10 @@ export default async function AttributionsPage({ params }: { params: Promise<{ l
               <table className="ledger" style={{ marginTop: "24px" }}>
                 <thead>
                   <tr>
-                    <th>Scheme</th>
-                    <th>Provider / source</th>
-                    <th>Licence</th>
-                    <th>Fetched</th>
+                    <th>{t("scheme")}</th>
+                    <th>{t("source")}</th>
+                    <th>{t("licence")}</th>
+                    <th>{t("fetched")}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -64,17 +65,17 @@ export default async function AttributionsPage({ params }: { params: Promise<{ l
                         <Link href={`/schemes/${r.s.slug}`}>{r.s.title}</Link>
                       </td>
                       <td>
-                        {r.source_url ? <TextLink href={r.source_url}>{r.source_name ?? r.source_url}</TextLink> : (r.source_name ?? "Not recorded")}
+                        {r.source_url ? <TextLink href={r.source_url}>{r.source_name ?? r.source_url}</TextLink> : (r.source_name ?? t("notRecorded"))}
                       </td>
-                      <td>{r.licence ?? "Not recorded"}</td>
-                      <td>{r.fetched_at ? formatDate(r.fetched_at, locale) : "Not recorded"}</td>
+                      <td>{r.licence ?? t("notRecorded")}</td>
+                      <td>{r.fetched_at ? formatDate(r.fetched_at, locale) : t("notRecorded")}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             ) : (
               <p className="body" style={{ marginTop: "24px" }}>
-                No scheme entries are published yet, so there are no sources to list.
+                {t("empty")}
               </p>
             )}
           </Sheet>

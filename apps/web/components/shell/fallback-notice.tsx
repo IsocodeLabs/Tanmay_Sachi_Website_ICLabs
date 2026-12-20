@@ -5,8 +5,7 @@ import { SamePageLink } from "./same-page-link";
 
 // Shown at the top of a Hindi page whose content has not been published in
 // Hindi yet (Agreement cl. 3.2: "fallback to English where a Hindi version is
-// not yet published"). The notice itself is English until the Foundation
-// supplies its Hindi wording (messages/hi.json, key Language.fallbackNotice).
+// not yet published").
 export function FallbackNotice() {
   const t = useTranslations("Language");
   return (

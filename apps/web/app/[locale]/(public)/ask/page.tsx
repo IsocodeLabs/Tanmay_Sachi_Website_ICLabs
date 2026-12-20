@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { staticMetadata } from "@/lib/page-metadata";
 import { JsonLd } from "@/components/json-ld";
@@ -7,13 +8,13 @@ import { Button } from "@/components/ui/primitives";
 import { getCuratedQuestions, type Locale } from "@/lib/content";
 import { formatDate } from "@/lib/format/date";
 
-const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? "" : "s"}`;
+type T = Awaited<ReturnType<typeof getTranslations<"AskPage">>>;
 /** "3 schemes · 1 guide · Updated 28 August". */
-const answerLine = (q: Awaited<ReturnType<typeof getCuratedQuestions>>[number], locale: Locale) =>
+const answerLine = (q: Awaited<ReturnType<typeof getCuratedQuestions>>[number], locale: Locale, t: T) =>
   [
-    q.scheme_count ? plural(q.scheme_count, "scheme") : null,
-    q.article_count ? plural(q.article_count, "guide") : null,
-    q.updated_at ? `Updated ${formatDate(q.updated_at, locale, { month: "long", year: undefined })}` : null,
+    q.scheme_count ? t("schemes", { n: q.scheme_count }) : null,
+    q.article_count ? t("guides", { n: q.article_count }) : null,
+    q.updated_at ? t("updated", { date: formatDate(q.updated_at, locale, { month: "long", year: undefined }) }) : null,
   ].filter(Boolean).join(" · ");
 
 // Ported from the Approved Design, page #p-search. "People near you are asking"
@@ -23,6 +24,7 @@ export const generateMetadata = staticMetadata("/ask");
 
 export default async function AskPage({ params }: { params: Promise<{ locale: string }> }) {
   const locale = (await params).locale as Locale;
+  const t = await getTranslations({ locale, namespace: "AskPage" });
   const questions = (await getCuratedQuestions(locale)).filter((q) => q.question);
   return (
     <>
@@ -30,10 +32,10 @@ export default async function AskPage({ params }: { params: Promise<{ locale: st
       <div className="pagehead">
         <div className="wrap">
           <h1 className="h-xl" style={{ maxWidth: "14ch" }}>
-            What do you need?
+            {t("title")}
           </h1>
           <p className="lede" style={{ marginTop: "14px" }}>
-            Ask in Hindi or English.
+            {t("lede")}
           </p>
         </div>
       </div>
@@ -45,22 +47,22 @@ export default async function AskPage({ params }: { params: Promise<{ locale: st
               <path d="m20 20-3.6-3.6" />
             </svg>
             {" "}
-            <input id="askq2" name="q" required aria-label="What do you need?" placeholder="e.g. I want to start a tailoring business" />
+            <input id="askq2" name="q" required aria-label={t("title")} placeholder={t("placeholder")} />
             {" "}
             <Button sm type="submit">
-              Find
+              {t("find")}
             </Button>
           </form>
           <AskJumpChips />
           <div style={{ marginTop: "26px" }}>
             <h4 className="h-sm">
-              People near you are asking
+              {t("peopleAsking")}
             </h4>
             {questions.length ? (
               // The answer line counts the published schemes and articles staff linked (GAP 18).
               // content-gap: a question links to the scheme list or the library, not to its own answers page
               questions.map((q, i) => {
-                const line = answerLine(q, locale);
+                const line = answerLine(q, locale, t);
                 return (
                   <Link key={q.id} className="mtile" style={i === 0 ? { marginTop: "12px" } : undefined} href={q.scheme_count ? "/schemes" : "/knowledge"} lang={q.fellBack ? "en" : undefined}>
                     <span className="ic">?</span>
@@ -74,7 +76,7 @@ export default async function AskPage({ params }: { params: Promise<{ locale: st
               })
             ) : (
             <>
-            <Link className="mtile" style={{ marginTop: "12px" }} href="/schemes">
+            <Link className="mtile" style={{ marginTop: "12px" }} href="/schemes" lang="en">
               <span className="ic">
                 ?
               </span>
@@ -88,7 +90,7 @@ export default async function AskPage({ params }: { params: Promise<{ locale: st
               </div>
             </Link>
             {" "}
-            <Link className="mtile" href="/knowledge">
+            <Link className="mtile" href="/knowledge" lang="en">
               <span className="ic">
                 ?
               </span>
@@ -102,7 +104,7 @@ export default async function AskPage({ params }: { params: Promise<{ locale: st
               </div>
             </Link>
             {" "}
-            <Link className="mtile" href="/schemes">
+            <Link className="mtile" href="/schemes" lang="en">
               <span className="ic">
                 ?
               </span>
@@ -121,14 +123,14 @@ export default async function AskPage({ params }: { params: Promise<{ locale: st
           <div className="escalate" style={{ marginTop: "24px" }}>
             <div style={{ flex: "1", minWidth: "200px" }}>
               <strong style={{ fontSize: "15.5px" }}>
-                Prefer to talk to a person?
+                {t("talk")}
               </strong>
               <p className="small" style={{ marginTop: "3px" }}>
-                Leave a number and someone will call you back.
+                {t("leaveNumber")}
               </p>
             </div>
             <Button sm href="/callback">
-              Request a callback
+              {t("requestCallback")}
             </Button>
           </div>
         </div>

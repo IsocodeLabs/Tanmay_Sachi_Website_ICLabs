@@ -12,7 +12,7 @@ export async function Footer() {
   const [t, org, creds] = await Promise.all([getTranslations("Shell.footer"), getOrganisation(locale), getCredentials(locale)]);
   const held = (label: string, key: CredentialKey) => {
     const c = creds[key];
-    const text = c.is_granted ? c.value ?? "Granted" : c.public_note;
+    const text = c.is_granted ? c.value ?? t("granted") : c.public_note;
     return <span className={text ? undefined : "ph"}>{label} {text || "——"}</span>;
   };
   return (
@@ -21,13 +21,13 @@ export async function Footer() {
         <div className="f-top">
           <div className="legal">
             <b>Tanmaysaachi Mahila Empower Foundation</b>{" "}
-            <span className={org?.registered_address ? undefined : "ph"}>{org?.registered_address || "Registered office address"}</span>
+            <span className={org?.registered_address ? undefined : "ph"} lang={org?.registered_address ? undefined : "en"}>{org?.registered_address || "Registered office address"}</span>
             <br />
             {held("CIN", "cin")} · {held("PAN", "pan")}
             <br />
             {held("NGO Darpan", "ngo_darpan")}
             <br />
-            {held("Section 8 licence", "section8")}
+            {held(t("section8"), "section8")}
             <br />
             {held("12AB", "12ab")} · {held("80G", "80g")} · {held("CSR-1", "csr1")}
             <br /> {creds.fcra.is_granted ? held("FCRA", "fcra") : t("fcra")}

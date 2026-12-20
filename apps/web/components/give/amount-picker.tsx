@@ -20,17 +20,17 @@ const MOCKUP_TIERS: GivingTier[] = [
   { label: "₹2,500", funds: "digital skills training support for one woman" },
   { label: "₹5,000", funds: "a week of trainer time" },
   { label: "₹10,000", funds: "a full training batch of twelve" },
-  { label: "Other", funds: "an amount you choose" },
 ];
 
 export function AmountPicker({
-  tiers = MOCKUP_TIERS,
+  tiers: published,
   defaultIndex = 2,
   name = "amount",
   defaultAmount,
   invalid,
   onAmount,
 }: {
+  /** The published tiers; the mockup ones show without them. "Other" is always added last. */
   tiers?: GivingTier[];
   defaultIndex?: number;
   name?: string;
@@ -41,6 +41,7 @@ export function AmountPicker({
   onAmount?: (amount: string) => void;
 }) {
   const t = useTranslations("Give");
+  const tiers = [...(published ?? MOCKUP_TIERS), { label: t("other"), funds: t("otherFunds") }];
   const otherIndex = tiers.findIndex((tier) => rupeesToPaise(tier.label) === null);
   const returned = defaultAmount ? tiers.findIndex((tier) => tier.label === defaultAmount) : -1;
   const [selected, setSelected] = useState(
@@ -53,7 +54,7 @@ export function AmountPicker({
   useEffect(() => onAmount?.(amount), [onAmount, amount]);
   return (
     <>
-      <div className="amounts" role="group" aria-label="How much?">
+      <div className="amounts" role="group" aria-label={t("howMuch")}>
         {tiers.map((tier, i) => (
           <button key={tier.label} type="button" className="amt" aria-pressed={selected === i} onClick={() => setSelected(i)}>
             {tier.label}
@@ -77,7 +78,10 @@ export function AmountPicker({
         <input type="hidden" name={name} value={current?.label ?? ""} />
       )}
       <p className="small" id="what2" style={{ marginTop: "12px" }} aria-live="polite">
-        Funds <b className={tiers === MOCKUP_TIERS ? "ph" : undefined}>{current?.funds}</b>
+        {t.rich("funds", {
+          what: current?.funds ?? "",
+          b: (c) => <b className={published ? undefined : "ph"} lang={published || isOther ? undefined : "en"}>{c}</b>,
+        })}
         {/* cms: from project.giving_tiers */}
       </p>
     </>

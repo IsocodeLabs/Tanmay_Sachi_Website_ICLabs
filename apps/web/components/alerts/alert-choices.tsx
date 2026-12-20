@@ -7,6 +7,7 @@ import { ALERT_STATES } from "@/lib/forms/client";
  */
 export function AlertChoices({ categories, chosen }: { categories: string[]; chosen: { states: string[]; categories: string[] } }) {
   const t = useTranslations("Alerts");
+  const states = useTranslations("States");
   const boxes = (name: "states" | "categories", options: ReadonlyArray<readonly [string, string]>) => (
     <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(220px, 100%), 1fr))", gap: "4px 16px" }}>
       {options.map(([value, label]) => (
@@ -25,7 +26,7 @@ export function AlertChoices({ categories, chosen }: { categories: string[]; cho
         </summary>
         <fieldset style={{ border: 0, padding: 0, margin: "8px 0 0" }}>
           <legend className="sr-only">{t("states")}</legend>
-          {boxes("states", ALERT_STATES)}
+          {boxes("states", ALERT_STATES.map(([code]) => [code, states(code)]))}
         </fieldset>
       </details>
       {categories.length > 0 && (

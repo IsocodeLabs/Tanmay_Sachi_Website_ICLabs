@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -18,11 +19,7 @@ type Props = { params: Promise<{ locale: string; slug: string }> };
 
 // Shown from the mockup when the database has no row for it yet.
 const SEEDED = "featured";
-const STATUS: Record<"upcoming" | "active" | "completed", { variant: BadgeVariant; label: string }> = {
-  upcoming: { variant: "soon", label: "Upcoming" },
-  active: { variant: "on", label: "Active" },
-  completed: { variant: "shut", label: "Completed" },
-};
+const STATUS: Record<"upcoming" | "active" | "completed", BadgeVariant> = { upcoming: "soon", active: "on", completed: "shut" };
 
 // Published slugs prerender; any other slug renders on request and 404s unless found (or seeded).
 export const dynamicParams = true;
@@ -39,35 +36,37 @@ async function load({ params }: Props) {
 
 export async function generateMetadata(props: Props): Promise<Metadata> {
   const { locale, project } = await load(props);
-  return pageMetadata(`/projects/${project?.slug ?? SEEDED}`, locale, { title: project?.title ?? "Project", description: project?.summary }, { ownImage: true });
+  const t = await getTranslations({ locale, namespace: "ProjectPage" });
+  return pageMetadata(`/projects/${project?.slug ?? SEEDED}`, locale, { title: project?.title ?? t("project"), description: project?.summary }, { ownImage: true });
 }
 
 export default async function ProjectPage(props: Props) {
   const { locale, project: p } = await load(props);
-  const status = STATUS[p?.status ?? "active"];
+  const [t, tf] = await Promise.all([getTranslations({ locale, namespace: "ProjectPage" }), getTranslations({ locale, namespace: "Filters" })]);
+  const status = p?.status ?? "active";
   const lines = p?.cost_lines ?? [];
   const required = lines.reduce((sum, c) => sum + c.unit_cost_paise * c.quantity, 0);
   const raised = p?.raised_paise ?? null;
   const fact = (text: string | null | undefined) => <dd className={text ? undefined : "ph"}>{text || "——"}</dd>;
   return (
     <>
-      {p && <JsonLd data={breadcrumbLd(siteUrl(), locale, [["Projects", "/projects"], [p.title, `/projects/${p.slug}`]])} />}
+      {p && <JsonLd data={breadcrumbLd(siteUrl(), locale, [[t("projects"), "/projects"], [p.title, `/projects/${p.slug}`]])} />}
       <div className="pagehead">
         <div className="wrap">
           <div className="crumb">
             <Link href="/">
-              Home
+              {t("home")}
             </Link>
             {" "}
             /
             {" "}
             <Link href="/projects">
-              Projects
+              {t("projects")}
             </Link>
             {" "}
-            / {p?.title ?? "Project"}
+            / {p?.title ?? t("project")}
           </div>
-          <Badge variant={status.variant}>{status.label}</Badge>
+          <Badge variant={STATUS[status]}>{tf(`status.${status}`)}</Badge>
           {p ? (
             <>
               <h1 className="h-xl" style={{ maxWidth: "20ch", marginTop: "12px" }}>
@@ -81,10 +80,10 @@ export default async function ProjectPage(props: Props) {
             </>
           ) : (
             <>
-              <h1 className="h-xl ph" style={{ maxWidth: "20ch", marginTop: "12px" }}>
+              <h1 className="h-xl ph" lang="en" style={{ maxWidth: "20ch", marginTop: "12px" }}>
                 Project name
               </h1>
-              <p className="lede ph" style={{ marginTop: "14px" }}>
+              <p className="lede ph" lang="en" style={{ marginTop: "14px" }}>
                 One-line impact statement.
               </p>
             </>
@@ -98,7 +97,7 @@ export default async function ProjectPage(props: Props) {
               {p?.location && !p.state && !p.district ? (
                 <div>
                   <dt>
-                    Location
+                    {t("location")}
                   </dt>
                   <dd>
                     {p.location}
@@ -108,13 +107,13 @@ export default async function ProjectPage(props: Props) {
                 <>
                   <div>
                     <dt>
-                      State
+                      {t("state")}
                     </dt>
                     {fact(p?.state)}
                   </div>
                   <div>
                     <dt>
-                      District
+                      {t("district")}
                     </dt>
                     {fact(p?.district)}
                   </div>
@@ -122,25 +121,25 @@ export default async function ProjectPage(props: Props) {
               )}
               <div>
                 <dt>
-                  Community
+                  {t("community")}
                 </dt>
                 {fact(p?.community)}
               </div>
               <div>
                 <dt>
-                  Participants
+                  {t("participants")}
                 </dt>
                 {fact(p?.participants == null ? null : new Intl.NumberFormat(`${locale}-IN`).format(p.participants))}
               </div>
               <div>
                 <dt>
-                  Started
+                  {t("started")}
                 </dt>
                 {fact(p?.start_date && formatDate(p.start_date, locale, { month: "long" }))}
               </div>
               <div>
                 <dt>
-                  Delivery partner
+                  {t("deliveryPartner")}
                 </dt>
                 {fact(p?.delivery_partner)}
               </div>
@@ -148,29 +147,29 @@ export default async function ProjectPage(props: Props) {
             <div className="two" style={{ marginTop: "32px" }}>
               <div>
                 <h2 className="h-sm">
-                  The problem
+                  {t("problem")}
                 </h2>
                 {p?.body ? (
                   <p className="body" style={{ marginTop: "7px", whiteSpace: "pre-line" }}>
                     {p.body}
                   </p>
                 ) : (
-                  <p className="body ph" style={{ marginTop: "7px" }}>
+                  <p className="body ph" lang="en" style={{ marginTop: "7px" }}>
                     80 to 120 words, specific to this place, with a source for any statistic quoted.
                   </p>
                 )}
                 {/* content-gap: problem and intervention share one body field, so "What we will do" stays a placeholder */}
                 <h2 className="h-sm" style={{ marginTop: "24px" }}>
-                  What we will do
+                  {t("whatWeWillDo")}
                 </h2>
-                <p className="body ph" style={{ marginTop: "7px" }}>
+                <p className="body ph" lang="en" style={{ marginTop: "7px" }}>
                   The intervention, stepwise, in plain language.
                 </p>
                 <h2 className="h-sm" style={{ marginTop: "24px" }}>
-                  Objectives
+                  {t("objectives")}
                 </h2>
                 <p className="small" style={{ marginTop: "7px" }}>
-                  Locked at publication. Additions are dated and versioned; nothing is silently edited.
+                  {t("objectivesNote")}
                 </p>
                 {p && (p.objectives.length > 0 || p.additions.length > 0) && (
                   <ul className="small" style={{ marginTop: "7px", listStyle: "disc", paddingLeft: "18px" }}>
@@ -179,13 +178,13 @@ export default async function ProjectPage(props: Props) {
                     ))}
                     {p.additions.map((a) => (
                       <li key={a.id}>
-                        {a.body} (added {formatDate(a.added_at, locale)})
+                        {a.body} ({t("added", { date: formatDate(a.added_at, locale) })})
                       </li>
                     ))}
                   </ul>
                 )}
                 <h2 className="h-sm" style={{ marginTop: "24px" }}>
-                  What we will measure
+                  {t("measure")}
                 </h2>
                 {p?.measures.length ? (
                   <ul className="small" style={{ marginTop: "7px", listStyle: "disc", paddingLeft: "18px" }}>
@@ -194,7 +193,7 @@ export default async function ProjectPage(props: Props) {
                     ))}
                   </ul>
                 ) : (
-                  <ul className="small" style={{ marginTop: "7px", listStyle: "disc", paddingLeft: "18px" }}>
+                  <ul lang="en" className="small" style={{ marginTop: "7px", listStyle: "disc", paddingLeft: "18px" }}>
                     <li>
                       Enrolment, attendance, completion
                     </li>
@@ -212,7 +211,7 @@ export default async function ProjectPage(props: Props) {
               </div>
               <div>
                 <h2 className="h-sm">
-                  Funding
+                  {t("funding")}
                 </h2>
                 <div className="bar">
                   <i style={p?.progress_percent == null ? undefined : { width: `${p.progress_percent}%` }} />
@@ -220,19 +219,19 @@ export default async function ProjectPage(props: Props) {
                 <p className="small">
                   {/* No cost lines means no target; the raised figure shows only where staff switched it on. */}
                   {[
-                    raised != null && `${formatPaise(raised, locale)} raised`,
-                    lines.length > 0 && `${formatPaise(required, locale)} required`,
-                    raised != null && lines.length > 0 && `gap ${formatPaise(Math.max(required - raised, 0), locale)}`,
+                    raised != null && t("raised", { amount: formatPaise(raised, locale) }),
+                    lines.length > 0 && t("required", { amount: formatPaise(required, locale) }),
+                    raised != null && lines.length > 0 && t("gap", { amount: formatPaise(Math.max(required - raised, 0), locale) }),
                   ].filter(Boolean).join(" · ")}
                 </p>
                 <table className="ledger" style={{ marginTop: "22px" }}>
                   <thead>
                     <tr>
                       <th>
-                        Cost line
+                        {t("costLine")}
                       </th>
                       <th>
-                        Amount
+                        {t("amount")}
                       </th>
                     </tr>
                   </thead>
@@ -247,7 +246,7 @@ export default async function ProjectPage(props: Props) {
                         ))}
                         <tr>
                           <td>
-                            Total
+                            {t("total")}
                           </td>
                           <td>{formatPaise(required, locale)}</td>
                         </tr>
@@ -255,7 +254,7 @@ export default async function ProjectPage(props: Props) {
                     ) : (
                       <>
                         <tr>
-                          <td className="ph">
+                          <td className="ph" lang="en">
                             Trainer fees
                           </td>
                           <td className="ph">
@@ -263,7 +262,7 @@ export default async function ProjectPage(props: Props) {
                           </td>
                         </tr>
                         <tr>
-                          <td className="ph">
+                          <td className="ph" lang="en">
                             Devices and connectivity
                           </td>
                           <td className="ph">
@@ -271,7 +270,7 @@ export default async function ProjectPage(props: Props) {
                           </td>
                         </tr>
                         <tr>
-                          <td className="ph">
+                          <td className="ph" lang="en">
                             Materials, per participant
                           </td>
                           <td className="ph">
@@ -279,7 +278,7 @@ export default async function ProjectPage(props: Props) {
                           </td>
                         </tr>
                         <tr>
-                          <td className="ph">
+                          <td className="ph" lang="en">
                             Venue and logistics
                           </td>
                           <td className="ph">
@@ -287,7 +286,7 @@ export default async function ProjectPage(props: Props) {
                           </td>
                         </tr>
                         <tr>
-                          <td className="ph">
+                          <td className="ph" lang="en">
                             Monitoring and follow-up
                           </td>
                           <td className="ph">
@@ -296,7 +295,7 @@ export default async function ProjectPage(props: Props) {
                         </tr>
                         <tr>
                           <td>
-                            Total
+                            {t("total")}
                           </td>
                           <td className="ph">
                             ₹——
@@ -307,7 +306,7 @@ export default async function ProjectPage(props: Props) {
                   </tbody>
                 </table>
                 <h2 className="h-sm" style={{ marginTop: "26px" }}>
-                  What your contribution funds
+                  {t("funds")}
                 </h2>
                 <ul className="tiers" style={{ marginTop: "9px" }}>
                   {p?.giving_tiers.length ? (
@@ -316,7 +315,7 @@ export default async function ProjectPage(props: Props) {
                         <b>{formatPaise(g.amount_paise, locale)}</b>
                         <span>
                           {g.units} × {g.label}
-                          {g.is_adjusted && ` · adjusted${g.adjustment_reason ? `: ${g.adjustment_reason}` : ""}`}
+                          {g.is_adjusted && ` · ${t("adjusted")}${g.adjustment_reason ? `: ${g.adjustment_reason}` : ""}`}
                         </span>
                       </li>
                     ))
@@ -326,7 +325,7 @@ export default async function ProjectPage(props: Props) {
                         <b>
                           ₹500
                         </b>
-                        <span className="ph">
+                        <span className="ph" lang="en">
                           from cost line 3
                         </span>
                       </li>
@@ -334,7 +333,7 @@ export default async function ProjectPage(props: Props) {
                         <b>
                           ₹2,500
                         </b>
-                        <span className="ph">
+                        <span className="ph" lang="en">
                           from cost line 2
                         </span>
                       </li>
@@ -342,7 +341,7 @@ export default async function ProjectPage(props: Props) {
                         <b>
                           ₹10,000
                         </b>
-                        <span className="ph">
+                        <span className="ph" lang="en">
                           from cost line 1
                         </span>
                       </li>
@@ -350,28 +349,28 @@ export default async function ProjectPage(props: Props) {
                   )}
                 </ul>
                 <p className="small" style={{ marginTop: "10px" }}>
-                  Tiers are generated from the budget above. They cannot be typed by hand, which is how we know they are true.
+                  {t("tiersNote")}
                 </p>
                 <div className="cta">
                   <Button href={p ? `/give?project=${p.slug}` : "/give"}>
-                    Fund this project
+                    {t("fund")}
                   </Button>
                   <Button ghost href="/partner">
-                    CSR partnership
+                    {t("csr")}
                   </Button>
                 </div>
               </div>
             </div>
             <div className="unknown">
               <h2 className="h-sm">
-                What we don&apos;t know yet
+                {t("unknowns")}
               </h2>
               {p?.unknowns ? (
                 <p className="body" style={{ marginTop: "6px", whiteSpace: "pre-line" }}>
                   {p.unknowns}
                 </p>
               ) : (
-                <p className="body ph" style={{ marginTop: "6px" }}>
+                <p className="body ph" lang="en" style={{ marginTop: "6px" }}>
                   One honest paragraph: what this intervention has not yet demonstrated, and what evidence would settle it.
                 </p>
               )}

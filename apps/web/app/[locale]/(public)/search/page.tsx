@@ -1,5 +1,6 @@
 import { Link } from "@/i18n/navigation";
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import { FallbackNotice } from "@/components/shell/fallback-notice";
 import { Button } from "@/components/ui/primitives";
 import { SEARCH_MAX, searchSite, type Locale } from "@/lib/content";
@@ -13,9 +14,10 @@ export const dynamic = "force-dynamic";
 // classes only (.pagehead, .askbox, .artlist/.art from the knowledge base).
 
 // Results pages are thin and endless; keep them out of the index, follow the links.
-export const metadata: Metadata = { title: "Search", robots: { index: false, follow: true } };
-
-const KIND = { scheme: "Scheme", article: "Knowledge base", project: "Project" } as const;
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const t = await getTranslations({ locale: (await params).locale as Locale, namespace: "SearchPage" });
+  return { title: t("title"), robots: { index: false, follow: true } };
+}
 
 export default async function SearchPage({
   params,
@@ -25,6 +27,7 @@ export default async function SearchPage({
   searchParams: Promise<{ q?: string | string[] }>;
 }) {
   const locale = (await params).locale as Locale;
+  const t = await getTranslations({ locale, namespace: "SearchPage" });
   const raw = (await searchParams).q;
   const q = ((Array.isArray(raw) ? raw[0] : raw) ?? "").slice(0, SEARCH_MAX).trim();
   const hits = q ? await searchSite(locale, q) : [];
@@ -34,17 +37,17 @@ export default async function SearchPage({
       <div className="pagehead">
         <div className="wrap">
           <div className="crumb">
-            <Link href="/">Home</Link> / Search
+            <Link href="/">{t("home")}</Link> / {t("title")}
           </div>
-          <h1 className="h-xl">Search</h1>
+          <h1 className="h-xl">{t("title")}</h1>
           <form method="get" role="search" className="askbox" style={{ marginTop: "22px", maxWidth: "64ch", borderRadius: "0" }}>
             <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#5F656C" strokeWidth="1.7" strokeLinecap="round" style={{ flex: "none" }} aria-hidden="true">
               <circle cx="11" cy="11" r="7" />
               <path d="m20 20-3.6-3.6" />
             </svg>{" "}
-            <input type="search" name="q" defaultValue={q} maxLength={SEARCH_MAX} aria-label="Search schemes, guides and projects" placeholder="Search schemes, guides and projects" />{" "}
+            <input type="search" name="q" defaultValue={q} maxLength={SEARCH_MAX} aria-label={t("field")} placeholder={t("field")} />{" "}
             <Button sm type="submit">
-              Search
+              {t("title")}
             </Button>
           </form>
         </div>
@@ -52,17 +55,17 @@ export default async function SearchPage({
       <section className="tight">
         <div className="wrap">
           {!q ? (
-            <p className="body">Type a word or two, such as &quot;loan&quot; or &quot;training&quot;, to search published schemes, guides and projects.</p>
+            <p className="body">{t("prompt")}</p>
           ) : hits.length ? (
             <>
               <p className="small" aria-live="polite">
-                {hits.length} {hits.length === 1 ? "result" : "results"} for &quot;{q}&quot;
+                {t("results", { n: hits.length, q })}
               </p>
               <div className="artlist" style={{ marginTop: "12px" }}>
                 {hits.map((h) => (
                   <Link key={`${h.kind}:${h.id}`} className="art" href={h.href} lang={h.fellBack ? "en" : undefined}>
                     <div>
-                      <div className="kind">{KIND[h.kind]}</div>
+                      <div className="kind">{t(`kind.${h.kind}`)}</div>
                     </div>
                     <div>
                       <h3>{h.title}</h3>
@@ -75,11 +78,14 @@ export default async function SearchPage({
             </>
           ) : (
             <p className="body" aria-live="polite">
-              Nothing published matches &quot;{q}&quot;. Try fewer or different words, or{" "}
-              <Link className="tlink" href="/ask">
-                ask us directly
-              </Link>
-              .
+              {t.rich("nothing", {
+                q,
+                link: (c) => (
+                  <Link className="tlink" href="/ask">
+                    {c}
+                  </Link>
+                ),
+              })}
             </p>
           )}
         </div>
