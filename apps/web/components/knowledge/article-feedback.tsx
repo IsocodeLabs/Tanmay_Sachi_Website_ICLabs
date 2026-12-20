@@ -12,7 +12,7 @@ import { WaitedField } from "@/components/ui/waited-field";
  * Design: each chip is a submit button carrying its answer. Works without
  * JavaScript; nothing typed is lost because nothing is typed.
  */
-export function ArticleFeedback({ slug }: { slug: string }) {
+export function ArticleFeedback({ slug, lang }: { slug: string; lang?: string }) {
   const locale = useLocale();
   const t = useTranslations("Feedback");
   const [state, action, pending] = useActionState<FeedbackState, FormData>(submitArticleFeedback, { status: "idle" });
@@ -20,6 +20,7 @@ export function ArticleFeedback({ slug }: { slug: string }) {
   return (
     <form
       action={action}
+      lang={lang}
       style={{ marginTop: "34px", padding: "20px 22px", background: "var(--paper-alt)", display: "flex", gap: "16px", alignItems: "center", flexWrap: "wrap" }}
     >
       <input type="hidden" name="locale" value={locale} />
@@ -27,7 +28,7 @@ export function ArticleFeedback({ slug }: { slug: string }) {
       <WaitedField />
       <input type="text" name={HONEYPOT_FIELD} tabIndex={-1} autoComplete="off" aria-hidden="true" hidden />
       <strong style={{ fontSize: "15.5px" }}>
-        Was this useful?
+        {t("question")}
       </strong>
       {state.status === "sent" ? (
         <span className="small" role="status">
@@ -36,14 +37,14 @@ export function ArticleFeedback({ slug }: { slug: string }) {
       ) : (
         <>
           {" "}
-          {FEEDBACK_ANSWERS.map(([value, label]) => (
+          {FEEDBACK_ANSWERS.map(([value]) => (
             <button key={value} type="submit" name="answer" value={value} className="chip" disabled={pending}>
-              {label}
+              {t(`answers.${value}`)}
             </button>
           ))}
           {" "}
           <span className="small" role={state.status === "idle" ? undefined : "alert"}>
-            {state.status === "idle" ? "Feedback decides what we write next." : t(state.status)}
+            {state.status === "idle" ? t("note") : t(state.status)}
           </span>
         </>
       )}

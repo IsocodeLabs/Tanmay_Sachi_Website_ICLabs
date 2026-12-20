@@ -1,5 +1,6 @@
 import { hasLocale } from "next-intl";
 import { getRequestConfig } from "next-intl/server";
+import { hasPublishedContent } from "@/lib/i18n/content";
 import en from "../messages/en.json";
 import { routing } from "./routing";
 
@@ -20,7 +21,7 @@ export default getRequestConfig(async ({ requestLocale }) => {
   const requested = await requestLocale;
   const locale = hasLocale(routing.locales, requested) ? requested : routing.defaultLocale;
   const messages =
-    locale === "en"
+    locale === "en" || !hasPublishedContent(locale)
       ? en
       : withFallback(en, (await import(`../messages/${locale}.json`)).default as Messages);
   return { locale, messages };

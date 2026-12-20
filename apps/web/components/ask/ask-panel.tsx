@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
 /*
@@ -9,14 +10,14 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
  * the mockup's runAsk(): a chip fills the box, Find or a chip shows the answer.
  * `/?ask=<question>` (used by the Ask page chips) opens it pre-filled.
  */
-const EXAMPLES: Array<{ label: string; q: string; lang?: string }> = [
-  { label: "Start a business with no collateral", q: "I want to start a tailoring business but I have no collateral" },
-  { label: "मुझे सिलाई का काम शुरू करना है", q: "मुझे सिलाई का काम शुरू करना है", lang: "hi" },
-  { label: "Digital skills training near me", q: "Digital skills training near me" },
-  { label: "CSR programmes in skilling", q: "CSR programmes in skilling" },
-];
-
 export function AskPanel({ children }: { children: ReactNode }) {
+  const t = useTranslations("AskPage");
+  const examples: Array<{ label: string; q: string; lang?: string }> = [
+    { label: t("example.business"), q: t("example.businessQuery") },
+    { label: "मुझे सिलाई का काम शुरू करना है", q: "मुझे सिलाई का काम शुरू करना है", lang: "hi" },
+    { label: t("example.training"), q: t("example.training") },
+    { label: t("example.csr"), q: t("example.csr") },
+  ];
   const [query, setQuery] = useState("");
   const [shown, setShown] = useState(false);
   const answerRef = useRef<HTMLDivElement>(null);
@@ -42,8 +43,8 @@ export function AskPanel({ children }: { children: ReactNode }) {
   return (
     <div className="ask">
       <div className="ask-top">
-        <h3>Tell us what you need. In your own words.</h3>
-        <span className="small">Hindi or English</span>
+        <h3>{t("panelTitle")}</h3>
+        <span className="small">{t("panelLanguages")}</span>
       </div>
       <div className="askbox">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5F656C" strokeWidth="1.7" strokeLinecap="round" style={{ flex: "none" }} aria-hidden="true">
@@ -52,8 +53,8 @@ export function AskPanel({ children }: { children: ReactNode }) {
         </svg>{" "}
         <input
           id="askq"
-          aria-label="Tell us what you need"
-          placeholder="e.g. I want to start a tailoring business but I have no collateral"
+          aria-label={t("panelLabel")}
+          placeholder={t("panelPlaceholder")}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           onKeyDown={(e) => {
@@ -61,11 +62,11 @@ export function AskPanel({ children }: { children: ReactNode }) {
           }}
         />{" "}
         <button type="button" className="btn sm" onClick={() => ask()}>
-          Find
+          {t("find")}
         </button>
       </div>
       <div className="askrow">
-        {EXAMPLES.map((ex) => (
+        {examples.map((ex) => (
           <button key={ex.q} type="button" className="chip" lang={ex.lang} onClick={() => ask(ex.q)}>
             {ex.label}
           </button>

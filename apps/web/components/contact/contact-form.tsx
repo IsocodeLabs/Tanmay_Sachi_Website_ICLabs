@@ -17,6 +17,7 @@ import { WaitedField } from "@/components/ui/waited-field";
 export function ContactForm() {
   const locale = useLocale();
   const t = useTranslations("Contact");
+  const types = useTranslations("EnquiryTypes");
   const [state, action, pending] = useActionState<EnquiryState, FormData>(submitEnquiry, { status: "idle" });
   const answer = useAnswerFocus(state);
 
@@ -51,32 +52,32 @@ export function ContactForm() {
       <input type="text" name={HONEYPOT_FIELD} tabIndex={-1} autoComplete="off" aria-hidden="true" hidden />
       <div className="field">
         <label htmlFor="ct">
-          I am getting in touch about
+          {t("about")}
         </label>
         {" "}
         <select id="ct" name="enquiry_type" defaultValue={values.enquiry_type}>
-          {ENQUIRY_TYPES.map(([value, label]) => (
+          {ENQUIRY_TYPES.map(([value]) => (
             <option key={value} value={value}>
-              {label}
+              {types(value)}
             </option>
           ))}
         </select>
       </div>
       <div className="field">
         <label htmlFor="cn">
-          Name
+          {t("name")}
         </label>
         <input id="cn" name="name" maxLength={200} defaultValue={values.name} autoComplete="name" required {...bad("name")} />
       </div>
       <div className="field">
         <label htmlFor="co">
-          Organisation
+          {t("organisation")}
         </label>
-        <input id="co" name="organisation" maxLength={200} defaultValue={values.organisation} autoComplete="organization" placeholder="If applicable" />
+        <input id="co" name="organisation" maxLength={200} defaultValue={values.organisation} autoComplete="organization" placeholder={t("organisationHint")} />
       </div>
       <div className="field">
         <label htmlFor="ce">
-          Email
+          {t("email")}
         </label>
         <input
           id="ce"
@@ -89,13 +90,13 @@ export function ContactForm() {
       </div>
       <div className="field">
         <label htmlFor="cp">
-          Phone or WhatsApp
+          {t("phone")}
         </label>
         <input id="cp" name="phone" maxLength={40} defaultValue={values.phone} type="tel" autoComplete="tel" {...bad("contact")} />
       </div>
       <div className="field">
         <label htmlFor="cm">
-          What would you like to discuss?
+          {t("message")}
         </label>
         <textarea id="cm" name="message" maxLength={5000} defaultValue={values.message} rows={5} required {...bad("message")} />
       </div>
@@ -108,7 +109,7 @@ export function ContactForm() {
         </p>
       )}
       <Button type="submit" disabled={pending}>
-        Send enquiry
+        {t("send")}
       </Button>
     </form>
   );

@@ -13,6 +13,7 @@ import { WaitedField } from "@/components/ui/waited-field";
 export function CallbackForm() {
   const locale = useLocale();
   const t = useTranslations("Callback");
+  const types = useTranslations("EnquiryTypes");
   const notice = useTranslations("Contact")("notice");
   const [state, action, pending] = useActionState<CallbackState, FormData>(submitCallback, { status: "idle" });
   const ref = useRef<HTMLDivElement>(null);
@@ -74,8 +75,8 @@ export function CallbackForm() {
         <div className="field">
           <label htmlFor="cb-topic">{t("topic")}</label>
           <select id="cb-topic" name="enquiry_type" defaultValue={values.enquiry_type ?? "scheme_help"}>
-            {ENQUIRY_TYPES.map(([value, label]) => (
-              <option key={value} value={value}>{label}</option>
+            {ENQUIRY_TYPES.map(([value]) => (
+              <option key={value} value={value}>{types(value)}</option>
             ))}
           </select>
         </div>

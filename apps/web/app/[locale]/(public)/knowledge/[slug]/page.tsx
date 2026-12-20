@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -6,6 +7,7 @@ import { TextLink } from "@/components/ui/primitives";
 import { getArticleBySlug, getArticles, getRelatedSchemes, type Locale } from "@/lib/content";
 import { TextBlock } from "@/components/ui/text-block";
 import { articleBlocks } from "@/lib/content/article";
+import { hasPublishedContent } from "@/lib/i18n/content";
 import { formatDate } from "@/lib/format/date";
 import { JsonLd } from "@/components/json-ld";
 import { articleLd, breadcrumbLd } from "@/lib/json-ld";
@@ -16,7 +18,6 @@ import { siteUrl } from "@/lib/seo";
 // mockup article below stays as the fallback for its own slug while the table is empty.
 
 const FALLBACK_SLUG = "writing-a-project-report-a-bank-will-accept";
-const KIND = { guide: "Guide", research: "Research", field_note: "Field note", method_note: "Method note", data_note: "Data note" } as const;
 
 type Props = { params: Promise<{ locale: string; slug: string }> };
 
@@ -36,32 +37,35 @@ export default async function ArticlePage({ params }: Props) {
   const { locale, slug } = await params;
   const a = await getArticleBySlug(slug, locale as Locale);
   if (!a && slug !== FALLBACK_SLUG) notFound();
+  const [t, tf] = await Promise.all([getTranslations({ locale, namespace: "ArticlePage" }), getTranslations({ locale, namespace: "Filters" })]);
+  // The page's own labels stay in the page's language inside an article shown in English.
+  const ui = (!a || a.fellBack) && hasPublishedContent(locale as Locale) ? locale : undefined;
   const related = a ? await getRelatedSchemes(locale as Locale, "article", a.id) : [];
   const blocks = articleBlocks(a?.body ?? "");
   const contents = blocks.filter((b) => b.heading);
   return (
     <>
       {a && <JsonLd data={articleLd(siteUrl(), `${siteUrl()}/${locale}/knowledge/${slug}`, a)} />}
-      {a && <JsonLd data={breadcrumbLd(siteUrl(), locale, [["Knowledge base", "/knowledge"], [a.title, `/knowledge/${slug}`]])} />}
+      {a && <JsonLd data={breadcrumbLd(siteUrl(), locale, [[t("knowledge"), "/knowledge"], [a.title, `/knowledge/${slug}`]])} />}
       <div className="pagehead" lang={a?.fellBack ? "en" : undefined}>
         <div className="wrap">
-          <div className="crumb">
+          <div className="crumb" lang={ui}>
             <Link href="/">
-              Home
+              {t("home")}
             </Link>
             {" "}
             /
             {" "}
             <Link href="/knowledge">
-              Knowledge base
+              {t("knowledge")}
             </Link>
             {" "}
-            / {a ? KIND[a.kind] : "Guide"}
+            / {tf(`kind.${a?.kind ?? "guide"}`)}
           </div>
           {a ? (
             <div className="arthead">
-              <div className="kind" style={{ fontSize: "13px", fontWeight: "500", color: "var(--coral-ink)" }}>
-                {[KIND[a.kind], a.topic].filter(Boolean).join(" · ")}
+              <div className="kind" lang={ui} style={{ fontSize: "13px", fontWeight: "500", color: "var(--coral-ink)" }}>
+                {[tf(`kind.${a.kind}`), a.topic].filter(Boolean).join(" · ")}
               </div>
               <h1 className="h-xl" style={{ marginTop: "10px" }}>
                 {a.title}
@@ -72,17 +76,17 @@ export default async function ArticlePage({ params }: Props) {
                 </p>
               )}
               {/* content-gap: PDF download is not in articles_public */}
-              <div className="hitmeta" style={{ marginTop: "18px" }}>
-                {a.read_minutes !== null && <span className="small">{a.read_minutes} min read</span>}
-                {a.published_at && <span className="small">Published {formatDate(a.published_at, locale as Locale, { month: "long" })}</span>}{" "}
+              <div className="hitmeta" lang={ui} style={{ marginTop: "18px" }}>
+                {a.read_minutes !== null && <span className="small">{t("minRead", { n: a.read_minutes })}</span>}
+                {a.published_at && <span className="small">{t("published", { date: formatDate(a.published_at, locale as Locale, { month: "long" }) })}</span>}{" "}
                 {a.updated_at && a.published_at && a.updated_at.slice(0, 10) > a.published_at.slice(0, 10) && (
-                  <span className="small">Updated {formatDate(a.updated_at, locale as Locale, { month: "long" })}</span>
+                  <span className="small">{t("updated", { date: formatDate(a.updated_at, locale as Locale, { month: "long" }) })}</span>
                 )}{" "}
-                {locale === "hi" && !a.fellBack && <span className="small">Available in हिंदी</span>}
+                {locale === "hi" && !a.fellBack && <span className="small">{t("inHindi")}</span>}
               </div>
             </div>
           ) : (
-            <div className="arthead">
+            <div className="arthead" lang="en">
               <div className="kind" style={{ fontSize: "13px", fontWeight: "500", color: "var(--coral-ink)" }}>
                 Guide · Credit and finance
               </div>
@@ -114,7 +118,7 @@ export default async function ArticlePage({ params }: Props) {
       <section lang={a?.fellBack ? "en" : undefined}>
         <div className="wrap">
           <div className="two lean" style={{ gap: "clamp(26px,5vw,80px)" }}>
-            <div className="artbody">
+            <div className="artbody" lang={a ? undefined : "en"}>
               {a ? (
                 // body is plain text ({text}); blank lines separate paragraphs, "## " starts a heading.
                 blocks.map((b, i) => (b.heading ? <h3 key={i} id={b.id}>{b.text}</h3> : <TextBlock key={i} block={b} />))
@@ -210,8 +214,8 @@ export default async function ArticlePage({ params }: Props) {
               <div className="sources">
                 {a && a.sources.length > 0 && (
                 <>
-                <h4 className="h-sm">
-                  Sources and further reading
+                <h4 className="h-sm" lang={ui}>
+                  {t("sources")}
                 </h4>
                 <ul>
                   {a.sources.map((src) => (
@@ -244,18 +248,18 @@ export default async function ArticlePage({ params }: Props) {
                 </ul>
                 </>
                 )}
-                <p className="small" style={{ marginTop: a ? undefined : "16px" }}>
-                  This guide explains a process. It is not financial advice, and lending decisions rest entirely with the bank. Scheme terms change; check the official pages linked above before you apply.
+                <p className="small" lang={ui} style={{ marginTop: a ? undefined : "16px" }}>
+                  {t("disclaimer")}
                 </p>
               </div>
-              <ArticleFeedback slug={slug} />
+              <ArticleFeedback slug={slug} lang={ui} />
             </div>
             <aside>
               {a && (contents.length > 0 || related.length > 0) && (
                 <div className="toc">
                   {contents.length > 0 && (
-                    <nav aria-label="On this page">
-                      <h4>On this page</h4>
+                    <nav aria-label={t("onThisPage")}>
+                      <h4 lang={ui}>{t("onThisPage")}</h4>
                       {contents.map((h) => (
                         <a key={h.id} href={`#${h.id}`}>{h.text}</a>
                       ))}
@@ -263,7 +267,7 @@ export default async function ArticlePage({ params }: Props) {
                   )}
                   {related.length > 0 && (
                     <div style={contents.length > 0 ? { marginTop: "22px", paddingTop: "18px", borderTop: "1px solid var(--rule)" } : undefined}>
-                      <h4>Related schemes</h4>
+                      <h4 lang={ui}>{t("relatedSchemes")}</h4>
                       {related.map((s) => (
                         <Link key={s.id} href={`/schemes/${s.slug}`}>{s.title}</Link>
                       ))}
@@ -272,7 +276,7 @@ export default async function ArticlePage({ params }: Props) {
                 </div>
               )}
               {!a && (
-              <div className="toc">
+              <div className="toc" lang="en">
                 <h4>
                   On this page
                 </h4>

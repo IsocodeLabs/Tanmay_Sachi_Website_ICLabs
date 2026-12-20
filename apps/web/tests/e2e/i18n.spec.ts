@@ -17,7 +17,7 @@ test.describe("locale routing", () => {
     await expect(page.locator("footer")).toBeVisible();
     for (const path of ["/hi/no-such-page", "/en/schemes/no-such-scheme", "/en/knowledge/no-such-article"]) {
       expect((await page.goto(path))?.status()).toBe(404);
-      await expect(page).toHaveTitle("Page not found · Tanmaysaachi");
+      await expect(page).toHaveTitle(path.startsWith("/hi") ? "पेज नहीं मिला · Tanmaysaachi" : "Page not found · Tanmaysaachi");
     }
   });
 });
@@ -37,16 +37,15 @@ test.describe("English pages", () => {
   });
 });
 
-test.describe("Hindi pages without Hindi content", () => {
+test.describe("Hindi pages, while the Hindi is an unapproved draft", () => {
   test.use({ viewport: { width: 1280, height: 900 } });
 
-  test("show English with a visible notice, marked as English", async ({ page }) => {
+  test("show Hindi and say it is a draft", async ({ page }) => {
     await page.goto("/hi/work");
     await expect(page.locator("html")).toHaveAttribute("lang", "hi");
-    await expect(page.locator("#app")).toHaveAttribute("lang", "en");
-    await expect(page.locator(".skip")).toHaveAttribute("lang", "en");
-    await expect(page.locator(".langnote")).toContainText("not yet available in Hindi");
-    await expect(page.locator("h1")).toHaveText("Access, capability, independence.");
+    await expect(page.locator("#app")).not.toHaveAttribute("lang", "en");
+    await expect(page.locator(".langnote")).toHaveCount(1);
+    await expect(page.locator("h1")).toHaveText(/[\u0900-\u097F]/);
   });
 
   test("are not offered to search engines", async ({ page }) => {
@@ -56,17 +55,11 @@ test.describe("Hindi pages without Hindi content", () => {
 
   test("keep navigation in Hindi and switch back to English", async ({ page }) => {
     await page.goto("/hi/work");
-    await expect(page.locator(".webnav").getByRole("link", { name: "Projects" })).toHaveAttribute("href", "/hi/projects");
+    await expect(page.locator('.webnav a[href="/hi/projects"]')).toHaveText("प्रोजेक्ट");
     const pill = page.locator(".webhead a.lang");
     await expect(pill).toHaveText("English");
     await pill.click();
     await expect(page).toHaveURL(/\/en\/work$/);
-  });
-
-  test("the notice links to the same page in English", async ({ page }) => {
-    await page.goto("/hi/schemes");
-    await page.locator(".langnote a").click();
-    await expect(page).toHaveURL(/\/en\/schemes$/);
   });
 });
 
