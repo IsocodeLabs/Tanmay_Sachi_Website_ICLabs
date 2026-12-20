@@ -218,22 +218,12 @@ export default async function ProjectPage(props: Props) {
                   <i style={p?.progress_percent == null ? undefined : { width: `${p.progress_percent}%` }} />
                 </div>
                 <p className="small">
-                  {raised != null ? formatPaise(raised, locale) : <span className="ph">₹——</span>}
-                  {" "}
-                  raised
-                  {/* No cost lines means no target: show only what was raised. */}
-                  {lines.length > 0 && (
-                    <>
-                      {" "}
-                      ·
-                      {" "}
-                      {formatPaise(required, locale)}
-                      {" "}
-                      required · gap
-                      {" "}
-                      {raised != null ? formatPaise(Math.max(required - raised, 0), locale) : <span className="ph">₹——</span>}
-                    </>
-                  )}
+                  {/* No cost lines means no target; the raised figure shows only where staff switched it on. */}
+                  {[
+                    raised != null && `${formatPaise(raised, locale)} raised`,
+                    lines.length > 0 && `${formatPaise(required, locale)} required`,
+                    raised != null && lines.length > 0 && `gap ${formatPaise(Math.max(required - raised, 0), locale)}`,
+                  ].filter(Boolean).join(" · ")}
                 </p>
                 <table className="ledger" style={{ marginTop: "22px" }}>
                   <thead>

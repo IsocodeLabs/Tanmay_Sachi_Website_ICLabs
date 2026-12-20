@@ -204,3 +204,14 @@ Not applied to the live database: migrations 0008-0014.
 - **Fixed:** the minimum fill time on prerendered forms was counted from the build, so it never caught anything; the browser now sets the start time (`<StartedAt />`).
 - **Migration order:** 0028-0032 must be in a database before this code runs on it. There is no 0027.
 - Checked: typecheck, lint, unit, worker and SQL tests, production build. Not checked: signed-in admin screens, real email, WhatsApp, SMS, Google or Vertex calls, real devices.
+
+## 2026-12-20 · Foundation content, first batch: what the code needed
+
+The Foundation answered the content request. Its text, numbers and files are entered as data, not code.
+
+- **Body text** (pages, articles): lists (`- `), numbered steps (`1. `) and tables (` | `), drawn by `components/ui/text-block.tsx`. The policies need all three.
+- **About:** the line "This one is named after a person" and the closing paragraph show only until the Foundation's own story is published; the origin of the name was never confirmed.
+- **Raised amounts:** the Foundation chose not to show them. Nothing about money raised appears unless staff switch it on for a project (`show_raised`, off by default).
+- **Receipts (0033):** `TMEF/2026-27/0001`. The number widens past 9999.
+- **Hindi drafts (decision D-A: yes):** the worker drafts a Hindi summary beside the English one, with figures, months and eligibility wording checked in Hindi. The review page shows it outside the box, so approving never publishes it uncorrected. A Hindi scheme name is never drafted.
+- Checked: typecheck, lint, unit, worker and SQL tests. Not checked: a real Vertex AI call (the worker is not deployed).

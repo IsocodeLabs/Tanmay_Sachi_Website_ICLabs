@@ -67,9 +67,7 @@ export default async function ProjectsPage({ params }: { params: Promise<{ local
                           <i style={p.progress_percent == null ? undefined : { width: `${p.progress_percent}%` }} />
                         </div>
                         {/* The list read has no target, so only the raised figure is shown. */}
-                        <p className="small">
-                          {p.raised_paise != null ? formatPaise(p.raised_paise, locale as Locale) : <span className="ph">₹——</span>} raised
-                        </p>
+                        {p.raised_paise != null && <p className="small">{formatPaise(p.raised_paise, locale as Locale)} raised</p>}
                       </>
                     )}
                   </div>
@@ -97,7 +95,7 @@ export default async function ProjectsPage({ params }: { params: Promise<{ local
                   <i />
                 </div>
                 <p className="small ph">
-                  ₹—— raised of ₹—— required
+                  ₹—— required
                 </p>
               </div>
               <div>
@@ -122,7 +120,7 @@ export default async function ProjectsPage({ params }: { params: Promise<{ local
                   <i style={{ width: "12%" }} />
                 </div>
                 <p className="small ph">
-                  ₹—— raised of ₹—— required
+                  ₹—— required
                 </p>
               </div>
               <div>

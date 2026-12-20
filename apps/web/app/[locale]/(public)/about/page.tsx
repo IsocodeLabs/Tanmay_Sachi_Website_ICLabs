@@ -4,6 +4,7 @@ import { FallbackNotice } from "@/components/shell/fallback-notice";
 import { Led, Shot } from "@/components/ui/primitives";
 import { SlotShot } from "@/components/ui/slot-shot";
 import { getPage, getSlotImages, getTeam, getValues, type Locale } from "@/lib/content";
+import { TextBlock } from "@/components/ui/text-block";
 import { articleBlocks } from "@/lib/content/article";
 import { hasPublishedContent } from "@/lib/i18n/content";
 
@@ -32,10 +33,12 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
           <h1 className="h-xl" style={{ maxWidth: "18ch" }}>
             {page?.title ?? "Most organisations are named after what they do."}
           </h1>
-          <p className="lede" style={{ marginTop: "18px", maxWidth: "56ch" }}>
-            This one is named after a person.
-            {/* cms: confirm the actual origin of the name before publishing */}
-          </p>
+          {/* The Foundation has not confirmed the origin of the name, so its own story never carries this line. */}
+          {!page?.body && (
+            <p className="lede" style={{ marginTop: "18px", maxWidth: "56ch" }}>
+              This one is named after a person.
+            </p>
+          )}
         </div>
       </div>
       <section>
@@ -49,20 +52,20 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
                       {b.text}
                     </h2>
                   ) : (
-                    <p key={i} className="body">
-                      {b.text}
-                    </p>
+                    <TextBlock key={i} block={b} className="body" />
                   ),
                 )
               ) : (
+                <>
                 <p className="ph">
                   Our story, roughly 300 words. Written once the origin of the name is confirmed. It should say what happened, who decided, and why, rather than describing values.
                   {/* cms: about.story */}
                 </p>
-              )}
               <p className="body">
                 The theme is not complicated: opportunity received creates an obligation. When education, technology, healthcare or a professional break changes one person&apos;s life, that opportunity can be passed forward. That is the whole of it, and it does not need three paragraphs of framing.
               </p>
+                </>
+              )}
             </div>
             <SlotShot image={slots["about.image"]} className="tall" style={{ minHeight: "320px" }}>
               <p>

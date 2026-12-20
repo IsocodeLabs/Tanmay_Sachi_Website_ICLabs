@@ -43,7 +43,7 @@ declare nums text[];
 begin
   -- Two assigned in one statement: consecutive, no duplicate.
   select array_agg(receipt_number order by serial) into nums from public.receipts;
-  if nums <> array['TSF/2026-27/000001', 'TSF/2026-27/000002'] then
+  if nums <> array['TMEF/2026-27/0001', 'TMEF/2026-27/0002'] then
     raise exception 'receipts test failed: first numbers %', nums;
   end if;
 
@@ -66,8 +66,8 @@ begin
 
   select array_agg(receipt_number || case when voided_at is null then '' else ' void' end order by financial_year, serial) into nums
     from public.receipts;
-  if nums <> array['TSF/2026-27/000001', 'TSF/2026-27/000002 void', 'TSF/2026-27/000003', 'TSF/2026-27/000004',
-                   'TSF/2026-27/000005', 'TSF/2027-28/000001'] then
+  if nums <> array['TMEF/2026-27/0001', 'TMEF/2026-27/0002 void', 'TMEF/2026-27/0003', 'TMEF/2026-27/0004',
+                   'TMEF/2026-27/0005', 'TMEF/2027-28/0001'] then
     raise exception 'receipts test failed: numbering %', nums;
   end if;
 
@@ -113,6 +113,20 @@ begin
   end;
 end $$;
 
+-- The number widens past 9999 instead of being cut to four digits ------------
+reset role;
+update app.receipt_counters set last_serial = 9999 where financial_year = '2027-28';
+insert into public.donations (id, amount_paise, payment_status, offline_flag, received_at, audit_note) values
+  ('00000000-0000-4000-8000-000000001406', 600000, 'offline', true, '2027-05-01T10:00:00+05:30', 'Cheque 6');
+insert into public.receipts (donation_id, donor_name, amount_paise, received_at, mode, token_hash) values
+  ('00000000-0000-4000-8000-000000001406', 'Donor Six', 600000, '2027-05-01T10:00:00+05:30', 'cash', repeat('9', 64));
+do $$
+begin
+  if not exists (select 1 from public.receipts where receipt_number = 'TMEF/2027-28/10000') then
+    raise exception 'receipts test failed: number 10000 %', (select receipt_number from public.receipts where donor_name = 'Donor Six');
+  end if;
+end $$;
+
 -- As a visitor: only their own receipt, by its link ---------------------------
 reset role;
 set local role anon;
@@ -125,7 +139,7 @@ begin
   exception when insufficient_privilege then null;
   end;
   r := public.receipt_by_token(repeat('d', 64));
-  if r ->> 'receipt_number' <> 'TSF/2026-27/000005' or r ? 'donor_email' or r ? 'token_hash' then
+  if r ->> 'receipt_number' <> 'TMEF/2026-27/0005' or r ? 'donor_email' or r ? 'token_hash' then
     raise exception 'receipts test failed: donor copy %', r;
   end if;
   if public.receipt_by_token('d') is not null or public.receipt_by_token(repeat('c', 64)) is not null then

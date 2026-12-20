@@ -23,7 +23,7 @@ export default async function ReviewSignalPage({ params, searchParams }: { param
 
   const proposed = ((sig.detail as { proposed?: Record<string, unknown> })?.proposed ?? {}) as Record<string, unknown>;
   // Written by the worker beside `proposed`, so approving never applies them unseen (TDD §8.5, §8.6).
-  const extra = sig.detail as { draft?: { summary_en?: string; rejected?: string }; suggestions?: { women_relevance?: { score: number; likely: boolean; reasons: string[] } } } | null;
+  const extra = sig.detail as { draft?: { summary_en?: string; summary_hi?: string; hi_rejected?: string; rejected?: string }; suggestions?: { women_relevance?: { score: number; likely: boolean; reasons: string[] } } } | null;
   const draft = extra?.draft?.summary_en;
   const women = extra?.suggestions?.women_relevance;
   const current = (s ?? {}) as Record<string, unknown>;
@@ -113,7 +113,18 @@ export default async function ReviewSignalPage({ params, searchParams }: { param
             </div>
             <div className="field">
               <label htmlFor="r-hi">Summary (Hindi, optional; written or checked by a person)</label>
-              <textarea id="r-hi" name="hi_summary" lang="hi" rows={4} defaultValue={hi?.summary ?? ""} />
+              <textarea id="r-hi" name="hi_summary" lang="hi" rows={4} defaultValue={hi?.summary ?? ""} aria-describedby="r-hi-hint" />
+              {/* Shown beside the box, never in it: approving publishes the box, and no uncorrected AI Hindi may go out that way. */}
+              <div className="hint" id="r-hi-hint">
+                {extra?.draft?.summary_hi ? (
+                  <>
+                    <strong>AI-drafted Hindi, not saved.</strong> Copy it into the box and correct it. It publishes only with a Hindi name.
+                    <span lang="hi" style={{ display: "block", marginTop: "6px" }}>{extra.draft.summary_hi}</span>
+                  </>
+                ) : (
+                  extra?.draft?.hi_rejected && <>No Hindi draft ({extra.draft.hi_rejected}).</>
+                )}
+              </div>
             </div>
             <Button type="submit">Approve and publish</Button>
           </form>
