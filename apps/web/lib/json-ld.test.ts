@@ -35,6 +35,7 @@ test("missing article and scheme fields are left out", () => {
   assert.equal(article.datePublished, "2026-08-14");
   for (const key of ["description", "articleSection", "dateModified", "author"]) assert.equal(key in article, false, key);
   const scheme = out(schemeLd("https://x.org/en/schemes/s", { title: "S", summary: null, category: null, state: "central", source_url: null }));
+  assert.equal(schemeLd("u", { title: "S", summary: null, category: null, state: "IN-HR", source_url: null }).areaServed.name, "Haryana");
   assert.deepEqual(scheme, { "@context": "https://schema.org", "@type": "GovernmentService", name: "S", areaServed: { "@type": "Country", name: "India" }, url: "https://x.org/en/schemes/s" });
 });
 

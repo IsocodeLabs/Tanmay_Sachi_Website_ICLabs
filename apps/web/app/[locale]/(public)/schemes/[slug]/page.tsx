@@ -7,6 +7,7 @@ import { STATUS, bandText, sourceLine } from "@/components/schemes/scheme-meta";
 import { Badge, Sheet, Source, TextLink } from "@/components/ui/primitives";
 import { getSchemeBySlug, getSchemes, type Locale } from "@/lib/content";
 import { formatDate } from "@/lib/format/date";
+import { stateName } from "@/lib/forms/client";
 import { JsonLd } from "@/components/json-ld";
 import { breadcrumbLd, schemeLd } from "@/lib/json-ld";
 import { pageMetadata } from "@/lib/page-metadata";
@@ -97,7 +98,7 @@ export default async function SchemePage(props: Props) {
               )}
               <div>
                 <dt>Coverage</dt>
-                <dd>{s.state === "central" ? "Central scheme" : s.state}</dd>
+                <dd>{s.state === "central" ? "Central scheme" : stateName(s.state)}</dd>
               </div>
               {s.women_relevance && (
                 <div>
