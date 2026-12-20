@@ -119,9 +119,9 @@ export default async function SchemePage(props: Props) {
             </dl>
             {s.tranches.length > 0 && (
               <>
-                <h4 className="h-sm" style={{ marginTop: "32px" }}>
+                <h2 className="h-sm" style={{ marginTop: "32px" }}>
                   Amounts
-                </h4>
+                </h2>
                 <table className="ledger" style={{ marginTop: "12px" }}>
                   <thead>
                     <tr>

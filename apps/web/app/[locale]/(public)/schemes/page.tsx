@@ -101,9 +101,9 @@ export default async function SchemesPage({ params, searchParams }: { params: Pr
                 {schemes.map((s) => (
                   <article key={s.id} className="scheme" lang={s.fellBack ? "en" : undefined}>
                     <div className="top">
-                      <h4>
+                      <h2>
                         <Link href={`/schemes/${s.slug}`}>{s.title}</Link>
-                      </h4>
+                      </h2>
                       <Badge variant={STATUS[s.status][1]}>{STATUS[s.status][0]}</Badge>
                     </div>
                     {s.is_stale && (
@@ -135,7 +135,7 @@ export default async function SchemesPage({ params, searchParams }: { params: Pr
                   <a key={s.id} className="mtile" href={s.source_url ?? undefined} lang={s.fellBack ? "en" : undefined}>
                     <span className="ic">₹</span>
                     <div>
-                      <h4>{s.title}</h4>
+                      <h2>{s.title}</h2>
                       {s.category && <p>{s.category}</p>}
                     </div>
                     <Badge variant={STATUS[s.status][1]}>{STATUS[s.status][0]}</Badge>
@@ -148,9 +148,9 @@ export default async function SchemesPage({ params, searchParams }: { params: Pr
           <div className="schemegrid" style={{ marginTop: "2px" }}>
             <article className="scheme">
               <div className="top">
-                <h4>
+                <h2>
                   Pradhan Mantri Mudra Yojana
-                </h4>
+                </h2>
                 <Badge variant="open">
                   Open
                 </Badge>
@@ -206,9 +206,9 @@ export default async function SchemesPage({ params, searchParams }: { params: Pr
             </article>
             <article className="scheme">
               <div className="top">
-                <h4>
+                <h2>
                   Stand-Up India
-                </h4>
+                </h2>
                 <Badge variant="chg">
                   Status changed
                 </Badge>
@@ -230,9 +230,9 @@ export default async function SchemesPage({ params, searchParams }: { params: Pr
             </article>
             <article className="scheme">
               <div className="top">
-                <h4>
+                <h2>
                   PMEGP
-                </h4>
+                </h2>
                 <Badge variant="open">
                   Open
                 </Badge>
@@ -254,9 +254,9 @@ export default async function SchemesPage({ params, searchParams }: { params: Pr
             </article>
             <article className="scheme">
               <div className="top">
-                <h4>
+                <h2>
                   Credit Guarantee Fund Trust (CGTMSE)
-                </h4>
+                </h2>
                 <Badge variant="open">
                   Open
                 </Badge>
@@ -278,9 +278,9 @@ export default async function SchemesPage({ params, searchParams }: { params: Pr
             </article>
             <article className="scheme">
               <div className="top">
-                <h4>
+                <h2>
                   Startup India Seed Fund Scheme
-                </h4>
+                </h2>
                 <Badge variant="soon">
                   Incubator windows close monthly
                 </Badge>
@@ -302,9 +302,9 @@ export default async function SchemesPage({ params, searchParams }: { params: Pr
             </article>
             <article className="scheme">
               <div className="top">
-                <h4>
+                <h2>
                   Women Entrepreneurship Platform (WEP)
-                </h4>
+                </h2>
                 <Badge variant="open">
                   Open
                 </Badge>
@@ -326,9 +326,9 @@ export default async function SchemesPage({ params, searchParams }: { params: Pr
             </article>
             <article className="scheme">
               <div className="top">
-                <h4>
+                <h2>
                   PM Vishwakarma
-                </h4>
+                </h2>
                 <Badge variant="open">
                   Open
                 </Badge>
@@ -350,9 +350,9 @@ export default async function SchemesPage({ params, searchParams }: { params: Pr
             </article>
             <article className="scheme">
               <div className="top">
-                <h4>
+                <h2>
                   DAY-NRLM self-help group finance
-                </h4>
+                </h2>
                 <Badge variant="open">
                   Open
                 </Badge>
@@ -379,9 +379,9 @@ export default async function SchemesPage({ params, searchParams }: { params: Pr
                 ₹
               </span>
               <div>
-                <h4>
+                <h2>
                   Mudra Yojana
-                </h4>
+                </h2>
                 <p>
                   Collateral-free, ₹50k to ₹20 lakh
                 </p>
@@ -396,9 +396,9 @@ export default async function SchemesPage({ params, searchParams }: { params: Pr
                 ↑
               </span>
               <div>
-                <h4>
+                <h2>
                   Stand-Up India
-                </h4>
+                </h2>
                 <p>
                   ₹10 lakh to ₹1 crore · revamp announced
                 </p>
@@ -413,9 +413,9 @@ export default async function SchemesPage({ params, searchParams }: { params: Pr
                 %
               </span>
               <div>
-                <h4>
+                <h2>
                   PMEGP
-                </h4>
+                </h2>
                 <p>
                   Subsidy for a new micro-enterprise
                 </p>
@@ -430,9 +430,9 @@ export default async function SchemesPage({ params, searchParams }: { params: Pr
                 ◇
               </span>
               <div>
-                <h4>
+                <h2>
                   CGTMSE
-                </h4>
+                </h2>
                 <p>
                   Removes the collateral requirement
                 </p>
@@ -447,9 +447,9 @@ export default async function SchemesPage({ params, searchParams }: { params: Pr
                 ◈
               </span>
               <div>
-                <h4>
+                <h2>
                   Startup India Seed Fund
-                </h4>
+                </h2>
                 <p>
                   Through recognised incubators
                 </p>
@@ -464,9 +464,9 @@ export default async function SchemesPage({ params, searchParams }: { params: Pr
                 ◎
               </span>
               <div>
-                <h4>
+                <h2>
                   PM Vishwakarma
-                </h4>
+                </h2>
                 <p>
                   For artisans, including tailoring
                 </p>
@@ -505,41 +505,41 @@ export default async function SchemesPage({ params, searchParams }: { params: Pr
             <div>
               <div className="four" style={{ gridTemplateColumns: "1fr", gap: "1px" }}>
                 <div>
-                  <h4 className="h-sm">
+                  <h2 className="h-sm">
                     1 · Fetch
-                  </h4>
+                  </h2>
                   <p className="small" style={{ marginTop: "4px" }}>
                     Nightly pull from official APIs. Raw records stored with a checksum.
                   </p>
                 </div>
                 <div>
-                  <h4 className="h-sm">
+                  <h2 className="h-sm">
                     2 · Diff
-                  </h4>
+                  </h2>
                   <p className="small" style={{ marginTop: "4px" }}>
                     Compare against the published version. Only changes enter the queue.
                   </p>
                 </div>
                 <div>
-                  <h4 className="h-sm">
+                  <h2 className="h-sm">
                     3 · Review
-                  </h4>
+                  </h2>
                   <p className="small" style={{ marginTop: "4px" }}>
                     A person opens the official page, confirms, and writes the plain-language summary.
                   </p>
                 </div>
                 <div>
-                  <h4 className="h-sm">
+                  <h2 className="h-sm">
                     4 · Publish
-                  </h4>
+                  </h2>
                   <p className="small" style={{ marginTop: "4px" }}>
                     Entry goes live with a new verified date and a link to the source.
                   </p>
                 </div>
                 <div>
-                  <h4 className="h-sm">
+                  <h2 className="h-sm">
                     5 · Expire
-                  </h4>
+                  </h2>
                   <p className="small" style={{ marginTop: "4px" }}>
                     Anything unverified for 90 days is flagged on the page itself, not quietly left up.
                   </p>

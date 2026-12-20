@@ -33,7 +33,7 @@ export async function Footer() {
             <br /> {creds.fcra.is_granted ? held("FCRA", "fcra") : t("fcra")}
           </div>
           <div>
-            <h4>{t("ourWork")}</h4>
+            <h2>{t("ourWork")}</h2>
             <ul>
               <li>
                 <Link href="/work">{t("allPillars")}</Link>
@@ -51,7 +51,7 @@ export async function Footer() {
             </ul>
           </div>
           <div>
-            <h4>{t("findHelp")}</h4>
+            <h2>{t("findHelp")}</h2>
             <ul>
               <li>
                 <Link href="/schemes">{t("schemes")}</Link>
@@ -71,7 +71,7 @@ export async function Footer() {
             </ul>
           </div>
           <div>
-            <h4>{t("accountability")}</h4>
+            <h2>{t("accountability")}</h2>
             <ul>
               <li>
                 <Link href="/accountability">{t("registrations")}</Link>
@@ -95,7 +95,8 @@ export async function Footer() {
           <span>{t("copyright")}</span>{" "}
           <span>
             <Link href="/privacy">{t("privacy")}</Link> &nbsp; <Link href="/donation-policy">{t("donationPolicy")}</Link> &nbsp;{" "}
-            <Link href="/refund-policy">{t("refund")}</Link> &nbsp; <Link href="/terms">{t("terms")}</Link> &nbsp; <AnalyticsSettings />
+            <Link href="/refund-policy">{t("refund")}</Link> &nbsp; <Link href="/terms">{t("terms")}</Link> &nbsp;{" "}
+            <Link href="/accessibility">{t("accessibility")}</Link> &nbsp; <AnalyticsSettings />
           </span>
         </div>
       </div>

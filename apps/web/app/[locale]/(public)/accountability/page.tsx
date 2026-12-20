@@ -161,9 +161,9 @@ export default async function AccountabilityPage({ params }: { params: Promise<{
                       Board portrait
                     </p>
                   </Shot>
-                  <h4 className="h-sm" style={{ marginTop: "12px" }}>
+                  <h3 className="h-sm" style={{ marginTop: "12px" }}>
                     {m.name}
-                  </h4>
+                  </h3>
                   <p className="small">
                     {[m.role, m.credential_line].filter(Boolean).join(" · ")}
                   </p>
@@ -183,9 +183,9 @@ export default async function AccountabilityPage({ params }: { params: Promise<{
                       {/* cms: person.photo */}
                     </p>
                   </Shot>
-                  <h4 className="h-sm ph" style={{ marginTop: "12px" }}>
+                  <h3 className="h-sm ph" style={{ marginTop: "12px" }}>
                     Name
-                  </h4>
+                  </h3>
                   <p className="small ph">
                     Designation · one-line credential
                   </p>

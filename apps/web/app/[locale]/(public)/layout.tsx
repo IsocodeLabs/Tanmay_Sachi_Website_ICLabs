@@ -22,23 +22,25 @@ export default async function PublicLayout({
   const t = await getTranslations("Shell");
   // Hindi pages without Hindi content show the English page under the Hindi
   // address; mark that content as English so screen readers read it correctly.
-  const fallback = !hasPublishedContent(locale as Locale);
+  const lang = hasPublishedContent(locale as Locale) ? undefined : "en";
   return (
     <>
-      <a className="skip" href="#main">
+      <a className="skip" href="#main" lang={lang}>
         {t("skipToContent")}
       </a>
-      <div id="app" lang={fallback ? "en" : undefined}>
+      <div id="app" lang={lang}>
         <WebHeader />
         <MobileNav />
         <main id="main">
-          {fallback && <FallbackNotice />}
+          {lang && <FallbackNotice />}
           {children}
         </main>
         <Footer />
         <TabBar />
       </div>
-      <AnalyticsConsent />
+      <div lang={lang}>
+        <AnalyticsConsent />
+      </div>
     </>
   );
 }
