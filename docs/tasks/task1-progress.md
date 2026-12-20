@@ -214,4 +214,5 @@ The Foundation answered the content request. Its text, numbers and files are ent
 - **Raised amounts:** the Foundation chose not to show them. Nothing about money raised appears unless staff switch it on for a project (`show_raised`, off by default).
 - **Receipts (0033):** `TMEF/2026-27/0001`. The number widens past 9999.
 - **Hindi drafts (decision D-A: yes):** the worker drafts a Hindi summary beside the English one, with figures, months and eligibility wording checked in Hindi. The review page shows it outside the box, so approving never publishes it uncorrected. A Hindi scheme name is never drafted.
-- Checked: typecheck, lint, unit, worker and SQL tests. Not checked: a real Vertex AI call (the worker is not deployed).
+- **Footer and Contact page** now read the organisation and credentials records. Both were still mockup text, though the admin said otherwise.
+- Checked: typecheck, lint, unit, worker and SQL tests; the pages at 1280 and 375 px against a local stand-in database holding the Foundation's text. Not checked: a real Vertex AI call (the worker is not deployed).

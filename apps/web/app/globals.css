@@ -250,7 +250,7 @@ section.tight{padding:60px 0}
 .artbody ol{margin:0 0 20px;padding-left:24px;list-style:decimal}
 .artbody li{margin-bottom:8px;color:#24282C}
 .texttable{width:100%;border-collapse:collapse;margin:0 0 20px;font-size:15px;line-height:1.5}
-.texttable th,.texttable td{text-align:left;vertical-align:top;padding:10px 12px 10px 0;border-bottom:1px solid var(--rule);overflow-wrap:anywhere}
+.texttable th,.texttable td{text-align:left;vertical-align:top;padding:10px 12px 10px 0;border-bottom:1px solid var(--rule);overflow-wrap:break-word}
 .texttable th{font-weight:500;border-bottom-color:var(--ink)}
 .artbody blockquote{border-left:2px solid var(--coral);padding-left:20px;margin:26px 0;font-family:var(--serif);
   font-size:26px;line-height:1.3}
