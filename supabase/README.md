@@ -6,7 +6,7 @@ commitments.
 
 | Path | What it is |
 |---|---|
-| `migrations/` | Applied in number order; each file's first comment says what it adds. There is no `0027` or `0035` |
+| `migrations/` | Applied in number order; each file's first comment says what it adds. There is no `0027` or `0035`. `0037` is NOT yet applied anywhere |
 | `seed.sql` | Drafts only: every credential as "not held", feature flags off |
 | `tests/0001_public_lockout.sql` | Fails if any table lacks row-level security or the public key can read a base table |
 | `tests/0002_commitments.sql` | Fails if any of the seven commitments can be broken in the database |
@@ -20,6 +20,9 @@ runs every test; no Docker needed. Each test file runs in a transaction and roll
 - Never edit an applied migration; add the next number.
 - The public site reads only the `*_public` views. A new view must be granted
   in the same migration that creates it; the lockout test fails otherwise.
+- Supabase's new defaults give new tables, views and functions no rights. Grant
+  them to `authenticated` and `service_role` in the migration that creates them;
+  `db:test` uses the new defaults and `tests/0027` fails otherwise.
 - The service-role key belongs to the background service only, never the web app.
 
 ## Local Supabase (Docker)

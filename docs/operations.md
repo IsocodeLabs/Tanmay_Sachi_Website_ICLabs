@@ -86,7 +86,7 @@ A rollback changes the code only, never the database. Migrations are forward-onl
 
 ## Apply database migrations
 
-Migrations are in `supabase/migrations`, `0001` to `0036`. There is no `0027` or `0035`. Rules: `supabase/README.md`.
+Migrations are in `supabase/migrations`, `0001` to `0037`. There is no `0027` or `0035`. Rules: `supabase/README.md`.
 
 1. Run `npm run db:test`: it applies every migration to a throwaway database and runs the SQL tests.
 2. Take a backup of the target project (Supabase dashboard, Database → Backups).
@@ -96,6 +96,9 @@ Migrations are in `supabase/migrations`, `0001` to `0036`. There is no `0027` or
 Either paste each new migration file, in number order, into the Supabase dashboard's SQL editor, or
 with the Supabase CLI: `supabase link --project-ref <ref>` then `supabase db push`. Use one way per project: the
 CLI does not know about files pasted by hand.
+
+`0037` changes no row: it gives staff and the background service the rights Supabase's old defaults gave. Apply it in the
+same go as the migrations before it, or staff may be refused on the newer tables until it runs.
 
 `0036` replaces the table `media_usages`, which nothing filled, and stops with an error if it holds anything.
 
