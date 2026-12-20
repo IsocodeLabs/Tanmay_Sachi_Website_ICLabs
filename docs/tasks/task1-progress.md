@@ -280,3 +280,7 @@ Left open:
 - Checked in a throwaway database, comparing every right of `anon`, `authenticated` and `service_role` on tables, views, sequences, functions and columns: 0001 to 0007 under the old defaults and 0008 to 0037 under the new ones match a model of today's non-production database (0001 to 0036 under the old defaults). The real projects' defaults were not read.
 - `npm run db:test` now runs everything twice: under the old defaults (catches extra rights, as before) and under the new ones (catches missing grants). Without 0037 the second pass fails; `tests/0027` fails if a later migration forgets its grants.
 - Supabase announced the change for existing projects from 30 October 2026, then postponed it with no new date. `0037` is NOT yet applied anywhere.
+
+## 2026-12-21 · Hindi consent wording and policies
+
+- The project owner approved the Hindi of the nine consent and form notices (`messages/hi.json`, now 749 of 749) and of the privacy and refund policies (published on the non-production database). `npm run i18n:check -- --strict` passes.
