@@ -6,6 +6,9 @@ import { Button } from "@/components/ui/primitives";
 import { SEARCH_MAX, searchSite, type Locale } from "@/lib/content";
 import { hasPublishedContent } from "@/lib/i18n/content";
 
+// Reads the address bar, so it is never cached. Must be said: no page is built ahead (app/[locale]/layout.tsx), so Next cannot find out.
+export const dynamic = "force-dynamic";
+
 // Site search over published schemes, articles and projects (search_public, 0026).
 // A plain GET form, so it works without JavaScript. Design approval pending: house
 // classes only (.pagehead, .askbox, .artlist/.art from the knowledge base).

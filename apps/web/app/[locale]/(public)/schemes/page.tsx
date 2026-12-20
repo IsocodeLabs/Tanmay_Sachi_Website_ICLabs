@@ -9,6 +9,9 @@ import { Badge, Led, Source, TextLink } from "@/components/ui/primitives";
 import { getSyncStatus, getWomenSchemes, type Locale } from "@/lib/content";
 import { stateName } from "@/lib/forms/client";
 
+// Reads the address bar, so it is never cached. Must be said: no page is built ahead (app/[locale]/layout.tsx), so Next cannot find out.
+export const dynamic = "force-dynamic";
+
 // Ported from the Approved Design, page #p-schemes. Entries read schemes_public
 // (regulated: only what the reviewed record says, with its source and verified
 // date); the mockup entries stay as the fallback while the table is empty.

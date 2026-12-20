@@ -7,6 +7,9 @@ import { Badge, type BadgeVariant } from "@/components/ui/primitives";
 import { getProjects, type Locale } from "@/lib/content";
 import { formatPaise } from "@/lib/format/money";
 
+// Reads the address bar, so it is never cached. Must be said: no page is built ahead (app/[locale]/layout.tsx), so Next cannot find out.
+export const dynamic = "force-dynamic";
+
 // Ported from the Approved Design, page #p-projects. Rows come from
 // projects_public; the mockup's placeholder rows show while none is published.
 

@@ -8,6 +8,9 @@ import { getArticles, type Locale } from "@/lib/content";
 import { hasPublishedContent } from "@/lib/i18n/content";
 import { formatDate } from "@/lib/format/date";
 
+// Reads the address bar, so it is never cached. Must be said: no page is built ahead (app/[locale]/layout.tsx), so Next cannot find out.
+export const dynamic = "force-dynamic";
+
 // Ported from the Approved Design, page #p-knowledge. Cards read articles_public;
 // the mockup cards stay as the fallback while the table is empty.
 

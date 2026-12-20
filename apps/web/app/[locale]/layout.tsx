@@ -26,9 +26,9 @@ const BROWSER_TEXT = ["Alerts", "AskPage", "Callback", "Contact", "Designations"
 
 type Props = { children: React.ReactNode; params: Promise<{ locale: string }> };
 
-export function generateStaticParams() {
-  return routing.locales.map((locale) => ({ locale }));
-}
+// No page is built ahead: the build has no database, so every server that wakes up would show its first
+// visitors the placeholders. Each page is made on its first request and then cached (lib/content, 5 minutes).
+export const generateStaticParams = () => [];
 
 export async function generateMetadata({ params }: Omit<Props, "children">): Promise<Metadata> {
   const { locale } = await params;
