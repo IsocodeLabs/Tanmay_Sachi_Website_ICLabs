@@ -53,6 +53,9 @@ test("a refusal and an outage each give a note, and a failure is not cached", as
   fakeGoogle(() => new Response("", { status: 403 }));
   const refused = await getUsage("2");
   assert.ok("note" in refused && /access/.test(refused.note));
+  fakeGoogle(() => Response.json({ error: { message: "User does not have sufficient permissions for this property." } }, { status: 403 }));
+  const why = await getUsage("3");
+  assert.ok("note" in why && why.note.includes("(HTTP 403: User does not have sufficient permissions for this property.)"));
   globalThis.fetch = (async () => {
     throw new TypeError("fetch failed");
   }) as typeof fetch;
