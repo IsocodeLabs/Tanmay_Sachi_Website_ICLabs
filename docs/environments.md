@@ -21,7 +21,7 @@ Rules (TDD v2.0 §12, §15.1):
 | Name | Public to the browser | Purpose |
 |---|---|---|
 | `NEXT_PUBLIC_SITE_URL` | yes | canonical URL and metadata base |
-| `ROBOTS_MODE` | no | `index` only on production. Also read at build time: see `operations.md` |
+| `ROBOTS_MODE` | no | `index` only on production |
 | `NEXT_PUBLIC_SUPABASE_URL` | yes | Supabase project URL |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | yes | the publishable key; safe in a browser because the database refuses everything except the published views and the visitor forms |
 | `FORM_SECRET` | no | visitor forms are refused without it; its SHA-256 is stored in the database |
