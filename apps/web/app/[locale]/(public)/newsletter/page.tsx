@@ -1,11 +1,13 @@
-import { getTranslations } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
+import type { Locale } from "@/i18n/routing";
 import { Link } from "@/i18n/navigation";
 import { NewsletterForm } from "@/components/newsletter/newsletter-form";
 import { staticMetadata } from "@/lib/page-metadata";
 
 export const generateMetadata = staticMetadata("/newsletter");
 
-export default async function NewsletterPage() {
+export default async function NewsletterPage({ params }: { params: Promise<{ locale: string }> }) {
+  setRequestLocale((await params).locale as Locale);
   const t = await getTranslations("Newsletter");
   return (
     <>

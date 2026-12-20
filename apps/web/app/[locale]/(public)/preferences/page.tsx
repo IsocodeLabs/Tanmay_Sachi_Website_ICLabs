@@ -9,6 +9,9 @@ import { hashToken, LINK_TOKEN, type List } from "@/lib/forms/newsletter";
 import { publicDb } from "@/lib/supabase/public";
 import { savePreferences, unsubscribe } from "../newsletter/actions";
 
+// Reads the address bar, so it is never cached. Must be said: no page is built ahead (app/[locale]/layout.tsx), so Next cannot find out.
+export const dynamic = "force-dynamic";
+
 /*
  * What one address receives, reached by the unguessable link in our mail (no
  * login). The address itself is never shown, and a wrong link reads the same as
