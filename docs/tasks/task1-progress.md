@@ -247,3 +247,12 @@ Left open:
 - **Manuals:** admin manual, runbook, architecture and environments checked against the code; `docs/training.md` is new.
 - **Accessibility:** `/accessibility` page (our wording, the Foundation approves it), titles for not-found pages, landmarks, table headings and heading levels. Long registration numbers no longer overflow the Partner page at 320 px.
 - **Libraries:** zod 4.6.7 and semver patched. `next` 15.5.31 closes three advisories but was released on 15 December: take it from 29 December (two-week rule). `next-intl` stays at 4.4.0 because newer versions need `@swc/core`; its open-redirect trick was tried on dev with seven addresses and none left the site.
+
+## 2026-12-21 · Hindi draft of the public pages
+
+- Page text moved from the code into `messages/en.json` (746 strings); the visible English is unchanged on the 30 pages compared before the last merge with dev. `messages/hi.json` holds an AI draft of 737.
+- `HINDI_APPROVED` in `lib/i18n/content.ts` is `false`: dev and test show the draft with a notice, and a site running with `ROBOTS_MODE=index` keeps English under `/hi`. Set it to `true` only after the Foundation's named person approves the Hindi.
+- A live service without `ROBOTS_MODE=index` would show the draft. `/hi` stays `noindex` until approval.
+- Left in English on purpose: consent wording, policies, receipts, sample text.
+- `npm run i18n:check -- --sheet` writes every string for the checker; `-- --import <file>` loads the corrected file.
+- Checked at 360, 1000 and 1280 px: no sideways scroll, no script errors. Not checked: Hindi pages filled from the database.
