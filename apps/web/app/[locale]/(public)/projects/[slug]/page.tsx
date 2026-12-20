@@ -353,7 +353,7 @@ export default async function ProjectPage(props: Props) {
                   Tiers are generated from the budget above. They cannot be typed by hand, which is how we know they are true.
                 </p>
                 <div className="cta">
-                  <Button href="/give">
+                  <Button href={p ? `/give?project=${p.slug}` : "/give"}>
                     Fund this project
                   </Button>
                   <Button ghost href="/partner">

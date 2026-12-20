@@ -150,11 +150,14 @@
   },
   "Give": {
     "otherAmount": "Amount in ₹",
+    "forProject": "To the project <b>{title}</b>.",
+    "elsewhere": "Give to something else instead",
     "savedTitle": "Thank you. Online giving opens soon.",
     "savedBody": "We have kept your details, and nothing has been charged. Please come back to complete your gift once online giving is open.",
     "error": "We could not save your details just now. Please try again in a moment.",
     "limited": "You have sent this form several times in a short while. Please try again in an hour.",
     "invalid": {
+      "project": "This project is not open for gifts any more, so nothing was saved. Please choose somewhere else for your gift.",
       "amount": "Please enter an amount in rupees.",
       "name": "Please tell us your full name.",
       "email": "Please give an email address for your receipt.",

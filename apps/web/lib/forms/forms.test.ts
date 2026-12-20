@@ -114,6 +114,26 @@ test("a gift is saved in paise, without PAN, and the rate limit sees only a hash
   assert.ok(!JSON.stringify(rpcs).includes("203.0.113.7"));
 });
 
+test("a gift for a project records the published project found by its web address, never an id from the visitor", async () => {
+  const live = fakeDb({ article: { id: "proj-1" } });
+  const sent = { ...gift, designation: "specific_project", project: "digital-skills", project_id: "someone-elses" };
+  assert.equal((await saveDonationIntent(live.db, form(sent), "en", "x")).status, "saved");
+  assert.equal(live.inserts[0]?.row.project_id, "proj-1");
+  assert.ok(!("project" in (live.inserts[0]?.row ?? {})));
+
+  const general = fakeDb({ article: { id: "proj-1" } });
+  await saveDonationIntent(general.db, form({ ...gift, project_id: "someone-elses" }), "en", "x");
+  assert.equal(general.inserts[0]?.row.project_id, null);
+
+  // Withdrawn meanwhile, or never a web address at all: nothing is saved.
+  const gone = fakeDb({ article: null });
+  for (const project of ["digital-skills", "Not A Slug"]) {
+    const state = await saveDonationIntent(gone.db, form({ ...sent, project }), "en", "x");
+    assert.ok(state.status === "invalid" && state.fields.includes("project") && state.values.name === gift.name);
+  }
+  assert.equal(gone.inserts.length, 0);
+});
+
 test("ticking 'one email a month' also asks for the newsletter; the gift is saved even if that fails", async () => {
   const { db, inserts, signups } = fakeDb({ failSignup: true });
   const state = await saveDonationIntent(db, form({ ...gift, amount: "1200.50", marketing: "on" }), "hi", "x");
