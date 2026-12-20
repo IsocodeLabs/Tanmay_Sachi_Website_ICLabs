@@ -32,7 +32,8 @@ In the commands below `<svc>` is one of the three service names.
   1. Apply any new migrations to the live database first ([below](#apply-database-migrations)).
   2. Write `build.env` in the repository root with `NEXT_PUBLIC_SITE_URL=https://tanmaysaachi.org`: the site
      address is fixed at build time, and without this file pages say `localhost`. Add
-     `NEXT_PUBLIC_GA4_MEASUREMENT_ID=G-…` on its own line once the Foundation has an Analytics account. `ROBOTS_MODE=index` is set on
+     `NEXT_PUBLIC_GA4_MEASUREMENT_ID=G-H6X4MYKQBC` on its own line (the Foundation's web stream, made on
+     2026-12-21; public, it is in every page). `ROBOTS_MODE=index` is set on
      the service itself.
   3. `gcloud run deploy tanmaysaachi-web --source . --region asia-south1 --project tanmaysaachi-web`
   4. Delete `build.env`. Open `/en`, `/hi`, `/admin` and `/robots.txt`.
@@ -208,6 +209,9 @@ server. There is no key or OAuth client to create. **Not yet tried on a real ser
 4. Search Console: Settings → Users and permissions → Add user → that email, **Restricted**. Only an owner of the property sees this page.
 5. Set `GA4_PROPERTY_ID` (the number, not the `G-…` ID) and `SEARCH_CONSOLE_SITE` (`sc-domain:<domain>` for a
    domain property, or the exact `https://…/` address) on the service.
+   The Foundation's: `GA4_PROPERTY_ID=550914555` and `SEARCH_CONSOLE_SITE=sc-domain:tanmaysaachi.org`. All three
+   services run as `728575488107-compute@developer.gserviceaccount.com`, which has Viewer and Restricted access
+   (granted 2026-12-21), and the two APIs are on.
 
 Google IAM roles are not needed: access comes from steps 3 and 4. The website asks for the two read-only scopes
 (`analytics.readonly`, `webmasters.readonly`), which the metadata server issues on Cloud Run through `?scopes=`.
