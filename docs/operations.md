@@ -30,9 +30,9 @@ In the commands below `<svc>` is one of the three service names.
 - **Live (`main`):** never deployed by the workflow. Deployed by hand, and only on the Foundation's
   explicit go-ahead (see `branches.md`):
   1. Apply any new migrations to the live database first ([below](#apply-database-migrations)).
-  2. Write `build.env` in the repository root with `NEXT_PUBLIC_SITE_URL=https://tanmaysaachi.org` and
-     `ROBOTS_MODE=index`. Prerendered pages keep the values they were built with; without this file they say
-     `localhost` and stay hidden from search engines.
+  2. Write `build.env` in the repository root with `NEXT_PUBLIC_SITE_URL=https://tanmaysaachi.org`: the site
+     address is fixed at build time, and without this file pages say `localhost`. `ROBOTS_MODE=index` is set on
+     the service itself.
   3. `gcloud run deploy tanmaysaachi-web --source . --region asia-south1 --project tanmaysaachi-web`
   4. Delete `build.env`. Open `/en`, `/hi`, `/admin` and `/robots.txt`.
 - CI (`.github/workflows/ci.yml`) must be green before any merge.
