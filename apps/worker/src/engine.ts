@@ -1,9 +1,11 @@
+import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { ADAPTERS, skipReason } from "./adapters/index.ts";
+import { allRows } from "./all-rows.ts";
 import { classifyWomenRelevance, raisesSignal } from "./classify.ts";
 import { draftSummary } from "./drafting.ts";
-import { COMPARED, diffScheme, hashOf, type StoredScheme } from "./diff.ts";
+import { COMPARED, diffScheme, hashOf, type Diff, type StoredScheme } from "./diff.ts";
 import { politeClient } from "./http.ts";
 import type { CatalogueAdapter, FetchContext, NormalisedScheme, RecordMeta, SignalItem, SourceRow } from "./types.ts";
 
@@ -26,11 +28,16 @@ export async function runOnce(db: Db, { only = [] as string[], fixtures = false 
   const detail: Record<string, unknown> = { fixtures };
   let status: "succeeded" | "failed" | "skipped" = "skipped";
   try {
+    // A mistyped command ends up here as a source; it must not look like a quiet success to the scheduler.
+    const unknown = only.filter((key) => !ADAPTERS[key]);
+    if (unknown.length) throw new Error(`no such command or source: ${unknown.map((key) => `"${key}"`).join(", ")}`);
     const flag = must<{ enabled: boolean } | null>(await db.from("feature_flags").select("enabled").eq("key", "live_ingestion").maybeSingle());
     if (!flag?.enabled) {
       detail.reason = "live_ingestion feature flag is off";
     } else {
       const sources = must<SourceRow[]>(await db.from("sources").select("*").order("adapter_key"));
+      const missing = only.filter((key) => !sources.some((s) => s.adapter_key === key));
+      if (missing.length) throw new Error(`not added under Scheme sources: ${missing.map((key) => `"${key}"`).join(", ")}`);
       for (const s of sources) {
         if (only.length && !only.includes(s.adapter_key)) continue;
         const why = skipReason(s);
@@ -65,13 +72,16 @@ async function runSource(db: Db, source: SourceRow, fixtures: boolean) {
     const meta: RecordMeta = { source_name: source.name, licence: source.licence, fetched_at: startedAt };
     if (adapter.kind === "catalogue") {
       const { records, errors } = adapter.parse(body, meta);
+      if (!records.length) throw new Error(`nothing readable in the listing; its format may have changed. ${errors.slice(0, 5).join("; ")}`);
       Object.assign(counts, { fetched: records.length, errors: errors.length });
       if (errors.length) error = errors.slice(0, 20).join("; ");
       await compareCatalogue(db, source, run.id, records, counts);
-      // Only a clean, non-empty listing can tell us something has gone.
-      if (!errors.length && records.length) await markDisappeared(db, source, startedAt, counts);
+      // Only a clean listing can tell us something has gone.
+      if (!errors.length) await markDisappeared(db, source, startedAt, counts);
     } else {
       const { records, errors } = adapter.parse(body, meta);
+      // A feed may be empty; one where no item can be read has changed its format.
+      if (!records.length && errors.length) throw new Error(`no item could be read; the format may have changed. ${errors.slice(0, 5).join("; ")}`);
       Object.assign(counts, { fetched: records.length, errors: errors.length });
       if (errors.length) error = errors.slice(0, 20).join("; ");
       const mentioned = await applySignals(db, source, run.id, records, counts);
@@ -94,18 +104,17 @@ async function runSource(db: Db, source: SourceRow, fixtures: boolean) {
 
 /** Store the record and return its row id with the hash it had before this run ('' when new). */
 async function upsertRecord(db: Db, source: SourceRow, externalId: string) {
-  const now = new Date().toISOString();
-  const found = must<{ id: string; current_hash: string } | null>(
+  const find = async () => must<{ id: string; current_hash: string } | null>(
     await db.from("source_records").select("id, current_hash").eq("source_id", source.id).eq("external_id", externalId).maybeSingle(),
   );
-  if (found) {
-    must(await db.from("source_records").update({ last_seen_at: now }).eq("id", found.id));
-    return { id: found.id, prevHash: found.current_hash };
+  let row = await find();
+  if (!row) {
+    // Another run may store the same record at this moment; then both use the one row.
+    must(await db.from("source_records").upsert({ source_id: source.id, external_id: externalId, current_hash: "" }, { onConflict: "source_id,external_id", ignoreDuplicates: true }));
+    row = (await find())!;
   }
-  const row = must<{ id: string }>(
-    await db.from("source_records").insert({ source_id: source.id, external_id: externalId, current_hash: "" }).select("id").single(),
-  );
-  return { id: row.id, prevHash: "" };
+  must(await db.from("source_records").update({ last_seen_at: new Date().toISOString() }).eq("id", row.id));
+  return { id: row.id, prevHash: row.current_hash };
 }
 
 /** Save the new raw version and move the record's hash on. Done last, so a crash re-runs the comparison. */
@@ -114,23 +123,30 @@ async function saveVersion(db: Db, recordId: string, runId: string, hash: string
   must(await db.from("source_records").update({ current_hash: hash }).eq("id", recordId));
 }
 
-/** Insert a review-queue entry unless one with the same content hash already exists for the record (safe re-runs). */
+/**
+ * Insert a review-queue entry unless the same one is still waiting (safe re-runs). One already reviewed does not
+ * count: the source can go back to earlier content and change again. The id comes from the entry's content and how
+ * often it was reviewed before, so two runs at the same moment insert it once.
+ */
 async function raise(db: Db, row: { kind: string; scheme_id: string | null; source_record_id: string; detail: Record<string, unknown> & { hash: string } }) {
-  const dup = must<unknown[]>(
-    await db.from("change_signals").select("id").eq("source_record_id", row.source_record_id).eq("kind", row.kind).eq("detail->>hash", row.detail.hash).limit(1),
+  const earlier = must<{ status: string }[]>(
+    await db.from("change_signals").select("status").eq("source_record_id", row.source_record_id).eq("kind", row.kind).eq("detail->>hash", row.detail.hash),
   );
-  if (dup.length) return false;
-  must(await db.from("change_signals").insert(row));
-  return true;
+  // A disappearance is looked at again every run, so there a reviewed one counts too.
+  if (earlier.some((s) => s.status === "open" || row.kind === "disappeared")) return false;
+  const hex = createHash("sha256").update([row.source_record_id, row.kind, row.detail.hash, earlier.length].join("|")).digest("hex");
+  const id = `${hex.slice(0, 8)}-${hex.slice(8, 12)}-8${hex.slice(13, 16)}-8${hex.slice(17, 20)}-${hex.slice(20, 32)}`;
+  const added = must<unknown[]>(await db.from("change_signals").upsert({ id, ...row }, { onConflict: "id", ignoreDuplicates: true }).select("id"));
+  return added.length > 0;
 }
 
 // shortcut: loads every scheme and every accepted signal link per run, and queries per record; fine for a few thousand schemes, batch when it is not.
 async function loadSchemes(db: Db) {
   const cols = ["id", "slug", "source_record_id", ...COMPARED].join(", ");
-  const schemes = must<(StoredScheme & { slug: string; source_record_id: string | null })[]>(await db.from("schemes").select(cols));
+  const schemes = await allRows<StoredScheme & { slug: string; source_record_id: string | null }>((from, to) => db.from("schemes").select(cols).order("id").range(from, to));
   // A scheme created by approving a "new" signal is linked to its record through that signal.
-  const accepted = must<{ source_record_id: string; scheme_id: string }[]>(
-    await db.from("change_signals").select("source_record_id, scheme_id").eq("status", "accepted").not("source_record_id", "is", null).not("scheme_id", "is", null),
+  const accepted = await allRows<{ source_record_id: string; scheme_id: string }>((from, to) =>
+    db.from("change_signals").select("source_record_id, scheme_id").eq("status", "accepted").not("source_record_id", "is", null).not("scheme_id", "is", null).order("id").range(from, to),
   );
   const byId = new Map(schemes.map((s) => [s.id, s]));
   const byRecord = new Map<string, StoredScheme>();
@@ -151,11 +167,19 @@ async function compareCatalogue(db: Db, source: SourceRow, runId: string, record
       counts.unchanged++;
       continue;
     }
-    const previous = prevHash
+    // Entries nobody has reviewed yet that describe older content of this record. What they report is still news.
+    const outdated = prevHash
+      ? must<{ id: string; detail: { fields?: Diff["fields"] } }[]>(
+          await db.from("change_signals").select("id, detail").eq("source_record_id", id).eq("status", "open").in("kind", ["new", "changed", "conflict"]).neq("detail->>hash", hash).order("detected_at", { ascending: false }),
+        )
+      : [];
+    const last = prevHash
       ? (must<{ payload: NormalisedScheme } | null>(
           await db.from("source_record_versions").select("payload").eq("record_id", id).eq("content_hash", prevHash).maybeSingle(),
         )?.payload ?? null)
       : null;
+    const reported = outdated.flatMap((s) => Object.entries(s.detail.fields ?? {}).map(([k, f]) => [k, f.previous_source]));
+    const previous = last && { ...last, ...Object.fromEntries(reported) };
     const stored = byRecord.get(id) ?? bySlug.get(rec.slug) ?? null;
     const diff = diffScheme(rec, stored, previous);
     const women = classifyWomenRelevance(rec);
@@ -173,14 +197,16 @@ async function compareCatalogue(db: Db, source: SourceRow, runId: string, record
       });
       if (raised) counts[diff.kind]++;
     } else counts.unchanged++;
+    // Approving one of these would publish content the source no longer has.
+    if (outdated.length) must(await db.from("change_signals").delete().in("id", outdated.map((s) => s.id)).eq("status", "open"));
     await saveVersion(db, id, runId, hash, rec);
   }
 }
 
 /** Records of this source not seen in a complete listing, and linked to a scheme, go to review (never unpublished here). */
 async function markDisappeared(db: Db, source: SourceRow, startedAt: string, counts: Counts) {
-  const gone = must<{ id: string; current_hash: string }[]>(
-    await db.from("source_records").select("id, current_hash").eq("source_id", source.id).lt("last_seen_at", startedAt),
+  const gone = await allRows<{ id: string; current_hash: string; last_seen_at: string }>((from, to) =>
+    db.from("source_records").select("id, current_hash, last_seen_at").eq("source_id", source.id).lt("last_seen_at", startedAt).order("id").range(from, to),
   );
   if (!gone.length) return;
   const { byRecord } = await loadSchemes(db);
@@ -192,7 +218,7 @@ async function markDisappeared(db: Db, source: SourceRow, startedAt: string, cou
       scheme_id: scheme.id,
       source_record_id: r.id,
       // Nothing proposed: approving re-confirms the scheme after checking the official page; dismissing records why.
-      detail: { hash: `gone:${r.current_hash}`, proposed: {}, source: source.adapter_key, note: `No longer listed by ${source.name}. Check the official page.` },
+      detail: { hash: `gone:${r.current_hash}:${r.last_seen_at}`, proposed: {}, source: source.adapter_key, note: `No longer listed by ${source.name}. Check the official page.` },
     });
     if (raised) counts.disappeared++;
   }
@@ -204,7 +230,7 @@ async function markDisappeared(db: Db, source: SourceRow, startedAt: string, cou
  */
 async function applySignals(db: Db, source: SourceRow, runId: string, items: SignalItem[], counts: Counts) {
   const mentioned = new Set<string>();
-  const schemes = must<{ id: string; title: string }[]>(await db.from("schemes").select("id, title").eq("is_published", true));
+  const schemes = await allRows<{ id: string; title: string }>((from, to) => db.from("schemes").select("id, title").eq("is_published", true).order("id").range(from, to));
   for (const item of items) {
     const hash = hashOf(item);
     const { id, prevHash } = await upsertRecord(db, source, item.external_id);
@@ -265,9 +291,14 @@ async function refetchMentioned(db: Db, runId: string, mentioned: Set<string>, c
   if (!linked.length) return {};
   const rows = must<(Linked & { id: string })[]>(await db.from("source_records").select("id, external_id, source_id").in("id", linked.map(([r]) => r)));
   const rowById = new Map(rows.map((r) => [r.id, r]));
-  const recordOf = new Map<string, Linked>();
-  for (const [recordId, s] of linked) if (rowById.has(recordId)) recordOf.set(s.id, rowById.get(recordId)!);
   const sources = must<SourceRow[]>(await db.from("sources").select("*").in("id", [...new Set(rows.map((r) => r.source_id))]));
+  // An accepted PIB signal links its own record to the scheme too; that one is not the scheme's catalogue record.
+  const signalSources = new Set(sources.filter((s) => ADAPTERS[s.adapter_key]?.kind === "signal").map((s) => s.id));
+  const recordOf = new Map<string, Linked>();
+  for (const [recordId, s] of linked) {
+    const row = rowById.get(recordId);
+    if (row && !signalSources.has(row.source_id)) recordOf.set(s.id, row);
+  }
   const { plan, skipped } = refetchPlan(mentioned, recordOf, sources);
   const out: Record<string, unknown> = { ...Object.fromEntries(Object.entries(skipped).map(([k, reason]) => [k, { status: "skipped", reason }])) };
   for (const { source, external_ids } of plan) {

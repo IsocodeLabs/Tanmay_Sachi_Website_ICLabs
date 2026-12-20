@@ -46,7 +46,7 @@ export async function draftSummary(record: DraftInput, opts: DraftOptions): Prom
   const env = opts.env ?? process.env;
   const project = env.VERTEX_PROJECT, location = env.VERTEX_LOCATION, model = env.VERTEX_MODEL;
   if (!project || !location || !model) return { rejected: "drafting not configured" };
-  if (opts.budget.remaining <= 0) return { rejected: "per-run drafting cap reached" };
+  if (!(opts.budget.remaining > 0)) return { rejected: "per-run drafting cap reached" };
   opts.budget.remaining--;
   const doFetch = opts.fetch ?? fetch;
   try {
