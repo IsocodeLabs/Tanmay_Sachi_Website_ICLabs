@@ -24,8 +24,7 @@ repository). Variable names are in `environments.md`; values live only on each C
 - **Live (`main`):** never deployed by the workflow. Deployed by hand, and only on the Foundation's
   explicit go-ahead (see `branches.md`). Before `gcloud run deploy --source .`, write `build.env` in the
   repository root with `NEXT_PUBLIC_SITE_URL=https://tanmaysaachi.org` and `ROBOTS_MODE=index`, and delete
-  it afterwards. Prerendered pages keep the values they were built with; without it they say `localhost`
-  and stay hidden from search engines.
+  it afterwards. The site address is fixed at build time; without it pages say `localhost`.
 - CI (`.github/workflows/ci.yml`) must be green before any merge.
 
 ## Roll back a bad deploy
