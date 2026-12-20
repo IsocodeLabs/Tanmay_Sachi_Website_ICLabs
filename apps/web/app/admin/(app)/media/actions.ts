@@ -11,6 +11,7 @@ import { makeVariants, processUpload, publicPathFor } from "@/lib/admin/images";
 import { purgePaths, type PurgeStatus } from "@/lib/admin/purge";
 import { adminDb, requireStaff } from "@/lib/supabase/admin";
 import { SLOTS } from "./slots";
+import type { Usage } from "./usage";
 
 /*
  * Media library (TDD §9.3). Files live in Supabase Storage: uploads in
@@ -231,7 +232,7 @@ export async function unpublishMedia(id: string) {
 export type WithdrawalReport =
   | { status: "idle" }
   | { status: "error"; message: string }
-  | { status: "done"; affected: { entity_type: string; entity_id: string; slot: string }[]; purges: { path: string; status: PurgeStatus }[] };
+  | { status: "done"; affected: Usage[]; purges: { path: string; status: PurgeStatus }[] };
 
 /** Consent withdrawal (TDD §9.3 step 5), administrators only; the database refuses anyone else: unpublish, delete the public files, purge, refresh pages, report. */
 export async function withdrawConsent(id: string, _prev: WithdrawalReport, form: FormData): Promise<WithdrawalReport> {
@@ -249,5 +250,5 @@ export async function withdrawConsent(id: string, _prev: WithdrawalReport, form:
   await db.from("media").update({ public_path: null, variants: {} }).eq("id", id);
   // Every page that may show the image is rebuilt on its next visit.
   revalidatePath("/", "layout");
-  return { status: "done", affected: (affected ?? []) as { entity_type: string; entity_id: string; slot: string }[], purges };
+  return { status: "done", affected: (affected ?? []) as Usage[], purges };
 }

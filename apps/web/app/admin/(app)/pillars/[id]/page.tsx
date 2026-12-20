@@ -34,7 +34,7 @@ export default async function EditPillarPage({ params, searchParams }: { params:
     { name: "slug", label: "Web address", required: true, hint: "Appears as /work/web-address." },
     { name: "status", label: "Status", type: "select", options: [["active", "Active"], ["design", "In design"], ["planned", "Planned"]] },
     { name: "position", label: "Order", inputMode: "numeric", hint: "Lower numbers come first." },
-    { name: "hero_media_id", label: "Hero image", type: "select", options: media },
+    { name: "hero_media_id", label: "Hero image", type: "select", options: media, hint: "Shown on this pillar's page once it is published in Media; in Hindi it also needs Hindi alt text. Without one, the page shows the picture chosen in Media for pillar pages." },
   ];
   const tr = (locale: string) => (p.pillar_translations as Translation[]).find((t) => t.locale === locale);
   const initial: Record<string, string> = { slug: p.slug, status: p.status, position: String(p.position), hero_media_id: p.hero_media_id ?? "" };

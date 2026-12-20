@@ -8,6 +8,7 @@ import { altTextConfigured } from "@/lib/admin/alt-text";
 import { adminDb, requireStaff } from "@/lib/supabase/admin";
 import { addConsent, publishMedia, saveMedia, suggestAlt, unpublishMedia, withdrawConsent } from "../actions";
 import { SLOTS } from "../slots";
+import { usageText } from "../usage";
 
 export const metadata: Metadata = { title: "Image" };
 
@@ -37,7 +38,7 @@ export default async function MediaDetailPage({ params, searchParams }: { params
   const { id } = await params;
   const sp = await searchParams;
   const db = await adminDb();
-  const [{ data: m }, { data: consents }, { data: usages }] = await Promise.all([
+  const [{ data: m }, { data: consents }, { data: usages, error: usagesError }] = await Promise.all([
     db.from("media").select("*").eq("id", id).maybeSingle(),
     db.from("media_consents").select("*").eq("media_id", id).order("created_at", { ascending: false }).returns<Consent[]>(),
     db.from("media_usages").select("entity_type, entity_id, slot").eq("media_id", id),
@@ -168,10 +169,12 @@ export default async function MediaDetailPage({ params, searchParams }: { params
 
       <section aria-labelledby="usage" style={{ borderTop: "1px solid var(--rule)", paddingTop: "24px", marginTop: "40px" }}>
         <h2 id="usage" className="h-sm">Where it is used</h2>
-        {(usages ?? []).length === 0 ? (
-          <p className="small" style={{ marginTop: "8px" }}>Not used on any page yet.</p>
+        {usagesError ? (
+          <p className="small" role="alert" style={{ marginTop: "8px", color: "var(--coral-ink)" }}>Could not check where this image is used. Reload the page to try again.</p>
+        ) : (usages ?? []).length === 0 ? (
+          <p className="small" style={{ marginTop: "8px" }}>Not used anywhere yet.</p>
         ) : (
-          <ul style={{ marginTop: "8px" }}>{(usages ?? []).map((u) => <li key={`${u.entity_type}-${u.entity_id}-${u.slot}`}>{u.entity_type} {u.entity_id}{u.slot && ` (${u.slot})`}</li>)}</ul>
+          <ul style={{ marginTop: "8px" }}>{(usages ?? []).map((u) => <li key={`${u.entity_type}-${u.entity_id}-${u.slot}`}>{usageText(u)}</li>)}</ul>
         )}
       </section>
     </>
