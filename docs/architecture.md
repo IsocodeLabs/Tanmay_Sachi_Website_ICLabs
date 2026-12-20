@@ -49,7 +49,7 @@ too. Withdrawing consent unpublishes the image and deletes the public copies.
    `change_signals`: new, changed, conflict or disappeared. A record seen before with the same content
    raises nothing.
 3. Keyword rules suggest how relevant a scheme is to women. If Vertex AI is configured, Gemini drafts
-   an English summary, and a draft holding a figure or date that is not in the source is rejected.
+   an English and a Hindi summary, and a draft holding a figure or date that is not in the source is rejected.
    Both are suggestions shown to the reviewer.
 4. A person approves or rejects in `/admin/schemes/review`. Approval applies the change, records the
    verifier and date, keeps a revision and publishes, in one transaction. **The worker never publishes.**

@@ -48,7 +48,7 @@ export default async function OrganisationPage({ searchParams }: { searchParams:
       options: [["", "None"], ...(media ?? []).map((m) => [m.id, (m.alt_text as Bilingual)?.en ?? m.id] as const)],
       hint: "Upload it in Media first. Printed on the admin copy of receipts.",
     },
-    { name: "receipt_prefix", label: "Receipt number prefix", hint: "Capital letters and digits, e.g. TSF. Applies to new receipts." },
+    { name: "receipt_prefix", label: "Receipt number prefix", hint: "Capital letters and digits, e.g. TMEF. Applies to new receipts." },
   ];
   const contacts = ((o?.contacts as Contact[]) ?? []);
   const isAdmin = staff.role === "administrator";
@@ -61,7 +61,7 @@ export default async function OrganisationPage({ searchParams }: { searchParams:
         (k) => [k, (o?.[k] as string | null) ?? ""],
       ),
     ),
-    receipt_prefix: o?.receipt_prefix ?? "TSF",
+    receipt_prefix: o?.receipt_prefix ?? "TMEF",
   };
   for (const l of ["en", "hi"] as const) {
     initial[`${l}_legal_name`] = (o?.legal_name as Bilingual)?.[l] ?? "";

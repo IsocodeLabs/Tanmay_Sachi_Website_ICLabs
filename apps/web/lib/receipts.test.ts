@@ -19,7 +19,7 @@ test("paise to rupees without floating point", () => {
 
 const receipt: Receipt = {
   id: "r1",
-  receipt_number: "TSF/2026-27/000001",
+  receipt_number: "TMEF/2026-27/0001",
   financial_year: "2026-27",
   donor_name: "Asha Devi",
   donor_address: "12 Main Road\nPune 411001",

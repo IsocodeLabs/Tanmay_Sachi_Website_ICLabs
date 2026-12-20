@@ -1,14 +1,16 @@
 import { Link } from "@/i18n/navigation";
 import { staticMetadata } from "@/lib/page-metadata";
 import { ContactForm } from "@/components/contact/contact-form";
+import { getOrganisation, type Locale } from "@/lib/content";
 
 // Ported verbatim from the Approved Design, page #p-contact.
-// Pass 1 (BUILD_GUIDE §0): static copy from the mockup; the enquiry form
-// writes to the leads table (TDD §10.2).
+// The enquiry form writes to the leads table (TDD §10.2). Direct contacts come from the
+// organisation record; the mockup's placeholders stay until it is filled.
 
 export const generateMetadata = staticMetadata("/contact");
 
-export default function ContactPage() {
+export default async function ContactPage({ params }: { params: Promise<{ locale: string }> }) {
+  const org = await getOrganisation((await params).locale as Locale);
   return (
     <>
       <div className="pagehead">
@@ -43,29 +45,42 @@ export default function ContactPage() {
                   Direct contacts
                 </h4>
                 <dl className="small" style={{ marginTop: "12px" }}>
-                  <dt style={{ color: "var(--ink50)" }}>
-                    Partnerships
-                  </dt>
-                  <dd className="ph">
-                    Named person · designation · direct line
-                  </dd>
-                  <dt style={{ color: "var(--ink50)", marginTop: "12px" }}>
-                    Programmes
-                  </dt>
-                  <dd className="ph">
-                    Named person · designation
-                  </dd>
-                  <dt style={{ color: "var(--ink50)", marginTop: "12px" }}>
-                    Grievance redressal
-                  </dt>
-                  <dd className="ph">
-                    Named person · email · 90-day response
-                  </dd>
+                  {org?.contacts.length ? (
+                    org.contacts.map((c, i) => (
+                      <div key={i} style={{ marginBottom: "12px" }}>
+                        <dt style={{ color: "var(--ink50)" }}>{c.role}</dt>
+                        {(c.name || c.designation) && <dd>{[c.name, c.designation].filter(Boolean).join(" · ")}</dd>}
+                        {c.email && <dd><a href={`mailto:${c.email}`}>{c.email}</a></dd>}
+                        {c.phone && <dd><a href={`tel:${c.phone.replace(/[^+\d]/g, "")}`}>{c.phone}</a></dd>}
+                      </div>
+                    ))
+                  ) : (
+                    <>
+                      <dt style={{ color: "var(--ink50)" }}>
+                        Partnerships
+                      </dt>
+                      <dd className="ph">
+                        Named person · designation · direct line
+                      </dd>
+                      <dt style={{ color: "var(--ink50)", marginTop: "12px" }}>
+                        Programmes
+                      </dt>
+                      <dd className="ph">
+                        Named person · designation
+                      </dd>
+                      <dt style={{ color: "var(--ink50)", marginTop: "12px" }}>
+                        Grievance redressal
+                      </dt>
+                      <dd className="ph">
+                        Named person · email · 90-day response
+                      </dd>
+                    </>
+                  )}
                   <dt style={{ color: "var(--ink50)", marginTop: "12px" }}>
                     Registered office
                   </dt>
-                  <dd className="ph">
-                    Address
+                  <dd className={org?.registered_address ? undefined : "ph"}>
+                    {org?.registered_address || "Address"}
                   </dd>
                 </dl>
               </div>

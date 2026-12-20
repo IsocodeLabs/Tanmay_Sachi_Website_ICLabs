@@ -13,7 +13,10 @@ test("figures: lakh, crore, Indian and western grouping normalise to one value",
   }
   assert.ok(figures("₹1.5 crore").has("₹15000000"));
   assert.ok(figures("a lakh rupees").has("₹100000"));
-  assert.ok(figures("२ लाख").has("2"), "Devanagari digits");
+  for (const s of ["२ लाख रुपये", "2 लाख रुपये", "दो लाख रुपये", "₹2,00,000"]) assert.ok(figures(s).has("₹200000"), s);
+  assert.ok(figures("एक लाख रुपये").has("₹100000"));
+  assert.ok(figures("डेढ़ करोड़ रुपये").has("₹15000000"), "composed letters");
+  assert.ok(figures("डेढ़ करोड़ रुपये".normalize("NFD")).has("₹15000000"), "decomposed letters");
 });
 
 test("figures: percentages are tagged; months are figures", () => {
@@ -72,17 +75,38 @@ test("rejects empty, over-length and non-English output", () => {
   assert.equal(rejectReason("महिलाओं के लिए ऋण।", SOURCE), "draft is not English");
 });
 
+test("a Hindi draft keeps every figure of the English source, or is rejected", () => {
+  const ok = "यह योजना महिला उद्यमियों को ₹10 लाख तक का ऋण देती है। ब्याज में 3 प्रतिशत की छूट है। आवेदन 31 मार्च 2027 तक किए जा सकते हैं और ऋण पांच साल में चुकाना होता है।";
+  assert.equal(rejectReason(ok, SOURCE, "hi"), null);
+  const bad: [string, RegExp][] = [
+    ["महिलाओं को ₹20 लाख तक का ऋण।", /₹2000000/],
+    ["महिलाओं को दस करोड़ रुपये तक का ऋण।", /₹100000000/],
+    ["ब्याज में 4 प्रतिशत की छूट।", /4%/],
+    ["आवेदन 31 अप्रैल 2027 तक।", /april/],
+    ["आवेदन 31 मई 2027 तक।", /may/],
+    ["महिलाओं को साढ़े तीन लाख का ऋण।", /spoken fraction/],
+    ["आप इस योजना के लिए पात्र हैं।", /^eligibility language/],
+    ["आपको बैंक से ऋण मिलेगा।", /^eligibility language/],
+    ["ऋण की गारंटी है।", /^eligibility language/],
+    ["Loans for women entrepreneurs.", /^draft is not Hindi/],
+    ["", /^empty draft/],
+  ];
+  for (const [draft, reason] of bad) assert.match(rejectReason(draft, SOURCE, "hi") ?? "accepted", reason, draft);
+});
+
 // --- draftSummary ------------------------------------------------------------
 
 const ENV = { VERTEX_PROJECT: "p", VERTEX_LOCATION: "asia-south1", VERTEX_MODEL: "gemini-flash" };
 const RECORD = { title: "Women Enterprise Loan", category: "Business", fields: { benefit: SOURCE, tags: ["Women"] } };
 
-function fakeFetch(summary: unknown, calls: { url: string; init?: RequestInit }[] = []): typeof fetch {
+const HI = "महिला उद्यमियों के लिए ₹10 लाख तक का ऋण।";
+
+function fakeFetch(summary: unknown, calls: { url: string; init?: RequestInit }[] = [], hindi: unknown = HI): typeof fetch {
   return (async (input: string | URL | Request, init?: RequestInit) => {
     const url = String(input);
     calls.push({ url, init });
     if (url.includes("metadata.google.internal")) return Response.json({ access_token: "tok" });
-    return Response.json({ candidates: [{ content: { parts: [{ text: JSON.stringify({ summary_en: summary }) }] } }] });
+    return Response.json({ candidates: [{ content: { parts: [{ text: JSON.stringify({ summary_en: summary, summary_hi: hindi }) }] } }] });
   }) as typeof fetch;
 }
 
@@ -97,14 +121,22 @@ test("accepted draft is marked ai_drafted; request uses metadata token, Vertex U
   const calls: { url: string; init?: RequestInit }[] = [];
   const budget = { remaining: 2 };
   const res = await draftSummary(RECORD, { budget, env: ENV, fetch: fakeFetch(" Loans of up to ₹10 lakh for women entrepreneurs. ", calls) });
-  assert.deepEqual(res, { summary_en: "Loans of up to ₹10 lakh for women entrepreneurs.", ai_drafted: true });
+  assert.deepEqual(res, { summary_en: "Loans of up to ₹10 lakh for women entrepreneurs.", summary_hi: HI, ai_drafted: true });
   assert.equal(budget.remaining, 1);
   assert.equal((calls[0]!.init!.headers as Record<string, string>)["Metadata-Flavor"], "Google");
   assert.equal(calls[1]!.url, "https://asia-south1-aiplatform.googleapis.com/v1/projects/p/locations/asia-south1/publishers/google/models/gemini-flash:generateContent");
   assert.equal((calls[1]!.init!.headers as Record<string, string>).authorization, "Bearer tok");
   const body = JSON.parse(String(calls[1]!.init!.body));
   assert.equal(body.generationConfig.responseMimeType, "application/json");
-  assert.deepEqual(body.generationConfig.responseSchema.required, ["summary_en"]);
+  assert.deepEqual(body.generationConfig.responseSchema.required, ["summary_en", "summary_hi"]);
+});
+
+test("a bad Hindi draft is dropped with its reason and the English is kept", async () => {
+  for (const [hindi, reason] of [["₹50 लाख तक का ऋण।", /^figures not in the source/], [undefined, /^no Hindi returned/]] as const) {
+    const res = await draftSummary(RECORD, { budget: { remaining: 1 }, env: ENV, fetch: fakeFetch("Loans for women.", [], hindi ?? null) });
+    assert.ok("summary_en" in res && res.summary_hi === undefined);
+    assert.match(res.hi_rejected ?? "", reason);
+  }
 });
 
 test("validator failure, cap, bad output and network errors come back as rejected", async () => {

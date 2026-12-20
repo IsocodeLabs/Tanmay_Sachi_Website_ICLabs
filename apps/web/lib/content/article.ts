@@ -1,12 +1,22 @@
 /*
  * Article body and sources (content map GAP 12). The body is plain text with a
  * blank line between paragraphs; a paragraph starting "## " is a section
- * heading, and the contents list is those headings. Sources are written one per
+ * heading, and the contents list is those headings. A paragraph whose lines all
+ * start "- " is a list, or "1. " a numbered one; one whose lines all hold " | " is a table, first line the
+ * column names. Sources are written one per
  * line as "title | url | date" in the admin and stored as [{title, url, date?}].
  */
 
-export type Block = { heading: false; text: string } | { heading: true; text: string; id: string };
+export type Block = { heading: false; text: string; items?: string[]; ordered?: boolean; rows?: string[][] } | { heading: true; text: string; id: string };
 export type Source = { title: string; url: string; date?: string };
+
+function textBlock(text: string): Block {
+  const lines = text.split("\n").map((l) => l.trim());
+  if (lines.every((l) => /^-\s+\S/.test(l))) return { heading: false, text, items: lines.map((l) => l.replace(/^-\s+/, "")) };
+  if (lines.length > 1 && lines.every((l) => /^\d+\.\s+\S/.test(l))) return { heading: false, text, ordered: true, items: lines.map((l) => l.replace(/^\d+\.\s+/, "")) };
+  if (lines.length > 1 && lines.every((l) => l.includes(" | "))) return { heading: false, text, rows: lines.map((l) => l.split(" | ").map((c) => c.trim())) };
+  return { heading: false, text };
+}
 
 /** Paragraphs and headings in order; headings get ids s1, s2, ... (language-neutral, like the mockup's anchors). */
 export function articleBlocks(body: string): Block[] {
@@ -15,7 +25,7 @@ export function articleBlocks(body: string): Block[] {
     .split(/\n\s*\n/)
     .map((p) => p.trim())
     .filter(Boolean)
-    .map((p) => (/^##\s+\S/.test(p) ? { heading: true as const, text: p.replace(/^##\s+/, ""), id: `s${++n}` } : { heading: false as const, text: p }));
+    .map((p) => (/^##\s+\S/.test(p) ? { heading: true as const, text: p.replace(/^##\s+/, ""), id: `s${++n}` } : textBlock(p)));
 }
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;

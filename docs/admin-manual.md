@@ -95,7 +95,7 @@ Select **Review queue** on the Schemes page. It lists differences found between 
 
 1. Open a change. The table shows **On the site now** and **Proposed**. Changed fields are highlighted.
 2. Select **Check the official page** and confirm the change there.
-3. To accept: edit the English summary and, if you have it, the Hindi name and summary. Select **Approve and publish**. This applies the change, records you as the verifier with today's date, and publishes.
+3. To accept: edit the English summary and, if you have it, the Hindi name and summary. A Hindi draft written by AI may appear under the Hindi box: it is never saved by itself. Copy it into the box, correct it and add the Hindi name, or leave it out. Select **Approve and publish**. This applies the change, records you as the verifier with today's date, and publishes.
 4. To refuse: type a **Reason** and select **Reject change**. The reason is kept in the scheme's revisions.
 
 ### Scheme sources
