@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { Link, usePathname } from "@/i18n/navigation";
+import { SamePageLink } from "./same-page-link";
 
 // Shown at the top of a Hindi page whose content has not been published in
 // Hindi yet (Agreement cl. 3.2: "fallback to English where a Hindi version is
@@ -9,14 +9,13 @@ import { Link, usePathname } from "@/i18n/navigation";
 // supplies its Hindi wording (messages/hi.json, key Language.fallbackNotice).
 export function FallbackNotice() {
   const t = useTranslations("Language");
-  const pathname = usePathname();
   return (
     <div className="langnote" role="note">
       <div className="wrap">
         <span>{t("fallbackNotice")}</span>{" "}
-        <Link className="tlink" href={pathname} locale="en" hrefLang="en">
+        <SamePageLink className="tlink" locale="en" hrefLang="en">
           {t("fallbackLink")}
-        </Link>
+        </SamePageLink>
       </div>
     </div>
   );

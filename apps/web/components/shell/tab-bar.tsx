@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
 
-// `.tabbar` — mobile bottom navigation (5 tabs, centre "Ask" ring), below 820px.
+// `.tabbar` — mobile bottom navigation (5 tabs, centre "Ask" ring), below 1000px.
 // The mockup used buttons with data-go; links keep the same look and are
 // real navigation. Active tab = exact route, as in the mockup.
 export function TabBar() {

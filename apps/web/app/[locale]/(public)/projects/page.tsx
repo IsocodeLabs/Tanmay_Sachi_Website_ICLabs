@@ -1,6 +1,7 @@
 import { Link } from "@/i18n/navigation";
 import { staticMetadata } from "@/lib/page-metadata";
 import { ToggleGroup } from "@/components/ui/toggle-group";
+import { FilterLinks } from "@/components/ui/filter-links";
 import { Badge, type BadgeVariant } from "@/components/ui/primitives";
 import { getProjects, type Locale } from "@/lib/content";
 import { formatPaise } from "@/lib/format/money";
@@ -16,9 +17,11 @@ const STATUS: Record<"upcoming" | "active" | "completed", { variant: BadgeVarian
   completed: { variant: "shut", label: "Completed" },
 };
 
-export default async function ProjectsPage({ params }: { params: Promise<{ locale: string }> }) {
+export default async function ProjectsPage({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<{ status?: string }> }) {
   const { locale } = await params;
-  const projects = await getProjects(locale as Locale);
+  const [all, { status }] = await Promise.all([getProjects(locale as Locale), searchParams]);
+  const projects = status ? all.filter((p) => p.status === status) : all;
+  const statuses = (Object.keys(STATUS) as Array<keyof typeof STATUS>).filter((s) => all.some((p) => p.status === s));
   return (
     <>
       <div className="pagehead">
@@ -40,8 +43,12 @@ export default async function ProjectsPage({ params }: { params: Promise<{ local
       </div>
       <section className="tight">
         <div className="wrap">
+          {all.length ? (
+            <FilterLinks label="Filter projects" path="/projects" param="status" options={statuses.map((s) => [s, STATUS[s].label] as const)} active={status} />
+          ) : (
           <ToggleGroup className="filters" label="Filter projects" items={["All", "Upcoming", "Active", "Completed", "Women's independence", "Learning", "Skills", "Health"]} />
-          {projects.length ? (
+          )}
+          {all.length ? (
             <div className="rowlist">
               {projects.map((p) => (
                 <Link key={p.id} className="row" href={`/projects/${p.slug}`}>

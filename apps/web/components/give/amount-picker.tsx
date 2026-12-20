@@ -70,13 +70,14 @@ export function AmountPicker({
             value={other}
             onChange={(e) => setOther(e.target.value)}
             aria-invalid={invalid || undefined}
+            aria-describedby={invalid ? "give-error" : undefined}
           />
         </div>
       ) : (
         <input type="hidden" name={name} value={current?.label ?? ""} />
       )}
       <p className="small" id="what2" style={{ marginTop: "12px" }} aria-live="polite">
-        Funds <b className="ph">{current?.funds}</b>
+        Funds <b className={tiers === MOCKUP_TIERS ? "ph" : undefined}>{current?.funds}</b>
         {/* cms: from project.giving_tiers */}
       </p>
     </>

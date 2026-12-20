@@ -43,7 +43,7 @@ export function AskPanel({ children }: { children: ReactNode }) {
     <div className="ask">
       <div className="ask-top">
         <h3>Tell us what you need. In your own words.</h3>
-        <span className="small">Hindi or English · works by voice</span>
+        <span className="small">Hindi or English</span>
       </div>
       <div className="askbox">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5F656C" strokeWidth="1.7" strokeLinecap="round" style={{ flex: "none" }} aria-hidden="true">
@@ -60,12 +60,6 @@ export function AskPanel({ children }: { children: ReactNode }) {
             if (e.key === "Enter") ask();
           }}
         />{" "}
-        <button type="button" className="mvoice" aria-label="Speak your question">
-          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#C6321F" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true">
-            <rect x="9" y="2.5" width="6" height="11" rx="3" />
-            <path d="M5 11a7 7 0 0 0 14 0M12 18v3.5" />
-          </svg>
-        </button>{" "}
         <button type="button" className="btn sm" onClick={() => ask()}>
           Find
         </button>

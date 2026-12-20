@@ -3,7 +3,7 @@ import { z } from "zod";
 import { sendMail } from "../mail.ts";
 import { enquiryNotifyMail } from "../mail-templates.ts";
 import { CALLBACK_TIMES } from "./client.ts";
-import { CONTACT_CONSENT_NOTICE_VERSION, ENQUIRY_TYPES } from "./enquiry.ts";
+import { CONTACT_CONSENT_NOTICE_VERSION, ENQUIRY_TYPES, phoneNumber } from "./enquiry.ts";
 import { looksLikeSpam, overRateLimit } from "./guard.ts";
 
 /*
@@ -11,17 +11,9 @@ import { looksLikeSpam, overRateLimit } from "./guard.ts";
  * time and no message (migration 0029), so staff work it like any enquiry.
  */
 
-const digits = (v: string) => v.replace(/\D/g, "").length;
-
 export const callbackSchema = z.object({
   name: z.string().trim().min(1, "name").max(200, "name"),
-  // 10 digits (an Indian mobile, or a landline with its STD code) to 15, the longest international number.
-  phone: z
-    .string()
-    .trim()
-    .max(40, "phone")
-    .regex(/^[+\d\s().-]+$/, "phone")
-    .refine((v) => digits(v) >= 10 && digits(v) <= 15, "phone"),
+  phone: z.string().trim().pipe(phoneNumber("phone")),
   callback_time: z.enum(CALLBACK_TIMES),
   enquiry_type: z.enum(ENQUIRY_TYPES.map(([value]) => value) as [string, ...string[]]),
 });

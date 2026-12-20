@@ -3,7 +3,8 @@ import { staticMetadata } from "@/lib/page-metadata";
 import { type GivingTier } from "@/components/give/amount-picker";
 import { GiveForm } from "@/components/give/give-form";
 import { TextLink } from "@/components/ui/primitives";
-import { getGivingTiers, type Locale } from "@/lib/content";
+import { getCredentials, getGivingTiers, type Locale } from "@/lib/content";
+import type { Credential } from "@/lib/content/queries";
 import { formatPaise } from "@/lib/format/money";
 
 // Ported verbatim from the Approved Design, page #p-give.
@@ -14,7 +15,9 @@ export const generateMetadata = staticMetadata("/give");
 
 export default async function GivePage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
-  const rows = await getGivingTiers(locale as Locale);
+  const [rows, creds] = await Promise.all([getGivingTiers(locale as Locale), getCredentials(locale as Locale)]);
+  // Only a granted credential shows its number (commitment 5); otherwise its public note, such as "In process".
+  const held = (c: Credential) => (c.is_granted ? c.value ?? "Granted" : c.public_note);
   const tiers: GivingTier[] = [];
   for (const g of rows) {
     const label = formatPaise(g.amount_paise, locale as Locale);
@@ -66,14 +69,14 @@ export default async function GivePage({ params }: { params: Promise<{ locale: s
                 <dt>
                   CIN
                 </dt>
-                <dd className="ph">
-                  ——
+                <dd className={held(creds.cin) ? undefined : "ph"}>
+                  {held(creds.cin) || "——"}
                 </dd>
                 <dt>
                   PAN
                 </dt>
-                <dd className="ph">
-                  ——
+                <dd className={held(creds.pan) ? undefined : "ph"}>
+                  {held(creds.pan) || "——"}
                 </dd>
               </dl>
               <p className="railnote">
@@ -81,10 +84,7 @@ export default async function GivePage({ params }: { params: Promise<{ locale: s
                   80G status.
                 </strong>
                 {" "}
-                <span className="ph">
-                  Displayed honestly from the credential record. Where 80G is not granted, this states that no tax certificate can be issued.
-                  {/* cms: credential[80g].public_note */}
-                </span>
+                {held(creds["80g"]) || "Not held"}.{!creds["80g"].is_granted && " We cannot issue a tax certificate for your donation."}
               </p>
               <p className="railnote">
                 <strong>
@@ -93,21 +93,23 @@ export default async function GivePage({ params }: { params: Promise<{ locale: s
                 {" "}
                 Not registered. We cannot accept donations from foreign sources.
               </p>
+              {creds["80g"].is_granted && (
+                <p className="railnote">
+                  <strong>
+                    Tax deduction.
+                  </strong>
+                  {" "}
+                  The deduction for donations is available only under the old tax regime. If you are on the new regime, your donation still funds the work but will not reduce your tax.
+                </p>
+              )}
               <p className="railnote">
-                <strong>
-                  Tax deduction.
-                </strong>
-                {" "}
-                The deduction for donations is available only under the old tax regime. If you are on the new regime, your donation still funds the work but will not reduce your tax.
-              </p>
-              <p className="railnote">
-                <TextLink href="#">
+                <TextLink href="/refund-policy">
                   Refund and cancellation policy
                 </TextLink>
                 {" "}
                 ·
                 {" "}
-                <TextLink href="#">
+                <TextLink href="/privacy">
                   Privacy notice
                 </TextLink>
               </p>

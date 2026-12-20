@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/primitives";
 import { Brand } from "@/components/ui/logo";
 import { LangSwitch } from "./lang-switch";
 
-// `.webhead` — desktop sticky header (≥820px). Active link = current route,
+// `.webhead` — desktop sticky header (≥1000px). Active link = current route,
 // matching the mockup's `data-nav` + `.on` behaviour (top-level pages only).
 const NAV = [
   { href: "/work", key: "work" },

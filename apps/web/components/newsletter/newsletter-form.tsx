@@ -5,7 +5,8 @@ import { useLocale, useTranslations } from "next-intl";
 import { subscribeNewsletter } from "@/app/[locale]/(public)/newsletter/actions";
 import { SegmentSelect } from "@/components/newsletter/segment-select";
 import { Button } from "@/components/ui/primitives";
-import { StartedAt } from "@/components/ui/started-at";
+import { useAnswerFocus } from "@/components/ui/use-answer-focus";
+import { WaitedField } from "@/components/ui/waited-field";
 import { HONEYPOT_FIELD } from "@/lib/forms/client";
 import type { NewsletterState } from "@/lib/forms/newsletter";
 
@@ -14,6 +15,7 @@ export function NewsletterForm() {
   const locale = useLocale();
   const t = useTranslations("Newsletter");
   const [state, action, pending] = useActionState<NewsletterState, FormData>(subscribeNewsletter, { status: "idle" });
+  const answer = useAnswerFocus(state);
 
   // Send without React's automatic form reset, so a failed send keeps what was typed.
   function send(event: FormEvent<HTMLFormElement>) {
@@ -24,7 +26,7 @@ export function NewsletterForm() {
 
   if (state.status === "sent") {
     return (
-      <div role="status">
+      <div ref={answer} role="status" tabIndex={-1}>
         <h2 className="h-sm">{t("sentTitle")}</h2>
         <p className="small" style={{ marginTop: "10px" }}>{t("sentBody")}</p>
       </div>
@@ -34,9 +36,9 @@ export function NewsletterForm() {
   const values = "values" in state ? state.values : undefined;
   const invalid = state.status === "invalid";
   return (
-    <form action={action} onSubmit={send} noValidate>
+    <form ref={answer} action={action} onSubmit={send} noValidate>
       <input type="hidden" name="locale" value={locale} />
-      <StartedAt />
+      <WaitedField />
       <input type="text" name={HONEYPOT_FIELD} tabIndex={-1} autoComplete="off" aria-hidden="true" hidden />
       <div className="field">
         <label htmlFor="nl-email">{t("email")}</label>

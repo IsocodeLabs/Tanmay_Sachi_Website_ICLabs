@@ -3,6 +3,8 @@
 
 /** A field people never see (spam check). */
 export const HONEYPOT_FIELD = "website";
+/** The least time a person takes to send a form; short, since the browser can fill in an email address at once. */
+export const MIN_FILL_MS = 1500;
 
 /**
  * PAN may be collected only once it can be encrypted with the Foundation's

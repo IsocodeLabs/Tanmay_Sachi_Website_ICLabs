@@ -49,7 +49,7 @@ export function ReceiptDocument({ r, s, signatureUrl }: Props) {
           {s.reg_80g_valid_to && ` to ${formatDate(s.reg_80g_valid_to)}`}
         </p>
       </header>
-      <h2 className="h-sm" style={{ marginBottom: "8px" }}>Receipt for donation under section 80G of the Income-tax Act, 1961</h2>
+      <h2 className="h-sm" style={{ marginBottom: "8px" }}>{s.reg_80g_number ? "Receipt for donation under section 80G of the Income-tax Act, 1961" : "Receipt for donation"}</h2>
       <dl>
         {lines.map(([k, v]) => (
           <div key={k} style={row}>
@@ -58,9 +58,11 @@ export function ReceiptDocument({ r, s, signatureUrl }: Props) {
           </div>
         ))}
       </dl>
-      <p className="small" style={{ marginTop: "16px" }}>
-        Donations in cash above ₹2,000 are not eligible for deduction under section 80G. The deduction is allowed on the basis of the Form 10BE certificate issued after the Foundation files Form 10BD.
-      </p>
+      {s.reg_80g_number && (
+        <p className="small" style={{ marginTop: "16px" }}>
+          Donations in cash above ₹2,000 are not eligible for deduction under section 80G. The deduction is allowed on the basis of the Form 10BE certificate issued after the Foundation files Form 10BD.
+        </p>
+      )}
       <footer style={{ marginTop: "32px" }}>
         {/* eslint-disable-next-line @next/next/no-img-element -- signed URL, short-lived */}
         {signatureUrl && <img src={signatureUrl} alt={`Signature of ${s.signatory_name ?? "the signatory"}`} style={{ maxHeight: "60px", width: "auto" }} />}

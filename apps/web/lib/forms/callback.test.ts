@@ -21,7 +21,7 @@ function fakeDb({ allowed = true, fails = false } = {}) {
 const good = { name: "Asha Devi", phone: "+91 90000 00000", callback_time: "evening", enquiry_type: "scheme_help" };
 const form = (fields: Record<string, string>) => {
   const f = new FormData();
-  f.set("started_at", String(Date.now() - 10_000));
+  f.set("waited", "1");
   for (const [k, v] of Object.entries(fields)) f.set(k, v);
   return f;
 };

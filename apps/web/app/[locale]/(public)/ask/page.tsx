@@ -33,27 +33,24 @@ export default async function AskPage({ params }: { params: Promise<{ locale: st
             What do you need?
           </h1>
           <p className="lede" style={{ marginTop: "14px" }}>
-            Ask in Hindi or English. Type it, or hold the microphone and say it.
+            Ask in Hindi or English.
           </p>
         </div>
       </div>
       <section className="tight">
         <div className="wrap">
-          <div className="askbox">
+          <form className="askbox" action={`/${locale}/search`} role="search">
             <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#5F656C" strokeWidth="1.7" strokeLinecap="round" style={{ flex: "none" }}>
               <circle cx="11" cy="11" r="7" />
               <path d="m20 20-3.6-3.6" />
             </svg>
             {" "}
-            <input id="askq2" aria-label="What do you need?" placeholder="e.g. I want to start a tailoring business" />
+            <input id="askq2" name="q" required aria-label="What do you need?" placeholder="e.g. I want to start a tailoring business" />
             {" "}
-            <button className="mvoice" aria-label="Speak">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C6321F" strokeWidth="1.7" strokeLinecap="round">
-                <rect x="9" y="2.5" width="6" height="11" rx="3" />
-                <path d="M5 11a7 7 0 0 0 14 0M12 18v3.5" />
-              </svg>
-            </button>
-          </div>
+            <Button sm type="submit">
+              Find
+            </Button>
+          </form>
           <AskJumpChips />
           <div style={{ marginTop: "26px" }}>
             <h4 className="h-sm">

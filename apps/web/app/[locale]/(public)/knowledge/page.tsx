@@ -1,6 +1,7 @@
 import { Link } from "@/i18n/navigation";
 import { staticMetadata } from "@/lib/page-metadata";
 import { ToggleGroup } from "@/components/ui/toggle-group";
+import { FilterLinks } from "@/components/ui/filter-links";
 import { Button } from "@/components/ui/primitives";
 import { getArticles, type Locale } from "@/lib/content";
 import { formatDate } from "@/lib/format/date";
@@ -12,9 +13,11 @@ export const generateMetadata = staticMetadata("/knowledge");
 
 const KIND = { guide: "Guide", research: "Research", field_note: "Field note", method_note: "Method note", data_note: "Data note" } as const;
 
-export default async function KnowledgePage({ params }: { params: Promise<{ locale: string }> }) {
+export default async function KnowledgePage({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<{ topic?: string }> }) {
   const locale = (await params).locale as Locale;
-  const articles = await getArticles(locale);
+  const [all, { topic }] = await Promise.all([getArticles(locale), searchParams]);
+  const topics = [...new Set(all.flatMap((a) => (a.topic ? [a.topic] : [])))].sort();
+  const articles = topic ? all.filter((a) => a.topic === topic) : all;
   return (
     <>
       <div className="pagehead">
@@ -35,16 +38,16 @@ export default async function KnowledgePage({ params }: { params: Promise<{ loca
                 Everything we know, written down. Practical guides for people who need to get something done, and research for people who need to understand why it&apos;s hard.
               </p>
             </div>
-            <div className="askbox" style={{ borderRadius: "0" }}>
+            <form className="askbox" style={{ borderRadius: "0" }} action={`/${locale}/search`} role="search">
               <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#5F656C" strokeWidth="1.7" strokeLinecap="round" style={{ flex: "none" }}>
                 <circle cx="11" cy="11" r="7" />
                 <path d="m20 20-3.6-3.6" />
               </svg>
               {" "}
-              <input aria-label="Search the knowledge base" placeholder="Search guides, research and field notes" />
-            </div>
+              <input name="q" required aria-label="Search the knowledge base" placeholder="Search guides, research and field notes" />
+            </form>
           </div>
-          <ToggleGroup
+          {!all.length && <ToggleGroup
             className="kbmode"
             buttonClassName=""
             label="What do you need?"
@@ -52,14 +55,18 @@ export default async function KnowledgePage({ params }: { params: Promise<{ loca
               { label: <><h4>I need to do something</h4><p>Step-by-step guides. Forms, documents, what to say, what to bring.</p></> },
               { label: <><h4>I want to understand something</h4><p>Research, data and field notes. Sourced, dated, with our workings shown.</p></> },
             ]}
-          />
+          />}
         </div>
       </div>
       <section className="tight">
         <div className="wrap">
+          {all.length ? (
+            topics.length > 0 && <FilterLinks label="Filter by topic" path="/knowledge" param="topic" options={topics.map((t) => [t, t] as const)} active={topic} />
+          ) : (
           <ToggleGroup className="filters" label="Filter by topic" items={["All topics", "Credit and finance", "Starting a business", "Digital skills", "Employment", "Health", "CSR and measurement", { label: "हिंदी", lang: "hi" }, "Under 10 min"]} />
+          )}
           <div className="artlist">
-            {articles.length ? (
+            {all.length ? (
               articles.map((a) => (
                 <Link key={a.id} className="art" href={`/knowledge/${a.slug}`} lang={a.fellBack ? "en" : undefined}>
                   <div>
@@ -242,7 +249,7 @@ export default async function KnowledgePage({ params }: { params: Promise<{ loca
               Nothing here answers your question?
             </h4>
             <p className="small" style={{ marginTop: "6px" }}>
-              Every unanswered search is logged as a gap and reviewed monthly. It is how this library decides what to write next. You can also just ask us directly.
+              Ask us directly. The questions people send us are how this library decides what to write next.
             </p>
             <Button sm style={{ marginTop: "14px" }} href="/contact">
               Ask a question

@@ -216,3 +216,25 @@ The Foundation answered the content request. Its text, numbers and files are ent
 - **Hindi drafts (decision D-A: yes):** the worker drafts a Hindi summary beside the English one, with figures, months and eligibility wording checked in Hindi. The review page shows it outside the box, so approving never publishes it uncorrected. A Hindi scheme name is never drafted.
 - **Footer and Contact page** now read the organisation and credentials records. Both were still mockup text, though the admin said otherwise.
 - Checked: typecheck, lint, unit, worker and SQL tests; the pages at 1280 and 375 px against a local stand-in database holding the Foundation's text. Not checked: a real Vertex AI call (the worker is not deployed).
+
+## 2026-12-20 · First testing round (admin, security, public pages, accessibility, speed)
+
+Tested on test.tanmaysaachi.org with made-up records. The Foundation's text, four policy PDFs and two pictures are loaded there.
+
+Fixed:
+
+- **Database (0034, run on non-production):** writes through the public views are revoked, and only administrators change a consent record. The unused PAN columns are gone. Not run on the live database.
+- **Admin:** the Receipts page opens. The "Featured project" setting, which nothing read, is removed: the tick on the project decides. Two switches that nothing reads say so (search indexing, retention).
+- **Forms:** they no longer compare the visitor's clock with ours, which silently dropped messages from a fast clock (`WaitedField`). The hourly limit counts the visitor, not Firebase Hosting's changing address. Contact refuses a phone number without enough digits. After an answer the focus goes to the first field to fix.
+- **Give:** credentials come from the database, 80G wording shows only once 80G is granted (receipts too), the policy links work, the least gift is ₹1.
+- **Navigation:** the mobile header now serves up to 1000 px; between 820 and 860 px there was no menu at all. The menu keeps the focus. The language switch keeps the search or the link's token.
+- **Search and filters:** the search boxes on Ask, Knowledge and the mobile header search. Projects filter by status and Knowledge by topic, once something is published. The microphones are gone until Phase 2 (TDD open decision 3).
+- **Speed:** English pages no longer load the Hindi font; fonts and logos are cached for a week.
+
+Left open:
+
+- Form field outlines are fainter than WCAG 1.4.11 asks (1.59:1, needs 3:1). Darkening them changes the approved design.
+- Sample text (`.ph`) fails contrast; it goes at launch.
+- Pages are not kept in Hosting's cache, probably because of the `NEXT_LOCALE` cookie. Caching them would show edits up to 5 minutes late.
+- Largest paint on a slow phone is about 1.3 to 2.8 s with much noise; measure again on a quiet connection before quoting it.
+- Not checked: real phones, TalkBack, VoiceOver, NVDA, Razorpay, WhatsApp, SMS.

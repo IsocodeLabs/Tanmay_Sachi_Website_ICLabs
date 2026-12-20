@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/primitives";
 import type { CallbackState } from "@/lib/forms/callback";
 import { CALLBACK_TIMES, HONEYPOT_FIELD } from "@/lib/forms/client";
 import { ENQUIRY_TYPES } from "@/lib/forms/enquiry";
-import { StartedAt } from "@/components/ui/started-at";
+import { WaitedField } from "@/components/ui/waited-field";
 
 /* The callback form. Same behaviour as the Contact form: works without JavaScript, and a failed send keeps what was typed. */
 export function CallbackForm() {
@@ -51,7 +51,7 @@ export function CallbackForm() {
     <div ref={ref}>
       <form action={action} onSubmit={send} noValidate>
         <input type="hidden" name="locale" value={locale} />
-        <StartedAt />
+        <WaitedField />
         <input type="text" name={HONEYPOT_FIELD} tabIndex={-1} autoComplete="off" aria-hidden="true" hidden />
         <div className="field">
           <label htmlFor="cb-name">{t("name")}</label>
