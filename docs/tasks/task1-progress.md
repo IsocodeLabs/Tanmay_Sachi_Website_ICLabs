@@ -265,11 +265,18 @@ Left open:
 
 - `apps/worker/setup.sh test|prod`, run in Cloud Shell by the project owner, replaces the hand-typed commands in the worker's README. It checks the key without printing it, gives the worker its own account that can read only its own secrets, creates the Cloud Run job and runs `ingest` and `stale` once.
 - **Exception to TDD §15.1** (the privileged key exists only in production), agreed for one trial: a key of the shared non-production database is used on test, with `live_ingestion` and `outbound_alerts` off. The job, the account and the key are deleted afterwards. The script refuses to run on test while either switch is on.
-- Tried with stand-ins for the Google tools in sixteen situations. First real run: the key check, account and image build worked; the upload from Cloud Shell was refused, so Cloud Build is now the fallback.
-- **Before 0008 to 0036 go to the live database:** Supabase announced that from 30 October 2026 new tables no longer get table rights by themselves. Our migrations do not grant them, so staff and the worker could be refused on the tables those migrations create. Needs a grants migration first (ordinary tables only, never the views). Not confirmed on live.
+- Tried with stand-ins for the Google tools in sixteen situations. First real runs on 2026-12-21: the key check, account, image, job and both first runs (ingest and stale) completed. The first upload from Cloud Shell was refused, so Cloud Build is the fallback. Afterwards the job, the account and the key were deleted, in Google Cloud and in Supabase.
+- **Table rights on the live database:** Supabase's new defaults give new tables no read or write rights by themselves, so staff and the worker could have been refused on the tables 0008 to 0036 create. `0037` covers it (below); apply it in the same go as 0008 to 0036.
 
 ## 2026-12-21 · Hindi approved
 
 - The Foundation approved the Hindi (told to us by the project owner), so `HINDI_APPROVED` is `true`: no draft notice, and a launched site shows Hindi and offers it to search engines. This replaces the "keeps English under /hi" note above.
 - Non-production database: "Our story" is published in Hindi; the values, notes, policy titles and picture descriptions have Hindi. Nothing is loaded on live yet.
 - The privacy and refund policies (unpublished drafts in the admin) and the nine consent lines were drafted after the approval and still need it.
+
+## 2026-12-21 · Table rights written out (0037)
+
+- `0037` grants what Supabase's old defaults gave: the background service everything on every table and view and EXECUTE on every function in `public`, staff everything on base tables protected by row-level security (all of ours). Staff's rights on views and functions come from earlier migrations; views stay read-only for signed-in accounts (0034) and the anonymous role gets nothing. Its last two lines set the new defaults, so later tables get rights only from the migration that creates them.
+- Checked in a throwaway database, comparing every right of `anon`, `authenticated` and `service_role` on tables, views, sequences, functions and columns: 0001 to 0007 under the old defaults and 0008 to 0037 under the new ones match a model of today's non-production database (0001 to 0036 under the old defaults). The real projects' defaults were not read.
+- `npm run db:test` now runs everything twice: under the old defaults (catches extra rights, as before) and under the new ones (catches missing grants). Without 0037 the second pass fails; `tests/0027` fails if a later migration forgets its grants.
+- Supabase announced the change for existing projects from 30 October 2026, then postponed it with no new date. `0037` is NOT yet applied anywhere.
