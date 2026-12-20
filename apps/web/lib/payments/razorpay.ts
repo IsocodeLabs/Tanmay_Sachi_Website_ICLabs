@@ -15,6 +15,12 @@ export function razorpayKeys(env: Record<string, string | undefined> = process.e
   return keyId && keySecret && publicKeyId ? { keyId, keySecret, publicKeyId } : null;
 }
 
+/**
+ * Whether Razorpay itself reports this gift's refund to the webhook (0022), so a
+ * refund typed in by a person would be counted twice. An offline gift has no payment id.
+ */
+export const refundArrives = (paymentId: string | null, env?: Record<string, string | undefined>): boolean => Boolean(paymentId && razorpayKeys(env));
+
 /** A POST to the Razorpay API with basic auth. */
 export function razorpayRequest(keys: Keys, path: string, body: object): [string, RequestInit] {
   const auth = Buffer.from(`${keys.keyId}:${keys.keySecret}`).toString("base64");

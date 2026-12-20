@@ -32,7 +32,7 @@ export default async function SchemesPage({ searchParams }: { searchParams: Prom
 
   // Rendered per request, so the age is current. eslint's purity rule does not apply to server components.
   const now = Date.now();
-  const rows = (data ?? []).map((s) => ({ ...s, age: age(s.verified_at, now) })).filter((s) => !sp.stale || s.age.flag);
+  const rows = (data ?? []).map((s) => ({ ...s, age: age(s.verified_at, now) })).filter((s) => !sp.stale || (s.is_published && s.age.flag)); // the dashboard's count links here
   const states = [...new Set((all ?? []).map((r) => r.state))].sort();
   const categories = [...new Set((all ?? []).map((r) => r.category).filter(Boolean) as string[])].sort();
 
@@ -65,7 +65,7 @@ export default async function SchemesPage({ searchParams }: { searchParams: Prom
         </div>
         <label style={{ display: "flex", gap: "8px", alignItems: "center", paddingBottom: "10px" }}>
           <input type="checkbox" name="stale" value="1" defaultChecked={Boolean(sp.stale)} style={{ width: "auto" }} />
-          Due or stale only
+          Published and due or stale only
         </label>
         <button className="btn sm" type="submit">Filter</button>
       </form>

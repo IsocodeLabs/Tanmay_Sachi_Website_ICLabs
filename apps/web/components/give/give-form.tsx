@@ -4,7 +4,7 @@ import { startTransition, useActionState, useEffect, useState, type FormEvent } 
 import { useLocale, useTranslations } from "next-intl";
 import { submitDonationIntent } from "@/app/[locale]/(public)/give/actions";
 import { AmountPicker, type GivingTier } from "@/components/give/amount-picker";
-import { Button } from "@/components/ui/primitives";
+import { Button, TextLink } from "@/components/ui/primitives";
 import { ToggleGroup } from "@/components/ui/toggle-group";
 import type { DonationState } from "@/lib/forms/donation";
 import { formatPaise, rupeesToPaise } from "@/lib/format/money";
@@ -39,8 +39,8 @@ function openCheckout(c: Checkout, locale: string) {
  * Design, now saved as a donation intent through a server action. Works without
  * JavaScript: the choices travel in hidden inputs holding the mockup's defaults.
  */
-// Published tiers from the page; with none, the picker keeps its mockup tiers.
-export function GiveForm({ tiers = [] }: { tiers?: GivingTier[] }) {
+// Published tiers from the page; with none, the picker keeps its mockup tiers, or asks for an amount when the gift is for a project.
+export function GiveForm({ tiers = [], project }: { tiers?: GivingTier[]; project?: { slug: string; title: string } }) {
   const locale = useLocale();
   const t = useTranslations("Give");
   const [state, action, pending] = useActionState<DonationState, FormData>(submitDonationIntent, { status: "idle" });
@@ -97,19 +97,28 @@ export function GiveForm({ tiers = [] }: { tiers?: GivingTier[] }) {
       <h2 className="h-sm">
         Where should it go?
       </h2>
-      <ToggleGroup
-        className="askrow"
-        style={{ marginTop: "12px" }}
-        label="Where should it go?"
-        items={DESIGNATIONS.map(([, label]) => label)}
-        name="designation"
-        values={DESIGNATIONS.map(([value]) => value)}
-        defaultPressed={pressed(DESIGNATIONS, values.designation)}
-      />
+      {project ? (
+        <>
+          <p className="body" style={{ marginTop: "12px" }}>{t.rich("forProject", { title: project.title, b: (text) => <b>{text}</b> })}</p>
+          <p className="small" style={{ marginTop: "6px" }}><TextLink href="/give">{t("elsewhere")}</TextLink></p>
+          <input type="hidden" name="designation" value="specific_project" />
+          <input type="hidden" name="project" value={project.slug} />
+        </>
+      ) : (
+        <ToggleGroup
+          className="askrow"
+          style={{ marginTop: "12px" }}
+          label="Where should it go?"
+          items={DESIGNATIONS.map(([, label]) => label)}
+          name="designation"
+          values={DESIGNATIONS.map(([value]) => value)}
+          defaultPressed={pressed(DESIGNATIONS, values.designation)}
+        />
+      )}
       <h2 className="h-sm" style={{ marginTop: "26px" }}>
         How much?
       </h2>
-      <AmountPicker {...(tiers.length ? { tiers: [...tiers, { label: "Other", funds: "an amount you choose" }], defaultIndex: 0 } : {})} defaultAmount={values.amount} invalid={invalid.includes("amount")} onAmount={setAmount} />
+      <AmountPicker {...(tiers.length || project ? { tiers: [...tiers, { label: "Other", funds: "an amount you choose" }], defaultIndex: 0 } : {})} defaultAmount={values.amount} invalid={invalid.includes("amount")} onAmount={setAmount} />
       <h2 className="h-sm" style={{ marginTop: "26px" }}>
         How often?
       </h2>

@@ -4,13 +4,14 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { dbErrorMessage } from "@/lib/admin/db-errors";
 import { rupeesToPaise } from "@/lib/format/money";
+import { refundArrives } from "@/lib/payments/razorpay";
 import { adminDb, requireStaff } from "@/lib/supabase/admin";
 
 /*
- * Donations (TDD §9.1, §10.3): gifts made on the Foundation's hosted Razorpay
- * page are recorded here, as are offline gifts (cheque, bank transfer) with an
- * audit note. Refunds are made in the Razorpay dashboard and recorded here
- * with a note. Administrators only; the database refuses anyone else.
+ * Donations (TDD §9.1, §10.3): offline gifts (cheque, bank transfer) are
+ * recorded here with an audit note, and so are their refunds. With Razorpay set
+ * up, online gifts and their refunds are recorded by its webhook (0022); without
+ * it they are typed in here too. Administrators only; the database refuses anyone else.
  */
 
 const back = (msg: string): never => redirect(`/admin/donations?error=${encodeURIComponent(msg)}`);
@@ -50,8 +51,9 @@ export async function recordRefund(id: string, form: FormData) {
   const note = String(form.get("refund_note") ?? "").trim();
   if (!paise || !note) back("A refund needs an amount above zero and a note.");
   const db = await adminDb();
-  const { data: d } = await db.from("donations").select("amount_paise, refunded_amount_paise, project_id").eq("id", id).single();
+  const { data: d } = await db.from("donations").select("amount_paise, refunded_amount_paise, project_id, razorpay_payment_id").eq("id", id).single();
   if (!d) back("Donation not found.");
+  if (refundArrives(d!.razorpay_payment_id)) back("Make this refund in the Razorpay dashboard. It is recorded here by itself, so entering it too would count it twice.");
   const total = d!.refunded_amount_paise + paise!;
   if (total > d!.amount_paise) back("Refunds cannot exceed the amount given.");
   const { error } = await db

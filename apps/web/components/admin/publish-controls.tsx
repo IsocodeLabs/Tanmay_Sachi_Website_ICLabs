@@ -53,6 +53,11 @@ export function PublishControls({
           </div>
         );
       })}
+      {items.some((item) => item.published) && (
+        <p className="small" style={{ width: "100%" }}>
+          A published language is live: saving changes its page at once.
+        </p>
+      )}
       {message && (
         <p className="small" role="alert" style={{ color: "var(--coral-ink)", width: "100%" }}>
           {message}

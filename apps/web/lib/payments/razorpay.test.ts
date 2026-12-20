@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { checkoutCalls, createCheckout, razorpayKeys, razorpayRequest } from "./razorpay.ts";
+import { checkoutCalls, createCheckout, razorpayKeys, razorpayRequest, refundArrives } from "./razorpay.ts";
 
 const keys = { keyId: "rzp_test_k", keySecret: "s3cret", publicKeyId: "rzp_test_k" };
 const intent = { id: "00000000-0000-4000-8000-000000000001", amountPaise: 250000, frequency: "once" };
@@ -24,6 +24,13 @@ test("payments are off unless all three key names are set", () => {
     keySecret: "b",
     publicKeyId: "a",
   });
+});
+
+test("a refund is typed in by hand only when Razorpay will not report it", () => {
+  const on = { RAZORPAY_KEY_ID: "a", RAZORPAY_KEY_SECRET: "b", NEXT_PUBLIC_RAZORPAY_KEY_ID: "a" };
+  assert.equal(refundArrives("pay_1", on), true);
+  assert.equal(refundArrives(null, on), false); // a cheque
+  assert.equal(refundArrives("pay_1", {}), false);
 });
 
 test("a one-off gift creates an order in paise with basic auth and the intent in the notes", async () => {
