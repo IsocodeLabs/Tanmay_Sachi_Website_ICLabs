@@ -54,11 +54,11 @@ in `cache_refresh_queue`.
 The privileged key belongs in production only (TDD §15.1). The one exception, agreed on 2026-12-21: a single trial on
 test before launch, after which the job, the account and the key are deleted again (below).
 
-1. An administrator creates a secret key in Supabase and saves it in Secret Manager as `supabase-service-role-prod`.
+1. All migrations are on the live database. An administrator creates a secret key in Supabase and saves it in Secret Manager as `supabase-service-role-prod`.
    Never paste it anywhere else. For page refresh and alerts, also save `revalidate-secret-prod` and
    `unsubscribe-secret-prod`: the website's own service needs the same two values.
-2. In Cloud Shell, as the project owner, with a fresh copy of the released branch:
-   `rm -rf ~/worker && git clone --depth 1 -b prod <this repository> ~/worker && bash ~/worker/apps/worker/setup.sh prod`.
+2. In Cloud Shell, as the project owner, with a fresh copy of the branch live is deployed from (`main` today):
+   `rm -rf ~/worker && git clone --depth 1 -b main https://github.com/acrosstekdevelopment/Tanmay_Sachi_Web_Platform.git ~/worker && bash ~/worker/apps/worker/setup.sh prod`.
    It checks the key against that environment's database, creates the account and the job, and runs `ingest` and `stale` once.
    Run the same line after every worker change: merging does not update the job.
 3. For mail, add `MAIL_FROM` and `SCHEME_REVIEWER_EMAIL` (variables) and `POSTMARK_SERVER_TOKEN` (secret) to the job before the
