@@ -39,4 +39,4 @@ export function publicDb(): SupabaseClient | null {
 
 // Firebase Hosting (in front of Cloud Run) forwards only a cookie named __session.
 // shortcut: a session over 3180 chars is split into __session.0/.1, which Firebase drops; if sign-in loops again, shrink the session or bypass Firebase for /admin.
-export const SESSION_COOKIE = { name: "__session" };
+export const SESSION_COOKIE = { name: "__session", secure: process.env.NODE_ENV === "production" };

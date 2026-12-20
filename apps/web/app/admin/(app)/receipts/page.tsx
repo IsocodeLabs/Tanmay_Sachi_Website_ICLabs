@@ -62,7 +62,7 @@ export default async function ReceiptsPage({ searchParams }: { searchParams: Pro
           </select>
         </div>
         <Button type="submit" ghost sm>Show</Button>
-        <Button href={`/admin/receipts/10bd?fy=${fy}`} ghost sm>Form 10BD (CSV) for {fy}</Button>
+        <a className="btn ghost sm" href={`/admin/receipts/10bd?fy=${fy}`}>Form 10BD (CSV) for {fy}</a>
       </form>
 
       {(receipts ?? []).length === 0 ? (
@@ -108,7 +108,7 @@ export default async function ReceiptsPage({ searchParams }: { searchParams: Pro
             <input id="filed_on" name="filed_on" type="date" defaultValue={filing?.filed_on ?? ""} required />
           </div>
           <Button type="submit" sm>Save</Button>
-          {filing && <Button href={`/admin/receipts/10be?fy=${fy}`} ghost sm>Form 10BE certificates</Button>}
+          {filing && <Link className="btn ghost sm" href={`/admin/receipts/10be?fy=${fy}`}>Form 10BE certificates</Link>}
         </form>
       </section>
 

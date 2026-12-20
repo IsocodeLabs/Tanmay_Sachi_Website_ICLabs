@@ -4,6 +4,7 @@
 --   * the anonymous role can read, change or delete any base table;
 --   * the anonymous role can add rows anywhere except the visitor forms;
 --   * any *_public view is not readable by the anonymous role;
+--   * a visitor or signed-in account can write through any view;
 --   * reading a base table as the anonymous role actually succeeds.
 -- Runs inside a transaction and leaves nothing behind.
 
@@ -45,6 +46,13 @@ begin
    where c.relnamespace = 'public'::regnamespace and c.relkind = 'v'
      and c.relname not like '%\_public' and has_table_privilege('anon', c.oid, 'SELECT');
   if bad is not null then raise exception 'views outside the *_public set readable by anon: %', bad; end if;
+
+  select string_agg(c.relname || ':' || r.name || ':' || p.priv, ', ') into bad
+    from pg_catalog.pg_class c
+   cross join unnest(array['anon', 'authenticated']) as r(name)
+   cross join unnest(array['INSERT', 'UPDATE', 'DELETE', 'TRUNCATE']) as p(priv)
+   where c.relnamespace = 'public'::regnamespace and c.relkind = 'v' and has_table_privilege(r.name, c.oid, p.priv);
+  if bad is not null then raise exception 'views that can be written to (revoke it, see 0034): %', bad; end if;
 end $$;
 
 -- Try it for real as the anonymous role.

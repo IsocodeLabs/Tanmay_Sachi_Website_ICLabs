@@ -42,6 +42,9 @@ export const ALERT_STATES = [
   ["IN-UP", "Uttar Pradesh"], ["IN-UK", "Uttarakhand"], ["IN-WB", "West Bengal"],
 ] as const;
 
+/** "IN-HR" → "Haryana"; a code not in the list is shown as it is. */
+export const stateName = (code: string): string => ALERT_STATES.find(([c]) => c === code)?.[1] ?? code;
+
 /** The three answers in the Approved Design's order. */
 export const FEEDBACK_ANSWERS = [
   ["yes", "Yes"],

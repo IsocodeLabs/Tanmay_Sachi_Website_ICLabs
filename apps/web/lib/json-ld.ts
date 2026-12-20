@@ -5,6 +5,8 @@
  * need no database.
  */
 
+import { stateName } from "./forms/client.ts";
+
 export const SITE_NAME = "Tanmaysaachi Mahila Empower Foundation";
 const CONTEXT = "https://schema.org";
 
@@ -60,7 +62,7 @@ export function schemeLd(url: string, s: Scheme) {
     name: s.title,
     description: s.summary,
     serviceType: s.category,
-    areaServed: s.state === "central" ? { "@type": "Country", name: "India" } : { "@type": "State", name: s.state },
+    areaServed: s.state === "central" ? { "@type": "Country", name: "India" } : { "@type": "State", name: stateName(s.state) },
     url,
     // The scheme's official page.
     sameAs: s.source_url,

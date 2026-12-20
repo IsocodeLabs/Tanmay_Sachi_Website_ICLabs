@@ -6,6 +6,7 @@ import { NonEndorsement } from "@/components/schemes/non-endorsement";
 import { STATUS, bandText, sourceLine, syncFacts } from "@/components/schemes/scheme-meta";
 import { Badge, Led, Source, TextLink } from "@/components/ui/primitives";
 import { getSyncStatus, getWomenSchemes, type Locale } from "@/lib/content";
+import { stateName } from "@/lib/forms/client";
 
 // Ported from the Approved Design, page #p-schemes. Entries read schemes_public
 // (regulated: only what the reviewed record says, with its source and verified
@@ -31,7 +32,7 @@ export default async function SchemesPage({ params, searchParams }: { params: Pr
   const chips: [string, string, Filter][] = [
     ...distinct("status").map((v): [string, string, Filter] => [`status:${v}`, STATUS[v as keyof typeof STATUS][0], { ...active, status: v }]),
     ...distinct("category").map((v): [string, string, Filter] => [`category:${v}`, v, { ...active, category: v }]),
-    ...distinct("state").map((v): [string, string, Filter] => [`state:${v}`, v === "central" ? "Central" : v, { ...active, state: v }]),
+    ...distinct("state").map((v): [string, string, Filter] => [`state:${v}`, v === "central" ? "Central" : stateName(v), { ...active, state: v }]),
   ];
   const isActive = (f: Filter) => FILTERS.every((k) => f[k] === active[k]);
   return (
@@ -63,7 +64,7 @@ export default async function SchemesPage({ params, searchParams }: { params: Pr
             </span>
             {" "}
             {all.length ? (
-              <span>{[`${all.length} entries live`, ...syncFacts(sync, locale).facts].join(" · ")}</span>
+              <span>{[`${all.length} ${all.length === 1 ? "entry" : "entries"} live`, ...syncFacts(sync, locale).facts].join(" · ")}</span>
             ) : (
               <>
                 <span>
