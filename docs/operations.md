@@ -136,7 +136,7 @@ applies once its job exists; its secrets are in Secret Manager (`apps/worker/REA
 
 | Secret | Set it on | How |
 |---|---|---|
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | web | Create the new key in Supabase (Project settings → API), set it, check the site and a form, revoke the old key |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | web | Create the new key in Supabase (Settings → API Keys), set it, check the site and a form, revoke the old key |
 | `SUPABASE_SERVICE_ROLE_KEY` | worker only | Create it in Supabase, add it as a new version in Secret Manager, run the worker once, revoke the old key |
 | `FORM_SECRET` | web, and its SHA-256 in the database | See below |
 | Razorpay webhook secret | the database and Razorpay, not a variable | See below |

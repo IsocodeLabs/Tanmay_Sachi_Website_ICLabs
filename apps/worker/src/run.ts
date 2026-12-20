@@ -13,9 +13,10 @@ import { drainRefreshQueue } from "./refresh.ts";
 import { sweepStaleness } from "./stale.ts";
 
 const url = process.env.SUPABASE_URL;
-const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
-if (!url || !key) {
-  console.error("Set SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY.");
+const key = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
+// A key with a line break inside would be quoted in full by the HTTP library's error, and so end up in the logs.
+if (!url || !key || /\s/.test(key)) {
+  console.error("Set SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY (no space or line break in the key).");
   process.exit(2);
 }
 

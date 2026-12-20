@@ -1,10 +1,9 @@
 # Interface strings
 
 `en.json` holds every interface string (navigation, menu, footer, tab bar, labels, notices).
-`hi.json` holds the Hindi for the same keys. **It is an AI draft (December 2026) that a person named by the
-Foundation must correct and approve.** Until then `HINDI_APPROVED` in `lib/i18n/content.ts` stays `false`: dev and
-test show the draft with a notice, and a launched site keeps showing English under `/hi`. Consent wording is left out
-on purpose, so it stays English.
+`hi.json` holds the Hindi for the same keys. It began as an AI draft, and the Foundation
+approved it on 21 December 2026 (`HINDI_APPROVED` in `lib/i18n/content.ts`). Consent wording is left out on purpose until
+the Foundation approves its Hindi, so it stays English.
 
 - A key missing from `hi.json` falls back to the English string (`i18n/request.ts`).
 - `npm run i18n:check` lists every key still missing in Hindi. `npm run i18n:check -- --sheet > hindi.csv`
