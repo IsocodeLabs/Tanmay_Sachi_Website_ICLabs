@@ -13,7 +13,12 @@ test.describe("locale routing", () => {
     const res = await page.goto("/en/no-such-page");
     expect(res?.status()).toBe(404);
     await expect(page.locator("h1")).toHaveText("We couldn't find that page.");
+    await expect(page).toHaveTitle("Page not found · Tanmaysaachi");
     await expect(page.locator("footer")).toBeVisible();
+    for (const path of ["/hi/no-such-page", "/en/schemes/no-such-scheme", "/en/knowledge/no-such-article"]) {
+      expect((await page.goto(path))?.status()).toBe(404);
+      await expect(page).toHaveTitle("Page not found · Tanmaysaachi");
+    }
   });
 });
 
@@ -39,6 +44,7 @@ test.describe("Hindi pages without Hindi content", () => {
     await page.goto("/hi/work");
     await expect(page.locator("html")).toHaveAttribute("lang", "hi");
     await expect(page.locator("#app")).toHaveAttribute("lang", "en");
+    await expect(page.locator(".skip")).toHaveAttribute("lang", "en");
     await expect(page.locator(".langnote")).toContainText("not yet available in Hindi");
     await expect(page.locator("h1")).toHaveText("Access, capability, independence.");
   });

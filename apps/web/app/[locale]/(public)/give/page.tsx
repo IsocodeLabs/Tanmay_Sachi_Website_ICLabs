@@ -60,9 +60,9 @@ export default async function GivePage({ params, searchParams }: { params: Promi
           <div className="two lean give">
             <GiveForm key={project?.slug} tiers={tiers} project={project ? { slug: project.slug, title: project.title } : undefined} />
             <aside className="rail">
-              <h4 className="h-sm">
+              <h2 className="h-sm">
                 Who you are giving to
-              </h4>
+              </h2>
               <dl>
                 <dt>
                   Registered name

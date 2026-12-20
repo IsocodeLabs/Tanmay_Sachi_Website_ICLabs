@@ -19,7 +19,7 @@ export default async function PartnerPage({ params }: { params: Promise<{ locale
   const contact = org?.contacts.find((c) => /partner/i.test(c.role)) ?? org?.contacts[0];
   const districtCount = districts?.value != null ? new Intl.NumberFormat(`${locale}-IN`).format(districts.value) : null;
   const fact = (text: string | null | undefined) => <td className={text ? undefined : "ph"}>{text || "——"}</td>;
-  const status = (text: string | null) => <dd className={text ? "h-sm" : "h-sm ph"}>{text || "——"}</dd>;
+  const status = (text: string | null) => <dd className={text ? "h-sm" : "h-sm ph"} style={{ overflowWrap: "anywhere" }}>{text || "——"}</dd>;
   const fellBack = Boolean(org?.fellBack) || Object.values(creds).some((c) => c.fellBack) || Boolean(districts?.fellBack);
   return (
     <>
@@ -84,9 +84,9 @@ export default async function PartnerPage({ params }: { params: Promise<{ locale
               </dl>
             </div>
             <div>
-              <h4 className="h-sm">
+              <h3 className="h-sm">
                 What we do for corporate partners
-              </h4>
+              </h3>
               <ul style={{ marginTop: "12px" }}>
                 <li className="small" style={{ padding: "9px 0", borderBottom: "1px solid var(--rule)" }}>
                   Programme design, from community consultation to costed proposal
@@ -196,41 +196,41 @@ export default async function PartnerPage({ params }: { params: Promise<{ locale
               <table className="ledger">
                 <tbody>
                   <tr>
-                    <td>
+                    <th scope="row">
                       Legal status
-                    </td>
+                    </th>
                     <td>
                       {org?.legal_form || "Section 8 non-profit"}
                     </td>
                   </tr>
                   <tr>
-                    <td>
+                    <th scope="row">
                       CIN
-                    </td>
+                    </th>
                     {fact(held(creds.cin))}
                   </tr>
                   <tr>
-                    <td>
+                    <th scope="row">
                       NGO Darpan
-                    </td>
+                    </th>
                     {fact(held(creds.ngo_darpan))}
                   </tr>
                   <tr>
-                    <td>
+                    <th scope="row">
                       States of operation
-                    </td>
+                    </th>
                     {fact(org?.states_of_operation.join(", "))}
                   </tr>
                   <tr>
-                    <td>
+                    <th scope="row">
                       Districts
-                    </td>
+                    </th>
                     {fact(districtCount)}
                   </tr>
                   <tr>
-                    <td>
+                    <th scope="row">
                       Named contact
-                    </td>
+                    </th>
                     {fact(contact && [contact.name, contact.email].filter(Boolean).join(", "))}
                   </tr>
                 </tbody>
@@ -247,65 +247,65 @@ export default async function PartnerPage({ params }: { params: Promise<{ locale
           </h2>
           <div className="four">
             <div>
-              <h4 className="h-sm">
+              <h3 className="h-sm">
                 Donate time
-              </h4>
+              </h3>
               <p className="small" style={{ marginTop: "5px" }}>
                 Teach a module, mentor a cohort, help at a field day.
               </p>
             </div>
             <div>
-              <h4 className="h-sm">
+              <h3 className="h-sm">
                 Donate skills
-              </h4>
+              </h3>
               <p className="small" style={{ marginTop: "5px" }}>
                 Accounting, legal, design, data, translation, curriculum.
               </p>
             </div>
             <div>
-              <h4 className="h-sm">
+              <h3 className="h-sm">
                 Donate technology
-              </h4>
+              </h3>
               <p className="small" style={{ marginTop: "5px" }}>
                 Devices, connectivity, software licences, cloud credit.
               </p>
             </div>
             <div>
-              <h4 className="h-sm">
+              <h3 className="h-sm">
                 Donate equipment
-              </h4>
+              </h3>
               <p className="small" style={{ marginTop: "5px" }}>
                 Machines, tools, furniture for a training room.
               </p>
             </div>
             <div>
-              <h4 className="h-sm">
+              <h3 className="h-sm">
                 Provide employment
-              </h4>
+              </h3>
               <p className="small" style={{ marginTop: "5px" }}>
                 Interview our cohorts. This is the single most useful thing an employer can do.
               </p>
             </div>
             <div>
-              <h4 className="h-sm">
+              <h3 className="h-sm">
                 Mentor someone
-              </h4>
+              </h3>
               <p className="small" style={{ marginTop: "5px" }}>
                 An hour a month with one entrepreneur, for six months.
               </p>
             </div>
             <div>
-              <h4 className="h-sm">
+              <h3 className="h-sm">
                 Sponsor a training batch
-              </h4>
+              </h3>
               <p className="small" style={{ marginTop: "5px" }}>
                 One batch, fully costed, with the results sent to you.
               </p>
             </div>
             <div>
-              <h4 className="h-sm">
+              <h3 className="h-sm">
                 Fundraise
-              </h4>
+              </h3>
               <p className="small" style={{ marginTop: "5px" }}>
                 Birthday, festival or workplace giving, with a project page of your own.
               </p>

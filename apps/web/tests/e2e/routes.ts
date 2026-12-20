@@ -24,6 +24,7 @@ export const PAGES = [
   "/donation-policy",
   "/refund-policy",
   "/grievance",
+  "/accessibility",
   "/donate/thanks",
   "/unsubscribe",
   "/preferences",

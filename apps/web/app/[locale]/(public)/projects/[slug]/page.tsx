@@ -147,9 +147,9 @@ export default async function ProjectPage(props: Props) {
             </dl>
             <div className="two" style={{ marginTop: "32px" }}>
               <div>
-                <h4 className="h-sm">
+                <h2 className="h-sm">
                   The problem
-                </h4>
+                </h2>
                 {p?.body ? (
                   <p className="body" style={{ marginTop: "7px", whiteSpace: "pre-line" }}>
                     {p.body}
@@ -160,15 +160,15 @@ export default async function ProjectPage(props: Props) {
                   </p>
                 )}
                 {/* content-gap: problem and intervention share one body field, so "What we will do" stays a placeholder */}
-                <h4 className="h-sm" style={{ marginTop: "24px" }}>
+                <h2 className="h-sm" style={{ marginTop: "24px" }}>
                   What we will do
-                </h4>
+                </h2>
                 <p className="body ph" style={{ marginTop: "7px" }}>
                   The intervention, stepwise, in plain language.
                 </p>
-                <h4 className="h-sm" style={{ marginTop: "24px" }}>
+                <h2 className="h-sm" style={{ marginTop: "24px" }}>
                   Objectives
-                </h4>
+                </h2>
                 <p className="small" style={{ marginTop: "7px" }}>
                   Locked at publication. Additions are dated and versioned; nothing is silently edited.
                 </p>
@@ -184,9 +184,9 @@ export default async function ProjectPage(props: Props) {
                     ))}
                   </ul>
                 )}
-                <h4 className="h-sm" style={{ marginTop: "24px" }}>
+                <h2 className="h-sm" style={{ marginTop: "24px" }}>
                   What we will measure
-                </h4>
+                </h2>
                 {p?.measures.length ? (
                   <ul className="small" style={{ marginTop: "7px", listStyle: "disc", paddingLeft: "18px" }}>
                     {p.measures.map((m, i) => (
@@ -211,9 +211,9 @@ export default async function ProjectPage(props: Props) {
                 )}
               </div>
               <div>
-                <h4 className="h-sm">
+                <h2 className="h-sm">
                   Funding
-                </h4>
+                </h2>
                 <div className="bar">
                   <i style={p?.progress_percent == null ? undefined : { width: `${p.progress_percent}%` }} />
                 </div>
@@ -306,9 +306,9 @@ export default async function ProjectPage(props: Props) {
                     )}
                   </tbody>
                 </table>
-                <h4 className="h-sm" style={{ marginTop: "26px" }}>
+                <h2 className="h-sm" style={{ marginTop: "26px" }}>
                   What your contribution funds
-                </h4>
+                </h2>
                 <ul className="tiers" style={{ marginTop: "9px" }}>
                   {p?.giving_tiers.length ? (
                     p.giving_tiers.map((g) => (
@@ -363,9 +363,9 @@ export default async function ProjectPage(props: Props) {
               </div>
             </div>
             <div className="unknown">
-              <h4 className="h-sm">
+              <h2 className="h-sm">
                 What we don&apos;t know yet
-              </h4>
+              </h2>
               {p?.unknowns ? (
                 <p className="body" style={{ marginTop: "6px", whiteSpace: "pre-line" }}>
                   {p.unknowns}

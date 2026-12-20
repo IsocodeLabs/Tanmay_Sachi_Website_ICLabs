@@ -1,6 +1,11 @@
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { Button } from "@/components/ui/primitives";
+import en from "@/messages/en.json";
+
+// Not from getTranslations: this file gets no locale, and reading it from the request breaks the prerendered pages.
+// shortcut: the title is English in both languages for a missing record, until Next passes params here. Other unknown addresses: [...rest].
+export const metadata = { title: en.NotFound.crumb };
 
 // 404. Not in the Approved Design (TDD Appendix A: "to be designed and
 // approved"); built from the page-head pattern so it can be approved as a sample.
