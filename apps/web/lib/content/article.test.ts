@@ -15,6 +15,17 @@ test("headings in the body become the contents list, in order, with anchors", ()
   assert.deepEqual(articleBlocks(""), []);
 });
 
+test("dash lines become a list and | lines a table; ordinary text keeps its dashes and bars", () => {
+  const [list, table, dash, bar] = articleBlocks("- One\r\n- Two - with a dash\r\n\r\nWhose | What\nDonors | Name, PAN\n\n- One\nnot a list\n\nOne line | only");
+  assert.deepEqual(list && !list.heading && list.items, ["One", "Two - with a dash"]);
+  assert.deepEqual(table && !table.heading && table.rows, [["Whose", "What"], ["Donors", "Name, PAN"]]);
+  const [steps, single] = articleBlocks("1. First\n2. Second\n\n1. A lone numbered line");
+  assert.ok(steps && !steps.heading && steps.ordered);
+  assert.deepEqual(steps.items, ["First", "Second"]);
+  assert.ok(single && !single.heading && !single.items);
+  assert.ok(dash && !dash.heading && !dash.items && bar && !bar.heading && !bar.rows);
+});
+
 test("source lines parse to {title, url, date} and report the first bad line", () => {
   const text = "Mudra | https://www.mudra.org.in | 2026-08-14\n\n  KVIC portal | http://kviconline.gov.in  ";
   const parsed = parseSources(text);

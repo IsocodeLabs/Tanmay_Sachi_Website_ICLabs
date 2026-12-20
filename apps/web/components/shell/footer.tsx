@@ -1,31 +1,36 @@
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
+import { getCredentials, getOrganisation, type CredentialKey, type Locale } from "@/lib/content";
 import { AnalyticsSettings } from "./analytics-consent";
 
-// Footer, verbatim from the Approved Design. The legal block stays as `.ph`
-// placeholders: credential values are never invented (BUILD_GUIDE §7); they
-// render from the credentials record once it exists. Policy links go to the
+// Footer, verbatim from the Approved Design. The legal block reads the
+// organisation and credentials records and keeps the design's placeholders for
+// anything not recorded: values are never invented (BUILD_GUIDE §7). Policy links go to the
 // legal pages (components/legal/legal-page.tsx), editable as site pages.
 export async function Footer() {
-  const t = await getTranslations("Shell.footer");
+  const locale = (await getLocale()) as Locale;
+  const [t, org, creds] = await Promise.all([getTranslations("Shell.footer"), getOrganisation(locale), getCredentials(locale)]);
+  const held = (label: string, key: CredentialKey) => {
+    const c = creds[key];
+    const text = c.is_granted ? c.value ?? "Granted" : c.public_note;
+    return <span className={text ? undefined : "ph"}>{label} {text || "——"}</span>;
+  };
   return (
     <footer>
       <div className="wrap">
         <div className="f-top">
           <div className="legal">
             <b>Tanmaysaachi Mahila Empower Foundation</b>{" "}
-            <span className="ph">
-              Registered office address
-              <br />
-              CIN —— · PAN ——
-              <br />
-              NGO Darpan ——
-              <br />
-              Section 8 licence ——
-              <br />
-              12AB —— · 80G —— · CSR-1 ——
-            </span>
-            <br /> {t("fcra")}
+            <span className={org?.registered_address ? undefined : "ph"}>{org?.registered_address || "Registered office address"}</span>
+            <br />
+            {held("CIN", "cin")} · {held("PAN", "pan")}
+            <br />
+            {held("NGO Darpan", "ngo_darpan")}
+            <br />
+            {held("Section 8 licence", "section8")}
+            <br />
+            {held("12AB", "12ab")} · {held("80G", "80g")} · {held("CSR-1", "csr1")}
+            <br /> {creds.fcra.is_granted ? held("FCRA", "fcra") : t("fcra")}
           </div>
           <div>
             <h4>{t("ourWork")}</h4>

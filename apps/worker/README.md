@@ -111,13 +111,14 @@ marked Approved in `/admin/message-templates`. No delivery reports or bounces ar
 
 ## AI drafting (§8.6)
 
-`src/drafting.ts` exports `draftSummary(record, { budget })`: one plain-language **English** summary from the record's own
+`src/drafting.ts` exports `draftSummary(record, { budget })`: one plain-language summary in English and one in Hindi from the record's own
 fields, via Gemini Flash on Vertex AI (REST `generateContent`, fixed JSON response schema, token from the Cloud Run
-metadata server). No Hindi is drafted: no machine-translated Hindi until the client decides. `budget.remaining` is the
+metadata server). The Foundation agreed to Hindi first drafts that a person corrects; a Hindi name is never drafted. `budget.remaining` is the
 per-run cap. It never throws: without the `VERTEX_*` variables, past the cap, or on any error it returns `{ rejected }`.
 `src/validate.ts` rejects a draft with any number, amount, date, month or percentage not in the source (digits,
 grouping, lakh/crore and number words normalised), eligibility wording ("you are eligible", "guaranteed", ...), or empty,
-over-length or non-English output. An accepted draft is `{ summary_en, ai_drafted: true }`, a suggestion for the review
+over-length or wrong-language output. Hindi is checked the same way against the same record; if only the Hindi fails, the
+English is kept with the reason in `hi_rejected`. An accepted draft is `{ summary_en, summary_hi, ai_drafted: true }`, a suggestion for the review
 queue only: the engine calls it for `new` and `changed` signals, stores the result in `detail.draft`, and the review
 page (`/admin/schemes/review/[id]`) shows it.
 

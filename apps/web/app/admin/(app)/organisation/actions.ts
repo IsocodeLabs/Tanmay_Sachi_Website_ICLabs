@@ -44,7 +44,7 @@ export async function saveOrganisation(_prev: FormState, form: FormData): Promis
     signatory_name: get("signatory_name") || null,
     signatory_designation: get("signatory_designation") || null,
     signature_media_id: get("signature_media_id") || null,
-    receipt_prefix: get("receipt_prefix").toUpperCase() || "TSF",
+    receipt_prefix: get("receipt_prefix").toUpperCase() || "TMEF",
     updated_by: staff.id,
   });
   if (error) {

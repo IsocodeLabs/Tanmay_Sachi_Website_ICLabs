@@ -916,11 +916,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                   <i style={featured?.progress_percent == null ? undefined : { width: `${featured.progress_percent}%` }} />
                 </div>
                 {/* The list read has no target, so only the raised figure is shown. */}
-                <p className="small">
-                  {featured?.raised_paise != null ? formatPaise(featured.raised_paise, locale) : <span className="ph">₹——</span>}
-                  {" "}
-                  raised
-                </p>
+                {featured?.raised_paise != null && <p className="small">{formatPaise(featured.raised_paise, locale)} raised</p>}
               </div>
               <div>
                 <h4 className="h-sm">

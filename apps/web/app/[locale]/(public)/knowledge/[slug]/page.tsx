@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { ArticleFeedback } from "@/components/knowledge/article-feedback";
 import { TextLink } from "@/components/ui/primitives";
 import { getArticleBySlug, getArticles, getRelatedSchemes, type Locale } from "@/lib/content";
+import { TextBlock } from "@/components/ui/text-block";
 import { articleBlocks } from "@/lib/content/article";
 import { formatDate } from "@/lib/format/date";
 import { JsonLd } from "@/components/json-ld";
@@ -115,7 +116,7 @@ export default async function ArticlePage({ params }: Props) {
             <div className="artbody">
               {a ? (
                 // body is plain text ({text}); blank lines separate paragraphs, "## " starts a heading.
-                blocks.map((b, i) => (b.heading ? <h3 key={i} id={b.id}>{b.text}</h3> : <p key={i}>{b.text}</p>))
+                blocks.map((b, i) => (b.heading ? <h3 key={i} id={b.id}>{b.text}</h3> : <TextBlock key={i} block={b} />))
               ) : (
               <>
               <p>

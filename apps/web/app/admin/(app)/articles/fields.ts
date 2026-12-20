@@ -14,5 +14,5 @@ export const ARTICLE_TRANSLATED: Field[] = [
   { name: "target_keyword", label: "Target keyword", hint: "The word or phrase people would search for, up to 100 characters. Never shown on the site; the content check below uses it." },
   { name: "topic", label: "Topic", hint: "A short tag, for example the subject area." },
   { name: "side_note", label: "Side note", hint: "A short line shown beside the title in the library." },
-  { name: "body", label: "Body", type: "textarea", rows: 12, hint: "Plain text. Leave a blank line between paragraphs. Start a paragraph with ## to make it a section heading; the headings become the contents list." },
+  { name: "body", label: "Body", type: "textarea", rows: 12, hint: "Plain text. Leave a blank line between paragraphs. Start each line with - for a list or 1. for steps, or split columns with | for a table. Start a paragraph with ## to make it a section heading; the headings become the contents list." },
 ];
