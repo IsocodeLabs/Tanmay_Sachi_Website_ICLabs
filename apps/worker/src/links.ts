@@ -1,6 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { guardedFetch } from "./guarded-fetch.ts";
-import { politeRequest, RobotsError } from "./http.ts";
+import { politeRequest, readText, RobotsError } from "./http.ts";
 
 type Result = { data: unknown; error: { message: string } | null };
 function must<T = any>(r: Result): T {
@@ -70,7 +70,7 @@ export async function scanLinks(db: SupabaseClient, { siteUrl = process.env.SITE
 
     const map = await request(`${site}/sitemap.xml`);
     if (!map.ok) throw new Error(`${map.status} from ${site}/sitemap.xml`);
-    const pages = sitemapPages(await map.text(), site);
+    const pages = sitemapPages(await readText(map), site);
     if (!pages.length) throw new Error("the sitemap lists no pages");
 
     const foundOn = new Map<string, Set<string>>();
@@ -81,7 +81,7 @@ export async function scanLinks(db: SupabaseClient, { siteUrl = process.env.SITE
       try {
         const res = await request(url);
         verdict = verdictOf(res.status);
-        if (read && verdict.kind === "ok") read(await res.text());
+        if (read && verdict.kind === "ok") read(await readText(res));
         else await res.body?.cancel();
       } catch (e) {
         verdict = failure(e);

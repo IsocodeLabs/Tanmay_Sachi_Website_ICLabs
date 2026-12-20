@@ -29,7 +29,8 @@ const result = args[0] === "stale"
   ? await runAlerts(db)
   : await runOnce(db, { only: args, fixtures: process.env.WORKER_FIXTURES === "1" });
 console.log(JSON.stringify(result, null, 2));
-const mail = args[0] === "links" ? null : reviewerMail(args[0] === "stale" ? "staleness" : args[0] === "alerts" ? "alerts" : "ingest", result);
+// The staleness sweep mails its own list.
+const mail = args[0] === "links" || args[0] === "stale" ? null : reviewerMail(args[0] === "alerts" ? "alerts" : "ingest", result);
 if (mail) await sendMail({ to: process.env.SCHEME_REVIEWER_EMAIL ?? "", ...mail });
 const refresh = await drainRefreshQueue(db);
 console.log(JSON.stringify({ refresh }));

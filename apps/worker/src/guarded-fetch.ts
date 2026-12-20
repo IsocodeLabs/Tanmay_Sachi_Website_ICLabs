@@ -5,7 +5,7 @@ import { BlockList, isIP, type LookupFunction } from "node:net";
 import { Readable } from "node:stream";
 
 /*
- * fetch() for addresses found on our own pages: refuses anything inside a private network.
+ * fetch() for scheme sources and for addresses found on our own pages: refuses anything inside a private network.
  * Node's fetch cannot check the address it connects to, so this uses node:http(s), where the
  * check runs on the very addresses the socket will use (no gap between checking and connecting).
  */
@@ -45,7 +45,7 @@ function once(url: URL, trusted: boolean, { headers, signal }: Init): Promise<Re
     const host = url.hostname.replace(/^\[|\]$/g, "");
     // A literal address never reaches the lookup. URL has already turned forms like 0x7f.1 into 127.0.0.1.
     if (!trusted && isIP(host) && !isPublicAddress(host)) return reject(refuse());
-    const req = (url.protocol === "https:" ? httpsRequest : httpRequest)(url, { headers, signal, ...(trusted ? {} : { lookup: publicLookup }) }, (res) => {
+    const req = (url.protocol === "https:" ? httpsRequest : httpRequest)(url, { headers: { "accept-encoding": "identity", ...headers }, signal, ...(trusted ? {} : { lookup: publicLookup }) }, (res) => {
       const status = res.statusCode ?? 0;
       const empty = [204, 205, 304].includes(status);
       if (empty) res.resume();

@@ -13,7 +13,11 @@ failure; failing after a failure with no success in 36 hours).
 
 A source is skipped (noted in the `job_runs` row) when the `live_ingestion` flag is off, its
 `is_enabled` is false, its `access_method` is `manual`, its `crawl_policy` says "disallow", or no
-adapter matches its `adapter_key` (`myscheme`, `pib`, `nitiwep`).
+adapter matches its `adapter_key` (`myscheme`, `pib`, `nitiwep`). Asking for a key that has no adapter, or (with the
+flag on) no source, fails the run. So does a listing or feed in which nothing can be read.
+
+A change waits in the queue once per record: when the source changes again before anyone reviewed it, the waiting
+entry is replaced by one with the current content. Two runs at the same time are safe.
 
 ## Environment variables (names only)
 
@@ -25,9 +29,10 @@ adapter matches its `adapter_key` (`myscheme`, `pib`, `nitiwep`).
 | `WORKER_CONTACT_URL` | no | Project contact link added to the user agent (no personal details) |
 | `SITE_URL` | for `links`, `alerts` and page refresh | The website's address, such as `https://tanmaysaachi.org` |
 | `REVALIDATE_SECRET` | for page refresh | Shared with the website, which needs the same value. Any long random string, from Secret Manager |
-| `POSTMARK_SERVER_TOKEN`, `MAIL_FROM`, `SCHEME_REVIEWER_EMAIL` | no | Failure and day-75 emails. Any unset: nothing is sent |
+| `POSTMARK_SERVER_TOKEN`, `MAIL_FROM` | for `alerts` | Alert, failure and day-75 emails. Any unset: `alerts` fails before it matches anything, the other commands send no mail |
+| `SCHEME_REVIEWER_EMAIL` | no | Who gets the failure and day-75 emails. Unset: nobody |
 | `VERTEX_PROJECT`, `VERTEX_LOCATION`, `VERTEX_MODEL` | no | AI drafting (§8.6). Any unset: drafting is off |
-| `DRAFT_CAP` | no | Drafts per run (default 20) |
+| `DRAFT_CAP` | no | Drafts per run (default 20; not a number: none) |
 | `UNSUBSCRIBE_SECRET` | for `alerts` | The same secret as the web app, or every alert is refused |
 | `WHATSAPP_PROVIDER_PHONE_NUMBER_ID`, `WHATSAPP_PROVIDER_TOKEN` | no | WhatsApp alerts. Unset: skipped |
 | `SMS_PROVIDER_URL`, `SMS_PROVIDER_TOKEN`, `SMS_PROVIDER_SENDER_ID`, `SMS_PROVIDER_ENTITY_ID` | no | SMS alerts. Unset: skipped |
@@ -52,15 +57,21 @@ Scheduler times are IST (`--time-zone Asia/Kolkata`).
 
 ```sh
 ENV=dev; P=tanmaysaachi-web; R=asia-south1; SA=worker-$ENV@$P.iam.gserviceaccount.com
-gcloud builds submit --project $P --tag $R-docker.pkg.dev/$P/worker/tanmaysaachi-worker:$ENV -f apps/worker/Dockerfile .
-gcloud run jobs deploy tanmaysaachi-worker-$ENV --project $P --region $R   --image $R-docker.pkg.dev/$P/worker/tanmaysaachi-worker:$ENV --service-account $SA   --set-env-vars SUPABASE_URL=https://<project>.supabase.co,SITE_URL=https://<site address>   --set-secrets SUPABASE_SERVICE_ROLE_KEY=supabase-service-role-$ENV:latest,REVALIDATE_SECRET=revalidate-secret-$ENV:latest,UNSUBSCRIBE_SECRET=unsubscribe-secret-$ENV:latest --max-retries 1 --task-timeout 60m
-for job in "ingest|0 2 * * *|" "pib|0 * * * *|pib" "stale|0 6 * * *|stale" "links|0 4 * * 0|links" "alerts|30 8-20 * * *|alerts"; do
+IMAGE=$R-docker.pkg.dev/$P/worker/tanmaysaachi-worker:$ENV
+gcloud auth configure-docker $R-docker.pkg.dev --quiet
+docker build -f apps/worker/Dockerfile -t $IMAGE . && docker push $IMAGE
+gcloud run jobs deploy tanmaysaachi-worker-$ENV --project $P --region $R   --image $IMAGE --service-account $SA   --set-env-vars SUPABASE_URL=https://<project>.supabase.co,SITE_URL=https://<site address>   --set-secrets SUPABASE_SERVICE_ROLE_KEY=supabase-service-role-$ENV:latest,REVALIDATE_SECRET=revalidate-secret-$ENV:latest,UNSUBSCRIBE_SECRET=unsubscribe-secret-$ENV:latest --max-retries 0 --task-timeout 60m
+for job in "ingest|0 2 * * *|" "pib|15 * * * *|pib" "stale|0 6 * * *|stale" "links|0 4 * * 0|links" "alerts|30 8-20 * * *|alerts"; do
   IFS='|' read name cron args <<< "$job"
   gcloud scheduler jobs create http worker-$ENV-$name --project $P --location $R --schedule "$cron"     --time-zone Asia/Kolkata --http-method POST --oauth-service-account-email $SA     --uri "https://run.googleapis.com/v2/projects/$P/locations/$R/jobs/tanmaysaachi-worker-$ENV:run"     --message-body "{\"overrides\":{\"containerOverrides\":[{\"args\":[${args:+\"$args\"}]}]}}"
 done
 ```
 
-`$SA` needs `roles/run.invoker` on the job and `roles/secretmanager.secretAccessor` on both secrets.
+`$SA` needs `roles/run.jobsExecutorWithOverrides` on the job (`roles/run.invoker` may not pass `args`),
+`roles/secretmanager.secretAccessor` on each secret and, for AI drafting, `roles/aiplatform.user`.
+For mail add `MAIL_FROM`, `SCHEME_REVIEWER_EMAIL` (variables) and `POSTMARK_SERVER_TOKEN` (secret) to the deploy.
+`gcloud builds submit` cannot choose a Dockerfile: without `docker build -f` it builds the website.
+No automatic retries: a retry can succeed with nothing left to do and hide the failure. The next scheduled run is the retry.
 The website's own service needs the same `REVALIDATE_SECRET`.
 Then, in admin: add the sources, switch them on, and turn on the `live_ingestion` flag.
 shortcut: the Artifact Registry repo `worker` and the per-environment service account are not created by any script yet; create them once by hand.
@@ -70,7 +81,7 @@ shortcut: the Artifact Registry repo `worker` and the per-environment service ac
 `npm run worker:once -- stale`. Staleness is derived from `verified_at` and never stored, so the sweep
 changes no scheme. For published schemes that crossed a threshold since the last successful sweep it
 lists day-75 schemes in its `job_runs` row (`job = 'staleness'`, `detail.remind`), emails that list to
-`SCHEME_REVIEWER_EMAIL`, and queues `/{en,hi}/schemes` plus each day-90 scheme's page in `cache_refresh_queue`.
+`SCHEME_REVIEWER_EMAIL` (a refused email fails the sweep, so the next one sends it), and queues `/{en,hi}/schemes` plus each day-90 scheme's page in `cache_refresh_queue`.
 
 ## Page refresh (`cache_refresh_queue`)
 
@@ -89,7 +100,8 @@ other 4xx, 5xx, no DNS record or no answer. A site that answers 401, 403 or 429,
 is counted but not called broken. Results replace `link_scan_results` only when a scan completes, so a fixed
 link disappears and a failed scan keeps the last list. Staff see them under **Broken links** in the admin.
 Private, loopback and link-local addresses are refused, also after a redirect or a DNS lookup
-(`src/guarded-fetch.ts`); only `SITE_URL` itself may be local.
+(`src/guarded-fetch.ts`); only `SITE_URL` itself may be local. Scheme sources are fetched under the same rule, and
+any answer over 10 MB is given up.
 The sitemap is empty and robots.txt refuses everything unless the website runs with `ROBOTS_MODE=index`, so on
 dev and test the scan fails with that message.
 
@@ -103,6 +115,8 @@ older than 7 days is dropped, so turning the flag on does not send old news.
 **At most once.** One `outbox` row exists per event and subscription, and it is marked `sending` before the provider is
 called. After a crash or a timeout nobody can tell whether the message left, so it is marked `failed` and not sent again:
 a person may miss one alert, but never gets it twice. A clear refusal is retried on later runs, three tries in all.
+When the provider takes none of a full batch of ten, the run stops and fails, so the other alerts keep their tries.
+An alert still waiting after 7 days is marked `skipped`.
 Results are in `outbox` (provider's message id or the reason) and `job_runs` (counts, no addresses).
 
 `src/messaging.ts` is a copy of `apps/web/lib/messaging.ts`; change both (a test compares them). WhatsApp uses Meta's
