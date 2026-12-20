@@ -32,7 +32,8 @@ In the commands below `<svc>` is one of the three service names.
   1. Apply any new migrations to the live database first ([below](#apply-database-migrations)).
   2. Write `build.env` in the repository root with `NEXT_PUBLIC_SITE_URL=https://tanmaysaachi.org`: the site
      address is fixed at build time, and without this file pages say `localhost`. Add
-     `NEXT_PUBLIC_GA4_MEASUREMENT_ID=G-…` on its own line once the Foundation has an Analytics account. `ROBOTS_MODE=index` is set on
+     `NEXT_PUBLIC_GA4_MEASUREMENT_ID=G-H6X4MYKQBC` on its own line (the Foundation's web stream, made on
+     2026-12-21; public, it is in every page). `ROBOTS_MODE=index` is set on
      the service itself.
   3. `gcloud run deploy tanmaysaachi-web --source . --region asia-south1 --project tanmaysaachi-web`
   4. Delete `build.env`. Open `/en`, `/hi`, `/admin` and `/robots.txt`.
