@@ -32,7 +32,11 @@ async function post<T>(url: string, token: string, body: unknown): Promise<T> {
     signal: AbortSignal.timeout(8_000),
     body: JSON.stringify(body),
   });
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  if (!res.ok) {
+    // Google's own reason, e.g. no access to the property or the API turned off.
+    const err = (await res.json().catch(() => null)) as { error?: { message?: string } } | null;
+    throw new Error(`HTTP ${res.status}${err?.error?.message ? `: ${err.error.message}` : ""}`);
+  }
   return (await res.json()) as T;
 }
 
@@ -53,7 +57,7 @@ async function report<T>(key: string, load: () => Promise<T>): Promise<Report<T>
     const why = e instanceof Error ? e.message : "error";
     console.error("google report failed", why);
     return {
-      note: /^HTTP 40[134]$/.test(why)
+      note: /^HTTP 40[134]\b/.test(why)
         ? `Google refused this request (${why}). Check that the website's service account has been given access and that the API is turned on.`
         : "Figures could not be loaded from Google just now. Try again later.",
     };
