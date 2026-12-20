@@ -54,7 +54,7 @@ export default async function PagesPage() {
       {unwritten.length > 0 && (
         <section aria-labelledby="legal-unwritten" style={{ marginTop: "32px" }}>
           <h2 id="legal-unwritten" className="h-sm">Legal pages not written yet</h2>
-          <p className="small" style={{ margin: "4px 0 8px" }}>The site shows &quot;This page is awaiting the Foundation&apos;s text&quot; until each is published.</p>
+          <p className="small" style={{ margin: "4px 0 8px" }}>The site shows &quot;This page is awaiting the Foundation&apos;s text&quot; until each is published. The accessibility page shows a built-in statement instead.</p>
           <ul>
             {unwritten.map(([key, title]) => (
               <li key={key} style={{ padding: "4px 0" }}>

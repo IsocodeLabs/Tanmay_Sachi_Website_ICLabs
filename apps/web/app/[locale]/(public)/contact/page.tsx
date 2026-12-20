@@ -1,6 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { staticMetadata } from "@/lib/page-metadata";
+import { ContactEntry } from "@/components/contact/contact-entry";
 import { ContactForm } from "@/components/contact/contact-form";
 import { getOrganisation, type Locale } from "@/lib/content";
 
@@ -43,18 +44,13 @@ export default async function ContactPage({ params }: { params: Promise<{ locale
             </div>
             <aside>
               <div style={{ border: "1px solid var(--rule)", padding: "22px" }}>
-                <h4 className="h-sm">
+                <h2 className="h-sm">
                   {t("directContacts")}
-                </h4>
+                </h2>
                 <dl className="small" style={{ marginTop: "12px" }}>
                   {org?.contacts.length ? (
                     org.contacts.map((c, i) => (
-                      <div key={i} style={{ marginBottom: "12px" }}>
-                        <dt style={{ color: "var(--ink50)" }}>{c.role}</dt>
-                        {(c.name || c.designation) && <dd>{[c.name, c.designation].filter(Boolean).join(" · ")}</dd>}
-                        {c.email && <dd><a href={`mailto:${c.email}`}>{c.email}</a></dd>}
-                        {c.phone && <dd><a href={`tel:${c.phone.replace(/[^+\d]/g, "")}`}>{c.phone}</a></dd>}
-                      </div>
+                      <ContactEntry key={i} contact={c} />
                     ))
                   ) : (
                     <>

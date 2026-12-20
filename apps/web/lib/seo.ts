@@ -46,6 +46,7 @@ export const PAGE_DEFAULTS = {
   "/donation-policy": { title: "Donation policy" },
   "/refund-policy": { title: "Refund and cancellation policy" },
   "/grievance": { title: "Grievance redressal" },
+  "/accessibility": { title: "Accessibility" },
 } as const satisfies Record<string, PageDefaults>;
 export type StaticPath = keyof typeof PAGE_DEFAULTS;
 

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
+import { ACCESSIBILITY_TEXT, ReportProblem } from "@/components/legal/accessibility";
 import { FallbackNotice } from "@/components/shell/fallback-notice";
 import { TextBlock } from "@/components/ui/text-block";
 import { getPage, type Locale } from "@/lib/content";
@@ -18,8 +19,12 @@ export const LEGAL_PAGES = {
   "donation-policy": PAGE_DEFAULTS["/donation-policy"].title,
   "refund-policy": PAGE_DEFAULTS["/refund-policy"].title,
   grievance: PAGE_DEFAULTS["/grievance"].title,
+  accessibility: PAGE_DEFAULTS["/accessibility"].title,
 } as const;
 export type LegalKey = keyof typeof LEGAL_PAGES;
+
+/** Shown, in English, until staff publish the page. */
+export const DEFAULT_BODY: Partial<Record<LegalKey, string>> = { accessibility: ACCESSIBILITY_TEXT };
 
 type Props = { params: Promise<{ locale: string }> };
 
@@ -38,27 +43,30 @@ export const legalPage = (key: LegalKey) =>
       getTranslations({ locale, namespace: "Titles" }),
     ]);
     const title = page?.title ?? titles(key);
+    const body = page ? page.body : DEFAULT_BODY[key];
+    const fellBack = page ? page.fellBack : Boolean(body) && locale !== "en";
     return (
       <>
-        {page?.fellBack && hasPublishedContent(locale) && <FallbackNotice />}
-        <div className="pagehead" lang={page?.fellBack ? "en" : undefined}>
+        {fellBack && hasPublishedContent(locale) && <FallbackNotice />}
+        <div className="pagehead" lang={fellBack ? "en" : undefined}>
           <div className="wrap">
             <div className="crumb">
-              <Link href="/" lang={page?.fellBack ? locale : undefined}>{t("home")}</Link> / {title}
+              <Link href="/" lang={fellBack ? locale : undefined}>{t("home")}</Link> / {title}
             </div>
             <h1 className="h-xl" style={{ maxWidth: "20ch" }}>
               {title}
             </h1>
           </div>
         </div>
-        <section lang={page?.fellBack ? "en" : undefined}>
+        <section lang={fellBack ? "en" : undefined}>
           <div className="wrap">
             <div className="artbody" style={{ maxWidth: "68ch" }}>
-              {page?.body ? (
-                articleBlocks(page.body).map((b, i) => (b.heading ? <h2 key={i} className="h-md" style={{ margin: "38px 0 12px" }}>{b.text}</h2> : <TextBlock key={i} block={b} />))
+              {body ? (
+                articleBlocks(body).map((b, i) => (b.heading ? <h2 key={i} className="h-md" style={{ margin: "38px 0 12px" }}>{b.text}</h2> : <TextBlock key={i} block={b} />))
               ) : (
                 <p className="ph" lang="en">This page is awaiting the Foundation&apos;s text.</p>
               )}
+              {key === "accessibility" && <ReportProblem locale={fellBack ? "en" : locale} />}
             </div>
           </div>
         </section>

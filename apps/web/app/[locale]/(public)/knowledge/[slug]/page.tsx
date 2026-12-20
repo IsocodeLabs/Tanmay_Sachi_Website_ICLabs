@@ -28,6 +28,7 @@ export async function generateStaticParams({ params }: { params: { locale: strin
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, slug } = await params;
   const article = await getArticleBySlug(slug, locale as Locale);
+  if (!article && slug !== FALLBACK_SLUG) notFound();
   const defaults = { title: article?.title ?? "Writing a project report a bank will accept", description: article?.summary };
   return pageMetadata(`/knowledge/${slug}`, locale as Locale, defaults, { type: "article", ownImage: true });
 }

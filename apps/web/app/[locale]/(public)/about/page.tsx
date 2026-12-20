@@ -87,9 +87,9 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
             {values.length ? (
               values.map((v) => (
                 <div key={v.id}>
-                  <h4 className="h-md">
+                  <h2 className="h-md">
                     {v.title}
-                  </h4>
+                  </h2>
                   <p className="small" style={{ marginTop: "8px" }}>
                     {v.description}
                   </p>
@@ -98,41 +98,41 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
             ) : (
             <>
             <div>
-              <h4 className="h-md">
+              <h2 className="h-md">
                 Faith in people
-              </h4>
+              </h2>
               <p className="small" style={{ marginTop: "8px" }}>
                 Potential is distributed evenly. Opportunity is not.
               </p>
             </div>
             <div>
-              <h4 className="h-md">
+              <h2 className="h-md">
                 Dignity before charity
-              </h4>
+              </h2>
               <p className="small" style={{ marginTop: "8px" }}>
                 We work with capable people who lack access, not with people who need saving.
               </p>
             </div>
             <div>
-              <h4 className="h-md">
+              <h2 className="h-md">
                 Trust through accountability
-              </h4>
+              </h2>
               <p className="small" style={{ marginTop: "8px" }}>
                 We publish what we do, what it costs, and what it didn&apos;t achieve.
               </p>
             </div>
             <div>
-              <h4 className="h-md">
+              <h2 className="h-md">
                 Gratitude into action
-              </h4>
+              </h2>
               <p className="small" style={{ marginTop: "8px" }}>
                 Opportunity received creates an obligation to pass it on.
               </p>
             </div>
             <div>
-              <h4 className="h-md">
+              <h2 className="h-md">
                 Progress through partnership
-              </h4>
+              </h2>
               <p className="small" style={{ marginTop: "8px" }}>
                 Nothing durable is built by one organisation alone.
               </p>
@@ -155,9 +155,9 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
                       {t("portrait")}
                     </p>
                   </Shot>
-                  <h4 className="h-sm" style={{ marginTop: "12px" }}>
+                  <h2 className="h-sm" style={{ marginTop: "12px" }}>
                     {m.name}
-                  </h4>
+                  </h2>
                   <p className="small">
                     {m.role}
                   </p>
@@ -171,9 +171,9 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
                   Portrait
                 </p>
               </Shot>
-              <h4 className="h-sm ph" style={{ marginTop: "12px" }}>
+              <h2 className="h-sm ph" style={{ marginTop: "12px" }}>
                 Name
-              </h4>
+              </h2>
               <p className="small ph">
                 Role
               </p>
@@ -184,9 +184,9 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
                   Portrait
                 </p>
               </Shot>
-              <h4 className="h-sm ph" style={{ marginTop: "12px" }}>
+              <h2 className="h-sm ph" style={{ marginTop: "12px" }}>
                 Name
-              </h4>
+              </h2>
               <p className="small ph">
                 Role
               </p>
@@ -197,9 +197,9 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
                   Portrait
                 </p>
               </Shot>
-              <h4 className="h-sm ph" style={{ marginTop: "12px" }}>
+              <h2 className="h-sm ph" style={{ marginTop: "12px" }}>
                 Name
-              </h4>
+              </h2>
               <p className="small ph">
                 Role
               </p>
@@ -210,9 +210,9 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
                   Portrait
                 </p>
               </Shot>
-              <h4 className="h-sm ph" style={{ marginTop: "12px" }}>
+              <h2 className="h-sm ph" style={{ marginTop: "12px" }}>
                 Name
-              </h4>
+              </h2>
               <p className="small ph">
                 Role
               </p>

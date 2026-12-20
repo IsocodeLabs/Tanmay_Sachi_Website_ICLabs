@@ -124,7 +124,7 @@ img,svg{display:block}
 .drawer.open{display:block}
 .drawer-in{position:absolute;top:0;right:0;bottom:0;width:78%;max-width:320px;background:var(--paper);
   padding:20px 20px calc(20px + env(safe-area-inset-bottom));overflow-y:auto}
-.drawer h4{font-size:12.5px;color:var(--ink50);font-weight:500;margin:22px 0 8px}
+.drawer h2{font-size:12.5px;color:var(--ink50);font-weight:500;margin:22px 0 8px}
 .drawer a{display:block;padding:11px 0;border-bottom:1px solid var(--rule);font-size:16px;font-weight:500}
 
 /* ============ page system ============ */
@@ -170,7 +170,7 @@ section.tight{padding:60px 0}
 .schemegrid{display:grid;grid-template-columns:repeat(2,1fr);gap:2px;background:var(--rule)}
 .scheme{background:var(--paper);padding:24px 24px 20px;display:flex;flex-direction:column;gap:9px}
 .scheme .top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
-.scheme h4{font-size:18px;font-weight:600;line-height:1.3}
+.scheme h2,.scheme h4{font-size:18px;font-weight:600;line-height:1.3}
 .scheme .what{font-size:15.5px;color:var(--ink70)}
 .scheme dl{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:2px}
 .scheme dt{font-size:12.5px;color:var(--ink50)}
@@ -221,6 +221,10 @@ section.tight{padding:60px 0}
 .ledger th:last-child,.ledger td:last-child{text-align:right}
 .ledger td{padding:10px 0;border-bottom:1px solid var(--rule);font-size:15px}
 .ledger tr:last-child td{border-bottom:1px solid var(--ink);font-weight:600}
+/* Row labels look like the cells beside them; a long number or email wraps instead of widening a small screen. */
+.ledger th[scope="row"]{padding:10px 0;border-bottom:1px solid var(--rule);font-size:15px;font-weight:400;color:inherit}
+.ledger tr:last-child th[scope="row"]{border-bottom:1px solid var(--ink);font-weight:600}
+.ledger th[scope="row"]+td{overflow-wrap:anywhere}
 .tiers li{display:flex;justify-content:space-between;gap:16px;padding:11px 0;border-bottom:1px solid var(--rule);font-size:15px}
 .tiers b{font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
 .tiers span{color:var(--ink70);text-align:right}
@@ -286,7 +290,7 @@ footer{background:var(--ink);color:#EDE9E3;padding:70px 0 36px}
 footer a:hover{color:#FF8A72}
 footer :focus-visible{outline-color:#8AB4F8}
 .f-top{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:40px;padding-bottom:38px;border-bottom:1px solid rgba(255,255,255,.15)}
-footer h4{font-size:12.5px;color:#9AA0A6;font-weight:500;margin-bottom:13px}
+footer h2{font-size:12.5px;color:#9AA0A6;font-weight:500;margin-bottom:13px}
 footer li{padding:5px 0;font-size:15px}
 .legal{font-size:15px;line-height:1.75;font-variant-numeric:tabular-nums}
 .legal b{font-family:var(--serif);font-weight:400;font-size:20px;display:block;margin-bottom:11px}
@@ -353,7 +357,7 @@ footer li{padding:5px 0;font-size:15px}
   border-radius:12px;background:var(--paper);margin-bottom:10px}
   :root body .mtile .ic{width:40px;height:40px;border-radius:10px;background:var(--paper-alt);flex:none;
   display:flex;align-items:center;justify-content:center;color:var(--coral-ink);font-family:var(--serif);font-size:19px}
-  :root body .mtile h4{font-size:15.5px;font-weight:600}
+  :root body .mtile h2,:root body .mtile h4{font-size:15.5px;font-weight:600}
   :root body .mtile p{font-size:13.5px;color:var(--ink50);line-height:1.4}
   :root body .stickycta{position:sticky;bottom:0;background:linear-gradient(to top,var(--paper) 66%,rgba(251,249,246,0));
   padding:14px 16px 12px;margin:0 -16px}

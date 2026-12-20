@@ -57,9 +57,9 @@ export default async function GivePage({ params }: { params: Promise<{ locale: s
           <div className="two lean give">
             <GiveForm tiers={tiers} />
             <aside className="rail">
-              <h4 className="h-sm">
+              <h2 className="h-sm">
                 {t("who")}
-              </h4>
+              </h2>
               <dl>
                 <dt>
                   {t("registeredName")}

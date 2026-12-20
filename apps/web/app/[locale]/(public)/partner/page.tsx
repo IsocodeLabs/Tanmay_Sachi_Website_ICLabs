@@ -21,7 +21,7 @@ export default async function PartnerPage({ params }: { params: Promise<{ locale
   const contact = org?.contacts.find((c) => /partner/i.test(c.role)) ?? org?.contacts[0];
   const districtCount = districts?.value != null ? new Intl.NumberFormat(`${locale}-IN`).format(districts.value) : null;
   const fact = (text: string | null | undefined) => <td className={text ? undefined : "ph"}>{text || "——"}</td>;
-  const status = (text: string | null) => <dd className={text ? "h-sm" : "h-sm ph"}>{text || "——"}</dd>;
+  const status = (text: string | null) => <dd className={text ? "h-sm" : "h-sm ph"} style={{ overflowWrap: "anywhere" }}>{text || "——"}</dd>;
   const fellBack = Boolean(org?.fellBack) || Object.values(creds).some((c) => c.fellBack) || Boolean(districts?.fellBack);
   return (
     <>
@@ -86,9 +86,9 @@ export default async function PartnerPage({ params }: { params: Promise<{ locale
               </dl>
             </div>
             <div>
-              <h4 className="h-sm">
+              <h3 className="h-sm">
                 {t("corpTitle")}
-              </h4>
+              </h3>
               <ul style={{ marginTop: "12px" }}>
                 <li className="small" style={{ padding: "9px 0", borderBottom: "1px solid var(--rule)" }}>
                   {t("corpDesign")}
@@ -198,41 +198,41 @@ export default async function PartnerPage({ params }: { params: Promise<{ locale
               <table className="ledger">
                 <tbody>
                   <tr>
-                    <td>
+                    <th scope="row">
                       {t("legalStatus")}
-                    </td>
+                    </th>
                     <td>
                       {org?.legal_form || t("legalFallback")}
                     </td>
                   </tr>
                   <tr>
-                    <td>
+                    <th scope="row">
                       CIN
-                    </td>
+                    </th>
                     {fact(held(creds.cin))}
                   </tr>
                   <tr>
-                    <td>
+                    <th scope="row">
                       NGO Darpan
-                    </td>
+                    </th>
                     {fact(held(creds.ngo_darpan))}
                   </tr>
                   <tr>
-                    <td>
+                    <th scope="row">
                       {t("states")}
-                    </td>
+                    </th>
                     {fact(org?.states_of_operation.join(", "))}
                   </tr>
                   <tr>
-                    <td>
+                    <th scope="row">
                       {t("districts")}
-                    </td>
+                    </th>
                     {fact(districtCount)}
                   </tr>
                   <tr>
-                    <td>
+                    <th scope="row">
                       {t("contact")}
-                    </td>
+                    </th>
                     {fact(contact && [contact.name, contact.email].filter(Boolean).join(", "))}
                   </tr>
                 </tbody>
@@ -249,65 +249,65 @@ export default async function PartnerPage({ params }: { params: Promise<{ locale
           </h2>
           <div className="four">
             <div>
-              <h4 className="h-sm">
+              <h3 className="h-sm">
                 {t("time")}
-              </h4>
+              </h3>
               <p className="small" style={{ marginTop: "5px" }}>
                 {t("timeText")}
               </p>
             </div>
             <div>
-              <h4 className="h-sm">
+              <h3 className="h-sm">
                 {t("skills")}
-              </h4>
+              </h3>
               <p className="small" style={{ marginTop: "5px" }}>
                 {t("skillsText")}
               </p>
             </div>
             <div>
-              <h4 className="h-sm">
+              <h3 className="h-sm">
                 {t("technology")}
-              </h4>
+              </h3>
               <p className="small" style={{ marginTop: "5px" }}>
                 {t("technologyText")}
               </p>
             </div>
             <div>
-              <h4 className="h-sm">
+              <h3 className="h-sm">
                 {t("equipment")}
-              </h4>
+              </h3>
               <p className="small" style={{ marginTop: "5px" }}>
                 {t("equipmentText")}
               </p>
             </div>
             <div>
-              <h4 className="h-sm">
+              <h3 className="h-sm">
                 {t("employment")}
-              </h4>
+              </h3>
               <p className="small" style={{ marginTop: "5px" }}>
                 {t("employmentText")}
               </p>
             </div>
             <div>
-              <h4 className="h-sm">
+              <h3 className="h-sm">
                 {t("mentor")}
-              </h4>
+              </h3>
               <p className="small" style={{ marginTop: "5px" }}>
                 {t("mentorText")}
               </p>
             </div>
             <div>
-              <h4 className="h-sm">
+              <h3 className="h-sm">
                 {t("batch")}
-              </h4>
+              </h3>
               <p className="small" style={{ marginTop: "5px" }}>
                 {t("batchText")}
               </p>
             </div>
             <div>
-              <h4 className="h-sm">
+              <h3 className="h-sm">
                 {t("fundraise")}
-              </h4>
+              </h3>
               <p className="small" style={{ marginTop: "5px" }}>
                 {t("fundraiseText")}
               </p>

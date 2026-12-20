@@ -104,7 +104,8 @@
       "refund": "Refund",
       "terms": "Terms",
       "granted": "Granted",
-      "section8": "Section 8 licence"
+      "section8": "Section 8 licence",
+      "accessibility": "Accessibility"
     },
     "consent": {
       "title": "May we count your visit?",
@@ -400,7 +401,8 @@
     "donation-policy": "Donation policy",
     "refund-policy": "Refund and cancellation policy",
     "grievance": "Grievance redressal",
-    "gallery-description": "Photographs from our work, published with the consent of the people in them."
+    "gallery-description": "Photographs from our work, published with the consent of the people in them.",
+    "accessibility": "Accessibility"
   },
   "Home": {
     "heroTitle": "Opportunity should not depend on where you're born.",

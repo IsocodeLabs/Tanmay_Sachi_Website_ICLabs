@@ -110,9 +110,9 @@ export default async function SchemesPage({ params, searchParams }: { params: Pr
                 {schemes.map((s) => (
                   <article key={s.id} className="scheme" lang={s.fellBack ? "en" : undefined}>
                     <div className="top">
-                      <h4>
+                      <h2>
                         <Link href={`/schemes/${s.slug}`}>{s.title}</Link>
-                      </h4>
+                      </h2>
                       <Badge variant={STATUS[s.status][1]}>{t(`status.${s.status}`)}</Badge>
                     </div>
                     {s.is_stale && (
@@ -144,7 +144,7 @@ export default async function SchemesPage({ params, searchParams }: { params: Pr
                   <a key={s.id} className="mtile" href={s.source_url ?? undefined} lang={s.fellBack ? "en" : undefined}>
                     <span className="ic">₹</span>
                     <div>
-                      <h4>{s.title}</h4>
+                      <h2>{s.title}</h2>
                       {s.category && <p>{s.category}</p>}
                     </div>
                     <Badge variant={STATUS[s.status][1]}>{t(`status.${s.status}`)}</Badge>
@@ -157,9 +157,9 @@ export default async function SchemesPage({ params, searchParams }: { params: Pr
           <div className="schemegrid" lang="en" style={{ marginTop: "2px" }}>
             <article className="scheme">
               <div className="top">
-                <h4>
+                <h2>
                   Pradhan Mantri Mudra Yojana
-                </h4>
+                </h2>
                 <Badge variant="open">
                   Open
                 </Badge>
@@ -215,9 +215,9 @@ export default async function SchemesPage({ params, searchParams }: { params: Pr
             </article>
             <article className="scheme">
               <div className="top">
-                <h4>
+                <h2>
                   Stand-Up India
-                </h4>
+                </h2>
                 <Badge variant="chg">
                   Status changed
                 </Badge>
@@ -239,9 +239,9 @@ export default async function SchemesPage({ params, searchParams }: { params: Pr
             </article>
             <article className="scheme">
               <div className="top">
-                <h4>
+                <h2>
                   PMEGP
-                </h4>
+                </h2>
                 <Badge variant="open">
                   Open
                 </Badge>
@@ -263,9 +263,9 @@ export default async function SchemesPage({ params, searchParams }: { params: Pr
             </article>
             <article className="scheme">
               <div className="top">
-                <h4>
+                <h2>
                   Credit Guarantee Fund Trust (CGTMSE)
-                </h4>
+                </h2>
                 <Badge variant="open">
                   Open
                 </Badge>
@@ -287,9 +287,9 @@ export default async function SchemesPage({ params, searchParams }: { params: Pr
             </article>
             <article className="scheme">
               <div className="top">
-                <h4>
+                <h2>
                   Startup India Seed Fund Scheme
-                </h4>
+                </h2>
                 <Badge variant="soon">
                   Incubator windows close monthly
                 </Badge>
@@ -311,9 +311,9 @@ export default async function SchemesPage({ params, searchParams }: { params: Pr
             </article>
             <article className="scheme">
               <div className="top">
-                <h4>
+                <h2>
                   Women Entrepreneurship Platform (WEP)
-                </h4>
+                </h2>
                 <Badge variant="open">
                   Open
                 </Badge>
@@ -335,9 +335,9 @@ export default async function SchemesPage({ params, searchParams }: { params: Pr
             </article>
             <article className="scheme">
               <div className="top">
-                <h4>
+                <h2>
                   PM Vishwakarma
-                </h4>
+                </h2>
                 <Badge variant="open">
                   Open
                 </Badge>
@@ -359,9 +359,9 @@ export default async function SchemesPage({ params, searchParams }: { params: Pr
             </article>
             <article className="scheme">
               <div className="top">
-                <h4>
+                <h2>
                   DAY-NRLM self-help group finance
-                </h4>
+                </h2>
                 <Badge variant="open">
                   Open
                 </Badge>
@@ -388,9 +388,9 @@ export default async function SchemesPage({ params, searchParams }: { params: Pr
                 ₹
               </span>
               <div>
-                <h4>
+                <h2>
                   Mudra Yojana
-                </h4>
+                </h2>
                 <p>
                   Collateral-free, ₹50k to ₹20 lakh
                 </p>
@@ -405,9 +405,9 @@ export default async function SchemesPage({ params, searchParams }: { params: Pr
                 ↑
               </span>
               <div>
-                <h4>
+                <h2>
                   Stand-Up India
-                </h4>
+                </h2>
                 <p>
                   ₹10 lakh to ₹1 crore · revamp announced
                 </p>
@@ -422,9 +422,9 @@ export default async function SchemesPage({ params, searchParams }: { params: Pr
                 %
               </span>
               <div>
-                <h4>
+                <h2>
                   PMEGP
-                </h4>
+                </h2>
                 <p>
                   Subsidy for a new micro-enterprise
                 </p>
@@ -439,9 +439,9 @@ export default async function SchemesPage({ params, searchParams }: { params: Pr
                 ◇
               </span>
               <div>
-                <h4>
+                <h2>
                   CGTMSE
-                </h4>
+                </h2>
                 <p>
                   Removes the collateral requirement
                 </p>
@@ -456,9 +456,9 @@ export default async function SchemesPage({ params, searchParams }: { params: Pr
                 ◈
               </span>
               <div>
-                <h4>
+                <h2>
                   Startup India Seed Fund
-                </h4>
+                </h2>
                 <p>
                   Through recognised incubators
                 </p>
@@ -473,9 +473,9 @@ export default async function SchemesPage({ params, searchParams }: { params: Pr
                 ◎
               </span>
               <div>
-                <h4>
+                <h2>
                   PM Vishwakarma
-                </h4>
+                </h2>
                 <p>
                   For artisans, including tailoring
                 </p>
@@ -514,41 +514,41 @@ export default async function SchemesPage({ params, searchParams }: { params: Pr
             <div>
               <div className="four" style={{ gridTemplateColumns: "1fr", gap: "1px" }}>
                 <div>
-                  <h4 className="h-sm">
+                  <h2 className="h-sm">
                     {t("step1")}
-                  </h4>
+                  </h2>
                   <p className="small" style={{ marginTop: "4px" }}>
                     {t("step1Text")}
                   </p>
                 </div>
                 <div>
-                  <h4 className="h-sm">
+                  <h2 className="h-sm">
                     {t("step2")}
-                  </h4>
+                  </h2>
                   <p className="small" style={{ marginTop: "4px" }}>
                     {t("step2Text")}
                   </p>
                 </div>
                 <div>
-                  <h4 className="h-sm">
+                  <h2 className="h-sm">
                     {t("step3")}
-                  </h4>
+                  </h2>
                   <p className="small" style={{ marginTop: "4px" }}>
                     {t("step3Text")}
                   </p>
                 </div>
                 <div>
-                  <h4 className="h-sm">
+                  <h2 className="h-sm">
                     {t("step4")}
-                  </h4>
+                  </h2>
                   <p className="small" style={{ marginTop: "4px" }}>
                     {t("step4Text")}
                   </p>
                 </div>
                 <div>
-                  <h4 className="h-sm">
+                  <h2 className="h-sm">
                     {t("step5")}
-                  </h4>
+                  </h2>
                   <p className="small" style={{ marginTop: "4px" }}>
                     {t("step5Text")}
                   </p>
