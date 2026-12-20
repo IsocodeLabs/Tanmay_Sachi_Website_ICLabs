@@ -20,9 +20,11 @@ runs every test; no Docker needed. Each test file runs in a transaction and roll
 - Never edit an applied migration; add the next number.
 - The public site reads only the `*_public` views. A new view must be granted
   in the same migration that creates it; the lockout test fails otherwise.
-- Supabase's new defaults give new tables, views and functions no rights. Grant
-  them to `authenticated` and `service_role` in the migration that creates them;
-  `db:test` uses the new defaults and `tests/0027` fails otherwise.
+- From `0037` on, new tables and views in `public` give `authenticated` and
+  `service_role` no read or write rights. Grant them in the migration that creates
+  them; `tests/0027` fails otherwise. New functions are still callable by every role
+  through PUBLIC: revoke from public and grant to each role, as before. `db:test`
+  runs everything under Supabase's old and new default privileges.
 - The service-role key belongs to the background service only, never the web app.
 
 ## Local Supabase (Docker)

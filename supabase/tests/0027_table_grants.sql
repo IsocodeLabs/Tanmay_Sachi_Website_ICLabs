@@ -1,7 +1,8 @@
 -- Staff and the background service can reach every table, view, sequence and function
--- in public (0037). The dry run uses Supabase's new defaults, which grant nothing on new
--- objects, so a migration that forgets its grants fails here. Row-level security still
--- decides which rows; views stay read-only (tests/0001).
+-- in public (0037). Once 0037 has run, new tables and views give them no read or write
+-- rights, so a migration that forgets its grants fails here. New functions stay callable
+-- through PUBLIC; this catches one whose PUBLIC right was revoked without granting
+-- service_role. Row-level security still decides which rows; views stay read-only (tests/0001).
 
 begin;
 

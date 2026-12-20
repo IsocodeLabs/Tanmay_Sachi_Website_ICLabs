@@ -97,8 +97,13 @@ Either paste each new migration file, in number order, into the Supabase dashboa
 with the Supabase CLI: `supabase link --project-ref <ref>` then `supabase db push`. Use one way per project: the
 CLI does not know about files pasted by hand.
 
-`0037` changes no row: it gives staff and the background service the rights Supabase's old defaults gave. Apply it in the
-same go as the migrations before it, or staff may be refused on the newer tables until it runs.
+`0037` changes no row: it gives the background service (every table, view and function in `public`) and staff (every
+base table) the rights Supabase's old defaults gave, and sets the new defaults so later objects get nothing until their
+migration grants it. Apply it in the same go as the migrations before it, or staff and the background service may be
+refused on the newer tables until it runs. Before applying, note which defaults the project has: run
+`select defaclrole::regrole, defaclnamespace::regnamespace, defaclobjtype, defaclacl from pg_default_acl;` in the SQL
+editor and check whether the `postgres` rows for `public` still grant `authenticated` and `service_role` on tables (`r`)
+and functions (`f`).
 
 `0036` replaces the table `media_usages`, which nothing filled, and stops with an error if it holds anything.
 
