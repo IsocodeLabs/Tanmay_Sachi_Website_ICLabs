@@ -1,363 +1,525 @@
 # Tanmaysaachi admin: staff manual
 
-**First draft, 3 December 2026.** For Foundation editors and administrators. It describes the admin as it is built today. Items marked **Not available yet** are planned but not built.
+For Foundation editors and administrators. It describes the admin as built on 20 December 2026.
+Words in **bold** are the exact labels on screen. To practise with made-up records, see `training.md`.
 
-Words in **bold** are the exact labels you see on screen.
+**Find your task**
 
-## Before you start
+| I want to | Section |
+|---|---|
+| Sign in, or fix a sign-in problem | [1](#1-sign-in) |
+| Know what editors and administrators can do | [2](#2-the-menu-and-the-two-roles) |
+| Save, publish or take something off the site | [3](#3-how-saving-and-publishing-work) |
+| Write an article, a legal page or a pillar | [4](#4-articles-site-pages-and-pillars) |
+| Add or complete a project | [5](#5-projects) |
+| Add, check or approve a scheme | [6](#6-schemes) |
+| Upload a picture or record consent | [7](#7-media-library) |
+| Change search titles, find broken links, redirect an old address | [8](#8-search-sharing-links-and-redirects) |
+| Change the Foundation's details, documents or figures | [9](#9-organisation-record-documents-metrics-and-unproven-claims) |
+| Write the questions on the Ask page | [10](#10-questions) |
+| Answer an enquiry, delete someone's details | [11](#11-enquiries-and-subscribers) |
+| Record a gift, issue a receipt, prepare Form 10BD | [12](#12-donations-and-receipts) |
+| Add a colleague, change a switch | [13](#13-users-message-templates-and-settings) |
+| Understand a refusal message | [14](#14-messages-you-may-see-anywhere) |
 
-- The admin lives at `/admin` on the website. It is never linked from the public site.
-- Everything you do runs as you. The database checks every change, not only the screen. If a button is greyed out, the reason is written next to it.
-- The public pages are being connected to the database. Until that is finished, publishing here records the change in the database, but the public pages may still show their launch text.
+**Not connected yet.** These screens exist, but the outside service behind them is not set up:
 
-## 1. Signing in with two-step verification
+| Part | What that means today |
+|---|---|
+| WhatsApp and SMS alerts | Nothing is sent on either channel |
+| Razorpay (online gifts) | The Give page saves what a visitor wanted to give but takes no money. Record gifts by hand |
+| Google Analytics and Search Console | **Analytics** shows a "Not connected" note instead of figures |
+| Vertex AI drafts | No drafted scheme summaries and no suggested alt text. Write them yourself |
+| Nightly scheme reading and alert sending | Run only by hand, by the development team |
+| Two switches in **Settings** | Search indexing and data retention say "Not connected yet". Changing them does nothing |
 
-1. Go to `/admin/sign-in` (**Staff sign-in**).
-2. Enter your **Email** and **Password**. Select **Sign in**.
-3. The first time, you see **Two-step sign-in**. Select **Set up two-step sign-in**.
-4. Open an authenticator app on your phone (for example Google Authenticator or Microsoft Authenticator). Scan the QR code, or type the **Key** shown below it.
-5. Type the **Six-digit code** from the app. Select **Continue**.
-6. Every later sign-in asks for the current code after your password.
+To see what is set up on the site you are using, an administrator opens **Settings** and reads **Integrations**.
+**Configured** means the details are present. It does not mean someone has tested the connection.
 
-If you see "That code did not work", wait for a new code. Codes change every 30 seconds.
+## 1. Sign in
 
-If you see **No access**, you are signed in but you are not an active staff member, or the page needs a different role. Ask an administrator.
+The admin is at `/admin` on the website. No public page links to it.
 
-To leave, select **Sign out** at the top right.
+### First time
 
-**Not available yet:** resetting a forgotten password or a lost phone from inside the admin. Ask an administrator; they handle it in the Supabase dashboard.
+1. Accept the invitation email and set a password.
+2. Go to `/admin`. On **Staff sign-in**, enter your **Email** and **Password** and select **Sign in**.
+3. Select **Set up two-step sign-in**.
+4. Open an authenticator app on your phone, such as Google Authenticator or Microsoft Authenticator. Scan the QR code, or type in the **Key**.
+5. Type the **Six-digit code** from the app and select **Continue**.
 
-## 2. Roles: editor and administrator
+After that, every sign-in asks for your password and the current code. To leave, select **Sign out** in the side menu (on a phone, select **Menu** first).
 
-Your name and role show at the top right, for example "Asha · Editor".
+### If it does not work
 
-| | Editor | Administrator |
-|---|---|---|
-| Dashboard, Schemes, Articles, Media, Site pages, Projects, Enquiries, Questions, Analytics | Yes | Yes |
-| Organisation record | Read only | Read and change |
-| Adjust a giving tier; see a project's raised figure | No | Yes |
-| Subscribers, Donations, Redirects, Users, Settings | Not shown | Yes |
+| You see | Do this |
+|---|---|
+| "That email and password do not match a staff account." | Check both. Use the email you were invited with |
+| "That code did not work. Codes change every 30 seconds; try the current one." | Wait for a new code. If it keeps failing, set your phone's clock to automatic |
+| "Could not start two-step set-up. Try again." | Try again. If it keeps happening, tell the development team |
+| **No access** | Your account is switched off, or the page is for administrators. Ask an administrator |
+| "Sign-in is not available in this environment." | The site is not connected to its database. Tell the development team |
 
-Editors do not see the administrator-only links. If an editor opens one of those addresses directly, the database refuses it.
+**Forgotten password or lost phone:** the admin has no reset of its own. Someone with access to the Supabase dashboard must do it. The Foundation and the development team still have to decide who that is after handover.
 
-## 3. Schemes
+## 2. The menu and the two roles
 
-Open **Schemes**. The list shows each scheme's status (**Open**, **Opening soon**, **Changed**, **Shut**) and how many days since it was last verified.
+Your name and role are in the side menu. Items marked * show only to administrators.
 
-Filter by **State**, **Category**, or tick **Due or stale only**, then select **Filter**.
+| Group | Items |
+|---|---|
+| Overview | Dashboard, Analytics |
+| Content | Site pages, Pillars, Projects, Articles, Schemes, Scheme sources, Questions, Media, Search and sharing, Broken links |
+| Organisation | Organisation record, Documents, Metrics, Unproven claims, All content (read-only) |
+| Inbox | Enquiries, Subscribers*, Donations*, Receipts* |
+| Administration* | Redirects*, Users*, Message templates*, Settings* |
 
-### Create a scheme
+Editors can open everything without a star. Inside those pages, only an administrator can:
 
-1. Select **New scheme**.
-2. Fill in the **Web address**, **Status** and **State** (a code such as IN-MH, or "central").
-3. Fill in the source: **Source name**, **Official page link**, **Licence** and **Fetched on** (YYYY-MM-DD). If the official page gives a last date to apply, put it in **Closing date**.
-4. Set **Women's relevance** only after a person has confirmed it on the official page. Otherwise leave **Not confirmed**.
-5. In **English**, write the **Name** and the **Plain-language summary**. Hindi is optional.
-6. Select **Save**. Every save is recorded in **Revisions** at the bottom of the page.
+- change the **Organisation record** or a scheme source;
+- adjust a giving tier, or see what a project has raised;
+- withdraw consent for an image;
+- delete an enquiry.
 
-**No eligibility claims.** The summary says who a scheme is for. It never tells the reader they are eligible. The database refuses phrases such as "you are eligible", "you qualify" or "you are entitled", and their Hindi equivalents. Rewrite the sentence if you see this refusal.
+**Dashboard** opens after sign-in. It shows scheme changes waiting for review, published schemes due for checking, new enquiries and the health of the scheme sources. Start your day there.
 
-**Amount bands:** add a label and a **Minimum (₹)** and/or **Maximum (₹)**. If the source gives no figure, copy its words into **Source wording if no figure**. Select **Add band**.
+**Analytics** shows enquiries and callbacks for the last 12 weeks, and the answers to "Was this article helpful?". Visitor and search figures show there too once Google is connected. The visitor figures count only people who accepted analytics cookies, so real numbers are higher.
 
-### Verify
+## 3. How saving and publishing work
 
-1. Open the official page and check every detail against it.
-2. In **Source and verification**, tick **I checked these details against the official page today**.
-3. Select **Mark verified**. Your name and today's date are recorded.
+Articles, site pages, pillars, projects and schemes all work this way.
 
-**Verified figures only.** Only details a named person has checked against the official source are published.
+1. **Save first.** Saving a new record makes a draft that only staff can see.
+2. **Publish English**, with the **Publish** button beside it.
+3. **Publish Hindi** separately, if it is written. Hindi is always written or corrected by a person.
 
-### Publish
+Good to know:
 
-Select **Publish** next to **English**. The button stays greyed out until the scheme has a source, a link and a verifier. The reason shown is:
+- **Saving a published record changes the site.** There is no separate draft of a published text, and no preview. Write long changes elsewhere, then paste them in.
+- **Withdraw** takes a language off the site and keeps your text.
+- **Most records cannot be deleted**, only withdrawn. This covers articles, site pages, pillars, projects, schemes, images, documents, metrics and unproven claims.
+- Hindi is saved only when it has a title. Emptying the Hindi title does not remove saved Hindi: use **Withdraw**.
+- If a save is refused, your text stays in the form. A chosen file does not: choose it again.
+- **Web address** is the last part of the page's link, for example `stitching-centre`. Changing it on a published record breaks old links, so ask an administrator to add a redirect ([section 8](#8-search-sharing-links-and-redirects)).
 
-> "Publishing needs a source name, an official page link, a verified date with a named verifier."
+| You see | Why |
+|---|---|
+| "Publish English first." | Hindi cannot go out alone |
+| "Write the Hindi version first." | No Hindi is saved yet |
+| "The web address may use only lower-case letters, numbers and single hyphens." | Remove spaces, capitals and other signs |
+| "An English title is required." | Every record needs one |
 
-(Only the missing items are listed.)
+## 4. Articles, site pages and pillars
 
-Hindi publishes separately. Until English is published, the screen says "Publish English first." If no Hindi has been written, it says "Write the Hindi version first."
+### How to lay out the text
 
-### The 75/90-day rule
+In a **Body** field, leave a blank line between paragraphs. Start the lines like this:
 
-Every published scheme must be checked again regularly.
+| To get | Type |
+|---|---|
+| A heading | `## Who can apply` |
+| A bullet list | `- ` before each line |
+| Numbered steps | `1. `, `2. ` before each line |
+| A table | a vertical bar with a space on each side between the columns, one row per line |
 
-- At **75 days** since verification the list shows "check soon".
-- At **90 days** it shows "stale", and the public page shows a stale notice that visitors cannot dismiss.
-- A scheme with no verification shows "Never verified".
+You cannot put a link inside the text. Use **Related schemes** and **Sources and further reading**.
 
-To reset the clock, check the official page again and select **Mark verified**. The Dashboard lists the schemes due.
+### How to publish an article
 
-### Review queue: approve or reject a change
+1. Open **Articles** and select **New article**.
+2. Fill in **Web address**, **Kind** and **Reading time (minutes)**.
+3. If it helps the reader, list **Related schemes** by web address, with commas between them.
+4. Under **Sources and further reading**, write one source per line: title, web address and date, with a vertical bar between them. The date is optional.
+5. In **English**, write the **Title**, **Summary** and **Body**. **Topic** and **Side note** are optional.
+6. Select **Save draft**, then **Publish** beside English.
 
-Select **Review queue** on the Schemes page. It lists differences found between a source and what the site shows, oldest first. Nothing changes on the site until a person approves it.
+| You see | Do this |
+|---|---|
+| "Reading time must be a whole number of minutes." | Type `5`, not `5 min` |
+| "No scheme has the web address …" | Check the spelling against the **Schemes** list |
+| A message starting "Source line 2:" | Correct the line it names. Addresses start with `https://` and dates look like `2026-12-20` |
 
-**Not available yet:** the scheme engine that checks sources automatically. Until it runs, the queue says "Nothing waiting".
+**Content check**, under the text, scores it out of 100 for search. Fill in **Target keyword** (the words people would type into Google, never shown on the site) and correct the lines marked **To fix**. You can publish with any score. **Suggested links** names related items; it reads the last saved text.
 
-1. Open a change. The table shows **On the site now** and **Proposed**. Changed fields are highlighted.
-2. Select **Check the official page** and confirm the change there.
-3. To accept: edit the English summary and, if you have it, the Hindi name and summary. A Hindi draft written by AI may appear under the Hindi box: it is never saved by itself. Copy it into the box, correct it and add the Hindi name, or leave it out. Select **Approve and publish**. This applies the change, records you as the verifier with today's date, and publishes.
-4. To refuse: type a **Reason** and select **Reject change**. The reason is kept in the scheme's revisions.
+### How to publish a legal or About page
+
+1. Open **Site pages**. Missing legal pages are listed first. Select **Write it** beside one, or open an existing page.
+2. Write the **Title** and **Body**, then save and publish.
+
+Only these keys have a page on the site: `about`, `privacy`, `terms`, `donation-policy`, `refund-policy`, `grievance`. A page with any other key can be published, but nobody can open it. Until a legal page is published, the site says "This page is awaiting the Foundation's text."
+
+### How to change a pillar
+
+The development team creates pillars. You change them.
+
+1. Open **Pillars** and choose one.
+2. Change the **Status** (Active, In design, Planned), the **Order** or the text. Under **What we will measure**, write one item per line, in the same order in both languages.
+3. Select **Save draft**, then publish if it is not yet public.
+
+The **Hero image** you choose here does not show on the site yet. Use the **Pillar page** slot in [Media](#7-media-library).
+
+## 5. Projects
+
+### How to publish a project
+
+1. Open **Projects** and select **New project**. Fill in **Web address**, **Pillar** and **Status**, the facts you know (**Location**, **State**, **District**, **Participants**, **Start date**, **Delivery partner**, **Progress (%)**) and the English text.
+2. Use **What we do not know yet** for exactly that. It shows on the site.
+3. Select **Save draft**. More sections now appear.
+4. **Budget (cost lines):** enter **Line**, **Cost per unit (₹)** and **Quantity**, then select **Add line**.
+5. **Giving tiers:** choose a **Cost line** and **Units**, then select **Add tier**. The amount is worked out from the cost line.
+6. **Objectives:** add each one under **New objective**. **Finish these before step 7. They lock when you publish.**
+7. Select **Publish** beside English.
+
+Cost lines, objectives and additions are in English only.
+
+Two ticks change what visitors see. **Featured** puts the project first on the Projects page and on the home page; if several are ticked, the newest shows. **Show the amount raised to visitors** is off unless you tick it. The Foundation chose not to show amounts raised, so agree it before you tick it.
+
+### Why published objectives are locked
+
+Donors must be able to compare what was promised with what happened. Once a project is published, nobody can edit or remove an objective, administrators included. This is by design, not a fault.
+
+If the plan changes, write a **New dated addition** and select **Add**. The site shows the first list and each addition with its date. An addition cannot be edited or removed either, so read it twice before you add it. Do not withdraw a project to change its objectives. If one is wrong, add a dated correction.
+
+### How to complete a project
+
+1. Write **Outcomes**, **How the money was used** and **Shortfall note** in English. If nothing fell short, say so.
+2. Set **Status** to **Completed** and save.
+
+### Administrators: adjust a giving tier
+
+Type the amount in **Adjust to ₹**, give a **Reason** and select **Adjust**. The site shows the tier as adjusted, with the first amount, the date and your reason. **Clear adjustment** undoes it. **Raised** on this page shows recorded gifts less refunds.
+
+### Refusals
+
+| You see | Do this |
+|---|---|
+| "A completed project needs outcomes, utilisation and a shortfall note before it can be published." | Fill in all three in English |
+| "Progress must be a whole number from 0 to 100." | Type `40`, not `40%` |
+| "Participants must be a whole number." | Digits only |
+| "Write the start date as YYYY-MM-DD." | For example `2026-12-20` |
+| "A cost line needs a label, a cost per unit above zero and a whole quantity." | Fill in all three |
+| "Remove the giving tiers made from this cost line first." | Remove those tiers, then the line |
+| "Units must be a whole number of at least 1." | Type 1 or more |
+| "An adjustment needs an amount above zero and a reason." | Fill in both |
+
+## 6. Schemes
+
+**Two rules the database enforces.** Nothing is published without a source and a named person who checked it. No text may tell a reader they are eligible: say who the scheme is for.
+
+### How to add a scheme
+
+1. Open **Schemes** and select **New scheme**.
+2. Fill in **Web address**, **Status** and **State** (a code such as `IN-MH`, or `central`).
+3. Copy the source: **Source name**, **Official page link**, **Licence**, **Fetched on**. Add the **Closing date** if the official page gives one. Leave **Other details (JSON)** as `{}`.
+4. Set **Women's relevance** after checking the official page. **Only "Women only" and "Women given priority" appear in the public lists and send alerts.** A "General" scheme can be opened only by its own link.
+5. Write the **Name** and **Plain-language summary** in English, then save.
+6. Add **Amount bands** if there are any. If the source gives no figure, copy its words into **Source wording if no figure**.
+
+### How to verify and publish
+
+1. Open the official page and compare every detail.
+2. Tick **I checked these details against the official page today** and select **Mark verified**. Your name and the date are recorded.
+3. Select **Publish** beside English.
+
+**Check again at 75 days.** The list and the Dashboard then say "check soon". At 90 days they say "stale", and the public page shows a notice visitors cannot close. To clear it, compare with the official page and select **Mark verified** again.
+
+### How to review a proposed change
+
+When sources are being read, differences wait in **Review queue**. Nothing changes on the site until you decide.
+
+1. Open a change. Compare **On the site now** with **Proposed**.
+2. Select **Check the official page** and confirm it there.
+3. Choose **Women's relevance** and correct the English summary. A drafted summary is only a starting point: check every word.
+4. Add the Hindi name and summary if you have them. A Hindi draft shows beside the box and is never saved by itself. Hindi publishes only with a Hindi name.
+5. Select **Approve and publish**. You become the verifier, with today's date.
+
+To refuse it, write a **Reason** and select **Reject change**.
+
+### How to import many schemes
+
+1. Open **Schemes** and select **Import**. Paste up to 200 rows from a spreadsheet, or CSV or JSON. The first row holds the column names. `slug` and `title` are required; the page lists the others.
+2. Select **Import as drafts**. Each one must then be verified and published.
+
+If an entry is missing something, the message names it and nothing is imported. If the database refuses an entry later on, **the ones before it are already in**. Take those rows out of your list before trying again, because schemes cannot be deleted.
 
 ### Scheme sources
 
-**Scheme sources** lists each government source the scheme engine reads: its health, its last success, and its last run with any error. Open a source to see its last 20 runs.
+**Scheme sources** shows each source and its health. **Healthy:** the last run read everything. **Degraded:** a run or some items failed. **Failing:** no success for more than 36 hours. Tell the development team if a source stays Failing.
 
-- **Healthy:** the last run read everything. **Degraded:** some items, or the last run, failed. **Failing:** no success for more than 36 hours.
-- Only administrators can add or change a source. Tick **Switched on** to have it read on every run. Nothing is read while nightly ingestion is off in Settings.
+Administrators can add or change a source. Nothing is read while nightly ingestion is off in **Settings**. NITI Aayog WEP and myScheme need their written permission first, so use **Import** for those.
 
-### Import
+### Refusals
 
-Select **Import** to paste a list of schemes as JSON. Each entry needs at least a slug and a title. Everything is saved as a draft. Nothing is published until someone verifies it. If an entry is wrong, the message names it; entries before it are already imported, so remove them before trying again.
+| You see | Do this |
+|---|---|
+| "Publishing needs a source name, an official page link, a verified date with a named verifier." | It lists only what is missing. Fill that in, or verify |
+| "Scheme text must not tell a visitor they are eligible or qualify. Describe who the scheme is for instead." | Write "For women farmers in Bihar", not "You are eligible if" |
+| "State must be a code such as IN-MH, or central." | Use the code, not the name |
+| "The official page link must be a full web address (https://…)." | Copy the whole address |
+| "Tick the box to confirm you checked the official page." | Check, tick, then **Mark verified** |
+| "Amounts must be rupees, e.g. 50,000 or 2,500.50." | Remove words such as "lakh" |
+| "Give a minimum, a maximum, or the wording from the source." | Fill in at least one |
+| "Choose the women's relevance before approving." | Choose one of the three |
+| "Give a reason for rejecting this change." | Write one line |
+| "This change has already been reviewed." | A colleague was first. Nothing to do |
 
-## 4. Articles and site pages
+## 7. Media library
 
-### Articles
+An image stays private until someone's consent is recorded **and** you publish it.
 
-1. Open **Articles** and select **New article**.
-2. Fill in **Web address**, **Kind** (Guide, Research, Field note) and **Reading time (minutes)**.
-3. In **English**, write the **Title**, **Summary** and **Body**. Leave a blank line between paragraphs.
-4. Select **Save draft**.
-5. At the top of the article, select **Publish** next to English. Your name and the time are recorded as the approver.
-6. Select **Withdraw** to take a language off the site.
+### How to put a picture on the site
 
-### Site pages
+1. Open **Media** and select **Upload**. Choose a JPEG, PNG, WebP or AVIF of up to 10 MB. Location data is removed.
+2. Write the English **Alt text**: what the picture shows, for people who cannot see it. Select **Upload**.
+3. Under **Consent register**, fill in **Who gave consent**, **How**, **Date**, **Scope** and **Reference** (the form number). For someone under 18, tick the box and name the **Parent or guardian**. Select **Record consent**.
+4. To give the picture a fixed place on the site, write an **Art direction** note in that slot and save. The slots are Home: hero; Home: where we work; Work: technology in the field; Pillar page; About: founding photograph. A note under Person portrait does nothing on the site yet.
+5. Select **Publish**.
 
-**Site pages** works the same way. **Page** is the web address, for example about, privacy or refund-policy.
+**A note in a slot puts the picture there.** If several published pictures have a note in the same slot, the one published last shows. Leave the other slots empty. Published pictures can also appear in the photo gallery.
 
-Start a paragraph with `##` to make it a section heading, in articles and in site pages.
+For the Hindi pages, add Hindi alt text. If the picture is already public, select **Unpublish**, then **Publish** again.
 
-### Content check and suggested links
+### When someone withdraws consent (administrators)
 
-Both are in the article and site page editors, under the text.
+1. Open the picture. Tick **The person (or their guardian) has withdrawn consent**.
+2. Select **Withdraw consent**.
 
-1. In each language, fill in the **Target keyword**: the word or phrase people would search for. It is never shown on the site.
-2. **Content check** gives a score out of 100 and updates as you type. It looks for the keyword in the title, the description, the first paragraph, a heading and the image's alt text, and for at least 300 words. Each line marked **To fix** says what to change. An item without an image is not marked down for it. You can publish with any score.
-3. An article's description is its **Summary**. A site page's description is its saved search description, which is not a field in this form.
-4. **Suggested links** lists up to five published items that share a keyword, category or pillar and are not linked yet. It uses the last saved text, so save to refresh it. To link a scheme from an article, add it to **Related schemes**. The body is plain text, so links cannot be placed inside it yet.
+It leaves the site and its public copies are deleted. Copies may stay in a cache for a while; the report says so. The report and **Where it is used** may say no page uses the picture even when a slot showed it, so open the home, About and Our work pages to check. Withdrawn consent cannot be restored: record a new one to use the picture again.
+
+Editors: tell an administrator the same day.
+
+### Refusals
+
+| You see | Do this |
+|---|---|
+| "Publishing needs a named consent on file (commitment 7)." | Record consent first |
+| "Fill in who, how, the date, the scope and the reference." | All five are needed |
+| "A minor's consent needs the parent or guardian's name." | Add the name |
+| A message starting "Write the English alt text first" | Describe the picture |
+| "The image must be 10 MB or smaller." | Save a smaller copy |
+| "That file is not an image we can read." or "Upload a JPEG, PNG, WebP or AVIF image." | Save it as a JPEG and try again |
+| A message ending "Nothing was published." | The picture is still private. Try again |
+
+## 8. Search, sharing, links and redirects
+
+### How to change the title and text a page shows in search and when shared
+
+1. Open **Search and sharing** and choose the page and language. **Default** means it uses its own title and text.
+2. Fill in only what you want to change: **Title** (up to 70 characters), **Description** (up to 170), **Share image**. The preview follows your typing.
+3. Select **Save**. To go back to the default, empty the field and save.
+
+**Hide this page from search engines** keeps a page open to visitors and asks search engines to leave it out. Leave **Main version** empty unless the page repeats another page of this site. The test site is closed to search engines whatever you set here; the page says so.
+
+If you see "That image is no longer published in this language. Choose another.", it was unpublished or it has no Hindi alt text.
 
 ### Broken links
 
-**Broken links** lists links on the public pages that lead nowhere, and the pages they are on. Correct the link on that page. It leaves the list after the next scan.
+**Broken links** lists links that lead nowhere and the pages they are on. Correct the link on that page. It leaves the list after the next scan. The development team runs the scan by hand today, so the list may be old or say "No scan has run yet."
 
-### Hindi
+### How to redirect an old address (administrators)
 
-The Hindi section is optional. **Hindi is written by a person**, never machine-translated. Hindi publishes only after English is published.
+1. Open **Redirects** and select **New redirect**.
+2. Type the **Old address** without `/en` or `/hi`, for example `/old-page`. It covers both languages.
+3. Type the **New address**. For another website, use its full `https://` address and tick **Outside address**.
+4. Choose the **Type**. Use 307 if you are not sure; browsers remember 308 and 301 even after you switch the redirect off.
+5. Select **Save redirect**. It works within about a minute.
 
-**Not available yet:** draft preview, lists and links in the body, related-article links, and reader feedback on the article screen. Reader feedback is in **Analytics**.
+**Switch off** keeps it unused; **Delete** removes it. **Import** takes up to 500 rows with the columns **from**, **to** and **status code**. If one row is wrong, nothing is imported and every wrong row is listed.
 
-## 5. Projects and donations
+The site refuses: a second redirect from the same address, a redirect to itself, loops and chains, the home page, anything under `/admin`, `/api` or `/_next`, and old addresses with a dot, such as `/about.html`.
 
-### Projects
+## 9. Organisation record, documents, metrics and unproven claims
 
-1. Open **Projects**, then **New project**.
-2. Fill in **Web address**, **Pillar**, **Status**, **Progress (%)**, **Location** and the English **Title**, **Summary**, **Body** and **What we do not know yet**.
-3. Select **Save draft**.
-4. **Budget (cost lines):** add each **Line** with its **Cost per unit (₹)** and **Quantity**. Select **Add line**.
-5. **Giving tiers:** choose a **Cost line** and a number of **Units**. Select **Add tier**. Tier amounts are worked out from the cost lines; they cannot be typed by hand.
-6. **Objectives:** add each objective with **New objective**.
-7. Select **Publish** next to English.
+### Organisation record
 
-When a project is published, **its objectives are locked**. After that you can only add a **New dated addition**. The original list and every addition stay visible with their dates.
+Everyone can read it. Administrators change it. It feeds the Contact page, the footer and every donation receipt.
 
-**Completed projects** need **Outcomes**, **How the money was used** and a **Shortfall note** in English. Without them, publishing is refused with:
+**Check these with the Foundation's accountant before the first receipt**, because they print on it: **Legal name**, **Registered address**, **80G registration number (URN)** and its dates, **12A / 12AB registration number**, **Foundation PAN**, **Receipt signatory**, **Signatory designation**, **Signature image** and **Receipt number prefix**. A missing name, address or number prints as "(not set)". Copy numbers from the certificate. Never type one from memory.
 
-> "A completed project needs outcomes, utilisation and a shortfall note before it can be published."
+The registrations visitors see on the site are a separate list that the development team loads. If a number changes, change it here **and** tell them.
 
-**Administrators only:**
+To add a contact, give a **Role** and an **Email** or **Phone**, then select **Add contact**. The **Grievance officer** is chosen from the team.
 
-- **Adjust a tier:** type the new amount in **Adjust to ₹**, give a **Reason**, and select **Adjust**. The site then shows the tier as adjusted, with the original amount, the date and the reason. **Clear adjustment** undoes it.
-- **Raised:** shows recorded gifts and offline entries, minus refunds.
+| You see | Do this |
+|---|---|
+| "Enter 80G validity dates as YYYY-MM-DD." | For example `2026-04-01` |
+| "A contact needs a role and an email or phone." | Fill in the role and one of the two |
+| "That is longer than allowed." | Shorten the field |
 
-Pillars, team members, values, documents, credentials, metrics and "What we haven't proven" are loaded by the development team on the Foundation's instruction. Open **Org content** to see them: Hindi gaps are marked **Hindi missing**, a credential with no record shows **Not held**, and a metric shows its number only once it has a source, a verified date and a verifier (otherwise "—").
+### How to publish a document
 
-**Not available yet:** editing Org content from the admin.
+1. Open **Documents** and select **New document**. Choose the **Kind**, write the **Period** (such as FY 2025-26) and **Title**, and choose the PDF (up to 10 MB).
+2. Tick **Show on the Accountability page** and save.
 
-### Donations (administrators only)
+Saving with that tick makes it public. Check the PDF for personal details such as PAN, home addresses and bank numbers first. "A published document needs a PDF." means no file is attached.
 
-Online gifts are made on the Foundation's Razorpay page. Refunds are made in the Razorpay dashboard. This screen only records them.
+### How to show a figure on the home page
+
+**Metrics** holds four figures: women supported, people trained, districts and projects completed. The Foundation still has to confirm these four. Until a figure is checked, the site shows "—".
+
+1. Open the figure, or add it. Enter the **Value**, the **Source** and the **Source web address**.
+2. Tick **I have checked this figure against its source**, then **Show on the site**. Save.
+
+| You see | Do this |
+|---|---|
+| "A value needs its source, the source's web address and the checked box." | Fill in the one that is missing |
+| "The value must be a number, for example 1200 or 12.5." | Digits only. Put `%` in **Unit** |
+| "That figure already has a record; edit it from the list." | Open the existing one |
+
+### Unproven claims
+
+**Unproven claims** is the "What we haven't proven" list on the Accountability page. Write the claim and **Why not yet**, give an **Expected by** date if there is one, and tick **Show on the Accountability page**. Lower **Order** numbers come first.
+
+### All content (read-only)
+
+This shows the organisation's content in one place, with gaps marked. Team members, values and credentials can be changed only by the development team: send them the text. The **File** column may say "None" for a document that has a PDF. Open the document to be sure.
+
+## 10. Questions
+
+These are the suggested questions on the Ask page.
+
+1. Under **Add a question**, write it in English (up to 300 characters) and select **Add as draft**.
+2. Write the **Short answer** (up to 1,000 characters). List the schemes and articles that answer it by web address, with commas. Select **Save**.
+3. Select **Publish**. Use ↑ and ↓ to change the order. **Delete** removes the question for good.
+
+The Ask page does not write answers itself. Visitors see only what staff have written and published.
+
+## 11. Enquiries and subscribers
+
+### How to handle an enquiry
+
+1. Open **Enquiries**. Filter by **Status** or **About**, or choose **Callbacks** under **Show** for people who asked to be rung.
+2. Open one, choose an **Owner**, set **Status** to **In progress** and select **Save**.
+3. Reply from your own email or phone. The admin sends no replies. Then set it to **Closed**.
+
+The list shows the newest 1,000. **Export CSV** downloads what you have filtered.
+
+### When someone asks to be deleted (administrators)
+
+- **Enquiry:** open it, tick **They asked for their details to be deleted (DPDP Act)** and select **Delete enquiry**.
+- **Newsletter or alerts:** open **Subscribers**, find the row, tick **They asked to be deleted** and select **Delete**.
+
+Check every place, including your own exports and emails. Deleting cannot be undone.
+
+### Subscribers (administrators)
+
+Addresses are partly hidden on screen and complete in **Export CSV**. Treat that file as private: do not forward it, and delete it when you are done. **Newsletter segment** narrows the list to one interest.
+
+**The site does not send newsletters.** It collects and confirms the addresses. The Foundation still has to decide who sends them and with which tool. Whoever does must use a fresh export each time, write only to people who confirmed and have not stopped, and give every reader a way to stop.
+
+**Scheme alerts** are different: the system is built to send them when a published women-only or women-priority scheme opens, changes, shuts or has 7 days or less left. Correcting a name, summary or source sends nothing. They need the alerts switch in **Settings** and the background worker, which is not running yet.
+
+## 12. Donations and receipts
+
+Administrators only.
+
+### How to record a gift
 
 1. Open **Donations**. Under **Record a gift**, enter **Amount (₹)** and **Received on**.
-2. Choose **For project**, or **General (no project)**. Each project shows its "raised so far".
-3. For an online gift, enter the **Razorpay payment ID**.
-4. For an offline gift, leave that empty and write an **Audit note**, for example the cheque number and bank. An offline gift without a note is refused.
-5. Select **Record**.
+2. Choose the project under **For project**, or **General (no project)**. A line shows how that project's raised figure will change.
+3. For a Razorpay gift, enter the **Razorpay payment ID**. For any other gift, leave it empty and write an **Audit note**, such as the cheque number and bank.
+4. Select **Record**.
 
-To record a refund, enter the amount and a note on the donation's row and select **Refund**. A refund cannot be more than the gift.
+**Read it again before you select Record:** a recorded gift cannot be edited or deleted here. The page shows the latest 500.
 
-**Not available yet:** a preview of the new raised figure before you save, and recording a donor's PAN.
+**Refund:** refund the money first, in Razorpay or at the bank. Then enter the amount and a note on the gift's row and select **Refund**.
 
-## 6. Media library
+**Once Razorpay is connected**, online gifts and their refunds arrive by themselves. Do not enter them again: a refund entered twice is counted twice.
 
-**Consent before publishing images.** An image is private until a named consent is recorded and the image is published.
+| You see | Do this |
+|---|---|
+| "Enter the amount received, above zero." or "Enter the date the money was received." | Fill in the field |
+| A message starting "An offline gift needs an audit note" | Say how the money came |
+| "That Razorpay payment is already recorded." | It is there already. Do not add it again |
+| "A refund needs an amount above zero and a note." | Fill in both |
+| "Refunds cannot exceed the amount given." | Check the amount and earlier refunds |
 
-### Upload
+### How to issue a receipt
 
-1. Open **Media** and select **Upload**.
-2. Choose the **Image** (JPEG, PNG, WebP or AVIF, up to 10 MB). Location data is removed automatically.
-3. Write the English **Alt text**: what the image shows, for people who cannot see it. The upload is refused without it.
-4. Add an **Album** and **Caption** if useful. Select **Upload**.
+1. Complete the **Organisation record** first ([section 9](#9-organisation-record-documents-metrics-and-unproven-claims)). The system does not stop you if 80G details are missing.
+2. Open **Receipts**, choose the **Financial year** and select **Show**.
+3. Under **Gifts without a receipt**, enter the **Donor name**, address and email, the **Mode** and the **Donation type**. Select **Issue receipt**.
+4. If the page says it was not emailed, **copy the donor's link now and send it yourself. It is shown only once.**
 
-**Suggest alt text** appears on an image's page once Google's Vertex AI is set up and a consent is on file. It sends the image to Google and puts an English suggestion in the **Alt text** field. Check it against the image, correct it, then select **Save**. Nothing is saved until you do. Without a consent on file the button is replaced by a note, because the image may show a person.
+Receipts are numbered in order each financial year, like `TMEF/2026-27/0001`. They are never issued by themselves: someone issues each one here.
 
-On the image's page you can also add Hindi alt text and caption, and an **Art direction** note for each design slot. Each slot shows its design brief. Leave a slot empty if the image is not for it.
+**A receipt cannot be edited.** If it is wrong, open it, write a **Reason** and select **Void receipt**. The number stays used. Then issue a new one. Do the same if you refund part of a gift after its receipt went out, because the old receipt still shows the full amount.
 
-### Record consent
+| You see | Do this |
+|---|---|
+| "A receipt needs the donor's name." | Fill it in as the donor wants it printed |
+| "Choose the mode of receipt and donation type." | Choose both. Ask the accountant if unsure |
+| "This donation already has a receipt. Void it first to reissue." | Void the old one first |
+| "Give a reason for voiding (up to 500 characters)." | Write one line |
 
-Under **Consent register**, fill in **Who gave consent**, **How**, **Date**, **Scope** and **Reference** (form number or file name). If the person is under 18, tick **The person is under 18** and name the **Parent or guardian**. Select **Record consent**.
+### How to prepare Form 10BD and 10BE
 
-### Publish
+1. On **Receipts**, choose the year and select **Form 10BD (CSV)**.
+2. Give the file to the Foundation's accountant. **Donor PAN is not collected, so the ID columns are empty.** The accountant completes them and checks the columns against the income tax portal's current template.
+3. After filing, enter the **Acknowledgement number** and **Filed on** date under **Form 10BD filing** and select **Save**.
+4. Open **Form 10BE certificates**, print them and send each donor theirs. The site does not email them.
 
-Select **Publish**. Without consent the button is greyed out with:
+## 13. Users, message templates and settings
 
-> "Publishing needs a named consent on file (commitment 7)."
+Administrators only.
 
-The image publishes in Hindi only if it has Hindi alt text. If you add Hindi alt text after publishing, select **Unpublish** and then **Publish** again.
+### How to add a colleague
 
-**Unpublish** deletes the public copies. The private original stays.
+1. In the Supabase dashboard, open **Authentication**, then **Users**, select **Invite user** and enter their work email.
+2. In the admin, open **Users**. Under **Add to the staff list**, enter the same email, their name and a **Role**. Select **Add**.
 
-### Withdrawing consent
+### How to change a role or remove access
 
-When the person (or their guardian) withdraws consent:
+Change the **Role** or untick **Active**, then select **Save**. Do this the day someone leaves. Their name stays on their past work.
 
-1. Open the image. Tick **The person (or their guardian) has withdrawn consent**.
-2. Select **Withdraw consent**.
+| You see | Why |
+|---|---|
+| "No invited account has that email. Invite them from the Supabase dashboard first." | Step 1 is missing, or the email differs |
+| "They are already on the staff list." | Change their row instead |
+| "You cannot deactivate yourself or change your own role. Ask another administrator." | Another administrator must do it |
+| "There must always be at least one active administrator." | Make someone else an administrator first |
 
-The image is unpublished at once and its public files are deleted. The report then shows:
+Keep at least two administrators, so that one can always help the other.
 
-- **Pages affected:** each page recorded as using the image, now refreshed. Today this usually says "No page records using this image", because page editors cannot yet attach images to pages.
-- **Public files:** each deleted file and its CDN status. "CDN purge not configured yet" means copies may stay in a cache until they expire. The admin never claims a purge that did not happen.
+### Message templates
 
-Withdrawn consent cannot be restored. To use the image again, record a new consent.
+These are the WhatsApp and SMS wordings. The provider approves a wording first. Then add it here with the **Provider's name or ID**, the exact **Wording**, and **Status** set to **Approved**. Only approved wordings are sent. The only variables are `{{title}}`, `{{closes_on}}`, `{{link}}` and `{{stop_link}}`.
 
-## 7. Enquiries and subscribers
+| You see | Do this |
+|---|---|
+| "There is already a message for that channel and language. Edit that one." | Change the existing one |
+| "Check the variables: only the four listed are allowed, and the required link must be there." | Check the spelling and the curly brackets |
 
-### Enquiries (all staff)
+### Settings
 
-1. Open **Enquiries**. Filter by **Status** and **About**, then select **Filter**.
-2. Open an enquiry to see the contact details.
-3. Choose an **Owner** and a **Status** (New, In progress, Closed). Select **Save**.
-4. **Export CSV** downloads the list as filtered.
+Under **Feature switches**, type a one-line **Reason** and select **Turn on** or **Turn off**. Your name and the reason are kept.
 
-**Callbacks.** Requests from the **Request a callback** page arrive here too, marked **Callback:** under About. To see only those, choose **Callbacks** under **Show**. A callback has a phone number and a good time to call, and no message. Ring the person, then set the status to Closed.
+| Switch | What it does |
+|---|---|
+| Alerts to subscribers | Lets scheme alerts go out. **Real people receive them**, so agree it first |
+| Nightly ingestion | Lets the worker read the switched-on scheme sources |
+| Search indexing, data retention | Not connected yet |
 
-**Not available yet:** deleting an enquiry on request. Ask the development team.
+**Integrations** shows what is set up. Keys are never shown. The development team sets them.
 
-### Subscribers (administrators only)
+## 14. Messages you may see anywhere
 
-**Subscribers** shows the **Newsletter** and **Scheme alerts** lists, with how many are confirmed. Addresses are partly hidden on screen.
+| You see | What it means |
+|---|---|
+| "That web address (slug) is already used by another record." | Choose another web address |
+| "Some details break a publishing rule. Check required fields and try again." | Something a published record needs is missing |
+| "One of the dates is not a real date." | For example 31 February |
+| "Your role is not allowed to make this change." | Ask an administrator |
+| "Check the form." | A field is too long or badly formed |
+| "Could not save. Try again; if it keeps happening, tell the development team." | Try once more, then report it |
+| "Something went wrong" | Select **Try again**, or **Admin home** |
 
-**Deletion on request.** When a person asks to be deleted:
-
-1. Find their row.
-2. Tick **They asked to be deleted**.
-3. Select **Delete**. This cannot be undone.
-
-**Newsletter segments.** A subscriber may say what interests them, in the same words as the Contact form. Choose a **Newsletter segment** and select **Filter** to see only those people. **Export CSV** then downloads the same people, with full addresses.
-
-### Scheme alerts and message templates (administrators only)
-
-Visitors sign up for alerts on the scheme pages and confirm from their own inbox or phone. They change or stop alerts with the link in every message.
-
-People who chose that state and category are told when a published women-only or women-priority scheme opens, changes, has 7 days or less to its **Closing date**, or shuts. Correcting a name, a summary or the source sends nothing. Alerts go out only while the switch for alerts to subscribers is on (**Settings**).
-
-**Message templates** holds the WhatsApp and SMS wordings. Meta and the DLT registry approve the wording first; then copy it here with the provider's name or ID and set **Approved**. Only approved messages are sent.
-
-## 8. Curated questions
-
-Open **Questions**. These are the suggested questions on the Ask page, in the order shown. Only published ones appear.
-
-1. Under **Add a question**, write the **English** text (up to 300 characters). Hindi is optional and written by a person.
-2. Select **Add as draft**.
-3. Under a question you can write a **short answer**, checked by a person. It shows on the Ask page and is the only text search engines get as an answer.
-4. Use the ↑ and ↓ arrows to reorder. Select **Publish** or **Withdraw**. **Delete** removes a question.
-
-## 9. Organisation record
-
-**Organisation** holds the Foundation's **Legal name**, **Registered address**, **Legal form**, **Grievance officer** and **Contact points**. Editors can read it. Only an administrator can change it.
-
-The grievance officer is chosen from the team and is required before launch. To add a contact point, give a role and an email or phone, then select **Add contact**. Until contact points exist, the Contact page keeps its placeholders.
-
-## 10. Users (administrators only)
-
-### Add a colleague
-
-1. In the Supabase dashboard, open **Authentication**, then **Users**, and choose **Invite user**. Enter their work email.
-2. In the admin, open **Users**. Under **Add to the staff list**, enter the **Email they were invited with**, the **Name shown to colleagues** and a **Role**. Select **Add**.
-3. They accept the invite, set a password and set up two-step sign-in on first visit.
-
-If you see "No invited account has that email", invite them from the Supabase dashboard first.
-
-### Change a role or remove access
-
-Change **Role** or untick **Active**, then select **Save**. Deactivating someone stops their access at once. Their name stays on what they made.
-
-**Rules:**
-
-- You cannot change your own role or deactivate yourself. Ask another administrator.
-- There must always be at least one active administrator. The last one cannot be demoted or deactivated.
-
-## 11. Settings (administrators only)
-
-### Feature switches
-
-Each switch turns a feature on or off: alerts to subscribers, nightly scheme ingestion, search-engine indexing, and the data-retention job. The last two are not connected yet and say so.
-
-1. Type a one-line **Reason** (up to 200 characters).
-2. Select **Turn on** or **Turn off**.
-
-The reason, your name and the time are shown under **Last change**. A change without a reason is refused.
-
-### Integrations
-
-Cards for Postmark, WhatsApp, Razorpay, Google Analytics, Search Console and Vertex AI show **Configured** or **Not configured**. They never show keys or passwords. The development team sets these up.
-
-### Featured project
-
-The home page shows one project: the newest one with **Featured** ticked on its own page, or the newest project if none is ticked.
-
-### Redirects
-
-**Redirects** sends visitors of an old address to a new one. A change reaches the site within a minute.
-
-- **New redirect:** type the **Old address** without the language (`/old-page` covers English and Hindi), the **New address** and the **Type**. Browsers remember a move for good (308, 301) even after you switch it off; use 307 if you are not sure.
-- The new address must be on this site. For another website, use its full `https://` address and tick **Outside address**.
-- **Switch off** keeps a redirect without using it. **Delete** removes it.
-- **Import:** paste rows with the column names **from**, **to** and **status code** in the first row, at most 500 at a time. If any entry is wrong, every wrong entry is listed with its reason and nothing is imported. Fix them and import the whole list again.
-
-**Refused:** a second redirect from the same address, a redirect back to itself, loops, chains (an old address that leads to another old address), the home page, anything under `/admin`, `/api` or `/_next`, and old addresses with a dot in them, such as `/about.html`.
-
-## 12. Dashboard and analytics
-
-**Dashboard** opens after sign-in. It shows:
-
-- scheme changes waiting for review;
-- published schemes due for checking (75 days) or stale (90);
-- new enquiries;
-- **Schemes to check**, oldest first, and **Recent enquiries**;
-- **Scheme sources** and their health. It stays empty until a source is added.
-
-**Analytics** shows enquiries and callbacks per week for the last 12 weeks and answers to "Was this article helpful?" per article. These come from the site's own database.
-
-**Visitors** shows users, page views and the most viewed pages over the last 28 days, from Google Analytics. It counts only people who accepted analytics cookies, so real numbers are higher. **Google Search** shows clicks, how often the site was shown, and the top searches, from Search Console; these run a few days behind. Both refresh about once an hour. Until they are set up, or if Google does not answer, a note says so. Nothing is estimated.
-
-## 13. Search and sharing
-
-Open **Search and sharing**. It lists every public page, including each published pillar, project, article and scheme, with a link for English and for Hindi. **Default** means the page uses its own title and text.
-
-1. Choose the page and language.
-2. Fill in only what you want to change: **Title** (up to 70 characters), **Description** (up to 170) and **Share image**. The preview follows your typing.
-3. Select **Save**. To go back to the default, empty the field and save again.
-
-- The share image list holds only images published in that language with consent on file. If consent is withdrawn, the page goes back to the default image.
-- **Hide this page from search engines** also takes the page out of the sitemap. Visitors can still open it.
-- **Main version of this page** is only for a page that repeats another page of this site. Leave it empty otherwise.
-
-Articles, projects and schemes get a share image with their title drawn on it. A Hindi title cannot be drawn correctly yet, so that page shows the Foundation's general image.
+When you report a problem, say which page, what you selected, the exact message and the time. Never send your password, a sign-in code or a donor's details.
 
 ## The Foundation's commitments behind these rules
 
-- **No eligibility claims.** Schemes say who they are for, never "you are eligible".
-- **Verified figures only.** A scheme publishes only with a source and a named verifier, and is checked again every 90 days.
-- **Consent before publishing images.** No image of a person goes public without a recorded consent. Withdrawal removes it.
-- **Hindi written by a person.** Hindi text is never machine-translated.
-- **Honest records.** Project objectives lock on publish; tier adjustments are labelled; offline gifts and refunds carry notes.
+- **No eligibility claims.** A scheme page says who it is for, never "you are eligible".
+- **Verified figures only.** Schemes and metrics need a source and a named checker.
+- **Consent before pictures.** Withdrawing consent removes the picture.
+- **Hindi by a person.** A draft is never published uncorrected.
+- **Honest records.** Objectives lock, adjustments are labelled, receipts are voided and not erased.
