@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { RaisedPreview } from "@/components/admin/raised-preview";
 import { Button } from "@/components/ui/primitives";
 import { formatPaise } from "@/lib/format/money";
+import { DESIGNATIONS } from "@/lib/forms/client";
 import { razorpayKeys, refundArrives } from "@/lib/payments/razorpay";
 import { adminDb, requireStaff } from "@/lib/supabase/admin";
 import { recordDonation, recordRefund } from "./actions";
@@ -19,6 +20,7 @@ type Donation = {
   received_at: string;
   audit_note: string | null;
   project_id: string | null;
+  donation_intents: { designation: string } | null; // null for a gift typed in by staff
 };
 
 const cell = { padding: "8px 8px 8px 0", borderBottom: "1px solid var(--rule)", verticalAlign: "top" } as const;
@@ -28,7 +30,7 @@ export default async function DonationsPage({ searchParams }: { searchParams: Pr
   const { error, saved } = await searchParams;
   const db = await adminDb();
   const [{ data: donations }, { data: projects }] = await Promise.all([
-    db.from("donations").select("*").order("received_at", { ascending: false }).limit(500).returns<Donation[]>(),
+    db.from("donations").select("*, donation_intents(designation)").order("received_at", { ascending: false }).limit(500).returns<Donation[]>(),
     db.from("projects").select("id, slug, project_translations(locale, title)").order("updated_at", { ascending: false }),
   ]);
   const projectList = (projects ?? []).map((p: { id: string; slug: string; project_translations: { locale: string; title: string }[] }) => ({
@@ -111,7 +113,10 @@ export default async function DonationsPage({ searchParams }: { searchParams: Pr
               <tr key={d.id}>
                 <td style={cell}>{new Date(d.received_at).toLocaleDateString("en-IN")}</td>
                 <td style={cell}>{formatPaise(d.amount_paise)}</td>
-                <td style={cell}>{d.project_id ? title.get(d.project_id) : "General"}</td>
+                <td style={cell}>
+                  {d.project_id ? title.get(d.project_id) : "General"}
+                  {!d.project_id && d.donation_intents && <div className="small">Donor chose: {DESIGNATIONS.find(([v]) => v === d.donation_intents?.designation)?.[1]}</div>}
+                </td>
                 <td style={cell}>
                   {d.offline_flag ? "Offline" : "Razorpay"}
                   <div className="small">{d.audit_note ?? d.razorpay_payment_id}</div>

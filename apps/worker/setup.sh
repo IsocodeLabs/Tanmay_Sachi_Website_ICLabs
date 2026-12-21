@@ -45,7 +45,8 @@ gcloud iam service-accounts describe "$SA" >/dev/null 2>&1 ||
   gcloud iam service-accounts create "worker-$E" --display-name "Worker ($E)"
 HAVE=$(gcloud secrets list --format='value(name.basename())')
 SECRETS=
-for pair in SUPABASE_SERVICE_ROLE_KEY=supabase-service-role REVALIDATE_SECRET=revalidate-secret UNSUBSCRIBE_SECRET=unsubscribe-secret; do
+for pair in SUPABASE_SERVICE_ROLE_KEY=supabase-service-role REVALIDATE_SECRET=revalidate-secret UNSUBSCRIBE_SECRET=unsubscribe-secret \
+  RAZORPAY_KEY_ID=razorpay-key-id RAZORPAY_KEY_SECRET=razorpay-key-secret; do
   name=${pair#*=}-$E
   grep -qx "$name" <<< "$HAVE" || { echo "No secret $name: optional, the worker runs without ${pair%%=*}"; continue; }
   retry gcloud secrets add-iam-policy-binding "$name" --member "serviceAccount:$SA" --role roles/secretmanager.secretAccessor >/dev/null

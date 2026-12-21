@@ -30,7 +30,8 @@ entry is replaced by one with the current content. Two runs at the same time are
 | `SITE_URL` | for `links`, `alerts` and page refresh | The website's address, such as `https://tanmaysaachi.org` |
 | `REVALIDATE_SECRET` | for page refresh | Shared with the website, which needs the same value. Any long random string, from Secret Manager |
 | `POSTMARK_SERVER_TOKEN`, `MAIL_FROM` | for `alerts` | Alert, failure and day-75 emails. Any unset: `alerts` fails before it matches anything, the other commands send no mail |
-| `SCHEME_REVIEWER_EMAIL` | no | Who gets the failure and day-75 emails. Unset: nobody |
+| `SCHEME_REVIEWER_EMAIL` | no | Who gets the source, failed alerts run, day-75 and missed-refund emails. Unset: nobody |
+| `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` | for `refunds` | The website's own two values, from Secret Manager. Either unset: `refunds` is skipped |
 | `VERTEX_PROJECT`, `VERTEX_LOCATION`, `VERTEX_MODEL` | no | AI drafting (§8.6). Any unset: drafting is off |
 | `DRAFT_CAP` | no | Drafts per run (default 20; not a number: none) |
 | `UNSUBSCRIBE_SECRET` | for `alerts` | The same secret as the web app, or every alert is refused |
@@ -45,9 +46,9 @@ entry is replaced by one with the current content. Two runs at the same time are
 3. From the repo root (PowerShell): `$env:SUPABASE_URL='...'; $env:SUPABASE_SERVICE_ROLE_KEY='...'; $env:WORKER_FIXTURES='1'; npm run worker:once`
    (or `npm run worker:once -- pib` for one source).
 
-Other commands: `npm run worker:once -- stale` (staleness sweep) and `npm run worker:once -- links`
-(broken-link scan), both described below. Every command ends by refreshing the pages that are waiting
-in `cache_refresh_queue`.
+Other commands: `npm run worker:once -- stale` (staleness sweep), `-- links` (broken-link scan),
+`-- alerts` (scheme alerts) and `-- refunds` (missed Razorpay refunds), all described below. Every command
+ends by refreshing the pages that are waiting in `cache_refresh_queue`.
 
 ## Turning it on in Google Cloud
 
@@ -56,13 +57,15 @@ test before launch, after which the job, the account and the key are deleted aga
 
 1. All migrations are on the live database. An administrator creates a secret key in Supabase and saves it in Secret Manager as `supabase-service-role-prod`.
    Never paste it anywhere else. For page refresh and alerts, also save `revalidate-secret-prod` and
-   `unsubscribe-secret-prod`: the website's own service needs the same two values.
+   `unsubscribe-secret-prod`: the website's own service needs the same two values. Once Razorpay is connected, also save
+   the website's Razorpay key id and key secret as `razorpay-key-id-prod` and `razorpay-key-secret-prod`, then do step 2 again.
 2. In Cloud Shell, as the project owner, with a fresh copy of the branch live is deployed from (`main` today):
    `rm -rf ~/worker && git clone --depth 1 -b main https://github.com/acrosstekdevelopment/Tanmay_Sachi_Web_Platform.git ~/worker && bash ~/worker/apps/worker/setup.sh prod`.
    It checks the key against that environment's database, creates the account and the job, and runs `ingest` and `stale` once.
    Run the same line after every worker change: merging does not update the job.
 3. For mail, add `MAIL_FROM` and `SCHEME_REVIEWER_EMAIL` (variables) and `POSTMARK_SERVER_TOKEN` (secret) to the job before the
-   schedules. Schemes that passed day 75 before that are only listed in `job_runs` (`detail.remind`), never emailed.
+   schedules. Schemes that passed day 75 before that are only listed in `job_runs` (`detail.remind`), never emailed. A source already down by then sends no
+   "stopped working" email either: look at **Scheme sources** in the admin once.
 4. Create the schedules (times are IST):
 
 ```sh
@@ -70,7 +73,7 @@ E=prod; P=tanmaysaachi-web; R=asia-south1; SA=worker-$E@$P.iam.gserviceaccount.c
 gcloud services enable cloudscheduler.googleapis.com --project $P
 gcloud run jobs add-iam-policy-binding tanmaysaachi-worker-$E --project $P --region $R \
   --member serviceAccount:$SA --role roles/run.jobsExecutorWithOverrides
-for job in "ingest|0 2 * * *|" "pib|15 * * * *|pib" "stale|0 6 * * *|stale" "links|0 4 * * 0|links" "alerts|30 8-20 * * *|alerts"; do
+for job in "ingest|0 2 * * *|" "pib|15 * * * *|pib" "stale|0 6 * * *|stale" "links|0 4 * * 0|links" "alerts|30 8-20 * * *|alerts" "refunds|0 5 * * *|refunds"; do
   IFS='|' read name cron args <<< "$job"
   gcloud scheduler jobs create http worker-$E-$name --project $P --location $R --schedule "$cron" \
     --time-zone Asia/Kolkata --http-method POST --oauth-service-account-email $SA \
@@ -138,6 +141,23 @@ Results are in `outbox` (provider's message id or the reason) and `job_runs` (co
 Cloud API template message. The SMS request shape is a placeholder until a provider is chosen. Both send only a wording
 marked Approved in `/admin/message-templates`. No delivery reports or bounces are read yet.
 
+## Missed refunds (`refunds`, daily)
+
+`npm run worker:once -- refunds`. Refunds of online gifts are recorded only from Razorpay's webhook. If one is lost, the
+raised figures and the Form 10BD file stay too high. This command lists the refunds made in the last 30 days from Razorpay's
+API and gives each to `record_razorpay_refund` (migration 0038), which takes the same steps as the webhook, keyed by the
+refund id. A refund already recorded changes nothing, whichever of the two saw it first. Without the two keys the run is
+marked `skipped`.
+
+It emails `SCHEME_REVIEWER_EMAIL` only when it recorded a missed refund or failed. `job_runs` (`job = 'refunds'`) and the
+logs hold Razorpay ids, never donor details. Three kinds of refund are left alone:
+
+- **Not processed yet** (pending or failed). A later check picks it up, if it is processed within 30 days of being made.
+- **For a payment that is not in Donations.** There is no figure to lower. If the gift is added later, the next check records its refund,
+  unless the webhook had already delivered it: then lower the gift by hand from `razorpay_events`.
+- **Possibly typed in already.** Staff can type refunds in until Razorpay is connected. When a gift shows more refunded than
+  its recorded refunds explain, a new one is listed under `detail.typed_in` for a person to compare with Razorpay. No email is sent for it.
+
 ## AI drafting (§8.6)
 
 `src/drafting.ts` exports `draftSummary(record, { budget })`: one plain-language summary in English and one in Hindi from the record's own
@@ -190,7 +210,13 @@ that catalogue source (same polite client and request budget) and compares only 
 so a fresh `changed` signal sits next to the high-priority one. Results are under `refetch` in the
 PIB entry of the `job_runs` detail. Disabled, manual or disallowed sources are skipped.
 
-## Failure email
+## Source emails: once down, once back
 
-A failed source run emails the failing sources to `SCHEME_REVIEWER_EMAIL` (`src/mail.ts`). Every failed run
-also exits non-zero, for the scheduler to alert on.
+`SCHEME_REVIEWER_EMAIL` gets one email when a source stops working and one when it works again (`src/mail.ts`).
+Each source is compared with its own previous finished run (`previous` in its `job_runs` entry): failed now after a
+success, or on its first run, is "stopped working"; succeeded now after a failure is "working again". A source that
+keeps failing sends nothing, so a day-long PIB outage sends two emails, not 24. One email lists both groups.
+An error that stops the whole run (a mistyped command, a database error) is treated the same way against the previous
+ingest run (`previous_error`): one email when it starts, one when a run gets through again. Skipped runs do not count.
+The nightly and hourly runs are one series here, so an error only one of them hits is emailed again after the other
+succeeds. A refused email is not sent again. Every failed run still exits non-zero, for the scheduler to alert on.

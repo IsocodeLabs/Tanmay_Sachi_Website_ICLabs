@@ -31,6 +31,7 @@ const FLASH: Record<string, string> = {
   consent: "Consent recorded.",
   published: "Published.",
   unpublished: "Unpublished; the public files are deleted.",
+  unpublished_shared: "Unpublished. Another published picture uses the same files, so they stay public.",
 };
 
 export default async function MediaDetailPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<Record<string, string | undefined>> }) {
@@ -172,7 +173,7 @@ export default async function MediaDetailPage({ params, searchParams }: { params
         {usagesError ? (
           <p className="small" role="alert" style={{ marginTop: "8px", color: "var(--coral-ink)" }}>Could not check where this image is used. Reload the page to try again.</p>
         ) : (usages ?? []).length === 0 ? (
-          <p className="small" style={{ marginTop: "8px" }}>Not used anywhere yet.</p>
+          <p className="small" style={{ marginTop: "8px" }}>{staff.role === "administrator" ? "Not used anywhere yet." : "Not used on the site. Only administrators see whether receipts use it."}</p>
         ) : (
           <ul style={{ marginTop: "8px" }}>{(usages ?? []).map((u) => <li key={`${u.entity_type}-${u.entity_id}-${u.slot}`}>{usageText(u)}</li>)}</ul>
         )}

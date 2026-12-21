@@ -9,7 +9,7 @@ code has but no environment uses.
 | Part | Where | What it does |
 |---|---|---|
 | Website and admin | `apps/web` (Next.js 15, one Cloud Run service per environment) | Public pages at `/en/…` and `/hi/…`, staff admin at `/admin`, three API routes: Razorpay webhook, one-click unsubscribe, page refresh for the worker |
-| Worker | `apps/worker` (plain Node, its own container, made to run as a Cloud Run job) | Reads government scheme sources, queues changes for review, finds schemes due for re-checking, sends scheme alerts, scans for broken links |
+| Worker | `apps/worker` (plain Node, its own container, made to run as a Cloud Run job) | Reads government scheme sources, queues changes for review, finds schemes due for re-checking, sends scheme alerts, scans for broken links, records missed Razorpay refunds |
 | Database, sign-in, files | Supabase: Postgres, Auth, Storage | Holds all content, visitor forms, donations and images, and enforces who may see or change what |
 
 The website and the worker share no code, except that `messaging.ts` is copied in both and a test compares the two. They meet in the database, and the worker also calls one
@@ -21,7 +21,9 @@ tests in `supabase/tests`, run in CI.
 
 **Reading a public page.** `lib/content` reads the `*_public` database views with the public key and
 caches each read, except search, for up to five minutes. A view lists only published rows and only the columns a
-visitor may see. Publishing in the admin refreshes the pages it affects. Where the database has
+visitor may see. Publishing in the admin refreshes the pages it affects. Pages under
+`/en` and `/hi` tell Firebase Hosting not to keep them (`next.config.ts`), so none outlives a deployment. An edit shows
+at once on the server that took it, and within five minutes on any other running at that moment. Where the database has
 nothing to show, pages fall back to the approved launch text or an honest empty state.
 
 **A visitor form** (contact, callback, donation intent, newsletter, article feedback). A server action

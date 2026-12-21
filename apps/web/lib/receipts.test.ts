@@ -17,6 +17,11 @@ test("paise to rupees without floating point", () => {
   assert.equal(paiseToRupees(1205), "12.05");
 });
 
+const none = { reg_80g_number: null, reg_80g_valid_from: null };
+const issuer = {
+  ...none, legal_name: null, registered_address: null, reg_80g_valid_to: null, reg_12a_number: null, trust_pan: null,
+  signatory_name: null, signatory_designation: null, signature_media_id: null,
+};
 const receipt: Receipt = {
   id: "r1",
   receipt_number: "TMEF/2026-27/0001",
@@ -31,6 +36,7 @@ const receipt: Receipt = {
   created_at: "2026-05-02T10:00:00+05:30",
   voided_at: null,
   void_reason: null,
+  issuer,
 };
 
 test("10BD row follows the template column order", () => {
@@ -40,7 +46,21 @@ test("10BD row follows the template column order", () => {
     "1", "", "", "", "Section 80G", "AAATT1234AF20231", "01-04-2024", "Asha Devi", "12 Main Road, Pune 411001",
     "Others", "Electronic modes including account payee cheque/draft", "2500.50",
   ]);
-  assert.equal(form10bdRow(2, receipt, { reg_80g_number: null, reg_80g_valid_from: null })[6], "");
+  assert.equal(form10bdRow(2, receipt, none)[6], "");
+});
+
+test("the forms report the 80G registration printed on each receipt, not a later one", () => {
+  const today = { reg_80g_number: "URN-NEW", reg_80g_valid_from: "2027-04-01" };
+  const old = { ...receipt, id: "r5", issuer: { ...issuer, reg_80g_number: "URN-OLD", reg_80g_valid_from: "2024-04-01" } };
+  assert.deepEqual(form10bdRow(1, old, today).slice(5, 7), ["URN-OLD", "01-04-2024"]);
+  // Issued before the number was filled in: today's.
+  assert.deepEqual(form10bdRow(1, receipt, today).slice(5, 7), ["URN-NEW", "01-04-2027"]);
+  assert.deepEqual(byDonor([old, receipt], today).map((g) => g.map((r) => r.id)), [["r5"], ["r1"]]);
+  // Same number, date added or corrected later: today's date on both forms, one certificate.
+  const undated = { ...receipt, id: "r6", issuer: { ...issuer, reg_80g_number: "URN-NEW" } };
+  const corrected = { ...receipt, id: "r7", issuer: { ...issuer, reg_80g_number: "URN-NEW", reg_80g_valid_from: "2026-04-01" } };
+  for (const r of [undated, corrected]) assert.equal(form10bdRow(1, r, today)[6], "01-04-2027");
+  assert.deepEqual(byDonor([receipt, undated, corrected], today).map((g) => g.map((r) => r.id)), [["r1", "r6", "r7"]]);
 });
 
 test("10BE groups live receipts by donor", () => {
@@ -49,7 +69,7 @@ test("10BE groups live receipts by donor", () => {
     { ...receipt, id: "r2", donor_name: "asha  devi", donor_address: "12 main road pune 411001" },
     { ...receipt, id: "r3", voided_at: "2026-06-01", void_reason: "x" },
     { ...receipt, id: "r4", donor_name: "Someone Else" },
-  ]);
+  ], none);
   assert.deepEqual(groups.map((g) => g.map((r) => r.id)), [["r1", "r2"], ["r4"]]);
 });
 

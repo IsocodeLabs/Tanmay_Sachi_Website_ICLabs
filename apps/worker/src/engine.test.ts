@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { runOnce } from "./engine.ts";
 import { fakeDb } from "./fake-db.ts";
+import { reviewerMail } from "./mail.ts";
 import { ADAPTERS } from "./adapters/index.ts";
 import type { CatalogueAdapter } from "./types.ts";
 
@@ -150,4 +151,21 @@ test("a mistyped command or a source that was never added fails, even while inge
     assert.match(String(r.detail.error), /"link"/);
   }
   assert.match(String((await run(tables(), ["pib"])).detail.error), /"pib"/);
+});
+
+test("the reviewer hears once when a source stops working and once when it works again", async () => {
+  const t = tables();
+  const subjects: (string | undefined)[] = [];
+  await answering("myscheme", ["{}", "{}", listing(item()), listing(item())], async () => void subjects.push(reviewerMail("ingest", await run(t))?.subject));
+  assert.deepEqual(subjects, ["1 scheme source stopped working", undefined, "1 scheme source working again", undefined]);
+});
+
+test("an error that stops the whole run is mailed when it appears and when it clears, not while it repeats", async () => {
+  const t = tables();
+  const subjects: (string | undefined)[] = [];
+  for (const [only, enabled] of [["link", true], ["links", true], ["myscheme", false], ["myscheme", true], ["myscheme", true]] as const) {
+    t.feature_flags![0]!.enabled = enabled; // off: the run is skipped, which is not "working again"
+    subjects.push(reviewerMail("ingest", await run(t, [only]))?.subject);
+  }
+  assert.deepEqual(subjects, ["Scheme ingest run failed", undefined, undefined, "Scheme ingest run working again", undefined]);
 });

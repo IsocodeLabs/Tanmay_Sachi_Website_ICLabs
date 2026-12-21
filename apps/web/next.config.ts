@@ -28,6 +28,9 @@ const nextConfig: NextConfig = {
     return [
       // Not fingerprinted, so a week rather than a year.
       { source: "/(fonts|brand)/:file*", headers: [{ key: "Cache-Control", value: "public, max-age=604800" }] },
+      // Firebase Hosting must not keep pages: after a deployment it served old ones whose scripts were gone, and edits
+      // and withdrawn pictures would show late. Next's own page cache still answers. Same value as Next's dynamic pages.
+      { source: "/:path((?:en|hi)(?!.*opengraph-image).*)", headers: [{ key: "Cache-Control", value: "private, no-cache, no-store, max-age=0, must-revalidate" }] },
       {
         source: "/:path((?!admin(?:/|$)).*)",
         headers: [

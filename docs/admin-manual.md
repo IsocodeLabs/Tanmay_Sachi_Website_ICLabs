@@ -284,7 +284,7 @@ For the Hindi pages, add Hindi alt text. If the picture is already public, selec
 1. Open the picture. Tick **The person (or their guardian) has withdrawn consent**.
 2. Select **Withdraw consent**.
 
-It leaves the site and its public copies are deleted. Copies may stay in a cache for a while; the report says so. The report lists every place that used the picture. Withdrawn consent cannot be restored: record a new one to use the picture again.
+It leaves the site and its public copies are deleted. Copies may stay in a cache for a while; the report says so. The report lists every place that used the picture. Withdrawn consent cannot be restored: record a new one to use the picture again. If it was the receipt signature, new receipts leave it off; receipts already issued keep it, and the report says so.
 
 Editors: tell an administrator the same day.
 
@@ -335,6 +335,10 @@ The site refuses: a second redirect from the same address, a redirect to itself,
 Everyone can read it. Administrators change it. It feeds the Contact page, the footer and every donation receipt.
 
 **Check these with the Foundation's accountant before the first receipt**, because they print on it: **Legal name**, **Registered address**, **80G registration number (URN)** and its dates, **12A / 12AB registration number**, **Foundation PAN**, **Receipt signatory**, **Signatory designation**, **Signature image** and **Receipt number prefix**. A missing name, address or number prints as "(not set)". Copy numbers from the certificate. Never type one from memory.
+
+Each receipt keeps these details as they were when it was issued. After a later change, such as a renewed 80G registration or a new signatory, receipts already issued stay as they are.
+
+For the **Signature image**, open the picture in **Media** and record the signatory's consent first. Without consent on file the signature does not print.
 
 The registrations visitors see on the site are a separate list that the development team loads. If a number changes, change it here **and** tell them.
 
@@ -424,7 +428,7 @@ Administrators only.
 
 **Refund:** refund the money first, in Razorpay or at the bank. Then enter the amount and a note on the gift's row and select **Refund**.
 
-**Once Razorpay is connected**, online gifts and their refunds arrive by themselves. Refund an online gift in the Razorpay dashboard only; its row here then has no refund form.
+**Once Razorpay is connected**, online gifts and their refunds arrive by themselves. Refund an online gift in the Razorpay dashboard only; its row here then has no refund form. If a refund does not arrive, the background worker's daily check records it and emails the scheme reviewer. The worker is not running yet.
 
 | You see | Do this |
 |---|---|
@@ -443,7 +447,7 @@ Administrators only.
 
 Receipts are numbered in order each financial year, like `TMEF/2026-27/0001`. They are never issued by themselves: someone issues each one here.
 
-**A receipt cannot be edited.** If it is wrong, open it, write a **Reason** and select **Void receipt**. The number stays used. Then issue a new one. Do the same if you refund part of a gift after its receipt went out, because the old receipt still shows the full amount.
+**A receipt cannot be edited.** If it is wrong, open it, write a **Reason** and select **Void receipt**. The number stays used. Then issue a new one, after correcting the **Organisation record** if the mistake is there. Do the same if you refund part of a gift after its receipt went out, because the old receipt still shows the full amount.
 
 | You see | Do this |
 |---|---|
@@ -455,7 +459,7 @@ Receipts are numbered in order each financial year, like `TMEF/2026-27/0001`. Th
 ### How to prepare Form 10BD and 10BE
 
 1. On **Receipts**, choose the year and select **Form 10BD (CSV)**.
-2. Give the file to the Foundation's accountant. **Donor PAN is not collected, so the ID columns are empty.** The accountant completes them and checks the columns against the income tax portal's current template.
+2. Give the file to the Foundation's accountant. **Donor PAN is not collected, so the ID columns are empty.** The accountant completes them and checks the columns against the income tax portal's current template. Both forms use the 80G number printed on each receipt; the Foundation's name, address and signatory on Form 10BE are today's. If the registration changed during or after the year, ask the accountant which number to report.
 3. After filing, enter the **Acknowledgement number** and **Filed on** date under **Form 10BD filing** and select **Save**.
 4. Open **Form 10BE certificates**, print them and send each donor theirs. The site does not email them.
 

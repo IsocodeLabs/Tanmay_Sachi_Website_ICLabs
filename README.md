@@ -10,7 +10,7 @@ One repository, npm workspaces (TDD §4):
 
 ```
 apps/web          Next.js 15 (App Router, TypeScript strict, Tailwind 3): public site and staff admin
-apps/worker       background worker: scheme sources, alerts, link scan, page refresh
+apps/worker       background worker: scheme sources, alerts, link scan, missed refunds, page refresh
 supabase/         database migrations, seed data and SQL tests
 docs/             see Documents below
 ```

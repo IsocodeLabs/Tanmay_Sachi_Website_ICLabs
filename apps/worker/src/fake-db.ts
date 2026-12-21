@@ -12,10 +12,17 @@ export function fakeDb(tables: Record<string, Row[]>, unique: Record<string, str
     const tests: ((r: Row) => boolean)[] = [];
     let error: { message: string } | null = null;
     let [first, last] = [0, Infinity];
+    let sort: [string, boolean] | null = null;
     const value = (r: Row, k: string) => (k.includes("->>") ? (r[k.split("->>")[0]!] as Row | undefined)?.[k.split("->>")[1]!] : r[k]);
     const clash = (a: Row, keys: string[]) => all().some((b) => keys.every((k) => a[k] === b[k]));
     const result = () => {
-      const data = run();
+      let data = run();
+      if (sort && Array.isArray(data)) {
+        const [k, asc] = sort;
+        const key = (r: Row) => String(value(r, k) ?? "");
+        // Rows here get no default timestamps, so ties keep insertion order: newest first when descending.
+        data = (asc ? [...data] : [...data].reverse()).sort((a: Row, b: Row) => (key(a) === key(b) ? 0 : (key(a) < key(b)) === asc ? -1 : 1));
+      }
       return { data: Array.isArray(data) ? data.slice(first, Math.min(last + 1, first + MAX_ROWS)) : data, error };
     };
     const one = async () => {
@@ -27,7 +34,7 @@ export function fakeDb(tables: Record<string, Row[]>, unique: Record<string, str
     const step = (fn: (...a: never[]) => void) => (...a: unknown[]) => (fn(...(a as never[])), q);
     Object.assign(q, {
       select: step(() => {}),
-      order: step(() => {}),
+      order: step((k: string, o: { ascending?: boolean } = {}) => (sort = [k, o.ascending !== false])),
       limit: step(() => {}),
       eq: step((k: string, v: unknown) => tests.push((r) => value(r, k) === v)),
       neq: step((k: string, v: unknown) => tests.push((r) => value(r, k) !== v)),

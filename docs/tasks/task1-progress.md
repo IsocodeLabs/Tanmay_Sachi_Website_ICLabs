@@ -284,3 +284,38 @@ Left open:
 ## 2026-12-21 · Hindi consent wording and policies
 
 - The project owner approved the Hindi of the nine consent and form notices (`messages/hi.json`, now 749 of 749) and of the privacy and refund policies (published on the non-production database). `npm run i18n:check -- --strict` passes.
+
+## 2026-12-21 · Google figures, field outlines, refund check, source emails, portraits
+
+- **Google figures work on the test site.** `/admin/analytics` reads Analytics property 571135059 and Search Console. Both show 0: nothing recorded yet. The first property number written down (550914555) belonged to another website.
+- **Form field outlines** now measure 4.66:1 or more on every background (needs 3:1), with a thicker outline on focus and error. This closes the point left open earlier. It is a small visible change made as accessibility remediation (Agreement 3.9); the Foundation has not been told yet.
+- **Daily refund check** (`0038`, worker command `refunds`, 05:00): records refunds whose webhook was lost, by the webhook's own steps, so a refund counts once. The moved steps were compared with `0022`: identical. Known gap: on a gift with a refund typed in before Razorpay was connected, a later missed refund is only listed in `job_runs`, with no email. Not tried against a real Razorpay account.
+- **Source emails:** one when a scheme source stops working, one when it works again, instead of one per failed run. No real email has been sent.
+- **Team portraits:** About and Accountability show a member's portrait once it is published with consent; Hindi pages need Hindi alt text. The team stays loaded by us: a portrait picker for staff was tried and left out, because the Agreement (3.3) does not list the team among the content staff manage.
+- `0037` and `0038` are applied to the non-production database (2026-12-21); staff, visitor and background-service rights read back as expected. Live still has `0001` to `0007`.
+- **Donor's choice:** for an online gift without a project, the Donations list now shows what the donor picked under "Where should it go?". It said only "General" before. Not seen with a real online gift.
+- **Public sign-up is off** on the non-production Supabase project; staff are invited from the dashboard. Turning it off on live is now a launch step.
+- **Speed, measured again** on the test site (simulated mid-range phone on slow 4G, three runs each, middle value of the largest paint): `/en` 2.4 s, `/hi` 2.5 s, `/en/give`, `/en/about` and `/en/knowledge` 2.0 to 2.1 s. The Hindi home page varies from 2.3 to 2.6 s, so it sits at the 2.5 s target. Loading its second picture later made no measurable difference. Not measured: a server that has to wake up first, and real phones.
+- Checks: `db:test`, unit, worker, both type checks and lint pass. Not checked: a real portrait in a browser, the new outlines on the real pages, the Playwright suite (runs on GitHub).
+
+## 2026-12-21 · Receipts keep the Foundation's details (0039)
+
+- **Decided by the project owner:** when the person who signs receipts withdraws consent for the signature image, new receipts leave it off and receipts already issued keep it. Added so that this works: a signature prints only while consent is on file, as for every other picture; before, one without any consent record printed and its withdrawal could not be recorded.
+- **Found while building it:** a receipt copied the donor's details when it was issued, but read the Foundation's (name, address, PAN, 80G and 12A numbers and dates, signatory, signature) from the organisation record at every viewing. Renewing 80G would have changed receipts already sent. `0039` copies them onto the receipt when it is issued; they cannot be edited afterwards.
+- Receipts issued before `0039` get the details of the day it is applied. Form 10BD and 10BE now use the 80G number printed on each receipt; the rest of Form 10BE uses today's record. The accountant should confirm which number to report after a renewal: no official rule was found.
+- The donor's copy shows no signature image, as before.
+- A withdrawal report names "Receipts already issued" when they still show the picture, and such a picture cannot be deleted.
+- **Analytics:** the project owner confirmed `G-H6X4MYKQBC` as the Measurement ID of property 571135059. Nothing in `docs/operations.md` had to change.
+- **Pages kept by Firebase Hosting (corrects the entry of 2026-12-20):** Hosting did keep pages, for five minutes and then until the next visitor. Seen on dev after a deployment: an old Contact page asked for a script that no longer existed and its form did not load. Edits and withdrawn pictures could show late too. Pages now tell Hosting not to keep them; the server's own page cache, fonts, scripts and share images are unchanged. A browser test covers it.
+- For the few seconds while a new version takes over, a page opened at that moment can still need a reload. Deploy at a quiet time.
+- **Pictures uploaded twice:** unpublishing one copy no longer deletes the files the other copy shows.
+- Reviewed by three independent reviewers and a second opinion on each finding. Checks: `db:test`, unit, both type checks and lint pass.
+
+## 2026-12-21 · Page weight, and corrections from the second review
+
+- **Page weight** (first visit, without photos; the design document asks for roughly 400 KB): Hindi pages carried 465 to 478 KB on test, now 368 to 397; English 240 to 354, now 245 to 273. An 88 KB font file was loaded only for the "₹" sign; the sign now has its own 1 KB file, cut from the same font. It draws the same at every weight in Chromium, WebKit and Firefox.
+- **Forms:** Contact, call back and newsletter pages no longer send the validation library to the browser (about 25 KB less). Validation stays on the server.
+- **Still over:** scripts are about 145 KB as sent; the design document asks for under 100. The framework alone takes 103, so the figure needs the Foundation's agreement to change (open decision 10), not more work on the pages.
+- `tests/e2e/weight.spec.ts` fails if a page grows past 410 KB.
+- **0039** is applied to the non-production database (one voided receipt there; rights and the copied details checked).
+- **Second review of the receipt and media changes:** Form 10BD and 10BE use today's 80G date when the number has not changed, so a corrected date reaches both. Unpublishing asks first whether another picture shares the files; if that question fails, nothing changes. Editors are told that only administrators see receipt uses of a picture.

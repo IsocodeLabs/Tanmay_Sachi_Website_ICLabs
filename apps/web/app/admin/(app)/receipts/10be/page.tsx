@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { formatDate } from "@/lib/format/date";
 import { formatPaise } from "@/lib/format/money";
-import { byDonor, MODE_LABEL, TYPE_LABEL, type Receipt } from "@/lib/receipts";
+import { byDonor, MODE_LABEL, registration, TYPE_LABEL, type Receipt } from "@/lib/receipts";
 import { adminDb, requireStaff } from "@/lib/supabase/admin";
 import { loadSettings, RECEIPT_COLUMNS } from "../data";
 
@@ -21,7 +21,7 @@ export default async function Form10bePage({ searchParams }: { searchParams: Pro
   const { fy = "" } = await searchParams;
   if (!/^\d{4}-\d{2}$/.test(fy)) notFound();
   const db = await adminDb();
-  const [{ data: filing }, { data: receipts }, { settings: s }] = await Promise.all([
+  const [{ data: filing }, { data: receipts }, s] = await Promise.all([
     db.from("form_10bd_filings").select("acknowledgement_number, filed_on").eq("financial_year", fy).maybeSingle(),
     db.from("receipts").select(RECEIPT_COLUMNS).eq("financial_year", fy).is("voided_at", null).order("serial").returns<Receipt[]>(),
     loadSettings(db),
@@ -34,14 +34,14 @@ export default async function Form10bePage({ searchParams }: { searchParams: Pro
       </>
     );
   }
-  const donors = byDonor(receipts ?? []);
+  const donors = byDonor(receipts ?? [], s).map((group) => ({ group, reg: registration(group[0]!, s) }));
 
   return (
     <>
       <h1 className="h-xl">Form 10BE, {fy}</h1>
       <p className="small" style={{ marginBottom: "20px" }}>{donors.length} certificates. Use your browser&apos;s Print to print or save as PDF.</p>
       <div className="print-doc">
-        {donors.map((group, i) => (
+        {donors.map(({ group, reg }, i) => (
           <article key={group[0]!.id} className="page-break" style={{ maxWidth: "760px", border: "1px solid var(--rule)", padding: "32px", marginBottom: "32px" }}>
             <h2 className="h-md">Form No. 10BE</h2>
             <p className="small" style={{ marginBottom: "16px" }}>Certificate of donation under section 80G(5)(ix) of the Income-tax Act, 1961 (see rule 18AB)</p>
@@ -50,8 +50,8 @@ export default async function Form10bePage({ searchParams }: { searchParams: Pro
               <dt className="small">Name of the reporting person</dt><dd>{s.legal_name ?? "—"}</dd>
               <dt className="small">PAN of the reporting person</dt><dd>{s.trust_pan ?? "—"}</dd>
               <dt className="small">Address</dt><dd style={{ whiteSpace: "pre-wrap" }}>{s.registered_address ?? "—"}</dd>
-              <dt className="small">Unique Registration Number (80G)</dt><dd>{s.reg_80g_number ?? "—"}</dd>
-              <dt className="small">Date of issuance of URN</dt><dd>{s.reg_80g_valid_from ? formatDate(s.reg_80g_valid_from) : "—"}</dd>
+              <dt className="small">Unique Registration Number (80G)</dt><dd>{reg.reg_80g_number ?? "—"}</dd>
+              <dt className="small">Date of issuance of URN</dt><dd>{reg.reg_80g_valid_from ? formatDate(reg.reg_80g_valid_from) : "—"}</dd>
               <dt className="small">Form 10BD acknowledgement</dt><dd>{filing.acknowledgement_number}, filed {formatDate(filing.filed_on)}</dd>
               <dt className="small">Financial year</dt><dd>{fy}</dd>
               <dt className="small">Name of donor</dt><dd>{group[0]!.donor_name}</dd>

@@ -5,8 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { submitCallback } from "@/app/[locale]/(public)/callback/actions";
 import { Button } from "@/components/ui/primitives";
 import type { CallbackState } from "@/lib/forms/callback";
-import { CALLBACK_TIMES, HONEYPOT_FIELD } from "@/lib/forms/client";
-import { ENQUIRY_TYPES } from "@/lib/forms/enquiry";
+import { CALLBACK_TIMES, ENQUIRY_TYPES, HONEYPOT_FIELD } from "@/lib/forms/client";
 import { WaitedField } from "@/components/ui/waited-field";
 
 /* The callback form. Same behaviour as the Contact form: works without JavaScript, and a failed send keeps what was typed. */

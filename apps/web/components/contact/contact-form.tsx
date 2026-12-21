@@ -4,8 +4,8 @@ import { startTransition, useActionState, type FormEvent } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { submitEnquiry } from "@/app/[locale]/(public)/contact/actions";
 import { Button } from "@/components/ui/primitives";
-import { ENQUIRY_TYPES, type EnquiryState } from "@/lib/forms/enquiry";
-import { HONEYPOT_FIELD } from "@/lib/forms/client";
+import type { EnquiryState } from "@/lib/forms/enquiry";
+import { ENQUIRY_TYPES, HONEYPOT_FIELD } from "@/lib/forms/client";
 import { useAnswerFocus } from "@/components/ui/use-answer-focus";
 import { WaitedField } from "@/components/ui/waited-field";
 
