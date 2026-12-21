@@ -5,7 +5,7 @@ import { FallbackNotice } from "@/components/shell/fallback-notice";
 import { TextBlock } from "@/components/ui/text-block";
 import { getPage, type Locale } from "@/lib/content";
 import { articleBlocks } from "@/lib/content/article";
-import { hasPublishedContent } from "@/lib/i18n/content";
+import { hasPublishedContent, textLang } from "@/lib/i18n/content";
 import { pageMetadata } from "@/lib/page-metadata";
 import { PAGE_DEFAULTS } from "@/lib/seo";
 import { Link } from "@/i18n/navigation";
@@ -44,14 +44,15 @@ export const legalPage = (key: LegalKey) =>
     ]);
     const title = page?.title ?? titles(key);
     const body = page ? page.body : DEFAULT_BODY[key];
+    const titleLang = textLang(locale, title);
     const fellBack = page ? page.fellBack : Boolean(body) && locale !== "en";
     return (
       <>
         {fellBack && hasPublishedContent(locale) && <FallbackNotice />}
-        <div className="pagehead" lang={fellBack ? "en" : undefined}>
+        <div className="pagehead" lang={titleLang}>
           <div className="wrap">
             <div className="crumb">
-              <Link href="/" lang={fellBack ? locale : undefined}>{t("home")}</Link> / {title}
+              <Link href="/" lang={textLang(locale, t("home"))}>{t("home")}</Link> / {title}
             </div>
             <h1 className="h-xl" style={{ maxWidth: "20ch" }}>
               {title}

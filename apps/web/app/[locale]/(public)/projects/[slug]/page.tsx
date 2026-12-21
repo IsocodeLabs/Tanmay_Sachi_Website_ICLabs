@@ -2,7 +2,7 @@ import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Badge, Button, Sheet, type BadgeVariant } from "@/components/ui/primitives";
+import { Badge, Button, Progress, Sheet, type BadgeVariant } from "@/components/ui/primitives";
 import { getProjectBySlug, getProjects, type Locale } from "@/lib/content";
 import { formatDate } from "@/lib/format/date";
 import { formatPaise } from "@/lib/format/money";
@@ -10,6 +10,7 @@ import { JsonLd } from "@/components/json-ld";
 import { breadcrumbLd } from "@/lib/json-ld";
 import { pageMetadata } from "@/lib/page-metadata";
 import { siteUrl } from "@/lib/seo";
+import { textLang } from "@/lib/i18n/content";
 
 // Ported from the Approved Design, page #p-project. The project, its objectives,
 // cost lines and giving tiers come from the *_public views; the mockup's
@@ -47,7 +48,8 @@ export default async function ProjectPage(props: Props) {
   const lines = p?.cost_lines ?? [];
   const required = lines.reduce((sum, c) => sum + c.unit_cost_paise * c.quantity, 0);
   const raised = p?.raised_paise ?? null;
-  const fact = (text: string | null | undefined) => <dd className={text ? undefined : "ph"}>{text || "——"}</dd>;
+  const lang = (text: string | null | undefined) => textLang(locale, text);
+  const fact = (text: string | null | undefined) => <dd className={text ? undefined : "ph"} lang={lang(text)}>{text || "——"}</dd>;
   return (
     <>
       {p && <JsonLd data={breadcrumbLd(siteUrl(), locale, [[t("projects"), "/projects"], [p.title, `/projects/${p.slug}`]])} />}
@@ -64,16 +66,16 @@ export default async function ProjectPage(props: Props) {
               {t("projects")}
             </Link>
             {" "}
-            / {p?.title ?? t("project")}
+            / <span lang={lang(p?.title)}>{p?.title ?? t("project")}</span>
           </div>
           <Badge variant={STATUS[status]}>{tf(`status.${status}`)}</Badge>
           {p ? (
             <>
-              <h1 className="h-xl" style={{ maxWidth: "20ch", marginTop: "12px" }}>
+              <h1 className="h-xl" lang={lang(p.title)} style={{ maxWidth: "20ch", marginTop: "12px" }}>
                 {p.title}
               </h1>
               {p.summary && (
-                <p className="lede" style={{ marginTop: "14px" }}>
+                <p className="lede" lang={lang(p.summary)} style={{ marginTop: "14px" }}>
                   {p.summary}
                 </p>
               )}
@@ -99,7 +101,7 @@ export default async function ProjectPage(props: Props) {
                   <dt>
                     {t("location")}
                   </dt>
-                  <dd>
+                  <dd lang={lang(p.location)}>
                     {p.location}
                   </dd>
                 </div>
@@ -150,7 +152,7 @@ export default async function ProjectPage(props: Props) {
                   {t("problem")}
                 </h2>
                 {p?.body ? (
-                  <p className="body" style={{ marginTop: "7px", whiteSpace: "pre-line" }}>
+                  <p className="body" lang={lang(p.body)} style={{ marginTop: "7px", whiteSpace: "pre-line" }}>
                     {p.body}
                   </p>
                 ) : (
@@ -174,11 +176,11 @@ export default async function ProjectPage(props: Props) {
                 {p && (p.objectives.length > 0 || p.additions.length > 0) && (
                   <ul className="small" style={{ marginTop: "7px", listStyle: "disc", paddingLeft: "18px" }}>
                     {p.objectives.map((o) => (
-                      <li key={o.id}>{o.body}</li>
+                      <li key={o.id} lang={lang(o.body)}>{o.body}</li>
                     ))}
                     {p.additions.map((a) => (
                       <li key={a.id}>
-                        {a.body} ({t("added", { date: formatDate(a.added_at, locale) })})
+                        <span lang={lang(a.body)}>{a.body}</span> ({t("added", { date: formatDate(a.added_at, locale) })})
                       </li>
                     ))}
                   </ul>
@@ -189,7 +191,7 @@ export default async function ProjectPage(props: Props) {
                 {p?.measures.length ? (
                   <ul className="small" style={{ marginTop: "7px", listStyle: "disc", paddingLeft: "18px" }}>
                     {p.measures.map((m, i) => (
-                      <li key={i}>{m}</li>
+                      <li key={i} lang={lang(m)}>{m}</li>
                     ))}
                   </ul>
                 ) : (
@@ -213,9 +215,7 @@ export default async function ProjectPage(props: Props) {
                 <h2 className="h-sm">
                   {t("funding")}
                 </h2>
-                <div className="bar">
-                  <i style={p?.progress_percent == null ? undefined : { width: `${p.progress_percent}%` }} />
-                </div>
+                {p ? <Progress percent={p.progress_percent} label={t("funding")} /> : <div className="bar"><i /></div>}
                 <p className="small">
                   {/* No cost lines means no target; the raised figure shows only where staff switched it on. */}
                   {[
@@ -240,7 +240,7 @@ export default async function ProjectPage(props: Props) {
                       <>
                         {lines.map((c) => (
                           <tr key={c.id}>
-                            <td>{c.label}</td>
+                            <td lang={lang(c.label)}>{c.label}</td>
                             <td>{formatPaise(c.unit_cost_paise * c.quantity, locale)}</td>
                           </tr>
                         ))}
@@ -314,8 +314,8 @@ export default async function ProjectPage(props: Props) {
                       <li key={g.id}>
                         <b>{formatPaise(g.amount_paise, locale)}</b>
                         <span>
-                          {g.units} × {g.label}
-                          {g.is_adjusted && ` · ${t("adjusted")}${g.adjustment_reason ? `: ${g.adjustment_reason}` : ""}`}
+                          {g.units} × <span lang={lang(g.label)}>{g.label}</span>
+                          {g.is_adjusted && <> · {t("adjusted")}{g.adjustment_reason && <>: <span lang={lang(g.adjustment_reason)}>{g.adjustment_reason}</span></>}</>}
                         </span>
                       </li>
                     ))
@@ -366,7 +366,7 @@ export default async function ProjectPage(props: Props) {
                 {t("unknowns")}
               </h2>
               {p?.unknowns ? (
-                <p className="body" style={{ marginTop: "6px", whiteSpace: "pre-line" }}>
+                <p className="body" lang={lang(p.unknowns)} style={{ marginTop: "6px", whiteSpace: "pre-line" }}>
                   {p.unknowns}
                 </p>
               ) : (

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ConfirmDelete } from "@/components/admin/confirm-delete";
 import { Button } from "@/components/ui/primitives";
 import { adminDb, requireStaff } from "@/lib/supabase/admin";
 import { addQuestion, deleteQuestion, moveQuestion, saveQuestion, setQuestionPublished } from "./actions";
@@ -54,11 +55,9 @@ export default async function CuratedPage({ searchParams }: { searchParams: Prom
                   <Button type="submit" ghost sm disabled={i === questions.length - 1} aria-label={`Move down: ${text.en}`}>↓</Button>
                 </form>
                 <form action={setQuestionPublished.bind(null, q.id, !q.is_published)}>
-                  <Button type="submit" ghost sm>{q.is_published ? "Withdraw" : "Publish"}</Button>
+                  <Button type="submit" ghost sm>{q.is_published ? "Withdraw" : "Publish"}<span className="sr-only">: {text.en}</span></Button>
                 </form>
-                <form action={deleteQuestion.bind(null, q.id)}>
-                  <Button type="submit" ghost sm>Delete</Button>
-                </form>
+                <ConfirmDelete action={deleteQuestion.bind(null, q.id)} item={text.en} />
                 <form action={saveQuestion.bind(null, q.id)} style={{ flex: "1 1 100%", display: "flex", gap: "12px", alignItems: "end", flexWrap: "wrap" }}>
                   <div className="field" style={{ flex: "1 1 280px", margin: 0 }}>
                     <label htmlFor={`ae-${q.id}`}>Short answer, English</label>

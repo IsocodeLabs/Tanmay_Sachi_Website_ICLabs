@@ -7,7 +7,7 @@ import { SlotShot } from "@/components/ui/slot-shot";
 import { getCredentials, getDocuments, getOrganisation, getTeam, getUnproven, type Locale } from "@/lib/content";
 import type { Credential } from "@/lib/content/queries";
 import { formatDate } from "@/lib/format/date";
-import { hasPublishedContent } from "@/lib/i18n/content";
+import { hasPublishedContent, textLang } from "@/lib/i18n/content";
 import { supabaseConfig } from "@/lib/supabase/public";
 
 // Ported verbatim from the Approved Design, page #p-accountability.
@@ -34,7 +34,8 @@ export default async function AccountabilityPage({ params }: { params: Promise<{
     const value = c.value ?? t("granted");
     return c.granted_at ? t("grantedOn", { value, date: formatDate(c.granted_at, locale) }) : value;
   };
-  const cell = (text: string | null | undefined, fallback = "——") => <td className={text ? undefined : "ph"} lang={text ? undefined : "en"}>{text || fallback}</td>;
+  const lang = (text: string | null | undefined) => textLang(locale, text);
+  const cell = (text: string | null | undefined, fallback = "——") => <td className={text ? undefined : "ph"} lang={lang(text || fallback)}>{text || fallback}</td>;
   const financial = documents.filter((d) => d.title && d.kind !== "policy" && d.kind !== "registration");
   const policies = documents.filter((d) => d.title && d.kind === "policy");
   const fellBack =
@@ -64,7 +65,7 @@ export default async function AccountabilityPage({ params }: { params: Promise<{
       </div>
       <section className="tight">
         <div className="wrap">
-          <Led>{t("legal")}</Led>
+          <Led heading>{t("legal")}</Led>
           <table className="ledger">
             <thead>
               <tr>
@@ -170,7 +171,8 @@ export default async function AccountabilityPage({ params }: { params: Promise<{
                     {m.name}
                   </h3>
                   <p className="small">
-                    {[m.role, m.credential_line].filter(Boolean).join(" · ")}
+                    <span lang={lang(m.role)}>{m.role}</span>
+                    {m.credential_line && <>{m.role && " · "}<span lang={lang(m.credential_line)}>{m.credential_line}</span></>}
                   </p>
                   {m.declared_interests && (
                     <p className="small" style={{ marginTop: "6px" }}>
@@ -204,12 +206,12 @@ export default async function AccountabilityPage({ params }: { params: Promise<{
         <div className="wrap">
           <div className="two">
             <div>
-              <Led>{t("financial")}</Led>
+              <Led heading>{t("financial")}</Led>
               <ul lang={financial.length ? undefined : "en"}>
                 {financial.length ? (
                   financial.map((d) => (
                     <li key={d.id} className="small" style={rowStyle}>
-                      <a href={pdfUrl(d.file_path)}>{d.title}</a>
+                      <a href={pdfUrl(d.file_path)} lang={lang(d.title)}>{d.title}</a>
                       {d.period ? ` · ${d.period}` : ""} (PDF)
                     </li>
                   ))
@@ -233,12 +235,12 @@ export default async function AccountabilityPage({ params }: { params: Promise<{
               </ul>
             </div>
             <div>
-              <Led>{t("policies")}</Led>
+              <Led heading>{t("policies")}</Led>
               <ul lang={policies.length ? undefined : "en"}>
                 {policies.length ? (
                   policies.map((d) => (
                     <li key={d.id} className="small" style={rowStyle}>
-                      <a href={pdfUrl(d.file_path)}>{d.title}</a> (PDF)
+                      <a href={pdfUrl(d.file_path)} lang={lang(d.title)}>{d.title}</a> (PDF)
                     </li>
                   ))
                 ) : (
@@ -282,7 +284,9 @@ export default async function AccountabilityPage({ params }: { params: Promise<{
               {unproven.length ? (
                 unproven.map((u) => (
                   <li key={u.id} className="small" style={{ padding: "12px 0", borderBottom: "1px solid var(--rule)" }}>
-                    {[u.claim, u.why, u.expected_by && t("expectedBy", { date: formatDate(u.expected_by, locale) })].filter(Boolean).join(" · ")}
+                    <span lang={lang(u.claim)}>{u.claim}</span>
+                    {u.why && <> · <span lang={lang(u.why)}>{u.why}</span></>}
+                    {u.expected_by && ` · ${t("expectedBy", { date: formatDate(u.expected_by, locale) })}`}
                   </li>
                 ))
               ) : (

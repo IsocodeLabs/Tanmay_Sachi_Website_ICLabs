@@ -5,6 +5,7 @@ import { NonEndorsement } from "@/components/schemes/non-endorsement";
 import { Sheet, TextLink } from "@/components/ui/primitives";
 import { getAttributions, getSchemes, type Locale } from "@/lib/content";
 import { formatDate } from "@/lib/format/date";
+import { textLang } from "@/lib/i18n/content";
 
 // TDD §8.10: one attributions page, generated from the provenance records of every
 // published scheme: its own source fields plus any attribution rows. Values show
@@ -61,13 +62,13 @@ export default async function AttributionsPage({ params }: { params: Promise<{ l
                 <tbody>
                   {rows.map((r) => (
                     <tr key={r.key}>
-                      <td lang={r.s.fellBack ? "en" : undefined}>
+                      <td lang={textLang(locale, r.s.title)}>
                         <Link href={`/schemes/${r.s.slug}`}>{r.s.title}</Link>
                       </td>
-                      <td>
+                      <td lang={textLang(locale, r.source_name)}>
                         {r.source_url ? <TextLink href={r.source_url}>{r.source_name ?? r.source_url}</TextLink> : (r.source_name ?? t("notRecorded"))}
                       </td>
-                      <td>{r.licence ?? t("notRecorded")}</td>
+                      <td lang={textLang(locale, r.licence)}>{r.licence ?? t("notRecorded")}</td>
                       <td>{r.fetched_at ? formatDate(r.fetched_at, locale) : t("notRecorded")}</td>
                     </tr>
                   ))}

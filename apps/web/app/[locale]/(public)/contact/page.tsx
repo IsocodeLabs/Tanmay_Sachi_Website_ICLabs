@@ -4,6 +4,7 @@ import { staticMetadata } from "@/lib/page-metadata";
 import { ContactEntry } from "@/components/contact/contact-entry";
 import { ContactForm } from "@/components/contact/contact-form";
 import { getOrganisation, type Locale } from "@/lib/content";
+import { textLang } from "@/lib/i18n/content";
 
 // Ported verbatim from the Approved Design, page #p-contact.
 // The enquiry form writes to the leads table (TDD §10.2). Direct contacts come from the
@@ -77,7 +78,7 @@ export default async function ContactPage({ params }: { params: Promise<{ locale
                   <dt style={{ color: "var(--ink50)", marginTop: "12px" }}>
                     {t("registeredOffice")}
                   </dt>
-                  <dd className={org?.registered_address ? undefined : "ph"} lang={org?.registered_address ? undefined : "en"}>
+                  <dd className={org?.registered_address ? undefined : "ph"} lang={org?.registered_address ? textLang(locale, org.registered_address) : "en"}>
                     {org?.registered_address || "Address"}
                   </dd>
                 </dl>

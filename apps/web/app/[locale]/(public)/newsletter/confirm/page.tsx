@@ -20,10 +20,10 @@ export default async function ConfirmPage({ params, searchParams }: Props) {
   const t = await getTranslations("Newsletter.confirm");
   const { token, done, ...rest } = await searchParams;
   const list = listOf(rest.list);
-  if (done === "yes" && list === "alerts") return <TokenPage title={t("alertsDoneTitle")}>{t("alertsDoneBody")}</TokenPage>;
-  if (done === "yes") return <TokenPage title={t("doneTitle")}>{t("doneBody")}</TokenPage>;
+  if (done === "yes" && list === "alerts") return <TokenPage result title={t("alertsDoneTitle")}>{t("alertsDoneBody")}</TokenPage>;
+  if (done === "yes") return <TokenPage result title={t("doneTitle")}>{t("doneBody")}</TokenPage>;
   if (done === "no" || !token || !LINK_TOKEN.test(token)) {
-    return <TokenPage title={t("expiredTitle")}>{t("expiredBody")}</TokenPage>;
+    return <TokenPage result={Boolean(done)} title={t("expiredTitle")}>{t("expiredBody")}</TokenPage>;
   }
   if (list === "alerts") {
     return (

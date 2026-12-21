@@ -7,7 +7,7 @@ import { SlotShot } from "@/components/ui/slot-shot";
 import { getPage, getSlotImages, getTeam, getValues, type Locale } from "@/lib/content";
 import { TextBlock } from "@/components/ui/text-block";
 import { articleBlocks } from "@/lib/content/article";
-import { hasPublishedContent } from "@/lib/i18n/content";
+import { hasPublishedContent, textLang } from "@/lib/i18n/content";
 
 // Ported verbatim from the Approved Design, page #p-about.
 // Published content replaces the mockup copy; the mockup copy stays wherever nothing is published.
@@ -18,6 +18,7 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
   const locale = (await params).locale as Locale;
   const t = await getTranslations("AboutPage");
   const [page, values, team, slots] = await Promise.all([getPage("about", locale), getValues(locale), getTeam(locale), getSlotImages(locale)]);
+  const lang = (text: string | null | undefined) => textLang(locale, text);
   const fellBack = Boolean(page?.fellBack) || values.some((v) => v.fellBack) || team.some((m) => m.fellBack);
   return (
     <>
@@ -32,7 +33,7 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
             {" "}
             / {t("crumb")}
           </div>
-          <h1 className="h-xl" style={{ maxWidth: "18ch" }} lang={page?.title ? undefined : "en"}>
+          <h1 className="h-xl" style={{ maxWidth: "18ch" }} lang={page?.title ? lang(page.title) : "en"}>
             {page?.title ?? "Most organisations are named after what they do."}
           </h1>
           {/* The Foundation has not confirmed the origin of the name, so its own story never carries this line. */}
@@ -46,7 +47,7 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
       <section>
         <div className="wrap">
           <div className="two lean">
-            <div className="artbody" style={{ maxWidth: "62ch" }} lang={page?.body ? undefined : "en"}>
+            <div className="artbody" style={{ maxWidth: "62ch" }} lang={page?.body ? lang(page.body) : "en"}>
               {page?.body ? (
                 articleBlocks(page.body).map((b, i) =>
                   b.heading ? (
@@ -80,17 +81,17 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
       </section>
       <section className="alt">
         <div className="wrap">
-          <Led>{t("beliefs")}</Led>
+          <Led heading>{t("beliefs")}</Led>
           {/* Mockup: style="grid-template-columns:repeat(5,1fr)". Moved to `.four.five` so the
               mobile single-column rule applies (the inline style overflowed at 390px). */}
           <div className="four five" lang={values.length ? undefined : "en"}>
             {values.length ? (
               values.map((v) => (
                 <div key={v.id}>
-                  <h2 className="h-md">
+                  <h3 className="h-md" lang={lang(v.title)}>
                     {v.title}
-                  </h2>
-                  <p className="small" style={{ marginTop: "8px" }}>
+                  </h3>
+                  <p className="small" lang={lang(v.description)} style={{ marginTop: "8px" }}>
                     {v.description}
                   </p>
                 </div>
@@ -98,41 +99,41 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
             ) : (
             <>
             <div>
-              <h2 className="h-md">
+              <h3 className="h-md">
                 Faith in people
-              </h2>
+              </h3>
               <p className="small" style={{ marginTop: "8px" }}>
                 Potential is distributed evenly. Opportunity is not.
               </p>
             </div>
             <div>
-              <h2 className="h-md">
+              <h3 className="h-md">
                 Dignity before charity
-              </h2>
+              </h3>
               <p className="small" style={{ marginTop: "8px" }}>
                 We work with capable people who lack access, not with people who need saving.
               </p>
             </div>
             <div>
-              <h2 className="h-md">
+              <h3 className="h-md">
                 Trust through accountability
-              </h2>
+              </h3>
               <p className="small" style={{ marginTop: "8px" }}>
                 We publish what we do, what it costs, and what it didn&apos;t achieve.
               </p>
             </div>
             <div>
-              <h2 className="h-md">
+              <h3 className="h-md">
                 Gratitude into action
-              </h2>
+              </h3>
               <p className="small" style={{ marginTop: "8px" }}>
                 Opportunity received creates an obligation to pass it on.
               </p>
             </div>
             <div>
-              <h2 className="h-md">
+              <h3 className="h-md">
                 Progress through partnership
-              </h2>
+              </h3>
               <p className="small" style={{ marginTop: "8px" }}>
                 Nothing durable is built by one organisation alone.
               </p>
@@ -144,7 +145,7 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
       </section>
       <section>
         <div className="wrap">
-          <Led>{t("team")}</Led>
+          <Led heading>{t("team")}</Led>
           <div className="four" lang={team.length ? undefined : "en"}>
             {team.length ? (
               team.map((m) => (
@@ -154,10 +155,10 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
                       {t("portrait")}
                     </p>
                   </SlotShot>
-                  <h2 className="h-sm" style={{ marginTop: "12px" }}>
+                  <h3 className="h-sm" style={{ marginTop: "12px" }}>
                     {m.name}
-                  </h2>
-                  <p className="small">
+                  </h3>
+                  <p className="small" lang={lang(m.role)}>
                     {m.role}
                   </p>
                 </div>
@@ -170,9 +171,9 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
                   Portrait
                 </p>
               </Shot>
-              <h2 className="h-sm ph" style={{ marginTop: "12px" }}>
+              <h3 className="h-sm ph" style={{ marginTop: "12px" }}>
                 Name
-              </h2>
+              </h3>
               <p className="small ph">
                 Role
               </p>
@@ -183,9 +184,9 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
                   Portrait
                 </p>
               </Shot>
-              <h2 className="h-sm ph" style={{ marginTop: "12px" }}>
+              <h3 className="h-sm ph" style={{ marginTop: "12px" }}>
                 Name
-              </h2>
+              </h3>
               <p className="small ph">
                 Role
               </p>
@@ -196,9 +197,9 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
                   Portrait
                 </p>
               </Shot>
-              <h2 className="h-sm ph" style={{ marginTop: "12px" }}>
+              <h3 className="h-sm ph" style={{ marginTop: "12px" }}>
                 Name
-              </h2>
+              </h3>
               <p className="small ph">
                 Role
               </p>
@@ -209,9 +210,9 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
                   Portrait
                 </p>
               </Shot>
-              <h2 className="h-sm ph" style={{ marginTop: "12px" }}>
+              <h3 className="h-sm ph" style={{ marginTop: "12px" }}>
                 Name
-              </h2>
+              </h3>
               <p className="small ph">
                 Role
               </p>

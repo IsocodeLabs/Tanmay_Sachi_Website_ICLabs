@@ -63,6 +63,7 @@ npm run test:worker
 | Variables and environments | `docs/environments.md` |
 | Branches and the merge gate | `docs/branches.md` |
 | Testing on real phones | `docs/device-check.md` |
+| Accessibility: what was checked, fixed and is open | `docs/accessibility-audit.md` |
 | The worker and the scheme sources | `apps/worker/README.md` |
 | The database | `supabase/README.md` |
 

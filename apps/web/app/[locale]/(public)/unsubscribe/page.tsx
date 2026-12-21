@@ -21,9 +21,9 @@ export default async function UnsubscribePage({ params, searchParams }: Props) {
   const { token, done, ...rest } = await searchParams;
   const list = listOf(rest.list);
   const alerts = list === "alerts";
-  if (done === "yes") return <TokenPage title={t("doneTitle")}>{t(alerts ? "alertsDoneBody" : "doneBody")}</TokenPage>;
+  if (done === "yes") return <TokenPage result title={t("doneTitle")}>{t(alerts ? "alertsDoneBody" : "doneBody")}</TokenPage>;
   if (done === "no" || !token || !LINK_TOKEN.test(token)) {
-    return <TokenPage title={t("notFoundTitle")}>{t("notFoundBody")}</TokenPage>;
+    return <TokenPage result={Boolean(done)} title={t("notFoundTitle")}>{t("notFoundBody")}</TokenPage>;
   }
   return (
     <TokenPage title={t(alerts ? "alertsTitle" : "title")} form={{ action: unsubscribe, locale, token, list, label: t("button") }}>

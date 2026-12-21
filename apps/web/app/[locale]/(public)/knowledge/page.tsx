@@ -5,7 +5,7 @@ import { ToggleGroup } from "@/components/ui/toggle-group";
 import { FilterLinks } from "@/components/ui/filter-links";
 import { Button } from "@/components/ui/primitives";
 import { getArticles, type Locale } from "@/lib/content";
-import { hasPublishedContent } from "@/lib/i18n/content";
+import { textLang } from "@/lib/i18n/content";
 import { formatDate } from "@/lib/format/date";
 
 // Reads the address bar, so it is never cached. Must be said: no page is built ahead (app/[locale]/layout.tsx), so Next cannot find out.
@@ -24,8 +24,7 @@ export default async function KnowledgePage({ params, searchParams }: { params: 
     getTranslations({ locale, namespace: "KnowledgePage" }),
     getTranslations({ locale, namespace: "Filters" }),
   ]);
-  // Labels inside a card that fell back to English are still in the page's language.
-  const ui = hasPublishedContent(locale) ? locale : undefined;
+  const lang = (text: string | null | undefined) => textLang(locale, text);
   const topics = [...new Set(all.flatMap((a) => (a.topic ? [a.topic] : [])))].sort();
   const articles = topic ? all.filter((a) => a.topic === topic) : all;
   return (
@@ -49,7 +48,7 @@ export default async function KnowledgePage({ params, searchParams }: { params: 
               </p>
             </div>
             <form className="askbox" style={{ borderRadius: "0" }} action={`/${locale}/search`} role="search">
-              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#5F656C" strokeWidth="1.7" strokeLinecap="round" style={{ flex: "none" }}>
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#5F656C" strokeWidth="1.7" strokeLinecap="round" style={{ flex: "none" }} aria-hidden="true">
                 <circle cx="11" cy="11" r="7" />
                 <path d="m20 20-3.6-3.6" />
               </svg>
@@ -62,8 +61,8 @@ export default async function KnowledgePage({ params, searchParams }: { params: 
             buttonClassName=""
             label={t("need")}
             items={[
-              { label: <><h4>I need to do something</h4><p>Step-by-step guides. Forms, documents, what to say, what to bring.</p></> },
-              { label: <><h4>I want to understand something</h4><p>Research, data and field notes. Sourced, dated, with our workings shown.</p></> },
+              { label: <><h2>I need to do something</h2><p>Step-by-step guides. Forms, documents, what to say, what to bring.</p></> },
+              { label: <><h2>I want to understand something</h2><p>Research, data and field notes. Sourced, dated, with our workings shown.</p></> },
             ]}
           />}
         </div>
@@ -78,17 +77,17 @@ export default async function KnowledgePage({ params, searchParams }: { params: 
           <div className="artlist" lang={all.length ? undefined : "en"}>
             {all.length ? (
               articles.map((a) => (
-                <Link key={a.id} className="art" href={`/knowledge/${a.slug}`} lang={a.fellBack ? "en" : undefined}>
+                <Link key={a.id} className="art" href={`/knowledge/${a.slug}`}>
                   <div>
-                    <div className="kind" lang={a.fellBack ? ui : undefined}>{[tf(`kind.${a.kind}`), a.topic].filter(Boolean).join(" · ")}</div>
+                    <div className="kind">{tf(`kind.${a.kind}`)}{a.topic && <> · <span lang={lang(a.topic)}>{a.topic}</span></>}</div>
                   </div>
                   <div>
-                    <h3>{a.title}</h3>
-                    {a.summary && <p>{a.summary}</p>}
+                    <h2 lang={lang(a.title)}>{a.title}</h2>
+                    {a.summary && <p lang={lang(a.summary)}>{a.summary}</p>}
                   </div>
-                  <div className="side" lang={a.fellBack ? ui : undefined}>
+                  <div className="side">
                     {a.read_minutes !== null && <>{t("minRead", { n: a.read_minutes })}<br /></>}
-                    {a.side_note && <>{a.side_note}<br /></>}
+                    {a.side_note && <><span lang={lang(a.side_note)}>{a.side_note}</span><br /></>}
                     {locale === "hi" && !a.fellBack && <>{t("bothLanguages")}<br /></>}
                     {a.published_at && formatDate(a.published_at, locale, { day: undefined })}
                   </div>
@@ -106,9 +105,9 @@ export default async function KnowledgePage({ params, searchParams }: { params: 
                 </div>
               </div>
               <div>
-                <h3>
+                <h2>
                   Writing a project report a bank will accept
-                </h3>
+                </h2>
                 <p>
                   Most first applications are not rejected because the applicant is ineligible. They are rejected because the project report is thin. Here are the seven things a branch manager is actually looking for, with a template you can fill in.
                 </p>
@@ -132,9 +131,9 @@ export default async function KnowledgePage({ params, searchParams }: { params: 
                 </div>
               </div>
               <div>
-                <h3>
+                <h2>
                   Why collateral-free credit still doesn&apos;t reach rural women
-                </h3>
+                </h2>
                 <p>
                   The schemes exist. The guarantee mechanism exists. The gap sits between the two, in branch-level discretion, documentation burden and the cost of a failed application. What the published data shows, and what it doesn&apos;t.
                 </p>
@@ -158,9 +157,9 @@ export default async function KnowledgePage({ params, searchParams }: { params: 
                 </div>
               </div>
               <div>
-                <h3>
+                <h2>
                   What we got wrong in our first training cohort
-                </h3>
+                </h2>
                 <p>
                   We designed a twelve-week course and scheduled it around our trainer&apos;s availability. Attendance collapsed in week five. What we learned about scheduling around harvest, childcare and the hours a shared phone is actually free.
                 </p>
@@ -184,9 +183,9 @@ export default async function KnowledgePage({ params, searchParams }: { params: 
                 </div>
               </div>
               <div>
-                <h3>
+                <h2>
                   Udyam registration, start to finish
-                </h3>
+                </h2>
                 <p>
                   Free, online, takes about twenty minutes, and unlocks most of the schemes on our schemes page. Every field explained, including the three that people most often get wrong.
                 </p>
@@ -210,9 +209,9 @@ export default async function KnowledgePage({ params, searchParams }: { params: 
                 </div>
               </div>
               <div>
-                <h3>
+                <h2>
                   How we define &quot;placed&quot;, and why the definition matters
-                </h3>
+                </h2>
                 <p>
                   Placement rates are the most gameable number in skilling. Here is our definition, the three things it excludes, and the follow-up window we use. Written so a CSR committee can audit it.
                 </p>
@@ -236,9 +235,9 @@ export default async function KnowledgePage({ params, searchParams }: { params: 
                 </div>
               </div>
               <div>
-                <h3>
+                <h2>
                   Where the jobs actually are in our district
-                </h3>
+                </h2>
                 <p>
                   We called 60 employers over six weeks and asked what they were hiring for. The answer did not match the courses being run locally. Small sample, honestly caveated, published anyway.
                 </p>
@@ -255,9 +254,9 @@ export default async function KnowledgePage({ params, searchParams }: { params: 
             )}
           </div>
           <div style={{ marginTop: "34px", padding: "22px 24px", background: "var(--paper-alt)", borderLeft: "2px solid var(--coral)", maxWidth: "70ch" }}>
-            <h4 className="h-sm">
+            <h2 className="h-sm">
               {t("askTitle")}
-            </h4>
+            </h2>
             <p className="small" style={{ marginTop: "6px" }}>
               {t("askBody")}
             </p>

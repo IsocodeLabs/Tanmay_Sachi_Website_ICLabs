@@ -1,12 +1,13 @@
 "use client";
 
-import { startTransition, useActionState, useEffect, useRef, type FormEvent } from "react";
+import { startTransition, useActionState, type FormEvent } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { submitCallback } from "@/app/[locale]/(public)/callback/actions";
 import { Button } from "@/components/ui/primitives";
 import type { CallbackState } from "@/lib/forms/callback";
 import { CALLBACK_TIMES, HONEYPOT_FIELD } from "@/lib/forms/client";
 import { ENQUIRY_TYPES } from "@/lib/forms/enquiry";
+import { useAnswerFocus } from "@/components/ui/use-answer-focus";
 import { WaitedField } from "@/components/ui/waited-field";
 
 /* The callback form. Same behaviour as the Contact form: works without JavaScript, and a failed send keeps what was typed. */
@@ -16,13 +17,7 @@ export function CallbackForm() {
   const types = useTranslations("EnquiryTypes");
   const notice = useTranslations("Contact")("notice");
   const [state, action, pending] = useActionState<CallbackState, FormData>(submitCallback, { status: "idle" });
-  const ref = useRef<HTMLDivElement>(null);
-
-  // After an answer, focus the first field to fix, or the thank-you that replaced the form.
-  useEffect(() => {
-    if (state.status === "invalid") ref.current?.querySelector<HTMLElement>("[aria-invalid]")?.focus();
-    if (state.status === "sent") ref.current?.focus();
-  }, [state]);
+  const ref = useAnswerFocus(state);
 
   // Sent without React's automatic form reset, which would empty a form that failed.
   function send(event: FormEvent<HTMLFormElement>) {

@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { submitArticleFeedback } from "@/app/[locale]/(public)/knowledge/[slug]/actions";
 import type { FeedbackState } from "@/lib/forms/feedback";
 import { FEEDBACK_ANSWERS, HONEYPOT_FIELD } from "@/lib/forms/client";
+import { useAnswerFocus } from "@/components/ui/use-answer-focus";
 import { WaitedField } from "@/components/ui/waited-field";
 
 /*
@@ -16,9 +17,12 @@ export function ArticleFeedback({ slug, lang }: { slug: string; lang?: string })
   const locale = useLocale();
   const t = useTranslations("Feedback");
   const [state, action, pending] = useActionState<FeedbackState, FormData>(submitArticleFeedback, { status: "idle" });
+  const ref = useAnswerFocus(state);
 
   return (
     <form
+      ref={state.status === "sent" ? undefined : ref}
+      aria-labelledby="feedback-question"
       action={action}
       lang={lang}
       style={{ marginTop: "34px", padding: "20px 22px", background: "var(--paper-alt)", display: "flex", gap: "16px", alignItems: "center", flexWrap: "wrap" }}
@@ -27,11 +31,11 @@ export function ArticleFeedback({ slug, lang }: { slug: string; lang?: string })
       <input type="hidden" name="slug" value={slug} />
       <WaitedField />
       <input type="text" name={HONEYPOT_FIELD} tabIndex={-1} autoComplete="off" aria-hidden="true" hidden />
-      <strong style={{ fontSize: "15.5px" }}>
+      <strong id="feedback-question" style={{ fontSize: "15.5px" }}>
         {t("question")}
       </strong>
       {state.status === "sent" ? (
-        <span className="small" role="status">
+        <span ref={ref} tabIndex={-1} className="small" role="status">
           {t("sent")}
         </span>
       ) : (

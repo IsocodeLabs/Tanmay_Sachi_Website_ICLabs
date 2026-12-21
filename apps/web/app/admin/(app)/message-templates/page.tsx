@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ConfirmDelete } from "@/components/admin/confirm-delete";
 import { ContentForm } from "@/components/admin/content-form";
-import { Button } from "@/components/ui/primitives";
 import { adminDb, requireStaff } from "@/lib/supabase/admin";
 import { deleteTemplate, saveTemplate } from "./actions";
 import { CHANNELS, KEYS, LANGUAGES, STATUSES, TEMPLATE_FIELDS } from "./fields";
@@ -56,9 +56,7 @@ export default async function MessageTemplatesPage({ searchParams }: { searchPar
                   <td style={cell}>{t.provider_ref}</td>
                   <td style={cell}>{label(STATUSES, t.status)}</td>
                   <td style={cell}>
-                    <form action={deleteTemplate.bind(null, t.id)}>
-                      <Button type="submit" ghost sm>Delete</Button>
-                    </form>
+                    <ConfirmDelete action={deleteTemplate.bind(null, t.id)} item={`${label(KEYS, t.key)}, ${label(CHANNELS, t.channel)}, ${label(LANGUAGES, t.language)}`} />
                   </td>
                 </tr>
               ))}

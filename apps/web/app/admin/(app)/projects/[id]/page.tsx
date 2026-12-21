@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { ConfirmDelete } from "@/components/admin/confirm-delete";
 import { ContentForm } from "@/components/admin/content-form";
 import { PublishControls } from "@/components/admin/publish-controls";
 import { Button } from "@/components/ui/primitives";
@@ -138,9 +139,7 @@ export default async function EditProjectPage({
                 <td style={cell}>{l.quantity}</td>
                 <td style={cell}>{formatPaise(l.unit_cost_paise * l.quantity)}</td>
                 <td style={cell}>
-                  <form action={deleteCostLine.bind(null, p.id, l.id)}>
-                    <Button type="submit" ghost sm>Remove</Button>
-                  </form>
+                  <ConfirmDelete action={deleteCostLine.bind(null, p.id, l.id)} item={l.label?.en ?? "cost line"} label="Remove" />
                 </td>
               </tr>
             ))}
@@ -183,9 +182,7 @@ export default async function EditProjectPage({
                     </span>
                   )}
                 </span>
-                <form action={deleteTier.bind(null, p.id, t.id)}>
-                  <Button type="submit" ghost sm>Remove</Button>
-                </form>
+                <ConfirmDelete action={deleteTier.bind(null, p.id, t.id)} item={formatPaise(t.amount_override_paise ?? derived)} label="Remove" />
                 {staff.role === "administrator" &&
                   (t.amount_override_paise != null ? (
                     <form action={clearTierAdjustment.bind(null, p.id, t.id)}>
@@ -236,9 +233,7 @@ export default async function EditProjectPage({
               {o.locked_at ? (
                 <span className="small">(locked {date(o.locked_at)})</span>
               ) : (
-                <form action={deleteObjective.bind(null, p.id, o.id)} style={{ display: "inline" }}>
-                  <Button type="submit" ghost sm>Remove</Button>
-                </form>
+                <ConfirmDelete action={deleteObjective.bind(null, p.id, o.id)} item={o.body?.en ?? "objective"} label="Remove" />
               )}
             </li>
           ))}

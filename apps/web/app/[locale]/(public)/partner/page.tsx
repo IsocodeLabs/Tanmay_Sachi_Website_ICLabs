@@ -5,7 +5,7 @@ import { FallbackNotice } from "@/components/shell/fallback-notice";
 import { Button, Led, TextLink } from "@/components/ui/primitives";
 import { getCredentials, getMetrics, getOrganisation, type Locale } from "@/lib/content";
 import type { Credential } from "@/lib/content/queries";
-import { hasPublishedContent } from "@/lib/i18n/content";
+import { hasPublishedContent, textLang } from "@/lib/i18n/content";
 
 // Ported verbatim from the Approved Design, page #p-partner.
 // Published content replaces the mockup copy; the mockup copy stays wherever nothing is published.
@@ -20,8 +20,9 @@ export default async function PartnerPage({ params }: { params: Promise<{ locale
   const held = (c: Credential) => (c.is_granted ? c.value ?? t("granted") : c.public_note);
   const contact = org?.contacts.find((c) => /partner/i.test(c.role)) ?? org?.contacts[0];
   const districtCount = districts?.value != null ? new Intl.NumberFormat(`${locale}-IN`).format(districts.value) : null;
-  const fact = (text: string | null | undefined) => <td className={text ? undefined : "ph"}>{text || "——"}</td>;
-  const status = (text: string | null) => <dd className={text ? "h-sm" : "h-sm ph"} style={{ overflowWrap: "anywhere" }}>{text || "——"}</dd>;
+  const lang = (text: string | null | undefined) => textLang(locale, text);
+  const fact = (text: string | null | undefined) => <td className={text ? undefined : "ph"} lang={lang(text)}>{text || "——"}</td>;
+  const status = (text: string | null) => <dd className={text ? "h-sm" : "h-sm ph"} lang={lang(text)} style={{ overflowWrap: "anywhere" }}>{text || "——"}</dd>;
   const fellBack = Boolean(org?.fellBack) || Object.values(creds).some((c) => c.fellBack) || Boolean(districts?.fellBack);
   return (
     <>
@@ -81,7 +82,7 @@ export default async function PartnerPage({ params }: { params: Promise<{ locale
                   <dt className="small">
                     {t("trackRecord")}
                   </dt>
-                  {org?.track_record ? <dd className="h-sm">{org.track_record}</dd> : <dd className="h-sm ph" lang="en">year — of 3</dd>}
+                  {org?.track_record ? <dd className="h-sm" lang={lang(org.track_record)}>{org.track_record}</dd> : <dd className="h-sm ph" lang="en">year — of 3</dd>}
                 </div>
               </dl>
             </div>
@@ -201,7 +202,7 @@ export default async function PartnerPage({ params }: { params: Promise<{ locale
                     <th scope="row">
                       {t("legalStatus")}
                     </th>
-                    <td>
+                    <td lang={lang(org?.legal_form)}>
                       {org?.legal_form || t("legalFallback")}
                     </td>
                   </tr>

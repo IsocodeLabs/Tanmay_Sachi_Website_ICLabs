@@ -11,3 +11,10 @@ export const HINDI_APPROVED = true;
 export function hasPublishedContent(locale: Locale): boolean {
   return locale === "en" || HINDI_APPROVED || process.env.ROBOTS_MODE !== "index";
 }
+
+/** `lang` for one piece of text on a Hindi page: records fall back to English field by field, so the page's language is not always the text's. */
+export function textLang(locale: string, text: string | null | undefined): Locale | undefined {
+  if (locale === "en" || !text) return undefined;
+  if (/[\u0900-\u097F]/.test(text)) return "hi";
+  return /[A-Za-z]/.test(text) ? "en" : undefined;
+}

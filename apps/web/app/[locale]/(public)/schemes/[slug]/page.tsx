@@ -13,6 +13,7 @@ import { JsonLd } from "@/components/json-ld";
 import { breadcrumbLd, schemeLd } from "@/lib/json-ld";
 import { pageMetadata } from "@/lib/page-metadata";
 import { siteUrl } from "@/lib/seo";
+import { textLang } from "@/lib/i18n/content";
 
 // Scheme detail (content-map GAP 8). Not in the Approved Design, so it is composed
 // from the schemes index card and existing classes. Regulated content: only what
@@ -55,13 +56,14 @@ export default async function SchemePage(props: Props) {
     getTranslations({ locale, namespace: "States" }),
   ]);
   const extra = details(s.fields);
+  const lang = (text: string | null | undefined) => textLang(locale, text);
   return (
-    <div lang={s.fellBack ? "en" : undefined}>
+    <>
       <JsonLd data={schemeLd(`${siteUrl()}/${locale}/schemes/${s.slug}`, s)} />
       <JsonLd data={breadcrumbLd(siteUrl(), locale, [[tList("crumb"), "/schemes"], [s.title, `/schemes/${s.slug}`]])} />
       <div className="pagehead">
-        <div className="wrap">
-          <div className="crumb">
+        <div className="wrap" lang={lang(s.title)}>
+          <div className="crumb" lang={lang(tList("home"))}>
             <Link href="/">
               {tList("home")}
             </Link>
@@ -72,14 +74,14 @@ export default async function SchemePage(props: Props) {
               {tList("crumb")}
             </Link>
             {" "}
-            / {s.title}
+            / <span lang={lang(s.title)}>{s.title}</span>
           </div>
-          <Badge variant={STATUS[s.status][1]}>{tList(`status.${s.status}`)}</Badge>
+          <Badge variant={STATUS[s.status][1]} lang={lang(tList(`status.${s.status}`))}>{tList(`status.${s.status}`)}</Badge>
           <h1 className="h-xl" style={{ maxWidth: "20ch", marginTop: "12px" }}>
             {s.title}
           </h1>
           {s.summary && (
-            <p className="lede" style={{ marginTop: "14px", maxWidth: "60ch" }}>
+            <p className="lede" lang={lang(s.summary)} style={{ marginTop: "14px", maxWidth: "60ch" }}>
               {s.summary}
             </p>
           )}
@@ -97,7 +99,7 @@ export default async function SchemePage(props: Props) {
               {s.category && (
                 <div>
                   <dt>{t("category")}</dt>
-                  <dd>{s.category}</dd>
+                  <dd lang={lang(s.category)}>{s.category}</dd>
                 </div>
               )}
               <div>
@@ -136,8 +138,8 @@ export default async function SchemePage(props: Props) {
                   <tbody>
                     {s.tranches.map((b) => (
                       <tr key={b.id}>
-                        <td>{b.label}</td>
-                        <td>{bandText(b, locale, tList)}</td>
+                        <td lang={lang(b.label)}>{b.label}</td>
+                        <td lang={lang(bandText(b, locale, tList))}>{bandText(b, locale, tList)}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -145,7 +147,7 @@ export default async function SchemePage(props: Props) {
               </>
             )}
             {s.body && (
-              <p className="body" style={{ marginTop: "28px", whiteSpace: "pre-line" }}>
+              <p className="body" lang={lang(s.body)} style={{ marginTop: "28px", whiteSpace: "pre-line" }}>
                 {s.body}
               </p>
             )}
@@ -188,6 +190,6 @@ export default async function SchemePage(props: Props) {
         </div>
       </section>
       <AlertSignup locale={locale} />
-    </div>
+    </>
   );
 }

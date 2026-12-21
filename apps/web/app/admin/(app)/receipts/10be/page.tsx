@@ -86,10 +86,10 @@ export default async function Form10bePage({ searchParams }: { searchParams: Pro
                 </tr>
               </tbody>
             </table>
-            <footer style={{ marginTop: "32px" }}>
+            <div style={{ marginTop: "32px" }}>
               <p>{s.signatory_name ?? "—"}</p>
               <p className="small">{s.signatory_designation ?? "Authorised signatory"}</p>
-            </footer>
+            </div>
           </article>
         ))}
       </div>

@@ -33,11 +33,17 @@ export function MobileNav() {
         (e.shiftKey ? last : first).focus();
       }
     };
+    // Safari's Tab skips links unless the visitor turned that on, so it can leave without passing `last`.
+    const onFocus = (e: FocusEvent) => {
+      if (!drawer.current!.contains(e.target as Node)) first.focus();
+    };
     first.focus();
+    document.addEventListener("focusin", onFocus);
     document.documentElement.style.overflow = "hidden";
     window.addEventListener("keydown", onKey);
     return () => {
       window.removeEventListener("keydown", onKey);
+      document.removeEventListener("focusin", onFocus);
       document.documentElement.style.overflow = "";
       opener?.focus();
     };
@@ -71,14 +77,14 @@ export function MobileNav() {
             aria-controls="drawer"
             onClick={() => setOpen(true)}
           >
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#16181A" strokeWidth="1.7" strokeLinecap="round">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true">
               <path d="M3 6h18M3 12h18M3 18h18" />
             </svg>
           </button>
         </div>
         <div className="msearch">
           <form onSubmit={search} role="search">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#5F656C" strokeWidth="1.8" strokeLinecap="round">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#5F656C" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
               <circle cx="11" cy="11" r="7" />
               <path d="m20 20-3.6-3.6" />
             </svg>{" "}

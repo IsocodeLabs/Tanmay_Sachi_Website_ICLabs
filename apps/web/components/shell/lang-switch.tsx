@@ -19,11 +19,11 @@ export function LangSwitch({ short = false }: { short?: boolean }) {
     <SamePageLink
       className="lang"
       locale={target}
-      lang={target}
       hrefLang={target}
       title={target === "hi" ? t("switchToHindi") : t("switchToEnglish")}
     >
-      {short ? LABELS[target].short : LABELS[target].full}
+      {/* Not on the link: its title is in the page's language. */}
+      <span lang={target}>{short ? LABELS[target].short : LABELS[target].full}</span>
     </SamePageLink>
   );
 }
