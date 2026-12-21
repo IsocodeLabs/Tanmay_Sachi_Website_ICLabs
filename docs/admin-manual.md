@@ -284,7 +284,7 @@ For the Hindi pages, add Hindi alt text. If the picture is already public, selec
 1. Open the picture. Tick **The person (or their guardian) has withdrawn consent**.
 2. Select **Withdraw consent**.
 
-It leaves the site and its public copies are deleted. Copies may stay in a cache for a while; the report says so. The report lists every place that used the picture. Withdrawn consent cannot be restored: record a new one to use the picture again.
+It leaves the site and its public copies are deleted. Copies may stay in a cache for a while; the report says so. The report lists every place that used the picture. Withdrawn consent cannot be restored: record a new one to use the picture again. If it was the receipt signature, new receipts leave it off; receipts already issued keep it.
 
 Editors: tell an administrator the same day.
 
@@ -335,6 +335,8 @@ The site refuses: a second redirect from the same address, a redirect to itself,
 Everyone can read it. Administrators change it. It feeds the Contact page, the footer and every donation receipt.
 
 **Check these with the Foundation's accountant before the first receipt**, because they print on it: **Legal name**, **Registered address**, **80G registration number (URN)** and its dates, **12A / 12AB registration number**, **Foundation PAN**, **Receipt signatory**, **Signatory designation**, **Signature image** and **Receipt number prefix**. A missing name, address or number prints as "(not set)". Copy numbers from the certificate. Never type one from memory.
+
+Each receipt keeps these details as they were when it was issued. A later change, such as a renewed 80G registration or a new signatory, prints on new receipts only.
 
 The registrations visitors see on the site are a separate list that the development team loads. If a number changes, change it here **and** tell them.
 
@@ -443,7 +445,7 @@ Administrators only.
 
 Receipts are numbered in order each financial year, like `TMEF/2026-27/0001`. They are never issued by themselves: someone issues each one here.
 
-**A receipt cannot be edited.** If it is wrong, open it, write a **Reason** and select **Void receipt**. The number stays used. Then issue a new one. Do the same if you refund part of a gift after its receipt went out, because the old receipt still shows the full amount.
+**A receipt cannot be edited.** If it is wrong, open it, write a **Reason** and select **Void receipt**. The number stays used. Then issue a new one, after correcting the **Organisation record** if the mistake is there. Do the same if you refund part of a gift after its receipt went out, because the old receipt still shows the full amount.
 
 | You see | Do this |
 |---|---|

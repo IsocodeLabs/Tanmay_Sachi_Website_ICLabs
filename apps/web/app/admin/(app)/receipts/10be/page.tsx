@@ -21,7 +21,7 @@ export default async function Form10bePage({ searchParams }: { searchParams: Pro
   const { fy = "" } = await searchParams;
   if (!/^\d{4}-\d{2}$/.test(fy)) notFound();
   const db = await adminDb();
-  const [{ data: filing }, { data: receipts }, { settings: s }] = await Promise.all([
+  const [{ data: filing }, { data: receipts }, s] = await Promise.all([
     db.from("form_10bd_filings").select("acknowledgement_number, filed_on").eq("financial_year", fy).maybeSingle(),
     db.from("receipts").select(RECEIPT_COLUMNS).eq("financial_year", fy).is("voided_at", null).order("serial").returns<Receipt[]>(),
     loadSettings(db),

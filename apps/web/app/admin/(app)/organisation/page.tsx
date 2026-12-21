@@ -46,7 +46,7 @@ export default async function OrganisationPage({ searchParams }: { searchParams:
       label: "Signature image",
       type: "select",
       options: [["", "None"], ...(media ?? []).map((m) => [m.id, (m.alt_text as Bilingual)?.en ?? m.id] as const)],
-      hint: "Upload it in Media first. Printed on the admin copy of receipts.",
+      hint: "Upload it in Media first. Printed on the admin copy of new receipts, until its consent is withdrawn in Media.",
     },
     { name: "receipt_prefix", label: "Receipt number prefix", hint: "Capital letters and digits, e.g. TMEF. Applies to new receipts." },
   ];

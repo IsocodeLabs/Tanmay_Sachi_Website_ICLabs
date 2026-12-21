@@ -3,11 +3,11 @@ import { notFound } from "next/navigation";
 import { ReceiptDocument } from "@/components/receipt-document";
 import { Button } from "@/components/ui/primitives";
 import { formatDate } from "@/lib/format/date";
-import type { Receipt } from "@/lib/receipts";
+import type { Receipt, ReceiptSettings } from "@/lib/receipts";
 import { siteUrl } from "@/lib/seo";
 import { adminDb, requireStaff } from "@/lib/supabase/admin";
 import { voidReceipt } from "../actions";
-import { loadSettings, RECEIPT_COLUMNS } from "../data";
+import { RECEIPT_COLUMNS, signatureUrl } from "../data";
 
 export const metadata: Metadata = { title: "Receipt" };
 
@@ -15,10 +15,7 @@ export default async function ReceiptPage({ params, searchParams }: { params: Pr
   await requireStaff("administrator");
   const [{ id }, { link, mailed, error }] = await Promise.all([params, searchParams]);
   const db = await adminDb();
-  const [{ data: r }, { settings, signatureUrl }] = await Promise.all([
-    db.from("receipts").select(RECEIPT_COLUMNS).eq("id", id).maybeSingle<Receipt>(),
-    loadSettings(db),
-  ]);
+  const { data: r } = await db.from("receipts").select(`${RECEIPT_COLUMNS}, issuer`).eq("id", id).maybeSingle<Receipt & { issuer: ReceiptSettings & { signature_media_id: string | null } }>();
   if (!r) notFound();
   const site = siteUrl();
 
@@ -35,7 +32,7 @@ export default async function ReceiptPage({ params, searchParams }: { params: Pr
         <p className="small">Use your browser&apos;s Print to print or save as PDF.</p>
       </div>
 
-      <ReceiptDocument r={{ ...r, voided: !!r.voided_at }} s={settings} signatureUrl={signatureUrl} />
+      <ReceiptDocument r={{ ...r, voided: !!r.voided_at }} s={r.issuer} signatureUrl={await signatureUrl(db, r.issuer.signature_media_id)} />
 
       {r.voided_at ? (
         <p className="small" style={{ marginTop: "20px" }}>Voided on {formatDate(r.voided_at)}: {r.void_reason}</p>
