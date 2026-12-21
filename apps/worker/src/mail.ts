@@ -54,9 +54,25 @@ type RunResult = { status: string; detail: Record<string, unknown> };
 
 /**
  * The scheme reviewer's mail after a run, or null when there is nothing to say:
- * a failed ingest or alerts run says why; a staleness sweep lists the schemes reaching day 75.
+ * a failed ingest or alerts run says why; a staleness sweep lists the schemes reaching day 75;
+ * the refund check lists the missed refunds it recorded, and says why when it failed.
  */
-export function reviewerMail(job: "ingest" | "staleness" | "alerts", { status, detail }: RunResult) {
+export function reviewerMail(job: "ingest" | "staleness" | "alerts" | "refunds", { status, detail }: RunResult) {
+  if (job === "refunds") {
+    const recorded = (detail.recorded ?? []) as Array<{ refund: string; payment: string }>;
+    if (status !== "failed" && !recorded.length) return null;
+    const subject = status === "failed" ? "Razorpay refund check failed" : `${recorded.length} missed Razorpay refund${recorded.length === 1 ? "" : "s"} recorded`;
+    return layout(subject, [
+      ...(status === "failed" ? [`The daily check for refunds the website missed stopped: ${String(detail.error)}. The next run checks again.`] : []),
+      ...(recorded.length
+        ? [
+            "Razorpay made these refunds, but its notice never reached the website. They are recorded now, and the raised figures are lower.",
+            ...recorded.map((r) => `- ${r.refund} (payment ${r.payment})`),
+            "A receipt already sent for one of these gifts still shows the amount before the refund. See Receipts in the admin manual.",
+          ]
+        : []),
+    ]);
+  }
   if (job === "staleness") {
     const slugs = Array.isArray(detail.remind) ? (detail.remind as string[]) : [];
     if (status !== "succeeded" || !slugs.length) return null;

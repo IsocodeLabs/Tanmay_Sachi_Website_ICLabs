@@ -149,7 +149,7 @@ applies once its job exists; its secrets are in Secret Manager (`apps/worker/REA
 | `SUPABASE_SERVICE_ROLE_KEY` | worker only | Create it in Supabase, add it as a new version in Secret Manager, run the worker once, revoke the old key |
 | `FORM_SECRET` | web, and its SHA-256 in the database | See below |
 | Razorpay webhook secret | the database and Razorpay, not a variable | See below |
-| `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `NEXT_PUBLIC_RAZORPAY_KEY_ID` | web | Make a new key pair in Razorpay. Change all three together: the third is the same id as the first |
+| `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `NEXT_PUBLIC_RAZORPAY_KEY_ID` | web; the first two also on the worker | Make a new key pair in Razorpay. Change all three together: the third is the same id as the first |
 | `REVALIDATE_SECRET` | web and worker | Same new value on both, then run the worker once. Pages waiting to refresh are kept |
 | `POSTMARK_SERVER_TOKEN` | web and worker | New server token in Postmark, set on both, then revoke the old one |
 | `WHATSAPP_PROVIDER_TOKEN`, `SMS_PROVIDER_TOKEN` | web and worker | From the provider, set on both |
@@ -173,8 +173,8 @@ short-lived tokens.
 
 ## Background worker (`apps/worker`)
 
-Reads scheme sources, finds schemes due for checking, sends alerts, scans links and refreshes pages. What each
-command does, its variables and the set-up commands are in `apps/worker/README.md`.
+Reads scheme sources, finds schemes due for checking, sends alerts, scans links, records Razorpay refunds the website
+missed and refreshes pages. What each command does, its variables and the set-up commands are in `apps/worker/README.md`.
 
 **Not set up yet:** no Cloud Run job and no Cloud Scheduler entry exist. Until then it runs only by hand.
 
@@ -185,11 +185,12 @@ command does, its variables and the set-up commands are in `apps/worker/README.m
 | `npm run worker:once -- stale` | daily 06:00 | `SCHEME_REVIEWER_EMAIL` and the mail variables for its email |
 | `npm run worker:once -- alerts` | hourly, 08:30 to 20:30 | `outbound_alerts` on, `SITE_URL`, `UNSUBSCRIBE_SECRET`, a channel |
 | `npm run worker:once -- links` | Sunday 04:00 | `SITE_URL` of a site with `ROBOTS_MODE=index`, so not dev or test |
+| `npm run worker:once -- refunds` | daily 05:00 | `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`; the mail variables for its email |
 
 Every run needs `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`, and ends by refreshing the pages waiting in
 `cache_refresh_queue`, which needs `SITE_URL` and `REVALIDATE_SECRET`. Without those two the pages wait.
 
-**If a run fails** it exits with an error, and a failed ingest or alerts run is emailed to `SCHEME_REVIEWER_EMAIL` once
+**If a run fails** it exits with an error, and a failed ingest, alerts or refunds run is emailed to `SCHEME_REVIEWER_EMAIL` once
 mail is set up. The public pages keep their last checked content. Look in the admin under **Scheme sources**, then in
 the `job_runs` table. Run the command again: repeats do not create duplicates. An alert that was being sent when a run
 broke is not sent again, on purpose. Once the job exists, a re-run is `gcloud run jobs execute <job> --region asia-south1`.
