@@ -7,17 +7,25 @@ commitments.
 | Path | What it is |
 |---|---|
 | `migrations/` | Applied in number order; each file's first comment says what it adds. There is no `0027` or `0035`. `0040` to `0042` are applied nowhere yet; `0037` to `0039` are on non-production only; live has `0001` to `0007` |
-| `seed.sql` | Drafts only: every credential as "not held", feature flags off |
+| `seed.sql` | Drafts only: every credential as "not held", feature flags off. Safe to run again |
+| `scripts/upgrade-sql.mjs` | `npm run db:upgrade-file -- 0007` writes every migration after `0007` as one guarded SQL file, for the live database (`docs/operations.md`). The file is not committed |
+| `scripts/upgrade-rehearsal.mjs` | Tries that file on a throwaway database at `0007` holding the made-up rows of `scripts/upgrade-rows-0007.sql` |
 | `tests/0001_public_lockout.sql` | Fails if any table lacks row-level security or the public key can read a base table |
 | `tests/0002_commitments.sql` | Fails if any of the seven commitments can be broken in the database |
 | `tests/0003`–… | One file per later group of rules, named after it |
 
 `npm run db:test` (from the repository root) applies everything to a throwaway database and
-runs every test; no Docker needed. Each test file runs in a transaction and rolls back.
+runs every test, then does the same through the upgrade file on a database that already holds
+rows; no Docker needed. Supabase's storage is only imitated there, so what a storage policy
+allows is checked on a real project. Each test file runs in a transaction and rolls back.
 
 ## Rules
 
 - Never edit an applied migration; add the next number.
+- A migration must work on a database that holds rows, inside one transaction with the others: no `begin` or `commit` of
+  its own. If it refuses rows that `0007` allowed, add them to `REFUSED_ROWS` in `scripts/upgrade-sql.mjs`, with the repair,
+  and to `BAD_ROWS` in the rehearsal.
+- A test counts only its own rows, so that it also passes on a database that holds others.
 - The public site reads only the `*_public` views. A new view must be granted
   in the same migration that creates it; the lockout test fails otherwise.
 - From `0037` on, new tables and views in `public` give `authenticated` and

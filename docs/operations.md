@@ -29,7 +29,8 @@ In the commands below `<svc>` is one of the three service names.
   stay as already set on the service.
 - **Live (`main`):** never deployed by the workflow. Deployed by hand, and only on the Foundation's
   explicit go-ahead (see `branches.md`). The first launch has its own list, in order: [launch.md](launch.md). In short:
-  1. Apply any new migrations to the live database first ([below](#apply-database-migrations)).
+  1. Apply any new migrations to the live database first ([below](#apply-database-migrations)). For the first launch,
+     follow [the one-step upgrade](#bring-a-database-up-to-date-in-one-step), which says where the deploy comes in.
   2. Write `build.env` in the repository root with `NEXT_PUBLIC_SITE_URL=https://tanmaysaachi.org`: the site
      address is fixed at build time, and without this file pages say `localhost`. Add
      `NEXT_PUBLIC_GA4_MEASUREMENT_ID=G-H6X4MYKQBC` on its own line (the Foundation's web stream, made on
@@ -108,13 +109,15 @@ A version from before `0018` opens on a newer database, but its forms fail (see 
 
 Migrations are in `supabase/migrations`, `0001` to `0042`. There is no `0027` or `0035`. Rules: `supabase/README.md`.
 
-1. Run `npm run db:test`: it applies every migration to a throwaway database and runs the SQL tests.
+1. Run `npm run db:test`: it applies every migration to a throwaway database, runs the SQL tests, and rehearses the
+   upgrade below on a database at `0007` that already holds made-up rows.
 2. Take a backup of the target project: run the [nightly copy](#nightly-copy) once by hand, or Supabase dashboard,
    Database → Backups on a paid plan.
 3. Apply to the **non-production** project first, check dev and test.
 4. Apply to **live** only on explicit approval, and before the code that needs them is deployed.
 
-Either paste each new migration file, in number order, into the Supabase dashboard's SQL editor, or
+For more than one new migration use the [one-step upgrade](#bring-a-database-up-to-date-in-one-step). For one, either
+paste the file into the Supabase dashboard's SQL editor, or
 with the Supabase CLI: `supabase link --project-ref <ref>` then `supabase db push`. Use one way per project: the
 CLI does not know about files pasted by hand.
 
@@ -148,6 +151,92 @@ the data came from before going on.
 
 `0018` makes the database accept a visitor's form only from code that sends `FORM_SECRET`. Live still runs older code:
 from this migration until the new code is deployed, its Contact form answers with an error. Do both in one sitting.
+
+### Bring a database up to date in one step
+
+The live database holds `0001` to `0007` only. This applies everything after that in one go: all of it or nothing.
+Do it only on the Foundation's explicit go-ahead. Rehearsed on a throwaway database only, never yet on a real one.
+
+**Before the day**
+
+1. Update your copy of the branch that will go live, run `npm ci`, then `npm run db:test`. Every line must say `ok`.
+2. In the live project, check the dashboard says it is running, not paused, and that **Storage** opens.
+3. Decide who the first administrator is, and have the website's `FORM_SECRET` for live ready.
+
+**On the day, at a quiet hour.** From step 4 until the new website is deployed (step 9), the Contact form of the old
+website is refused, so keep that gap short.
+
+1. **Check the project.** The name at the top of the dashboard must be the live project. SQL cannot tell which project
+   it runs on.
+2. **Take a backup** and check it is there: Database → Backups on a paid plan. A free plan has none: make the roles,
+   schema and data files as Supabase describes
+   (https://supabase.com/docs/guides/platform/migrating-within-supabase/backup-restore) and open them to see that they
+   are not empty. They hold personal data: keep them where only the people who need them can reach them.
+3. **Make the file:** `npm run db:upgrade-file -- 0007` writes `supabase/upgrade-from-0007.sql` and lists the
+   migrations in it. The last one must be the newest in `supabase/migrations`. The file is not committed: make it
+   again whenever a migration is added.
+4. **Run it.** Open the file in a code editor, copy all of it into a new query in the SQL editor and run it once. If the
+   dashboard warns that the query deletes things or makes tables without row-level security, run it as it is: the
+   migrations turn that on themselves, and the check at the end reads it back.
+5. **Read the answer.**
+
+   | You see | Do this |
+   |---|---|
+   | Six rows, all **PASS** | Go on |
+   | "This database is not exactly at migration 0007", with a list | Nothing was changed. The list names what is missing or unexpected. Do not edit the file to get past it: send the list to the development team |
+   | "Repair these rows first", with a list | Nothing was changed. Each line names the rows and the repair. Repair them, then run the file again |
+   | Any other error | Nothing was changed. Keep the message for the development team |
+   | A row says **FAIL** | The upgrade is in, but something differs. Do not deploy. Send the row's detail to the development team, and see "The way back" below |
+   | No answer, or a time-out | Run the file again. If it went in the first time, it stops with "not exactly at migration 0007" and changes nothing |
+
+6. **Run `supabase/seed.sql`.** It adds what is missing (NGO Darpan as "not held") and changes nothing that is there.
+7. **Let the website's forms in.** Put the SHA-256 of the live `FORM_SECRET` into `app.form_secrets`, as in
+   [Rotate a secret](#rotate-a-secret). Without it every form is refused.
+8. **Add the first administrator.** Only the first needs SQL: the admin's Users page adds the rest. Invite them in
+   Authentication → Users, then run this with their address and name. It must report one row. Ask them to leave the
+   invitation email alone until step 9 is done: the old website has no staff pages.
+
+   ```sql
+   insert into public.admin_users (id, email, display_name, role)
+   select id, lower(email), '<their name>', 'administrator' from auth.users where lower(email) = lower('<their address>')
+   returning display_name, role;
+   ```
+
+   Then load the Foundation's content with the content file, which is kept outside this repository. Its first lines
+   say what it needs. Every row of its check must say **PASS**.
+9. **Deploy the website** ("How deploys happen", above). Load the content first: pages already built keep the old text
+   for a while.
+10. **Look at the site:** `/en`, `/hi`, the policies, a test message from Contact, and the admin sign-in with two steps.
+    Then add in the admin what SQL cannot: pictures with their consent, and the policy PDFs.
+11. **Look for rows that need a person.** The upgrade alters no row, but newer rules read some differently. This lists them:
+
+    ```sql
+    select 'Picture: add its consent record, or it cannot be edited or used as a share image' as to_do, m.alt_text ->> 'en' as which
+      from public.media m where m.consent_status = 'held'
+       and not exists (select 1 from public.media_consents c where c.media_id = m.id and c.withdrawn_at is null)
+    union all
+    select 'Article: enter its sources again, they are now one list for both languages', a.slug from public.articles a
+     where a.sources = '[]' and exists (select 1 from public.article_translations t where t.article_id = a.id and t.sources <> '[]')
+    union all
+    select 'Document: upload its PDF, a picture no longer counts', d.title ->> 'en' from public.documents d
+     where d.media_id is not null and d.file_path is null
+    union all
+    select 'Gift marked refunded: record the amount, or it still counts as raised', d.id::text from public.donations d
+     where d.payment_status = 'refunded' and d.refunded_amount_paise = 0
+    union all
+    select 'Scheme: reword it, it tells visitors they are eligible and cannot be saved', s.slug from public.schemes s
+     where app.has_eligibility_language(s.title || ' ' || coalesce(s.summary, ''));
+    ```
+
+    Staff who signed in with a password only are asked to set up two-step sign-in.
+
+**The way back**
+
+- **It stopped with an error:** there is nothing to undo.
+- **It went in and something is wrong:** deploy nothing. The old website keeps showing its pages; only its Contact form
+  is refused. A small fault is mended with a new migration.
+- **It must be undone:** restore the backup from step 2 ([below](#restore-from-a-backup)). Everything entered since is lost.
+  The files from a free plan are restored into a new, empty project, whose address and keys the website then needs.
 
 ## Restore from a backup
 

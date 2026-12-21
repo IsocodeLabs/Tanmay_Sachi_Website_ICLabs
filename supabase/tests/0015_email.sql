@@ -29,7 +29,7 @@ reset role;
 
 do $$
 begin
-  if (select count(*) from public.newsletter_subscribers where unsubscribed_at is not null) <> 1
+  if (select count(*) from public.newsletter_subscribers where unsubscribed_at is not null and email like '%@example.invalid') <> 1
      or (select unsubscribed_at from public.newsletter_subscribers where email = 'b@example.invalid') is not null then
     raise exception 'email test failed: unsubscribe touched the wrong rows';
   end if;

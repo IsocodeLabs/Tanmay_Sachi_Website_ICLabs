@@ -4,6 +4,8 @@
 -- The calls run as anon, as the website makes them; rolls back.
 
 begin;
+-- The upgrade rehearsal runs this on a database that already holds rows.
+delete from public.outbox; delete from public.notification_events; delete from public.alert_subscriptions;
 
 create function pg_temp.ok(p boolean, p_what text) returns void language plpgsql as $$
 begin

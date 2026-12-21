@@ -4,6 +4,7 @@
 
 begin;
 
+delete from public.metrics; -- the upgrade rehearsal runs this on a database that already holds rows
 insert into auth.users (id, email) values
   ('00000000-0000-4000-8000-0000000030e1', 'editor30@example.invalid'),
   ('00000000-0000-4000-8000-0000000030a1', 'admin30@example.invalid');

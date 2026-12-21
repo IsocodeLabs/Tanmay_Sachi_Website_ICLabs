@@ -30,7 +30,7 @@ set local role authenticated;
 do $$
 declare n int;
 begin
-  if (select count(*) from public.leads) <> 1 then raise exception 'access test failed: editor cannot read enquiries'; end if;
+  if (select count(*) from public.leads where email = 'v@example.org') <> 1 then raise exception 'access test failed: editor cannot read enquiries'; end if;
   if (select count(*) from public.donations) <> 0 then raise exception 'access test failed: editor can read donations'; end if;
   if (select count(*) from public.newsletter_subscribers) <> 0 then raise exception 'access test failed: editor can read subscribers'; end if;
 
@@ -82,7 +82,7 @@ select set_config('request.jwt.claim.sub', '00000000-0000-4000-8000-0000000000a1
        set_config('request.jwt.claims', '{"aal": "aal2"}', true);
 set local role authenticated;
 do $$ begin
-  if (select count(*) from public.donations) <> 1 then raise exception 'access test failed: administrator cannot read donations'; end if;
+  if (select count(*) from public.donations where audit_note = 'Cheque 123') <> 1 then raise exception 'access test failed: administrator cannot read donations'; end if;
   if app.project_raised_paise('00000000-0000-4000-8000-0000000000b1') <> 400000 then
     raise exception 'access test failed: raised figure is not gifts minus refunds';
   end if;

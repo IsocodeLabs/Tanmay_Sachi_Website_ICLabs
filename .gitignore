@@ -35,6 +35,9 @@ blob-report/
 .DS_Store
 Thumbs.db
 
+# made by npm run db:upgrade-file
+supabase/upgrade-from-*.sql
+
 # logs
 npm-debug.log*
 *.log
