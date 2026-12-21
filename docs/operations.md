@@ -28,7 +28,7 @@ In the commands below `<svc>` is one of the three service names.
   then a smoke test: `/en` answers, and `/en/ask` carries the right address. Environment variables
   stay as already set on the service.
 - **Live (`main`):** never deployed by the workflow. Deployed by hand, and only on the Foundation's
-  explicit go-ahead (see `branches.md`):
+  explicit go-ahead (see `branches.md`). The first launch has its own list, in order: [launch.md](launch.md). In short:
   1. Apply any new migrations to the live database first ([below](#apply-database-migrations)).
   2. Write `build.env` in the repository root with `NEXT_PUBLIC_SITE_URL=https://tanmaysaachi.org`: the site
      address is fixed at build time, and without this file pages say `localhost`. Add
@@ -38,7 +38,8 @@ In the commands below `<svc>` is one of the three service names.
   3. `gcloud run deploy tanmaysaachi-web --source . --region asia-south1 --project tanmaysaachi-web`
   4. Delete `build.env`. Open `/en`, `/hi`, `/admin` and `/robots.txt`.
   5. Once, on the live Supabase project: Authentication → Sign In / Providers → turn off **Allow new users to sign up**.
-     Staff are still invited from the dashboard. Off on non-production since 2026-12-21.
+     Off on non-production since 2026-12-21. Staff accounts are made in the dashboard, with a password: the website has no
+     page where an invited person can set one. The first administrator needs one SQL statement ([launch.md](launch.md), part 7).
 - CI (`.github/workflows/ci.yml`) must be green before any merge.
 
 **Values fixed at build time.** Anything the browser itself reads must be in `build.env` when the image is
@@ -101,6 +102,7 @@ gcloud run services update-traffic <svc> --to-latest --region asia-south1 --proj
 ```
 
 A rollback changes the code only, never the database. Migrations are forward-only: undo one with a new migration.
+A version from before `0018` opens on a newer database, but its forms fail (see `0018` below).
 
 ## Apply database migrations
 
@@ -139,6 +141,9 @@ and functions (`f`).
 
 `0034` drops the unused PAN columns and stops with an error if they hold anything. If it stops, find out where
 the data came from before going on.
+
+`0018` makes the database accept a visitor's form only from code that sends `FORM_SECRET`. Live still runs older code:
+from this migration until the new code is deployed, its Contact form answers with an error. Do both in one sitting.
 
 ## Restore from a backup
 

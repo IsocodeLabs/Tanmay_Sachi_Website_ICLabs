@@ -28,7 +28,7 @@ Words in **bold** are the exact labels on screen. To practise with made-up recor
 |---|---|
 | WhatsApp and SMS alerts | Nothing is sent on either channel |
 | Razorpay (online gifts) | The Give page saves what a visitor wanted to give but takes no money. Record gifts by hand |
-| Google Analytics and Search Console | **Analytics** shows a "Not connected" note instead of figures |
+| Google Analytics and Search Console | The test site shows Google's figures. They are 0 until the live site counts visits. The live site is not connected yet |
 | Vertex AI drafts | No drafted scheme summaries and no suggested alt text. Write them yourself |
 | Nightly scheme reading, alert sending and the deletion of old details | Run only by hand, by the development team |
 | The **Search indexing** switch in **Settings** | It says "Not connected yet". Changing it does nothing |
@@ -42,7 +42,7 @@ The admin is at `/admin` on the website. No public page links to it.
 
 ### First time
 
-1. Accept the invitation email and set a password.
+1. Get your email address for signing in and a password from the person who made your account. The website has no page yet where you can choose or change a password.
 2. Go to `/admin`. On **Staff sign-in**, enter your **Email** and **Password** and select **Sign in**.
 3. Select **Set up two-step sign-in**.
 4. Open an authenticator app on your phone, such as Google Authenticator or Microsoft Authenticator. Scan the QR code, or type in the **Key**.
@@ -54,7 +54,7 @@ After that, every sign-in asks for your password and the current code. To leave,
 
 | You see | Do this |
 |---|---|
-| "That email and password do not match a staff account." | Check both. Use the email you were invited with |
+| "That email and password do not match a staff account." | Check both. Use the email your account was made with |
 | "That code did not work. Codes change every 30 seconds; try the current one." | Wait for a new code. If it keeps failing, set your phone's clock to automatic |
 | "Could not start two-step set-up. Try again." | Try again. If it keeps happening, tell the development team |
 | **No access** | Your account is switched off, or the page is for administrators. Ask an administrator |
@@ -83,7 +83,7 @@ Editors can open everything without a star. Inside those pages, only an administ
 
 **Dashboard** opens after sign-in. It shows scheme changes waiting for review, published schemes due for checking, new enquiries and the health of the scheme sources. Start your day there.
 
-**Analytics** shows enquiries and callbacks for the last 12 weeks, and the answers to "Was this article helpful?". Visitor and search figures show there too once Google is connected. The visitor figures count only people who accepted analytics cookies, so real numbers are higher.
+**Analytics** shows enquiries and callbacks for the last 12 weeks, and the answers to "Was this article helpful?". Google's visitor and search figures show there too, once Google is connected. The visitor figures count only people who accepted analytics cookies, so real numbers are higher.
 
 ## 3. How saving and publishing work
 
@@ -473,7 +473,7 @@ Administrators only.
 
 ### How to add a colleague
 
-1. In the Supabase dashboard, open **Authentication**, then **Users**, select **Invite user** and enter their work email.
+1. In the Supabase dashboard, open **Authentication**, then **Users**. Create the account with their work email and a password. Do not send an invitation, whatever the note on the **Users** page says: the website has no page yet where an invited person can set a password. Give them the password in person or by phone.
 2. In the admin, open **Users**. Under **Add to the staff list**, enter the same email, their name and a **Role**. Select **Add**.
 
 ### How to change a role or remove access

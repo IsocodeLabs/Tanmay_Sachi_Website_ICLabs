@@ -40,7 +40,7 @@ Rule: until an item arrives, the page shows the mockup placeholder; nothing is i
 | 7 | Completed-project outcomes, utilisation, shortfall note | Add to `projects_public` | **done (0016, #43)** |
 | 8 | Scheme detail page | Built (PR #32), design approval pending | **done (code)** |
 | 9 | Metric keys | Agree `women_supported`, `people_trained`, `districts`, `projects_completed` | open (needs OK) |
-| 10 | Article topic tag, side note, updated date, PDF download | Columns + `updated_at` in view; PDF = print stylesheet or stored file | **done (0016, #43)** |
+| 10 | Article topic tag, side note, updated date, PDF download | Columns + `updated_at` in view; PDF = print stylesheet or stored file | **done (0016, #43)**, except the PDF download: **not built** |
 | 11 | Article kinds "Method note", "Data note" | Extend `kind` check | **done (0016, #43)** |
 | 12 | Article `toc` / `sources` shape | Decide shape, add admin editor | open |
 | 13 | Partner track record, states of operation | Columns on `organisation_record` | **done (0016, #43)** |
