@@ -284,3 +284,14 @@ Left open:
 ## 2026-12-21 · Hindi consent wording and policies
 
 - The project owner approved the Hindi of the nine consent and form notices (`messages/hi.json`, now 749 of 749) and of the privacy and refund policies (published on the non-production database). `npm run i18n:check -- --strict` passes.
+
+## 2026-12-21 · Google figures, field outlines, refund check, source emails, portraits
+
+- **Google figures work on the test site.** `/admin/analytics` reads Analytics property 571135059 and Search Console. Both show 0: nothing recorded yet. The first property number written down (550914555) belonged to another website.
+- **Form field outlines** now measure 4.66:1 or more on every background (needs 3:1), with a thicker outline on focus and error. This closes the point left open earlier. It is a small visible change made as accessibility remediation (Agreement 3.9); the Foundation has not been told yet.
+- **Daily refund check** (`0038`, worker command `refunds`, 05:00): records refunds whose webhook was lost, by the webhook's own steps, so a refund counts once. The moved steps were compared with `0022`: identical. Known gap: on a gift with a refund typed in before Razorpay was connected, a later missed refund is only listed in `job_runs`, with no email. Not tried against a real Razorpay account.
+- **Source emails:** one when a scheme source stops working, one when it works again, instead of one per failed run. No real email has been sent.
+- **Team portraits:** About and Accountability show a member's portrait once it is published with consent; Hindi pages need Hindi alt text. The team stays loaded by us: a portrait picker for staff was tried and left out, because the Agreement (3.3) does not list the team among the content staff manage.
+- **Public sign-up is off** on the non-production Supabase project; staff are invited from the dashboard. Turning it off on live is now a launch step.
+- **Speed, measured again** on the test site (simulated mid-range phone on slow 4G, three runs each, middle value of the largest paint): `/en` 2.4 s, `/hi` 2.5 s, `/en/give`, `/en/about` and `/en/knowledge` 2.0 to 2.1 s. The Hindi home page varies from 2.3 to 2.6 s, so it sits at the 2.5 s target. Loading its second picture later made no measurable difference. Not measured: a server that has to wake up first, and real phones.
+- Checks: `db:test`, unit, worker, both type checks and lint pass. Not checked: a real portrait in a browser, the new outlines on the real pages, the Playwright suite (runs on GitHub).

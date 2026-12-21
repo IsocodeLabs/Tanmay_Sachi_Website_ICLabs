@@ -153,7 +153,8 @@ It emails `SCHEME_REVIEWER_EMAIL` only when it recorded a missed refund or faile
 logs hold Razorpay ids, never donor details. Three kinds of refund are left alone:
 
 - **Not processed yet** (pending or failed). A later check picks it up, if it is processed within 30 days of being made.
-- **For a payment that is not in Donations.** There is no figure to lower. If the gift is added later, the next check records its refund.
+- **For a payment that is not in Donations.** There is no figure to lower. If the gift is added later, the next check records its refund,
+  unless the webhook had already delivered it: then lower the gift by hand from `razorpay_events`.
 - **Possibly typed in already.** Staff can type refunds in until Razorpay is connected. When a gift shows more refunded than
   its recorded refunds explain, a new one is listed under `detail.typed_in` for a person to compare with Razorpay. No email is sent for it.
 
