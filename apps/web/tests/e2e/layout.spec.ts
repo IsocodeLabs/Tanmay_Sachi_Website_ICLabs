@@ -111,3 +111,28 @@ test.describe("page interactions", () => {
     await expect(group.locator('[aria-pressed="true"]')).toHaveCount(1);
   });
 });
+
+// The receipt pages need a database, so a stand-in goes where their document would be.
+test("only the receipt prints, and all of it", async ({ page }) => {
+  await page.goto("/en/privacy");
+  await page.locator("main section").first().evaluate((section) => {
+    section.insertAdjacentHTML("beforeend", '<article class="print-doc"><dl><div><dt>Receipt number</dt><dd>TEST/1</dd></div></dl></article>');
+  });
+  await page.emulateMedia({ media: "print" });
+  await expect(page.locator(".print-doc dd")).toBeVisible();
+  const others = await page.evaluate(() => [...document.querySelectorAll("body *")]
+    .filter((el) => el.checkVisibility() && !el.closest(".print-doc") && !el.querySelector(".print-doc")).length);
+  expect(others).toBe(0);
+});
+
+// Safari before iOS 15.4 and Chrome before 81 do not say which button sent a form.
+for (const old of [false, true]) {
+  test(`the article answer is sent${old ? " by a browser that does not name the pressed button" : ""}`, async ({ page }) => {
+    if (old) await page.addInitScript(() => { Object.defineProperty(SubmitEvent.prototype, "submitter", { get: () => undefined }); });
+    await page.goto("/en/knowledge/writing-a-project-report-a-bank-will-accept");
+    const sent = page.waitForRequest((r) => r.method() === "POST");
+    await page.getByRole("button", { name: "Partly" }).click();
+    const answers = (await sent).postData()!.match(/name="\w*answer"\s+(\w*)/g)!.map((part) => part.split(/\s+/)[1]);
+    expect(answers[0]).toBe("partly");
+  });
+}
