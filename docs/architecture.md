@@ -8,8 +8,8 @@ code has but no environment uses.
 
 | Part | Where | What it does |
 |---|---|---|
-| Website and admin | `apps/web` (Next.js 15, one Cloud Run service per environment) | Public pages at `/en/…` and `/hi/…`, staff admin at `/admin`, four API routes: Razorpay webhook, WhatsApp webhook, one-click unsubscribe, page refresh for the worker |
-| Worker | `apps/worker` (plain Node, its own container, made to run as a Cloud Run job) | Reads government scheme sources, queues changes for review, finds schemes due for re-checking, sends scheme alerts, scans for broken links, records missed Razorpay refunds |
+| Website and admin | `apps/web` (Next.js 15, one Cloud Run service per environment) | Public pages at `/en/…` and `/hi/…`, staff admin at `/admin`, five API routes: Razorpay webhook, WhatsApp webhook, one-click unsubscribe, page refresh for the worker, `/api/health` for the uptime check |
+| Worker | `apps/worker` (plain Node, its own container, made to run as a Cloud Run job) | Reads government scheme sources, queues changes for review, finds schemes due for re-checking, sends scheme alerts, scans for broken links, records missed Razorpay refunds, deletes personal details whose time is over |
 | Database, sign-in, files | Supabase: Postgres, Auth, Storage | Holds all content, visitor forms, donations and images, and enforces who may see or change what |
 
 The website and the worker share no code, except that `messaging.ts` is copied in both and a test compares the two. They meet in the database, and the worker also calls one
@@ -59,6 +59,12 @@ Meta reports what became of each WhatsApp message to `/api/whatsapp/webhook`. A 
 and marks the `outbox` row `delivered` or `failed`, never back again. The same call brings people's replies: a message
 that is only STOP, UNSUBSCRIBE or बंद करें ends that number's WhatsApp and SMS alerts, as the stop link does. Every
 other reply is dropped unread, and no message text is stored.
+
+**Deleting old details.** The worker's `retention` command calls one database function, `run_retention` (migration 0042), which
+decides what is due and deletes it in one transaction. Volunteer applications not marked as placed go after a year, as the
+privacy policy says. For every other kind the Foundation sets a number of days in Settings, kept in `site_settings`; without
+one, nothing of that kind is deleted. Triggers refuse to delete gifts, receipts, payment events and the details of someone
+who paid, whoever asks. With the `retention_job` switch off the command only counts.
 
 ## Scheme engine
 
@@ -127,10 +133,10 @@ No Google key is stored.
 
 ## Not running yet
 
-- The worker has no Cloud Run job or schedule, so ingestion, alerts, page refresh and link scans run only by hand.
+- The worker has no Cloud Run job or schedule, so ingestion, alerts, page refresh, link scans and the deletion of old details run only by hand.
 - PIB has been read live by hand. myScheme and NITI WEP wait for written permission.
 - WhatsApp and SMS alerts are written but have no provider account, so no WhatsApp delivery report or STOP reply arrives yet.
   SMS has neither: that needs a provider first.
-- The `search_indexing` and `retention_job` switches can be changed in Settings but
-  no code acts on them. Indexing is controlled by `ROBOTS_MODE`.
+- The `search_indexing` switch can be changed in Settings but no code acts on it. Indexing is controlled by `ROBOTS_MODE`.
+- The `retention_job` switch is off, and the Foundation has set no period yet.
 - Purging images from a CDN is not set up; the admin says so when consent is withdrawn.

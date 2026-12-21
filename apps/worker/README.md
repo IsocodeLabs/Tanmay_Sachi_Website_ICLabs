@@ -47,7 +47,7 @@ entry is replaced by one with the current content. Two runs at the same time are
    (or `npm run worker:once -- pib` for one source).
 
 Other commands: `npm run worker:once -- stale` (staleness sweep), `-- links` (broken-link scan),
-`-- alerts` (scheme alerts) and `-- refunds` (missed Razorpay refunds), all described below. Every command
+`-- alerts` (scheme alerts), `-- refunds` (missed Razorpay refunds) and `-- retention` (deletes old personal details), all described below. Every command
 ends by refreshing the pages that are waiting in `cache_refresh_queue`.
 
 ## Turning it on in Google Cloud
@@ -73,7 +73,7 @@ E=prod; P=tanmaysaachi-web; R=asia-south1; SA=worker-$E@$P.iam.gserviceaccount.c
 gcloud services enable cloudscheduler.googleapis.com --project $P
 gcloud run jobs add-iam-policy-binding tanmaysaachi-worker-$E --project $P --region $R \
   --member serviceAccount:$SA --role roles/run.jobsExecutorWithOverrides
-for job in "ingest|0 2 * * *|" "pib|15 * * * *|pib" "stale|0 6 * * *|stale" "links|0 4 * * 0|links" "alerts|30 8-20 * * *|alerts" "refunds|0 5 * * *|refunds"; do
+for job in "ingest|0 2 * * *|" "pib|15 * * * *|pib" "stale|0 6 * * *|stale" "links|0 4 * * 0|links" "alerts|30 8-20 * * *|alerts" "refunds|0 5 * * *|refunds" "retention|0 3 * * *|retention"; do
   IFS='|' read name cron args <<< "$job"
   gcloud scheduler jobs create http worker-$E-$name --project $P --location $R --schedule "$cron" \
     --time-zone Asia/Kolkata --http-method POST --oauth-service-account-email $SA \
@@ -158,6 +158,29 @@ logs hold Razorpay ids, never donor details. Three kinds of refund are left alon
   unless the webhook had already delivered it: then lower the gift by hand from `razorpay_events`.
 - **Possibly typed in already.** Staff can type refunds in until Razorpay is connected. When a gift shows more refunded than
   its recorded refunds explain, a new one is listed under `detail.typed_in` for a person to compare with Razorpay. No email is sent for it.
+
+## Data keeping (`retention`, daily)
+
+`npm run worker:once -- retention` calls `run_retention` (migration 0042), which deletes personal details whose time is over, in
+one transaction. While the `retention_job` flag is off it deletes nothing and the run is marked `skipped`. Either way `job_runs`
+(`job = 'retention'`) gets a number per kind under `detail.deleted` or `detail.would_delete`, never a name or an address;
+`null` means no period is set, so that kind is kept. It sends no email.
+
+| Kind | Due |
+|---|---|
+| `volunteer_applications` | 1 year after arriving, unless the status is `placed`. Fixed: it is the one period the privacy policy gives |
+| `enquiries`, `callbacks` | days after the last change to a `closed` one |
+| `giving_details` | days after the Give form was sent, if no gift or successful payment is linked to it |
+| `newsletter_signups`, `alert_signups` | days after the last confirmation link ran out, if never confirmed. An alert sign-up's `outbox` rows go with it |
+| `article_feedback` | days after the answer |
+
+The days are the Foundation's, typed in the admin under **Settings** and kept in `site_settings` (`retention_days`). The database takes
+whole numbers from 7 to 3650: a payment or a confirmation can still be under way in the first week.
+
+Never deleted: gifts, receipts, Form 10BD filings and payment events (Razorpay's ids and amounts, no personal details; the refund
+check needs them). Triggers refuse it to everyone. The rate limit's hashes are not in the list because the rate limit
+removes its own after two days (0014). Rows go for good; copies stay in database backups until those expire.
+Before turning the flag on, follow `docs/operations.md`, "Background worker".
 
 ## AI drafting (§8.6)
 

@@ -104,7 +104,7 @@ A rollback changes the code only, never the database. Migrations are forward-onl
 
 ## Apply database migrations
 
-Migrations are in `supabase/migrations`, `0001` to `0041`. There is no `0027` or `0035`. Rules: `supabase/README.md`.
+Migrations are in `supabase/migrations`, `0001` to `0042`. There is no `0027` or `0035`. Rules: `supabase/README.md`.
 
 1. Run `npm run db:test`: it applies every migration to a throwaway database and runs the SQL tests.
 2. Take a backup of the target project: run the [nightly copy](#nightly-copy) once by hand, or Supabase dashboard,
@@ -115,6 +115,9 @@ Migrations are in `supabase/migrations`, `0001` to `0041`. There is no `0027` or
 Either paste each new migration file, in number order, into the Supabase dashboard's SQL editor, or
 with the Supabase CLI: `supabase link --project-ref <ref>` then `supabase db push`. Use one way per project: the
 CLI does not know about files pasted by hand.
+
+`0042` changes no row: it adds the data-keeping job and the enquiry status **Placed as volunteer** (saving that status is refused
+until it runs). From then on nobody can delete a gift, a payment event or a Form 10BD filing, not even in the SQL editor.
 
 `0041` changes no row: it adds what WhatsApp delivery reports and STOP replies need. Nothing uses it until
 [WhatsApp replies](#whatsapp-delivery-reports-and-stop-replies) are set up.
@@ -235,7 +238,7 @@ short-lived tokens.
 ## Background worker (`apps/worker`)
 
 Reads scheme sources, finds schemes due for checking, sends alerts, scans links, records Razorpay refunds the website
-missed and refreshes pages. What each command does, its variables and the set-up commands are in `apps/worker/README.md`.
+missed, deletes personal details whose time is over and refreshes pages. What each command does, its variables and the set-up commands are in `apps/worker/README.md`.
 
 **Not set up yet:** no Cloud Run job and no Cloud Scheduler entry exist. Until then it runs only by hand.
 
@@ -247,6 +250,7 @@ missed and refreshes pages. What each command does, its variables and the set-up
 | `npm run worker:once -- alerts` | hourly, 08:30 to 20:30 | `outbound_alerts` on, `SITE_URL`, `UNSUBSCRIBE_SECRET`, a channel |
 | `npm run worker:once -- links` | Sunday 04:00 | `SITE_URL` of a site with `ROBOTS_MODE=index`, so not dev or test |
 | `npm run worker:once -- refunds` | daily 05:00 | `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`; the mail variables for its email |
+| `npm run worker:once -- retention` | daily 03:00 | `retention_job` on to delete; with it off it only counts |
 
 Every run needs `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`, and ends by refreshing the pages waiting in
 `cache_refresh_queue`, which needs `SITE_URL` and `REVALIDATE_SECRET`. Without those two the pages wait.
@@ -256,6 +260,16 @@ after every failed alerts or refunds run. For ingest it gets one email when a so
 until the second one arrives, the source is still down. The public pages keep their last checked content. Look in the
 admin under **Scheme sources**, then in the `job_runs` table. Run the command again: repeats do not create duplicates. An alert that was being sent when a run
 broke is not sent again, on purpose. Once the job exists, a re-run is `gcloud run jobs execute <job> --region asia-south1`.
+
+**Before turning `retention_job` on:** what it deletes comes back only from a backup.
+
+1. The Foundation types its periods in the admin under **Settings**, **How long details are kept**. An empty box keeps those details.
+2. Staff open the volunteer applications and set **Placed as volunteer** for everyone who joined. The rest go one year after they arrived.
+3. Run the command with the switch off and read what it would delete:
+   `select started_at, status, detail from job_runs where job = 'retention' order by started_at desc limit 1;`
+4. If the numbers look right, turn the switch on. Keep it off on dev and test.
+
+A failed run deletes nothing and sends no email: it shows in Cloud Run and in `job_runs`.
 
 **Before turning `outbound_alerts` on:** real people receive these messages. Check the subscriber list, and that this is
 the environment you mean.
