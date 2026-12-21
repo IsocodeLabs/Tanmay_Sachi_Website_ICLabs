@@ -142,7 +142,7 @@ No Google key is stored.
 ## Not running yet
 
 - The worker has no Cloud Run job or schedule, so ingestion, alerts, page refresh, link scans, keyword ranks and the deletion of old details run only by hand.
-- Keyword ranks are written but have no DataForSEO account; migration `0044` is applied nowhere yet.
+- Keyword ranks are written but have no DataForSEO account.
 - PIB has been read live by hand. myScheme and NITI WEP wait for written permission.
 - WhatsApp and SMS alerts are written but have no provider account, so no WhatsApp delivery report or STOP reply arrives yet.
   SMS has neither: that needs a provider first.

@@ -122,7 +122,7 @@ with the Supabase CLI: `supabase link --project-ref <ref>` then `supabase db pus
 CLI does not know about files pasted by hand.
 
 `0044` changes no row: it adds the keyword ranks, their switch (off) and the rule on their monthly limit. Without it the admin's
-**Keyword ranks** page says that it is missing, and the `ranks` command asks for nothing. Applied nowhere yet.
+**Keyword ranks** page says that it is missing, and the `ranks` command asks for nothing.
 
 `0043` changes no row: it adds who receives each enquiry type. The code may run before it: until then every notice goes to
 `STAFF_NOTIFY_EMAIL` and that part of the admin's Settings page says it could not load.
