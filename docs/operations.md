@@ -104,7 +104,7 @@ A rollback changes the code only, never the database. Migrations are forward-onl
 
 ## Apply database migrations
 
-Migrations are in `supabase/migrations`, `0001` to `0039`. There is no `0027` or `0035`. Rules: `supabase/README.md`.
+Migrations are in `supabase/migrations`, `0001` to `0039` and `0044`. There is no `0027` or `0035`. Rules: `supabase/README.md`.
 
 1. Run `npm run db:test`: it applies every migration to a throwaway database and runs the SQL tests.
 2. Take a backup of the target project: run the [nightly copy](#nightly-copy) once by hand, or Supabase dashboard,
@@ -115,6 +115,9 @@ Migrations are in `supabase/migrations`, `0001` to `0039`. There is no `0027` or
 Either paste each new migration file, in number order, into the Supabase dashboard's SQL editor, or
 with the Supabase CLI: `supabase link --project-ref <ref>` then `supabase db push`. Use one way per project: the
 CLI does not know about files pasted by hand.
+
+`0044` changes no row: it adds the keyword ranks, their switch (off) and the rule on their monthly limit. Without it the admin's
+**Keyword ranks** page says that it is missing, and the `ranks` command asks for nothing. Applied nowhere yet.
 
 `0039` copies the organisation record's receipt details onto every receipt issued so far, and from then on onto each new
 one. Check that record first. Apply it before the code that needs it, or the admin's receipt page fails.
@@ -223,7 +226,7 @@ short-lived tokens.
 ## Background worker (`apps/worker`)
 
 Reads scheme sources, finds schemes due for checking, sends alerts, scans links, records Razorpay refunds the website
-missed and refreshes pages. What each command does, its variables and the set-up commands are in `apps/worker/README.md`.
+missed, looks up keyword positions in Google and refreshes pages. What each command does, its variables and the set-up commands are in `apps/worker/README.md`.
 
 **Not set up yet:** no Cloud Run job and no Cloud Scheduler entry exist. Until then it runs only by hand.
 
@@ -235,6 +238,7 @@ missed and refreshes pages. What each command does, its variables and the set-up
 | `npm run worker:once -- alerts` | hourly, 08:30 to 20:30 | `outbound_alerts` on, `SITE_URL`, `UNSUBSCRIBE_SECRET`, a channel |
 | `npm run worker:once -- links` | Sunday 04:00 | `SITE_URL` of a site with `ROBOTS_MODE=index`, so not dev or test |
 | `npm run worker:once -- refunds` | daily 05:00 | `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`; the mail variables for its email |
+| `npm run worker:once -- ranks` | Monday 03:00 | `rank_tracking` on and a monthly limit set, `DATAFORSEO_LOGIN`, `DATAFORSEO_PASSWORD`, `SITE_URL`. **Costs money** |
 
 Every run needs `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`, and ends by refreshing the pages waiting in
 `cache_refresh_queue`, which needs `SITE_URL` and `REVALIDATE_SECRET`. Without those two the pages wait.
@@ -247,6 +251,19 @@ broke is not sent again, on purpose. Once the job exists, a re-run is `gcloud ru
 
 **Before turning `outbound_alerts` on:** real people receive these messages. Check the subscriber list, and that this is
 the environment you mean.
+
+## Keyword ranks (DataForSEO)
+
+Optional, and paid by the Foundation from its own account. Turning it off changes nothing else on the site. To start:
+
+1. The Foundation opens an account at DataForSEO and adds money to it. Its dashboard, **API Access**, shows the API login and password.
+2. Save the two in Secret Manager as `dataforseo-login-<environment>` and `dataforseo-password-<environment>`, then run
+   `setup.sh` again and create the `ranks` schedule (`apps/worker/README.md`). Do this for live only: on test the site's own
+   address is not in Google.
+3. In the admin, an administrator sets the **Monthly limit** under **Keyword ranks**, then turns on `rank_tracking` in **Settings**.
+
+To stop: turn off the switch. No further lookup is paid for from that moment, also in the middle of a run.
+How the limit is kept, and what a failed run costs, is in `apps/worker/README.md`.
 
 ## Google Analytics and Search Console figures
 
@@ -286,6 +303,7 @@ by the Foundation and the development team; write the name and date in the Found
 | Supabase plan | Monthly, on a paid plan | No daily backups by Supabase (the [nightly copy](#nightly-copy) goes on); a free project can be paused when unused |
 | Postmark | Once in use | No emails |
 | Razorpay, WhatsApp and SMS accounts | Once in use | No online gifts; no phone alerts |
+| DataForSEO balance | Once in use | No new keyword positions; nothing else changes |
 | 80G registration | Its end date is in the **Organisation record** | Receipts print an ended registration. The Foundation's accountant renews it |
 
 HTTPS certificates for the domains are renewed by Firebase Hosting without any action.

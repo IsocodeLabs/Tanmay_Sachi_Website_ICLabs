@@ -60,7 +60,7 @@ Dates, names, the trainer and where the recordings are kept: the Foundation and 
 2. Source, licence, **Mark verified**, publish. The 75-day and 90-day marks.
 3. Women's relevance: which schemes reach the public lists and send alerts.
 4. Import two rows. The review queue, if anything is waiting.
-5. **Search and sharing:** change a title and read the preview. **Broken links.**
+5. **Search and sharing:** change a title and read the preview. **Broken links.** **Keyword ranks:** what they cost and who sets the limit.
 6. A question with a short answer on the Ask page.
 7. Administrators: a redirect; message templates; the alerts switch, without turning it on.
 
