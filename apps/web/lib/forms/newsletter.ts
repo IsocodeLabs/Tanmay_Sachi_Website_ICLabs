@@ -4,7 +4,7 @@ import { z } from "zod";
 import { sendMail } from "../mail.ts";
 import { alreadySubscribedMail, newsletterConfirmMail } from "../mail-templates.ts";
 import { siteUrl } from "../seo.ts";
-import { ENQUIRY_TYPES } from "./enquiry.ts";
+import { ENQUIRY_TYPES } from "./client.ts";
 import { looksLikeSpam, overRateLimit } from "./guard.ts";
 
 /*

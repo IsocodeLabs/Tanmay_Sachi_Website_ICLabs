@@ -310,3 +310,12 @@ Left open:
 - For the few seconds while a new version takes over, a page opened at that moment can still need a reload. Deploy at a quiet time.
 - **Pictures uploaded twice:** unpublishing one copy no longer deletes the files the other copy shows.
 - Reviewed by three independent reviewers and a second opinion on each finding. Checks: `db:test`, unit, both type checks and lint pass.
+
+## 2026-12-21 · Page weight, and corrections from the second review
+
+- **Page weight** (first visit, without photos; the design document asks for roughly 400 KB): Hindi pages carried 465 to 478 KB on test, now 368 to 397; English 240 to 354, now 245 to 273. An 88 KB font file was loaded only for the "₹" sign; the sign now has its own 1 KB file, cut from the same font. It draws the same at every weight in Chromium, WebKit and Firefox.
+- **Forms:** Contact, call back and newsletter pages no longer send the validation library to the browser (about 25 KB less). Validation stays on the server.
+- **Still over:** scripts are about 145 KB as sent; the design document asks for under 100. The framework alone takes 103, so the figure needs the Foundation's agreement to change (open decision 10), not more work on the pages.
+- `tests/e2e/weight.spec.ts` fails if a page grows past 410 KB.
+- **0039** is applied to the non-production database (one voided receipt there; rights and the copied details checked).
+- **Second review of the receipt and media changes:** Form 10BD and 10BE use today's 80G date when the number has not changed, so a corrected date reaches both. Unpublishing asks first whether another picture shares the files; if that question fails, nothing changes. Editors are told that only administrators see receipt uses of a picture.

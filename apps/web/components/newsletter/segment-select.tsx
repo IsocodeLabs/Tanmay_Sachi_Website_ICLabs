@@ -1,5 +1,5 @@
 import { useTranslations } from "next-intl";
-import { ENQUIRY_TYPES } from "@/lib/forms/enquiry";
+import { ENQUIRY_TYPES } from "@/lib/forms/client";
 
 /** The newsletter segment, in the words of the Contact form's "I am getting in touch about". */
 export function SegmentSelect({ id, label, value }: { id: string; label: string; value?: string | null }) {
