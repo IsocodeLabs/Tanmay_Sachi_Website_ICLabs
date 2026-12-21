@@ -63,12 +63,12 @@ export function ReceiptDocument({ r, s, signatureUrl }: Props) {
           Donations in cash above ₹2,000 are not eligible for deduction under section 80G. The deduction is allowed on the basis of the Form 10BE certificate issued after the Foundation files Form 10BD.
         </p>
       )}
-      <footer style={{ marginTop: "32px" }}>
+      <div style={{ marginTop: "32px" }}>
         {/* eslint-disable-next-line @next/next/no-img-element -- signed URL, short-lived */}
         {signatureUrl && <img src={signatureUrl} alt={`Signature of ${s.signatory_name ?? "the signatory"}`} style={{ maxHeight: "60px", width: "auto" }} />}
         <p>{s.signatory_name || missing}</p>
         <p className="small">{s.signatory_designation || "Authorised signatory"}</p>
-      </footer>
+      </div>
     </article>
   );
 }

@@ -17,6 +17,14 @@ const nextConfig: NextConfig = {
   // (BUILD_GUIDE §9). Hosts are added to remotePatterns at that point.
   // Media uploads go through a server action; images are capped at 10 MB in lib/admin/images.ts.
   experimental: { serverActions: { bodySizeLimit: "11mb" } },
+  // Libraries ship newer JavaScript than the phones we support can read, and Next.js converts only what is listed here.
+  // scripts/check-browser-syntax.mjs fails the build if one is missing.
+  transpilePackages: ["next-intl", "use-intl", "intl-messageformat", "@formatjs/fast-memoize", "@formatjs/icu-messageformat-parser", "@formatjs/icu-skeleton-parser", "zod", "@supabase/ssr", "@supabase/supabase-js", "@supabase/auth-js", "@supabase/functions-js", "@supabase/postgrest-js", "@supabase/realtime-js", "@supabase/storage-js", "@supabase/phoenix", "iceberg-js", "cookie"],
+  webpack(config, { isServer, webpack }) {
+    // Next.js's own browser code uses globalThis, which Chrome 67 to 70 do not have.
+    if (!isServer) config.plugins.push(new webpack.DefinePlugin({ globalThis: "self" }));
+    return config;
+  },
   images: {
     unoptimized: true,
     remotePatterns: [],

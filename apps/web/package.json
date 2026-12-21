@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "next build && node scripts/check-browser-syntax.mjs",
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
@@ -40,7 +40,7 @@
   "browserslist": [
     "Android >= 7",
     "iOS >= 14",
-    "Chrome >= 64",
+    "Chrome >= 67",
     "Safari >= 14",
     "Firefox >= 78",
     "Edge >= 79",
