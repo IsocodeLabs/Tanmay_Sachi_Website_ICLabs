@@ -48,7 +48,7 @@ The admin is at `/admin` on the website. No public page links to it.
 4. Open an authenticator app on your phone, such as Google Authenticator or Microsoft Authenticator. Scan the QR code, or type in the **Key**.
 5. Type the **Six-digit code** from the app and select **Continue**.
 
-After that, every sign-in asks for your password and the current code. To leave, select **Sign out** in the side menu (on a phone, select **Menu** first).
+After that, every sign-in asks for your password and the current code. Closing the browser normally ends your sign-in, but some browsers restore it. To leave, always select **Sign out** in the side menu (on a phone, select **Menu** first).
 
 ### If it does not work
 
@@ -284,7 +284,7 @@ For the Hindi pages, add Hindi alt text. If the picture is already public, selec
 1. Open the picture. Tick **The person (or their guardian) has withdrawn consent**.
 2. Select **Withdraw consent**.
 
-It leaves the site and its public copies are deleted. Copies may stay in a cache for a while; the report says so. The report lists every place that used the picture. Withdrawn consent cannot be restored: record a new one to use the picture again. If it was the receipt signature, new receipts leave it off; receipts already issued keep it, and the report says so.
+It leaves the site and its public copies are deleted. Copies may stay in a cache for a while; the report says so. If the report says the public files could not be deleted, select **Delete public files** near the top of the page until it says they are deleted. The report lists every place that used the picture. Withdrawn consent cannot be restored: record a new one to use the picture again. If it was the receipt signature, new receipts leave it off; receipts already issued keep it, and the report says so.
 
 Editors: tell an administrator the same day.
 
@@ -299,6 +299,7 @@ Editors: tell an administrator the same day.
 | "The image must be 10 MB or smaller." | Save a smaller copy |
 | "That file is not an image we can read." or "Upload a JPEG, PNG, WebP or AVIF image." | Save it as a JPEG and try again |
 | A message ending "Nothing was published." | The picture is still private. Try again |
+| A message ending "Select Delete public files to try again." | The picture is off the site, but its files are still public. Select **Delete public files**. If it keeps failing, tell the development team |
 
 ## 8. Search, sharing, links and redirects
 
@@ -403,6 +404,7 @@ The list shows the newest 1,000. **Export CSV** downloads what you have filtered
 
 - **Enquiry:** open it, tick **They asked for their details to be deleted (DPDP Act)** and select **Delete enquiry**.
 - **Newsletter or alerts:** open **Subscribers**, find the row, tick **They asked to be deleted** and select **Delete**.
+- **A gift they started but did not pay:** the same, under **Gifts started but not paid** on **Subscribers**. A paid gift is not listed there: the Foundation keeps its record.
 
 Check every place, including your own exports and emails. Deleting cannot be undone.
 Old details can also be deleted by themselves: see [How long details are kept](#how-long-details-are-kept-administrators).
@@ -447,7 +449,7 @@ Administrators only.
 1. Complete the **Organisation record** first ([section 9](#9-organisation-record-documents-metrics-and-unproven-claims)). The system does not stop you if 80G details are missing.
 2. Open **Receipts**, choose the **Financial year** and select **Show**.
 3. Under **Gifts without a receipt**, enter the **Donor name**, address and email, the **Mode** and the **Donation type**. Select **Issue receipt**.
-4. If the page says it was not emailed, **copy the donor's link now and send it yourself. It is shown only once.**
+4. The donor's link appears at the top of the list. If the page says it was not emailed, **copy the donor's link now and send it yourself. It is shown only once.**
 
 Receipts are numbered in order each financial year, like `TMEF/2026-27/0001`. They are never issued by themselves: someone issues each one here.
 

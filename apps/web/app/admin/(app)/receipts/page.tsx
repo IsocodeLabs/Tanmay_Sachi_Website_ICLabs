@@ -1,24 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { IssueReceipts, type Unreceipted } from "@/components/admin/issue-receipts";
 import { Button } from "@/components/ui/primitives";
+import { allRows } from "@/lib/all-rows";
 import { formatDate } from "@/lib/format/date";
 import { formatPaise } from "@/lib/format/money";
-import { financialYear, MODE_LABEL, TYPE_LABEL, type Receipt } from "@/lib/receipts";
+import { financialYear, type Receipt } from "@/lib/receipts";
 import { adminDb, requireStaff } from "@/lib/supabase/admin";
 import { issueReceipt, saveFiling } from "./actions";
 import { RECEIPT_COLUMNS } from "./data";
 
 export const metadata: Metadata = { title: "Receipts" };
-
-type Unreceipted = {
-  id: string;
-  amount_paise: number;
-  refunded_amount_paise: number;
-  received_at: string;
-  offline_flag: boolean;
-  audit_note: string | null;
-  donation_intents: { name: string; email: string; address: string | null } | null;
-};
 
 const cell = { padding: "8px 8px 8px 0", borderBottom: "1px solid var(--rule)", verticalAlign: "top" } as const;
 
@@ -27,9 +19,9 @@ export default async function ReceiptsPage({ searchParams }: { searchParams: Pro
   const params = await searchParams;
   const fy = /^\d{4}-\d{2}$/.test(params.fy ?? "") ? params.fy! : financialYear();
   const db = await adminDb();
-  const [{ data: receipts }, { data: years }, { data: filing }, { data: donations }, { data: live }] = await Promise.all([
-    db.from("receipts").select(RECEIPT_COLUMNS).eq("financial_year", fy).order("serial", { ascending: false }).returns<Receipt[]>(),
-    db.from("receipts").select("financial_year"),
+  const [{ data: receipts }, { data: every }, { data: filing }, { data: donations }] = await Promise.all([
+    allRows((from, to) => db.from("receipts").select(RECEIPT_COLUMNS).eq("financial_year", fy).order("serial", { ascending: false }).range(from, to).returns<Receipt[]>()),
+    allRows((from, to) => db.from("receipts").select("donation_id, financial_year, voided_at").order("id").range(from, to)),
     db.from("form_10bd_filings").select("acknowledgement_number, filed_on").eq("financial_year", fy).maybeSingle(),
     // shortcut: only the latest 500 gifts are offered for a receipt; page this when there are more.
     db
@@ -39,11 +31,10 @@ export default async function ReceiptsPage({ searchParams }: { searchParams: Pro
       .order("received_at", { ascending: false })
       .limit(500)
       .returns<Unreceipted[]>(),
-    db.from("receipts").select("donation_id").is("voided_at", null),
   ]);
-  const receipted = new Set((live ?? []).map((r) => r.donation_id));
+  const receipted = new Set(every.filter((r) => !r.voided_at).map((r) => r.donation_id));
   const pending = (donations ?? []).filter((d) => !receipted.has(d.id) && d.amount_paise > d.refunded_amount_paise);
-  const fys = [...new Set([financialYear(), fy, ...(years ?? []).map((y) => y.financial_year as string)])].sort().reverse();
+  const fys = [...new Set([financialYear(), fy, ...every.map((r) => r.financial_year as string)])].sort().reverse();
 
   return (
     <>
@@ -65,7 +56,7 @@ export default async function ReceiptsPage({ searchParams }: { searchParams: Pro
         <a className="btn ghost sm" href={`/admin/receipts/10bd?fy=${fy}`}>Form 10BD (CSV) for {fy}</a>
       </form>
 
-      {(receipts ?? []).length === 0 ? (
+      {receipts.length === 0 ? (
         <p className="lede">No receipts in {fy}.</p>
       ) : (
         <table style={{ width: "100%", borderCollapse: "collapse" }}>
@@ -79,7 +70,7 @@ export default async function ReceiptsPage({ searchParams }: { searchParams: Pro
             </tr>
           </thead>
           <tbody>
-            {(receipts ?? []).map((r) => (
+            {receipts.map((r) => (
               <tr key={r.id}>
                 <td style={cell}><Link href={`/admin/receipts/${r.id}`}>{r.receipt_number}</Link></td>
                 <td style={cell}>{formatDate(r.received_at)}</td>
@@ -114,42 +105,7 @@ export default async function ReceiptsPage({ searchParams }: { searchParams: Pro
 
       <section aria-labelledby="pending">
         <h2 id="pending" className="h-sm">Gifts without a receipt</h2>
-        {pending.length === 0 ? (
-          <p className="small" style={{ marginTop: "8px" }}>Every recorded gift has a receipt.</p>
-        ) : (
-          pending.map((d) => (
-            <form key={d.id} action={issueReceipt.bind(null, d.id)} style={{ display: "flex", gap: "12px", flexWrap: "wrap", alignItems: "flex-end", padding: "12px 0", borderBottom: "1px solid var(--rule)" }}>
-              <div style={{ flex: "1 1 160px" }}>
-                <strong>{formatPaise(d.amount_paise - d.refunded_amount_paise)}</strong>
-                <div className="small">{formatDate(d.received_at)} · {d.offline_flag ? `Offline: ${d.audit_note ?? ""}` : "Razorpay"}</div>
-              </div>
-              {[
-                ["donor_name", "Donor name", d.donation_intents?.name],
-                ["donor_address", "Donor address", d.donation_intents?.address],
-                ["donor_email", "Donor email", d.donation_intents?.email],
-              ].map(([n, label, value]) => (
-                <div key={n} className="field" style={{ flex: "1 1 180px", marginBottom: 0 }}>
-                  <label htmlFor={`${n}-${d.id}`}>{label}</label>
-                  <input id={`${n}-${d.id}`} name={n!} type={n === "donor_email" ? "email" : "text"} defaultValue={value ?? ""} required={n === "donor_name"} />
-                </div>
-              ))}
-              <div className="field" style={{ flex: "1 1 160px", marginBottom: 0 }}>
-                <label htmlFor={`mode-${d.id}`}>Mode</label>
-                <select id={`mode-${d.id}`} name="mode" defaultValue={d.offline_flag ? "" : "electronic"} required>
-                  <option value="" disabled>Choose</option>
-                  {Object.entries(MODE_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
-                </select>
-              </div>
-              <div className="field" style={{ flex: "1 1 140px", marginBottom: 0 }}>
-                <label htmlFor={`type-${d.id}`}>Donation type</label>
-                <select id={`type-${d.id}`} name="donation_type" defaultValue="others">
-                  {Object.entries(TYPE_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
-                </select>
-              </div>
-              <Button type="submit" sm>Issue receipt</Button>
-            </form>
-          ))
-        )}
+        <IssueReceipts gifts={pending} action={issueReceipt} />
       </section>
     </>
   );

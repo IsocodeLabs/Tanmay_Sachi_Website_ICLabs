@@ -12,14 +12,16 @@ for (const path of ["/admin", "/admin/articles", "/admin/articles/new", "/admin/
   });
 }
 
-test("admin pages are never indexed or cached and carry a nonce CSP", async ({ request }) => {
-  const res = await request.get("/admin/sign-in");
-  const headers = res.headers();
-  expect(headers["x-robots-tag"]).toBe("noindex, nofollow");
-  expect(headers["cache-control"]).toContain("no-store");
-  expect(headers["content-security-policy"]).toMatch(/script-src 'self' 'nonce-[^']+' 'strict-dynamic'/);
-  expect(headers["content-security-policy"]).toContain("frame-ancestors 'none'");
-});
+for (const path of ["/admin/sign-in", "/admin/x.y"]) {
+  test(`${path} is never indexed or cached and carries a nonce CSP`, async ({ request }) => {
+    const res = await request.get(path);
+    const headers = res.headers();
+    expect(headers["x-robots-tag"]).toBe("noindex, nofollow");
+    expect(headers["cache-control"]).toContain("no-store");
+    expect(headers["content-security-policy"]).toMatch(/script-src 'self' 'nonce-[^']+' 'strict-dynamic'/);
+    expect(headers["content-security-policy"]).toContain("frame-ancestors 'none'");
+  });
+}
 
 test("no public page links to the admin", async ({ page }) => {
   for (const route of ["/en", "/hi", "/en/contact"]) {

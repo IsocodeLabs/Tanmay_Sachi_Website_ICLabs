@@ -62,6 +62,7 @@ npm run test:worker
 | How the system fits together | `docs/architecture.md` |
 | Putting the site live, step by step | `docs/launch.md` |
 | Deploy, roll back, restore, rotate keys, renewals | `docs/operations.md` |
+| Security review and launch checks | `docs/security-review.md` |
 | Variables and environments | `docs/environments.md` |
 | Branches and the merge gate | `docs/branches.md` |
 | Testing on real phones | `docs/device-check.md` |

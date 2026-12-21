@@ -124,6 +124,10 @@ until it runs). From then on nobody can delete a gift, a payment event or a Form
 `0041` changes no row: it adds what WhatsApp delivery reports and STOP replies need. Nothing uses it until
 [WhatsApp replies](#whatsapp-delivery-reports-and-stop-replies) are set up.
 
+`0040` changes no row. It stops with an error if a figure or a scheme attribution has a source link that does not start
+with `http://` or `https://`; correct that link and run it again. Apply it before the code that needs it, or deleting the
+details of a gift whose payment failed is refused.
+
 `0039` copies the organisation record's receipt details onto every receipt issued so far, and from then on onto each new
 one. Check that record first. Apply it before the code that needs it, or the admin's receipt page fails.
 

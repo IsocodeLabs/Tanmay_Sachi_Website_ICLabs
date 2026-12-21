@@ -18,6 +18,7 @@ dist/
 *service-account*.json
 *-credentials.json
 gcp-*.json
+gha-creds-*.json
 
 # testing
 coverage/

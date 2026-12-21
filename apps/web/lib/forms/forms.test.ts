@@ -146,6 +146,14 @@ test("ticking 'one email a month' also asks for the newsletter; the gift is save
   assert.equal(signups[0]?.confirmed_at, undefined);
 });
 
+test("the limit on mails to one inbox does not depend on how the address is typed", async () => {
+  const { db, rpcs } = fakeDb();
+  for (const email of ["asha@example.invalid", "Asha@Example.INVALID"]) await saveDonationIntent(db, form({ ...gift, email, marketing: "on" }), "en", "x");
+  const keys = rpcs.filter((r) => r.p_bucket === "newsletter_to").map((r) => r.p_key_hash);
+  assert.equal(keys.length, 2);
+  assert.equal(keys[0], keys[1]);
+});
+
 test("an invalid gift writes nothing and hands back what was typed", async () => {
   const { db, inserts } = fakeDb();
   const state = await saveDonationIntent(db, form({ ...gift, amount: "Other", email: "nope", address: " " }), "en", "x");

@@ -1,0 +1,21 @@
+# Weekly update proposals, as pull requests into dev. A release waits 14 days before it is
+# proposed (security fixes do not wait). GitHub reads this file from the default branch.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    target-branch: dev
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 14
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: dev
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 14

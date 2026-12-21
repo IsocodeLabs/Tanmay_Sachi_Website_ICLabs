@@ -93,6 +93,12 @@ export default async function MediaDetailPage({ params, searchParams }: { params
             )}
             {publishBlock && !m.is_published && <span id="why-publish" className="small">{publishBlock}</span>}
           </div>
+          {!m.is_published && m.public_path && (
+            <form action={unpublishMedia.bind(null, m.id)} style={{ marginTop: "16px" }}>
+              <p className="small" style={{ marginBottom: "8px" }}>This picture is not on the site, but its public files were not deleted. Anyone with their address can still open them.</p>
+              <Button type="submit" ghost sm>Delete public files</Button>
+            </form>
+          )}
           {altTextConfigured() &&
             (m.consent_status === "held" ? (
               <SuggestAlt action={suggestAlt.bind(null, m.id)} />
@@ -133,7 +139,7 @@ export default async function MediaDetailPage({ params, searchParams }: { params
         {/* Always mounted, so its report survives the page refresh that follows a withdrawal. */}
         <div style={{ marginTop: "20px" }}>
           {staff.role === "administrator" ? (
-            <WithdrawConsent available={m.consent_status === "held"} action={withdrawConsent.bind(null, m.id)} />
+            <WithdrawConsent available={m.consent_status === "held"} filesLeft={Boolean(m.public_path)} action={withdrawConsent.bind(null, m.id)} />
           ) : (
             m.consent_status === "held" && <p className="small">Only an administrator can withdraw consent. If the person has withdrawn it, tell an administrator.</p>
           )}

@@ -4,6 +4,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { routing } from "./i18n/routing";
 import { redirectTarget, type Redirect } from "./lib/redirects";
 import { publicDb, SESSION_COOKIE, supabaseConfig } from "./lib/supabase/public";
+import { endWithBrowser } from "./lib/supabase/session-cookie";
 
 // Adds the locale prefix: "/" → "/en", "/work" → "/en/work".
 const intl = createMiddleware(routing);
@@ -67,7 +68,7 @@ async function admin(request: NextRequest) {
           for (const { name, value } of list) request.cookies.set(name, value);
           headers.set("cookie", request.headers.get("cookie") ?? "");
           response = NextResponse.next({ request: { headers } });
-          for (const { name, value, options } of list) response.cookies.set(name, value, options);
+          for (const { name, value, options } of list) response.cookies.set(name, value, endWithBrowser(options));
         },
       },
     });
@@ -84,6 +85,7 @@ async function admin(request: NextRequest) {
 }
 
 export const config = {
-  // Skip Next internals, API routes and files with an extension (icons, brand assets).
-  matcher: ["/((?!api|_next|_vercel|.*\\..*).*)"],
+  // Skip Next internals, API routes and files with an extension (icons, brand assets). The admin
+  // has no files of its own, so every address under it gets the admin's headers, a dot or not.
+  matcher: ["/((?!api|_next|_vercel|.*\\..*).*)", "/admin/:path*"],
 };
