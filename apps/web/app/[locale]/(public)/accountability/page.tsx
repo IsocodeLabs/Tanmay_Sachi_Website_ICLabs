@@ -3,6 +3,7 @@ import { Link } from "@/i18n/navigation";
 import { staticMetadata } from "@/lib/page-metadata";
 import { FallbackNotice } from "@/components/shell/fallback-notice";
 import { Led, Shot } from "@/components/ui/primitives";
+import { SlotShot } from "@/components/ui/slot-shot";
 import { getCredentials, getDocuments, getOrganisation, getTeam, getUnproven, type Locale } from "@/lib/content";
 import type { Credential } from "@/lib/content/queries";
 import { formatDate } from "@/lib/format/date";
@@ -160,12 +161,11 @@ export default async function AccountabilityPage({ params }: { params: Promise<{
             {team.length ? (
               team.map((m) => (
                 <div key={m.id}>
-                  {/* content-gap: photo URL needs a variant width that team_members_public does not expose */}
-                  <Shot style={{ minHeight: "150px" }}>
+                  <SlotShot image={m.photo} style={{ minHeight: "150px" }}>
                     <p>
                       {t("boardPortrait")}
                     </p>
-                  </Shot>
+                  </SlotShot>
                   <h3 className="h-sm" style={{ marginTop: "12px" }}>
                     {m.name}
                   </h3>
