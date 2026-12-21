@@ -55,7 +55,7 @@ export async function runOnce(db: Db, { only = [] as string[], fixtures = false 
     detail.error = message(e);
   }
   // The last run's error, so a run error is mailed once when it appears and once when it clears (mail.ts). Skipped runs say nothing either way.
-  // shortcut: the nightly and hourly runs count as one series, so an error only one of them hits is mailed again after the other succeeds; compare detail.only if that gets noisy.
+  // shortcut: the nightly and hourly runs count as one series, so an error only one of them hits is mailed again after the other succeeds; store which sources a run was for and compare like with like if that gets noisy.
   const last = await db.from("job_runs").select("detail").eq("job", "ingest").neq("id", job.id).in("status", ["succeeded", "failed"]).order("started_at", { ascending: false }).limit(1).maybeSingle();
   const lastError = (last.data as { detail?: { error?: unknown } } | null)?.detail?.error;
   if (typeof lastError === "string") detail.previous_error = lastError;

@@ -28,7 +28,7 @@ Rules (TDD v2.0 §12, §15.1):
 | `UNSUBSCRIBE_SECRET` | no | makes the stop and preferences links; the same value on the worker. Alert sign-up is refused without it |
 | `POSTMARK_SERVER_TOKEN`, `MAIL_FROM` | no | all outgoing email; unset means nothing is sent |
 | `STAFF_NOTIFY_EMAIL` | no | who is told about a new enquiry |
-| `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` | no | online gifts. The webhook secret is in the database, not here |
+| `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` | no | online gifts; the same values on the worker, for its daily refund check. The webhook secret is in the database, not here |
 | `NEXT_PUBLIC_RAZORPAY_KEY_ID` | yes | the same key id, for Razorpay Checkout |
 | `RAZORPAY_PAGE_URL` | no | hosted payment page used when the three keys are unset |
 | `WHATSAPP_PROVIDER_PHONE_NUMBER_ID`, `WHATSAPP_PROVIDER_TOKEN` | no | alerts by WhatsApp; unset means the channel is not offered |
