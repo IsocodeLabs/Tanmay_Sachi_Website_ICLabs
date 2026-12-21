@@ -36,7 +36,7 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
             {page?.title ?? "Most organisations are named after what they do."}
           </h1>
           {/* The Foundation has not confirmed the origin of the name, so its own story never carries this line. */}
-          {!page?.body && (
+          {!page && (
             <p lang="en" className="lede" style={{ marginTop: "18px", maxWidth: "56ch" }}>
               This one is named after a person.
             </p>
@@ -46,9 +46,9 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
       <section>
         <div className="wrap">
           <div className="two lean">
-            <div className="artbody" style={{ maxWidth: "62ch" }} lang={page?.body ? undefined : "en"}>
-              {page?.body ? (
-                articleBlocks(page.body).map((b, i) =>
+            <div className="artbody" style={{ maxWidth: "62ch" }} lang={page ? undefined : "en"}>
+              {page ? (
+                articleBlocks(page.body ?? "").map((b, i) =>
                   b.heading ? (
                     <h2 key={i} className="h-md" style={{ margin: "38px 0 12px" }}>
                       {b.text}
@@ -69,12 +69,14 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
                 </>
               )}
             </div>
-            <SlotShot image={slots["about.image"]} className="tall" style={{ minHeight: "320px" }}>
-              <p lang="en">
-                Founding photograph — the team in the field, not in a boardroom.
-                {/* cms: about.image */}
-              </p>
-            </SlotShot>
+            {(!page || slots["about.image"]) && (
+              <SlotShot image={slots["about.image"]} className="tall" style={{ minHeight: "320px" }}>
+                <p lang="en">
+                  Founding photograph — the team in the field, not in a boardroom.
+                  {/* cms: about.image */}
+                </p>
+              </SlotShot>
+            )}
           </div>
         </div>
       </section>
@@ -149,11 +151,7 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
             {team.length ? (
               team.map((m) => (
                 <div key={m.id}>
-                  <SlotShot image={m.photo} style={{ minHeight: "150px" }}>
-                    <p>
-                      {t("portrait")}
-                    </p>
-                  </SlotShot>
+                  {m.photo && <SlotShot image={m.photo} style={{ minHeight: "150px" }} />}
                   <h2 className="h-sm" style={{ marginTop: "12px" }}>
                     {m.name}
                   </h2>

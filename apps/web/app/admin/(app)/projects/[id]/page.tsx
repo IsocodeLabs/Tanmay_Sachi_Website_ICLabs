@@ -24,7 +24,7 @@ import { pillarOptions } from "../pillars";
 export const metadata: Metadata = { title: "Edit project" };
 
 type Bilingual = { en?: string; hi?: string } | null;
-type Translation = { locale: string; title: string; summary: string | null; body: { text?: string } | null; unknowns: { text?: string } | null; status: string };
+type Translation = { locale: string; title: string; summary: string | null; body: { text?: string } | null; plan?: { text?: string } | null; unknowns: { text?: string } | null; status: string };
 type CostLine = { id: string; label: Bilingual; unit_cost_paise: number; quantity: number };
 type Tier = { id: string; cost_line_id: string; units: number; amount_override_paise: number | null; override_reason: string | null; overridden_at: string | null };
 type Objective = { id: string; body: Bilingual; locked_at: string | null };
@@ -47,7 +47,8 @@ export default async function EditProjectPage({
   const db = await adminDb();
   const { data: p } = await db
     .from("projects")
-    .select("*, project_translations(locale, title, summary, body, unknowns, status)")
+    // Every column: plan is absent until migration 0045 is applied, and naming it would fail the read.
+    .select("*, project_translations(*)")
     .eq("id", id)
     .maybeSingle();
   if (!p) notFound();
@@ -85,6 +86,7 @@ export default async function EditProjectPage({
     initial[`${l}_title`] = t?.title ?? "";
     initial[`${l}_summary`] = t?.summary ?? "";
     initial[`${l}_body`] = t?.body?.text ?? "";
+    initial[`${l}_plan`] = t?.plan?.text ?? "";
     initial[`${l}_unknowns`] = t?.unknowns?.text ?? "";
     for (const f of ["outcomes", "utilisation", "shortfall_note", "community"]) initial[`${l}_${f}`] = (p[f] as Bilingual)?.[l] ?? "";
     initial[`${l}_measures`] = ((p.measures ?? []) as Bilingual[]).map((m) => m?.[l] ?? "").join("\n");

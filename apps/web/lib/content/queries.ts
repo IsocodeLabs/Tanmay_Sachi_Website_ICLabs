@@ -185,7 +185,7 @@ export async function getMetrics(db: Db, locale: Locale, keys: string[]) {
 
 const Document = z.object({
   id: z.string(),
-  kind: z.enum(["annual_report", "audited_accounts", "policy", "registration", "other", "utilisation_statement", "income_tax_filing"]),
+  kind: z.enum(["annual_report", "audited_accounts", "policy", "registration", "other", "utilisation_statement", "income_tax_filing", "organisation_profile"]),
   title: Bi,
   period: str,
   file_path: z.string(),
@@ -283,6 +283,8 @@ const Project = z.object({
   outcomes: Bi,
   utilisation: Bi,
   shortfall_note: Bi,
+  // Added in 0045: absent until that migration is applied.
+  plan: Text,
   // Total only, and null unless the project opted in (0016).
   raised_paise: laterNum,
 });

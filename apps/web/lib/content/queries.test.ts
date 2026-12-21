@@ -109,12 +109,12 @@ test("project facts from 0016 localise, and a row from before 0016 still reads",
     published_at: "2026-08-14T00:00:00Z", locale: "en", title: "Skills", summary: null, body: null, unknowns: null,
   };
   const old = await getProjectBySlug(stub({ projects_public: [base] }), "skills", "en");
-  assert.deepEqual([old?.measures, old?.raised_paise, old?.state], [[], null, null]);
+  assert.deepEqual([old?.measures, old?.raised_paise, old?.state, old?.plan], [[], null, null, null]); // plan: 0045
 
-  const db = stub({ projects_public: [{ ...base, measures: [{ en: "Placement", hi: "HI placement" }, { en: "Income" }], community: { en: "Weavers" }, raised_paise: 900000 }] });
+  const db = stub({ projects_public: [{ ...base, measures: [{ en: "Placement", hi: "HI placement" }, { en: "Income" }], community: { en: "Weavers" }, raised_paise: 900000, plan: { text: "Train, then place." } }] });
   const p = await getProjectBySlug(db, "skills", "hi");
   assert.deepEqual(p?.measures, ["HI placement", "Income"]);
-  assert.deepEqual([p?.community, p?.raised_paise, p?.fellBack], ["Weavers", 900000, true]);
+  assert.deepEqual([p?.community, p?.raised_paise, p?.fellBack, p?.plan], ["Weavers", 900000, true, "Train, then place."]);
 });
 
 test("the public scheme list keeps only women-only and women-priority schemes", async () => {

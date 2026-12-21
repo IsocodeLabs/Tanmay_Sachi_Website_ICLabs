@@ -51,6 +51,12 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   // getProjects lists is_featured first, then newest.
   const featured = projects[0];
   const tiers = featured ? await getGivingTiers(locale, featured.id) : [];
+  // The mockup's dashes show only while no project is published; a real project leaves out what it has not filled in.
+  const facts = ([
+    [t("district"), featured?.district || featured?.location],
+    [t("participants"), featured?.participants == null ? null : new Intl.NumberFormat(`${locale}-IN`).format(featured.participants)],
+    [t("started"), featured?.start_date && formatDate(featured.start_date, locale, { day: undefined })],
+  ] as [string, string | null | undefined][]).filter(([, text]) => !featured || text);
   // Only a granted credential shows its number (commitment 5); otherwise its public note, such as "In process".
   const held = (c: Credential) => (c.is_granted ? c.value ?? t("granted") : c.public_note);
   const ab = held(creds["12ab"]);
@@ -883,86 +889,80 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                   {featured ? t(`projectStatus.${featured.status}`) : "Active"}
                 </dd>
               </div>
-              <div>
-                <dt>
-                  {t("district")}
-                </dt>
-                <dd className={featured?.district || featured?.location ? undefined : "ph"}>
-                  {featured?.district || featured?.location || "——"}
-                </dd>
-              </div>
-              <div>
-                <dt>
-                  {t("participants")}
-                </dt>
-                <dd className={featured?.participants == null ? "ph" : undefined}>
-                  {featured?.participants == null ? "——" : new Intl.NumberFormat(`${locale}-IN`).format(featured.participants)}
-                </dd>
-              </div>
-              <div>
-                <dt>
-                  {t("started")}
-                </dt>
-                <dd className={featured?.start_date ? undefined : "ph"}>
-                  {featured?.start_date ? formatDate(featured.start_date, locale, { day: undefined }) : "——"}
-                </dd>
-              </div>
+              {facts.map(([label, text]) => (
+                <div key={label}>
+                  <dt>
+                    {label}
+                  </dt>
+                  <dd className={text ? undefined : "ph"}>
+                    {text || "——"}
+                  </dd>
+                </div>
+              ))}
             </dl>
             <div className="two" style={{ marginTop: "26px" }}>
-              <div>
-                <h4 className="h-sm">
-                  {t("funding")}
-                </h4>
-                <div className="bar">
-                  <i style={featured?.progress_percent == null ? undefined : { width: `${featured.progress_percent}%` }} />
+              {(!featured || featured.progress_percent != null || featured.raised_paise != null) && (
+                <div>
+                  <h4 className="h-sm">
+                    {t("funding")}
+                  </h4>
+                  {(!featured || featured.progress_percent != null) && (
+                    <div className="bar">
+                      <i style={featured?.progress_percent == null ? undefined : { width: `${featured.progress_percent}%` }} />
+                    </div>
+                  )}
+                  {/* The list read has no target, so only the raised figure is shown. */}
+                  {featured?.raised_paise != null && <p className="small">{t("raised", { amount: formatPaise(featured.raised_paise, locale) })}</p>}
                 </div>
-                {/* The list read has no target, so only the raised figure is shown. */}
-                {featured?.raised_paise != null && <p className="small">{t("raised", { amount: formatPaise(featured.raised_paise, locale) })}</p>}
-              </div>
+              )}
               <div>
-                <h4 className="h-sm">
-                  {t("contributionFunds")}
-                </h4>
-                <ul className="tiers" style={{ marginTop: "10px" }}>
-                  {tiers.length ? (
-                    tiers.map((g) => (
-                      <li key={g.id}>
-                        <b>{formatPaise(g.amount_paise, locale)}</b>
-                        <span>
-                          {g.units} × {g.label}
-                          {g.is_adjusted && ` · ${g.adjustment_reason ? t("adjustedReason", { reason: g.adjustment_reason }) : t("adjusted")}`}
+                {(!featured || tiers.length > 0) && (
+                  <>
+                    <h4 className="h-sm">
+                      {t("contributionFunds")}
+                    </h4>
+                    <ul className="tiers" style={{ marginTop: "10px" }}>
+                      {featured ? (
+                        tiers.map((g) => (
+                          <li key={g.id}>
+                            <b>{formatPaise(g.amount_paise, locale)}</b>
+                            <span>
+                              {g.units} × {g.label}
+                              {g.is_adjusted && ` · ${g.adjustment_reason ? t("adjustedReason", { reason: g.adjustment_reason }) : t("adjusted")}`}
+                            </span>
+                          </li>
+                        ))
+                      ) : (
+                      <>
+                      <li lang="en">
+                        <b>
+                          ₹500
+                        </b>
+                        <span className="ph">
+                          derived from a cost line
                         </span>
                       </li>
-                    ))
-                  ) : (
-                  <>
-                  <li lang="en">
-                    <b>
-                      ₹500
-                    </b>
-                    <span className="ph">
-                      derived from a cost line
-                    </span>
-                  </li>
-                  <li lang="en">
-                    <b>
-                      ₹2,500
-                    </b>
-                    <span className="ph">
-                      derived from a cost line
-                    </span>
-                  </li>
-                  <li lang="en">
-                    <b>
-                      ₹10,000
-                    </b>
-                    <span className="ph">
-                      derived from a cost line
-                    </span>
-                  </li>
+                      <li lang="en">
+                        <b>
+                          ₹2,500
+                        </b>
+                        <span className="ph">
+                          derived from a cost line
+                        </span>
+                      </li>
+                      <li lang="en">
+                        <b>
+                          ₹10,000
+                        </b>
+                        <span className="ph">
+                          derived from a cost line
+                        </span>
+                      </li>
+                      </>
+                      )}
+                    </ul>
                   </>
-                  )}
-                </ul>
+                )}
                 <Button style={{ marginTop: "18px" }} href={featured ? `/projects/${featured.slug}` : "/projects/featured"}>
                   {t("openProject")}
                 </Button>

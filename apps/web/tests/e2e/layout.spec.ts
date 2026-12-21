@@ -103,6 +103,23 @@ test.describe("page interactions", () => {
     await expect(page.getByRole("button", { name: "₹10,000" })).toHaveAttribute("aria-pressed", "true");
   });
 
+  test("an article's PDF link prints the article with its address, without the site around it", async ({ page }) => {
+    await page.addInitScript(() => { window.print = () => document.body.setAttribute("data-printed", ""); });
+    const path = "/en/knowledge/writing-a-project-report-a-bank-will-accept";
+    await page.goto(path);
+    await expect(page.locator(".print-only")).toBeHidden();
+    await expect(async () => {
+      await page.getByRole("button", { name: "Download as PDF" }).click();
+      await expect(page.locator("body")).toHaveAttribute("data-printed", "", { timeout: 1000 });
+    }).toPass();
+    await page.emulateMedia({ media: "print" });
+    await expect(page.locator(".print-only")).toContainText(path);
+    await expect(page.locator(".sources")).toBeVisible();
+    for (const part of ["header", "footer", ".tabbar", ".toc", ".artbody form", ".arthead button"]) {
+      for (const el of await page.locator(part).all()) await expect(el).toBeHidden();
+    }
+  });
+
   test("filter chips are single-select", async ({ page }) => {
     await page.goto("/en/schemes");
     const group = page.getByRole("group", { name: "Filter schemes" });

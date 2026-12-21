@@ -3,9 +3,10 @@ import { Link } from "@/i18n/navigation";
 import { staticMetadata } from "@/lib/page-metadata";
 import { FallbackNotice } from "@/components/shell/fallback-notice";
 import { Button, Led, TextLink } from "@/components/ui/primitives";
-import { getCredentials, getMetrics, getOrganisation, type Locale } from "@/lib/content";
+import { getCredentials, getDocuments, getMetrics, getOrganisation, type Locale } from "@/lib/content";
 import type { Credential } from "@/lib/content/queries";
 import { hasPublishedContent } from "@/lib/i18n/content";
+import { documentUrl } from "@/lib/supabase/public";
 
 // Ported verbatim from the Approved Design, page #p-partner.
 // Published content replaces the mockup copy; the mockup copy stays wherever nothing is published.
@@ -15,7 +16,8 @@ export const generateMetadata = staticMetadata("/partner");
 export default async function PartnerPage({ params }: { params: Promise<{ locale: string }> }) {
   const locale = (await params).locale as Locale;
   const t = await getTranslations("PartnerPage");
-  const [org, creds, [districts]] = await Promise.all([getOrganisation(locale), getCredentials(locale), getMetrics(locale, ["districts"])]);
+  const [org, creds, [districts], documents] = await Promise.all([getOrganisation(locale), getCredentials(locale), getMetrics(locale, ["districts"]), getDocuments(locale)]);
+  const profile = documents.find((d) => d.kind === "organisation_profile");
   // A granted credential shows its number; one not held shows its note, or a dash (commitment 5).
   const held = (c: Credential) => (c.is_granted ? c.value ?? t("granted") : c.public_note);
   const contact = org?.contacts.find((c) => /partner/i.test(c.role)) ?? org?.contacts[0];
@@ -81,7 +83,7 @@ export default async function PartnerPage({ params }: { params: Promise<{ locale
                   <dt className="small">
                     {t("trackRecord")}
                   </dt>
-                  {org?.track_record ? <dd className="h-sm">{org.track_record}</dd> : <dd className="h-sm ph" lang="en">year — of 3</dd>}
+                  {org ? status(org.track_record) : <dd className="h-sm ph" lang="en">year — of 3</dd>}
                 </div>
               </dl>
             </div>
@@ -187,12 +189,13 @@ export default async function PartnerPage({ params }: { params: Promise<{ locale
               <Button style={{ marginTop: "20px" }} href="/contact">
                 {t("govCta")}
               </Button>
-              <p className="small" style={{ marginTop: "12px" }}>
-                {/* content-gap: no public route for document files, so the profile PDF cannot be linked yet */}
-                <TextLink href="#">
-                  {t("profile")}
-                </TextLink>
-              </p>
+              {profile && (
+                <p className="small" style={{ marginTop: "12px" }}>
+                  <TextLink href={documentUrl(profile.file_path)}>
+                    {t("profile")}
+                  </TextLink>
+                </p>
+              )}
             </div>
             <div>
               <table className="ledger">

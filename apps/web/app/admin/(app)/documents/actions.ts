@@ -10,7 +10,7 @@ import { adminDb, requireStaff } from "@/lib/supabase/admin";
 import { KINDS } from "./fields";
 
 /*
- * Reports and filings on the Accountability page (TDD §7.3). The database
+ * Reports and filings on the Accountability page (TDD §7.3), and the profile linked on the Partner page. The database
  * refuses publishing a document without a PDF (published_has_file, 0019).
  */
 
@@ -27,6 +27,12 @@ const schema = z.object({
   en_title: t(300).min(1, "en_title"),
   hi_title: t(300),
 });
+
+function documentRefusal(error: { code?: string; message?: string }) {
+  if (error.code !== "23514") return dbErrorMessage(error);
+  // The profile kind is accepted once migration 0045 is applied.
+  return error.message?.includes("documents_kind_check") ? "This kind of document cannot be saved yet. Tell the development team." : "A published document needs a PDF.";
+}
 
 export async function saveDocument(id: string | null, _prev: FormState, form: FormData): Promise<FormState> {
   const staff = await requireStaff();
@@ -60,11 +66,11 @@ export async function saveDocument(id: string | null, _prev: FormState, form: Fo
   if (saved.error) {
     console.error("document save failed", saved.error.code);
     if (file_path) await db.storage.from(BUCKET).remove([file_path]);
-    return { status: "error", message: saved.error.code === "23514" ? "A published document needs a PDF." : dbErrorMessage(saved.error), values };
+    return { status: "error", message: documentRefusal(saved.error), values };
   }
   if (publish) await db.from("documents").update({ published_at: new Date().toISOString() }).eq("id", saved.data.id).is("published_at", null);
 
   revalidateTag("documents");
-  for (const locale of ["en", "hi"]) revalidatePath(`/${locale}/accountability`);
+  for (const locale of ["en", "hi"]) for (const page of ["accountability", "partner"]) revalidatePath(`/${locale}/${page}`);
   redirect(`/admin/documents/${saved.data.id}?saved=1`);
 }

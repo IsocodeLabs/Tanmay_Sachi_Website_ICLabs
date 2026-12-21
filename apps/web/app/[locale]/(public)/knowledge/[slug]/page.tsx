@@ -3,7 +3,7 @@ import { Link } from "@/i18n/navigation";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ArticleFeedback } from "@/components/knowledge/article-feedback";
-import { TextLink } from "@/components/ui/primitives";
+import { PrintButton } from "@/components/ui/print-button";
 import { getArticleBySlug, getArticles, getRelatedSchemes, type Locale } from "@/lib/content";
 import { TextBlock } from "@/components/ui/text-block";
 import { articleBlocks } from "@/lib/content/article";
@@ -43,12 +43,19 @@ export default async function ArticlePage({ params }: Props) {
   const related = a ? await getRelatedSchemes(locale as Locale, "article", a.id) : [];
   const blocks = articleBlocks(a?.body ?? "");
   const contents = blocks.filter((b) => b.heading);
+  // content-gap: "Download as PDF" has no approved Hindi yet, so it is English on both sites; drop lang once hi.json has it.
+  const pdf = <PrintButton lang="en">{t("downloadPdf")}</PrintButton>;
   return (
     <>
       {a && <JsonLd data={articleLd(siteUrl(), `${siteUrl()}/${locale}/knowledge/${slug}`, a)} />}
       {a && <JsonLd data={breadcrumbLd(siteUrl(), locale, [[t("knowledge"), "/knowledge"], [a.title, `/knowledge/${slug}`]])} />}
       <div className="pagehead" lang={a?.fellBack ? "en" : undefined}>
         <div className="wrap">
+          <p className="small print-only" lang="en">
+            Tanmaysaachi Mahila Empower Foundation
+            <br />
+            {`${siteUrl()}/${locale}/knowledge/${slug}`}
+          </p>
           <div className="crumb" lang={ui}>
             <Link href="/">
               {t("home")}
@@ -75,7 +82,6 @@ export default async function ArticlePage({ params }: Props) {
                   {a.summary}
                 </p>
               )}
-              {/* content-gap: PDF download is not in articles_public */}
               <div className="hitmeta" lang={ui} style={{ marginTop: "18px" }}>
                 {a.read_minutes !== null && <span className="small">{t("minRead", { n: a.read_minutes })}</span>}
                 {a.published_at && <span className="small">{t("published", { date: formatDate(a.published_at, locale as Locale, { month: "long" }) })}</span>}{" "}
@@ -83,6 +89,7 @@ export default async function ArticlePage({ params }: Props) {
                   <span className="small">{t("updated", { date: formatDate(a.updated_at, locale as Locale, { month: "long" }) })}</span>
                 )}{" "}
                 {locale === "hi" && !a.fellBack && <span className="small">{t("inHindi")}</span>}
+                {pdf}
               </div>
             </div>
           ) : (
@@ -107,9 +114,7 @@ export default async function ArticlePage({ params }: Props) {
                 <span className="small">
                   Available in हिंदी
                 </span>
-                <TextLink href="#">
-                  Download as PDF
-                </TextLink>
+                {pdf}
               </div>
             </div>
           )}

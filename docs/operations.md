@@ -107,7 +107,7 @@ A version from before `0018` opens on a newer database, but its forms fail (see 
 
 ## Apply database migrations
 
-Migrations are in `supabase/migrations`, `0001` to `0044`. There is no `0027` or `0035`. Rules: `supabase/README.md`.
+Migrations are in `supabase/migrations`, `0001` to `0045`. There is no `0027` or `0035`. Rules: `supabase/README.md`.
 
 1. Run `npm run db:test`: it applies every migration to a throwaway database, runs the SQL tests, and rehearses the
    upgrade below on a database at `0007` that already holds made-up rows.
@@ -120,6 +120,9 @@ For more than one new migration use the [one-step upgrade](#bring-a-database-up-
 paste the file into the Supabase dashboard's SQL editor, or
 with the Supabase CLI: `supabase link --project-ref <ref>` then `supabase db push`. Use one way per project: the
 CLI does not know about files pasted by hand.
+
+`0045` changes no row: it adds the "What we will do" text of a project and the document kind for the organisation's profile.
+The site works before and after it; until it is applied the admin cannot save either of the two.
 
 `0044` changes no row: it adds the keyword ranks, their switch (off) and the rule on their monthly limit. Without it the admin's
 **Keyword ranks** page says that it is missing, and the `ranks` command asks for nothing.

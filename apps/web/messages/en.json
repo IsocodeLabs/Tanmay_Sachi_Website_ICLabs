@@ -784,7 +784,8 @@
     "sources": "Sources and further reading",
     "disclaimer": "This guide explains a process. It is not financial advice, and lending decisions rest entirely with the bank. Scheme terms change; check the official pages linked above before you apply.",
     "onThisPage": "On this page",
-    "relatedSchemes": "Related schemes"
+    "relatedSchemes": "Related schemes",
+    "downloadPdf": "Download as PDF"
   },
   "GalleryPage": {
     "home": "Home",
@@ -796,8 +797,7 @@
     "home": "Home",
     "crumb": "About",
     "beliefs": "What we believe",
-    "team": "Team",
-    "portrait": "Portrait"
+    "team": "Team"
   },
   "AccountabilityPage": {
     "home": "Home",
@@ -815,7 +815,6 @@
     "governance": "Governance",
     "governanceTitle": "Named people, with declared interests.",
     "governanceLede": "If a person cannot be named, they are not on this site. No stock portraits, no \"our team of dedicated professionals\".",
-    "boardPortrait": "Board portrait",
     "financial": "Financial reports",
     "policies": "Policies",
     "unproven": "What we haven't proven",

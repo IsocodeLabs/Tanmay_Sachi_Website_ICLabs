@@ -75,9 +75,11 @@ export default async function ProjectsPage({ params, searchParams }: { params: P
                       )
                     ) : (
                       <>
-                        <div className="bar" style={{ maxWidth: "280px" }}>
-                          <i style={p.progress_percent == null ? undefined : { width: `${p.progress_percent}%` }} />
-                        </div>
+                        {p.progress_percent != null && (
+                          <div className="bar" style={{ maxWidth: "280px" }}>
+                            <i style={{ width: `${p.progress_percent}%` }} />
+                          </div>
+                        )}
                         {/* The list read has no target, so only the raised figure is shown. */}
                         {p.raised_paise != null && <p className="small">{t("raised", { amount: formatPaise(p.raised_paise, locale as Locale) })}</p>}
                       </>
