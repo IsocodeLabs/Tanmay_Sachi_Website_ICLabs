@@ -2,6 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { SESSION_COOKIE, supabaseConfig } from "./public";
+import { endWithBrowser } from "./session-cookie";
 
 /*
  * Admin sessions (TDD §9.2). The admin runs as the signed-in staff member with
@@ -25,7 +26,7 @@ export async function adminDb() {
       // Server components cannot set cookies; middleware refreshes the session instead.
       setAll: (list) => {
         try {
-          for (const { name, value, options } of list) store.set(name, value, options);
+          for (const { name, value, options } of list) store.set(name, value, endWithBrowser(options));
         } catch {}
       },
     },

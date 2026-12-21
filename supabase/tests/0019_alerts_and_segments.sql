@@ -5,6 +5,11 @@
 
 begin;
 
+-- The engine below works on every waiting event and subscriber, so start with none (rolled back at the end).
+delete from public.outbox;
+delete from public.notification_events;
+delete from public.alert_subscriptions;
+
 insert into app.form_secrets (secret_hash) values (encode(sha256(convert_to('test-secret', 'UTF8')), 'hex'));
 
 create function pg_temp.ok(p boolean, p_what text) returns void language plpgsql as $$

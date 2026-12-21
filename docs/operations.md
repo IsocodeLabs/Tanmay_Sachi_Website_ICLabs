@@ -28,8 +28,9 @@ In the commands below `<svc>` is one of the three service names.
   then a smoke test: `/en` answers, and `/en/ask` carries the right address. Environment variables
   stay as already set on the service.
 - **Live (`main`):** never deployed by the workflow. Deployed by hand, and only on the Foundation's
-  explicit go-ahead (see `branches.md`):
-  1. Apply any new migrations to the live database first ([below](#apply-database-migrations)).
+  explicit go-ahead (see `branches.md`). The first launch has its own list, in order: [launch.md](launch.md). In short:
+  1. Apply any new migrations to the live database first ([below](#apply-database-migrations)). For the first launch,
+     follow [the one-step upgrade](#bring-a-database-up-to-date-in-one-step), which says where the deploy comes in.
   2. Write `build.env` in the repository root with `NEXT_PUBLIC_SITE_URL=https://tanmaysaachi.org`: the site
      address is fixed at build time, and without this file pages say `localhost`. Add
      `NEXT_PUBLIC_GA4_MEASUREMENT_ID=G-H6X4MYKQBC` on its own line (the Foundation's web stream, made on
@@ -38,7 +39,8 @@ In the commands below `<svc>` is one of the three service names.
   3. `gcloud run deploy tanmaysaachi-web --source . --region asia-south1 --project tanmaysaachi-web`
   4. Delete `build.env`. Open `/en`, `/hi`, `/admin` and `/robots.txt`.
   5. Once, on the live Supabase project: Authentication → Sign In / Providers → turn off **Allow new users to sign up**.
-     Staff are still invited from the dashboard. Off on non-production since 2026-12-21.
+     Off on non-production since 2026-12-21. Staff accounts are made in the dashboard, with a password: the website has no
+     page where an invited person can set one. The first administrator needs one SQL statement ([launch.md](launch.md), part 7).
 - CI (`.github/workflows/ci.yml`) must be green before any merge.
 
 **Values fixed at build time.** Anything the browser itself reads must be in `build.env` when the image is
@@ -63,8 +65,23 @@ built. Today that is `NEXT_PUBLIC_GA4_MEASUREMENT_ID` (the analytics banner and 
    `gcloud run services logs read <svc> --region asia-south1 --project tanmaysaachi-web --limit 100`
 3. **Afterwards** write down the time, the cause and the fix, and tell the Foundation what visitors saw.
 
-Nothing watches the site yet, so a person has to notice. Who is called, and who answers out of hours, is for
-the Foundation and the development team to agree.
+Who is called, and who answers out of hours, is for the Foundation and the development team to agree.
+
+### Be told by email
+
+Project owner, Cloud Shell, once per environment, with the address that should get the emails:
+`bash apps/web/monitor.sh prod <email address>`. It ends with `MONITOR_DONE`. Google then sends an email when:
+
+- `/en`, `/hi`, `/en/schemes` or `/api/health` cannot be opened from at least two regions (looked at every 5 minutes).
+  `/api/health` answers 503 when the website cannot reach the database, which the pages do not show;
+- more than 5 answers in 10 minutes are errors (5xx);
+- one answer in 20 takes over 5 seconds, for 15 minutes;
+- a scheduled job (worker or nightly copy) fails.
+
+The limits are ours: change them in the console, Monitoring → Alerting. **Check that an email really arrives:** once
+the worker's job exists, run it with a source that does not, which reads nothing and must fail:
+`gcloud run jobs execute tanmaysaachi-worker-prod --region asia-south1 --args no-such-source --wait`.
+A job that never starts sends nothing; nor does a source that fails on its own (see **Scheme sources** in the admin).
 
 ## Roll back a bad deploy
 
@@ -86,20 +103,33 @@ gcloud run services update-traffic <svc> --to-latest --region asia-south1 --proj
 ```
 
 A rollback changes the code only, never the database. Migrations are forward-only: undo one with a new migration.
+A version from before `0018` opens on a newer database, but its forms fail (see `0018` below).
 
 ## Apply database migrations
 
-Migrations are in `supabase/migrations`, `0001` to `0039`. There is no `0027` or `0035`. Rules: `supabase/README.md`.
+Migrations are in `supabase/migrations`, `0001` to `0042`. There is no `0027` or `0035`. Rules: `supabase/README.md`.
 
-1. Run `npm run db:test`: it applies every migration to a throwaway database and runs the SQL tests.
+1. Run `npm run db:test`: it applies every migration to a throwaway database, runs the SQL tests, and rehearses the
+   upgrade below on a database at `0007` that already holds made-up rows.
 2. Take a backup of the target project: run the [nightly copy](#nightly-copy) once by hand, or Supabase dashboard,
    Database → Backups on a paid plan.
 3. Apply to the **non-production** project first, check dev and test.
 4. Apply to **live** only on explicit approval, and before the code that needs them is deployed.
 
-Either paste each new migration file, in number order, into the Supabase dashboard's SQL editor, or
+For more than one new migration use the [one-step upgrade](#bring-a-database-up-to-date-in-one-step). For one, either
+paste the file into the Supabase dashboard's SQL editor, or
 with the Supabase CLI: `supabase link --project-ref <ref>` then `supabase db push`. Use one way per project: the
 CLI does not know about files pasted by hand.
+
+`0042` changes no row: it adds the data-keeping job and the enquiry status **Placed as volunteer** (saving that status is refused
+until it runs). From then on nobody can delete a gift, a payment event or a Form 10BD filing, not even in the SQL editor.
+
+`0041` changes no row: it adds what WhatsApp delivery reports and STOP replies need. Nothing uses it until
+[WhatsApp replies](#whatsapp-delivery-reports-and-stop-replies) are set up.
+
+`0040` changes no row. It stops with an error if a figure or a scheme attribution has a source link that does not start
+with `http://` or `https://`; correct that link and run it again. Apply it before the code that needs it, or deleting the
+details of a gift whose payment failed is refused.
 
 `0039` copies the organisation record's receipt details onto every receipt issued so far, and from then on onto each new
 one. Check that record first. Apply it before the code that needs it, or the admin's receipt page fails.
@@ -119,6 +149,95 @@ and functions (`f`).
 `0034` drops the unused PAN columns and stops with an error if they hold anything. If it stops, find out where
 the data came from before going on.
 
+`0018` makes the database accept a visitor's form only from code that sends `FORM_SECRET`. Live still runs older code:
+from this migration until the new code is deployed, its Contact form answers with an error. Do both in one sitting.
+
+### Bring a database up to date in one step
+
+The live database holds `0001` to `0007` only. This applies everything after that in one go: all of it or nothing.
+Do it only on the Foundation's explicit go-ahead. Rehearsed on a throwaway database only, never yet on a real one.
+
+**Before the day**
+
+1. Update your copy of the branch that will go live, run `npm ci`, then `npm run db:test`. Every line must say `ok`.
+2. In the live project, check the dashboard says it is running, not paused, and that **Storage** opens.
+3. Decide who the first administrator is, and have the website's `FORM_SECRET` for live ready.
+
+**On the day, at a quiet hour.** From step 4 until the new website is deployed (step 9), the Contact form of the old
+website is refused, so keep that gap short.
+
+1. **Check the project.** The name at the top of the dashboard must be the live project. SQL cannot tell which project
+   it runs on.
+2. **Take a backup** and check it is there: Database → Backups on a paid plan. A free plan has none: make the roles,
+   schema and data files as Supabase describes
+   (https://supabase.com/docs/guides/platform/migrating-within-supabase/backup-restore) and open them to see that they
+   are not empty. They hold personal data: keep them where only the people who need them can reach them.
+3. **Make the file:** `npm run db:upgrade-file -- 0007` writes `supabase/upgrade-from-0007.sql` and lists the
+   migrations in it. The last one must be the newest in `supabase/migrations`. The file is not committed: make it
+   again whenever a migration is added.
+4. **Run it.** Open the file in a code editor, copy all of it into a new query in the SQL editor and run it once. If the
+   dashboard warns that the query deletes things or makes tables without row-level security, run it as it is: the
+   migrations turn that on themselves, and the check at the end reads it back.
+5. **Read the answer.**
+
+   | You see | Do this |
+   |---|---|
+   | Six rows, all **PASS** | Go on |
+   | "This database is not exactly at migration 0007", with a list | Nothing was changed. The list names what is missing or unexpected. Do not edit the file to get past it: send the list to the development team |
+   | "Repair these rows first", with a list | Nothing was changed. Each line names the rows and the repair. Repair them, then run the file again |
+   | Any other error | Nothing was changed. Keep the message for the development team |
+   | A row says **FAIL** | The upgrade is in, but something differs. Do not deploy. Send the row's detail to the development team, and see "The way back" below |
+   | No answer, or a time-out | Run the file again. If it went in the first time, it stops with "not exactly at migration 0007" and changes nothing |
+
+6. **Run `supabase/seed.sql`.** It adds what is missing (NGO Darpan as "not held") and changes nothing that is there.
+7. **Let the website's forms in.** Put the SHA-256 of the live `FORM_SECRET` into `app.form_secrets`, as in
+   [Rotate a secret](#rotate-a-secret). Without it every form is refused.
+8. **Add the first administrator.** Only the first needs SQL: the admin's Users page adds the rest. Invite them in
+   Authentication → Users, then run this with their address and name. It must report one row. Ask them to leave the
+   invitation email alone until step 9 is done: the old website has no staff pages.
+
+   ```sql
+   insert into public.admin_users (id, email, display_name, role)
+   select id, lower(email), '<their name>', 'administrator' from auth.users where lower(email) = lower('<their address>')
+   returning display_name, role;
+   ```
+
+   Then load the Foundation's content with the content file, which is kept outside this repository. Its first lines
+   say what it needs. Every row of its check must say **PASS**.
+9. **Deploy the website** ("How deploys happen", above). Load the content first: pages already built keep the old text
+   for a while.
+10. **Look at the site:** `/en`, `/hi`, the policies, a test message from Contact, and the admin sign-in with two steps.
+    Then add in the admin what SQL cannot: pictures with their consent, and the policy PDFs.
+11. **Look for rows that need a person.** The upgrade alters no row, but newer rules read some differently. This lists them:
+
+    ```sql
+    select 'Picture: add its consent record, or it cannot be edited or used as a share image' as to_do, m.alt_text ->> 'en' as which
+      from public.media m where m.consent_status = 'held'
+       and not exists (select 1 from public.media_consents c where c.media_id = m.id and c.withdrawn_at is null)
+    union all
+    select 'Article: enter its sources again, they are now one list for both languages', a.slug from public.articles a
+     where a.sources = '[]' and exists (select 1 from public.article_translations t where t.article_id = a.id and t.sources <> '[]')
+    union all
+    select 'Document: upload its PDF, a picture no longer counts', d.title ->> 'en' from public.documents d
+     where d.media_id is not null and d.file_path is null
+    union all
+    select 'Gift marked refunded: record the amount, or it still counts as raised', d.id::text from public.donations d
+     where d.payment_status = 'refunded' and d.refunded_amount_paise = 0
+    union all
+    select 'Scheme: reword it, it tells visitors they are eligible and cannot be saved', s.slug from public.schemes s
+     where app.has_eligibility_language(s.title || ' ' || coalesce(s.summary, ''));
+    ```
+
+    Staff who signed in with a password only are asked to set up two-step sign-in.
+
+**The way back**
+
+- **It stopped with an error:** there is nothing to undo.
+- **It went in and something is wrong:** deploy nothing. The old website keeps showing its pages; only its Contact form
+  is refused. A small fault is mended with a new migration.
+- **It must be undone:** restore the backup from step 2 ([below](#restore-from-a-backup)). Everything entered since is lost.
+  The files from a free plan are restored into a new, empty project, whose address and keys the website then needs.
+
 ## Restore from a backup
 
 Follow Supabase's documentation (https://supabase.com/docs/guides/platform/backups). On live, only with explicit approval.
@@ -130,7 +249,7 @@ Follow Supabase's documentation (https://supabase.com/docs/guides/platform/backu
 2. Take a fresh backup, then restore in the dashboard: Database → Backups. Everything entered after the chosen
    time is lost.
 3. Apply any migration newer than the backup.
-4. If `FORM_SECRET` or the Razorpay webhook secret changed since the backup, add the new row again
+4. If `FORM_SECRET`, the Razorpay webhook secret or the WhatsApp app secret changed since the backup, add the new row again
    ([Rotate a secret](#rotate-a-secret)).
 5. Delete again anyone who asked to be deleted after the backup was taken.
 6. Compare donations and receipts with Razorpay and the bank, and enter what is missing.
@@ -151,7 +270,7 @@ deleted on request stays in the copies until those days have passed.
 **Take one now:** `gcloud run jobs execute tanmaysaachi-backup-prod --region asia-south1 --wait`
 
 **Check once a month** that last night's files are there: `gcloud storage ls -l gs://tanmaysaachi-web-backup-prod`.
-Nothing emails when a night fails. If the database password changes, add the new connection string as a new version
+A night that fails is emailed once [the alerts](#be-told-by-email) are set up. If the database password changes, add the new connection string as a new version
 of the secret `supabase-db-url-prod`, then take a copy.
 
 **Restore into a new, empty Supabase project** (for one that is lost; to undo a mistake on a working project use Supabase's own
@@ -187,6 +306,8 @@ applies once its job exists; its secrets are in Secret Manager (`apps/worker/REA
 | `REVALIDATE_SECRET` | web and worker | Same new value on both, then run the worker once. Pages waiting to refresh are kept |
 | `POSTMARK_SERVER_TOKEN` | web and worker | New server token in Postmark, set on both, then revoke the old one |
 | `WHATSAPP_PROVIDER_TOKEN`, `SMS_PROVIDER_TOKEN` | web and worker | From the provider, set on both |
+| `WHATSAPP_WEBHOOK_VERIFY_TOKEN` | web | Set a new value, then type the same one into Meta's dashboard, which checks it at once |
+| WhatsApp app secret | the database and Meta, not a variable | See below |
 | `UNSUBSCRIBE_SECRET` | web and worker | **Only if it has leaked.** Every stop and preferences link already sent stops working, and alerts to people who signed up before are refused. Plan with the development team |
 
 **`FORM_SECRET`**, without a gap for visitors:
@@ -202,13 +323,20 @@ applies once its job exists; its secrets are in Secret Manager (`apps/worker/REA
 2. Change it in the Razorpay dashboard. The webhook address is `<site>/api/razorpay/webhook`.
 3. After the next event is accepted, delete the old row.
 
+**WhatsApp app secret** (the App Secret of the Foundation's Meta app, which signs every call to the website):
+
+1. Reset it in Meta's App Dashboard, under **App settings**, **Basic**.
+2. At once, in the SQL editor: `insert into app.whatsapp_webhook_secrets (secret) values ('<new secret>');` Calls refused
+   in between are sent again by Meta.
+3. After the next delivery report shows in `outbox`, delete the old row.
+
 There are no Google keys to rotate: deploys use Workload Identity Federation, and the services use their own
 short-lived tokens.
 
 ## Background worker (`apps/worker`)
 
 Reads scheme sources, finds schemes due for checking, sends alerts, scans links, records Razorpay refunds the website
-missed and refreshes pages. What each command does, its variables and the set-up commands are in `apps/worker/README.md`.
+missed, deletes personal details whose time is over and refreshes pages. What each command does, its variables and the set-up commands are in `apps/worker/README.md`.
 
 **Not set up yet:** no Cloud Run job and no Cloud Scheduler entry exist. Until then it runs only by hand.
 
@@ -220,6 +348,7 @@ missed and refreshes pages. What each command does, its variables and the set-up
 | `npm run worker:once -- alerts` | hourly, 08:30 to 20:30 | `outbound_alerts` on, `SITE_URL`, `UNSUBSCRIBE_SECRET`, a channel |
 | `npm run worker:once -- links` | Sunday 04:00 | `SITE_URL` of a site with `ROBOTS_MODE=index`, so not dev or test |
 | `npm run worker:once -- refunds` | daily 05:00 | `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`; the mail variables for its email |
+| `npm run worker:once -- retention` | daily 03:00 | `retention_job` on to delete; with it off it only counts |
 
 Every run needs `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`, and ends by refreshing the pages waiting in
 `cache_refresh_queue`, which needs `SITE_URL` and `REVALIDATE_SECRET`. Without those two the pages wait.
@@ -230,8 +359,40 @@ until the second one arrives, the source is still down. The public pages keep th
 admin under **Scheme sources**, then in the `job_runs` table. Run the command again: repeats do not create duplicates. An alert that was being sent when a run
 broke is not sent again, on purpose. Once the job exists, a re-run is `gcloud run jobs execute <job> --region asia-south1`.
 
+**Before turning `retention_job` on:** what it deletes comes back only from a backup.
+
+1. The Foundation types its periods in the admin under **Settings**, **How long details are kept**. An empty box keeps those details.
+2. Staff open the volunteer applications and set **Placed as volunteer** for everyone who joined. The rest go one year after they arrived.
+3. Run the command with the switch off and read what it would delete:
+   `select started_at, status, detail from job_runs where job = 'retention' order by started_at desc limit 1;`
+4. If the numbers look right, turn the switch on. Keep it off on dev and test.
+
+A failed run deletes nothing and sends no email: it shows in Cloud Run and in `job_runs`.
+
 **Before turning `outbound_alerts` on:** real people receive these messages. Check the subscriber list, and that this is
 the environment you mean.
+
+## WhatsApp delivery reports and STOP replies
+
+**Not set up yet:** it needs the Foundation's verified WhatsApp Business account. Until then the address answers 404.
+Set it up before `outbound_alerts` is turned on with WhatsApp, or a STOP reply goes unread. On the environment that sends alerts:
+
+1. Apply migration `0041`.
+2. In the SQL editor: `insert into app.whatsapp_webhook_secrets (secret) values ('<App Secret>');` The App Secret is in Meta's
+   App Dashboard under **App settings**, **Basic**.
+3. Set `WHATSAPP_WEBHOOK_VERIFY_TOKEN` on the service to a long random string.
+4. In the App Dashboard, WhatsApp, Configuration: callback URL `<site>/api/whatsapp/webhook`, the same string as the verify
+   token, then subscribe to the **messages** field. Nothing else is read.
+5. Sign up with your own phone, confirm, and answer STOP. In the admin, **Subscribers** then shows **Confirmed: No**.
+
+**Messages that did not arrive** are in the `outbox` table, the same place as messages the provider refused. The admin has no
+screen for them. In the SQL editor:
+`select created_at, channel, last_error from public.outbox where status = 'failed' order by created_at desc limit 50;`
+`WhatsApp error 131026` is Meta's code; look it up in Meta's list of WhatsApp error codes. `accepted` means Meta took the
+message and has not said more. A failed message is not sent again.
+
+If the logs show `whatsapp webhook failed`, the database refused a call. Meta repeats it for up to seven days. An answer of
+401 means the App Secret in the database is not the app's.
 
 ## Google Analytics and Search Console figures
 
@@ -278,7 +439,7 @@ HTTPS certificates for the domains are renewed by Firebase Hosting without any a
 ## Not set up yet
 
 - The worker's job and schedule (above), and the [nightly copy](#nightly-copy).
-- Uptime and error alerts: nothing in this repository configures them.
+- The [email alerts](#be-told-by-email): the script is ready, the project owner has to run it.
 - Mail, Razorpay, WhatsApp, SMS, Google figures and Vertex AI: whether each has its variables shows in the admin,
   **Settings**, **Integrations**.
 - Live still deploys from `main`, not `prod`. When it moves is for the Foundation and the development team to decide.

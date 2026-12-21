@@ -24,7 +24,7 @@ Android System WebView version.
    - **No sideways scroll**: swipe left on the page; nothing moves sideways.
    - **Nothing cut off**: text, buttons, cards and images fit inside the screen edges.
    - **Drawer**: open the menu (top right); it covers the screen with the menu on the right; close it.
-   - **Language**: switch to हिन्दी; the same page opens under `/hi`; switch back to English.
+   - **Language**: switch to हिंदी; the same page opens under `/hi`; switch back to English.
 3. On `/en/contact` only: fill the form with test details (no real personal data), submit, and note
    the message shown.
 

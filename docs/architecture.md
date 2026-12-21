@@ -8,8 +8,8 @@ code has but no environment uses.
 
 | Part | Where | What it does |
 |---|---|---|
-| Website and admin | `apps/web` (Next.js 15, one Cloud Run service per environment) | Public pages at `/en/…` and `/hi/…`, staff admin at `/admin`, three API routes: Razorpay webhook, one-click unsubscribe, page refresh for the worker |
-| Worker | `apps/worker` (plain Node, its own container, made to run as a Cloud Run job) | Reads government scheme sources, queues changes for review, finds schemes due for re-checking, sends scheme alerts, scans for broken links, records missed Razorpay refunds |
+| Website and admin | `apps/web` (Next.js 15, one Cloud Run service per environment) | Public pages at `/en/…` and `/hi/…`, staff admin at `/admin`, five API routes: Razorpay webhook, WhatsApp webhook, one-click unsubscribe, page refresh for the worker, `/api/health` for the uptime check |
+| Worker | `apps/worker` (plain Node, its own container, made to run as a Cloud Run job) | Reads government scheme sources, queues changes for review, finds schemes due for re-checking, sends scheme alerts, scans for broken links, records missed Razorpay refunds, deletes personal details whose time is over |
 | Database, sign-in, files | Supabase: Postgres, Auth, Storage | Holds all content, visitor forms, donations and images, and enforces who may see or change what |
 
 The website and the worker share no code, except that `messaging.ts` is copied in both and a test compares the two. They meet in the database, and the worker also calls one
@@ -25,6 +25,8 @@ visitor may see. Publishing in the admin refreshes the pages it affects. Pages u
 `/en` and `/hi` tell Firebase Hosting not to keep them (`next.config.ts`), so none outlives a deployment. An edit shows
 at once on the server that took it, and within five minutes on any other running at that moment. Where the database has
 nothing to show, pages fall back to the approved launch text or an honest empty state.
+Not everywhere yet: several pages show the design's sample figures and names until something real is published, and a few
+show them always. [launch.md](launch.md), part 8, lists them.
 
 **A visitor form** (contact, callback, donation intent, newsletter, article feedback). A server action
 drops spam (hidden field, minimum fill time), validates with Zod, applies a per-visitor hourly limit,
@@ -55,6 +57,16 @@ A published image with an art-direction note for a slot fills that slot on the s
 **An alert.** A database trigger records an event when a published women-only or women-priority scheme opens, changes
 or shuts. The worker's `alerts` command adds schemes about to close, matches events to confirmed subscribers and sends
 each message at most once. Rules and limits: `apps/worker/README.md`.
+Meta reports what became of each WhatsApp message to `/api/whatsapp/webhook`. A database function checks the signature
+and marks the `outbox` row `delivered` or `failed`, never back again. The same call brings people's replies: a message
+that is only STOP, UNSUBSCRIBE or बंद करें ends that number's WhatsApp and SMS alerts, as the stop link does. Every
+other reply is dropped unread, and no message text is stored.
+
+**Deleting old details.** The worker's `retention` command calls one database function, `run_retention` (migration 0042), which
+decides what is due and deletes it in one transaction. Volunteer applications not marked as placed go after a year, as the
+privacy policy says. For every other kind the Foundation sets a number of days in Settings, kept in `site_settings`; without
+one, nothing of that kind is deleted. Triggers refuse to delete gifts, receipts, payment events and the details of someone
+who paid, whoever asks. With the `retention_job` switch off the command only counts.
 
 ## Scheme engine
 
@@ -87,7 +99,7 @@ refuses text telling a reader they are eligible.
   (`requireStaff`), and the database checks it again.
 - **The service-role key** bypasses row-level security. Only the worker uses it.
 - A few database functions run with raised rights for one narrow job each: confirming or ending a
-  subscription, the rate limit, the Razorpay webhook, a donation's status, opening a receipt by its link.
+  subscription, the rate limit, the Razorpay and WhatsApp webhooks, a donation's status, opening a receipt by its link.
 - Admin pages carry a strict content security policy and are never cached or indexed.
 
 ## Environments
@@ -114,7 +126,7 @@ unset the feature is off and the site still works.
 | Postmark | Email | The recipient's address and the message |
 | Google Analytics 4 | Page views | Visits, only from people who accept the analytics banner |
 | GA4 Data API, Search Console API | Figures in `/admin/analytics` | Read-only requests; no visitor data is sent |
-| WhatsApp (Meta Cloud API), an SMS provider (not chosen) | Scheme alerts to phones, when connected | The phone number and the approved message |
+| WhatsApp (Meta Cloud API), an SMS provider (not chosen) | Scheme alerts to phones, when connected; from Meta, delivery reports and STOP replies | The phone number and the approved message |
 | Vertex AI (Gemini) | Draft scheme summaries; alt-text suggestions | Public scheme text; images with consent on file, when a staff member asks |
 | Government sources | Scheme data | Read-only requests |
 
@@ -123,9 +135,10 @@ No Google key is stored.
 
 ## Not running yet
 
-- The worker has no Cloud Run job or schedule, so ingestion, alerts, page refresh and link scans run only by hand.
+- The worker has no Cloud Run job or schedule, so ingestion, alerts, page refresh, link scans and the deletion of old details run only by hand.
 - PIB has been read live by hand. myScheme and NITI WEP wait for written permission.
-- WhatsApp and SMS alerts are written but have no provider account, and no delivery reports or STOP replies are read.
-- The `search_indexing` and `retention_job` switches can be changed in Settings but
-  no code acts on them. Indexing is controlled by `ROBOTS_MODE`.
+- WhatsApp and SMS alerts are written but have no provider account, so no WhatsApp delivery report or STOP reply arrives yet.
+  SMS has neither: that needs a provider first.
+- The `search_indexing` switch can be changed in Settings but no code acts on it. Indexing is controlled by `ROBOTS_MODE`.
+- The `retention_job` switch is off, and the Foundation has set no period yet.
 - Purging images from a CDN is not set up; the admin says so when consent is withdrawn.

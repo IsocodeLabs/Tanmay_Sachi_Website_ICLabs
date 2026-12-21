@@ -18,6 +18,7 @@ dist/
 *service-account*.json
 *-credentials.json
 gcp-*.json
+gha-creds-*.json
 
 # testing
 coverage/
@@ -33,6 +34,9 @@ blob-report/
 # OS
 .DS_Store
 Thumbs.db
+
+# made by npm run db:upgrade-file
+supabase/upgrade-from-*.sql
 
 # logs
 npm-debug.log*

@@ -326,3 +326,20 @@ Left open:
 - Tried on a throwaway PostgreSQL 18 with every migration applied and a few made-up rows: the script's own copy commands, then a restore into an empty database. All 65 tables, rules, functions and rights came back. The rules for stored files do not; the restore steps in `docs/operations.md` bring them back with `0012` and `0020`.
 - Not tried: Google Cloud itself, and a restore into a real Supabase project. The script takes a first copy while someone watches and stops with an error if that fails.
 - Pictures and PDFs are not copied, and nobody is emailed when a night fails.
+
+## 2026-12-21 · Email alerts, a health address, and fonts stored as "not found"
+
+- The design document (15.2) asks for uptime checks and alerts; there were none. `apps/web/monitor.sh` sets up four checks (`/en`, `/hi`, `/en/schemes`, `/api/health`) and four email alerts (down, errors, slow, a scheduled job failed). **Not set up anywhere yet:** the project owner has to run it with the address that should get the emails.
+- New address `/api/health`: 200 when the website reaches its database, 503 when not. Tried with a stand-in database that answers, fails and hangs.
+- Not built from that list: separate alerts for no successful ingest in 36 hours, harvest rotation, alert and refresh backlogs, and AI spend. A failed run is emailed; the state of each source shows in the admin.
+- The script was run against a stand-in for Google's tool, not against Google Cloud. The limits (5 errors in 10 minutes, 5 seconds) are our choice.
+- **Found on dev:** the new "₹" font answered "not found" after the deployment. The rule that keeps fonts and the logo for a week also covered missing files, and our own check had asked for the font just before the new version was up. The rule now names the files that exist, so a missing one is not kept. The font has a new name, because dev's Hosting may keep the old answer for a week.
+
+## 2026-12-21 · WhatsApp replies, data-keeping job, security review, acceptance documents
+
+- **WhatsApp** (`0041`): delivery reports mark a message delivered or failed, and a reply that is only STOP, UNSUBSCRIBE or बंद करें ends that number's alerts. Off until the Foundation's account exists. No message text is stored. Never tried with Meta.
+- **Data-keeping job** (`0042`, worker command `retention`): volunteer applications not marked as placed go after a year, as the published privacy policy says. For everything else the policy gives no number, so nothing is deleted until the Foundation sets one in Settings. Gifts and receipts can no longer be deleted by anyone. The switch is off; the job then only counts.
+- **Security review** (`docs/security-review.md`, `0040`): consent records cannot be erased by deleting a picture, history entries carry the signed-in person, picture removal is reported only once confirmed, the staff cookie ends with the browser, exports are complete beyond 1,000 rows.
+- **Acceptance checklist and launch list** (`docs/acceptance-checklist.md`, `docs/launch.md`). They name agreed features that were still missing; those are being built.
+- Each piece was built by one reviewer and attacked by a second; what the second confirmed is fixed. Checks on the combined code: types, lint, 131 unit, 101 worker and all SQL tests pass. Not checked: the admin screens on a real Supabase, and `0040` to `0042` on any hosted database.
+- **Upgrading the live database:** `npm run db:upgrade-file -- 0007` writes everything after `0007` as one file that checks the database first and applies all or nothing. `db:test` now rehearses it on a database with 122 made-up rows in 47 tables: no row lost or altered. Eight kinds of row would be refused; the file names them before changing anything. Never run on a real Supabase project: a spare one at `0007` should be tried before launch.

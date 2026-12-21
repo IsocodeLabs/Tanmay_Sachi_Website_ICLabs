@@ -28,10 +28,10 @@ Words in **bold** are the exact labels on screen. To practise with made-up recor
 |---|---|
 | WhatsApp and SMS alerts | Nothing is sent on either channel |
 | Razorpay (online gifts) | The Give page saves what a visitor wanted to give but takes no money. Record gifts by hand |
-| Google Analytics and Search Console | **Analytics** shows a "Not connected" note instead of figures |
+| Google Analytics and Search Console | The test site shows Google's figures. They are 0 until the live site counts visits. The live site is not connected yet |
 | Vertex AI drafts | No drafted scheme summaries and no suggested alt text. Write them yourself |
-| Nightly scheme reading and alert sending | Run only by hand, by the development team |
-| Two switches in **Settings** | Search indexing and data retention say "Not connected yet". Changing them does nothing |
+| Nightly scheme reading, alert sending and the deletion of old details | Run only by hand, by the development team |
+| The **Search indexing** switch in **Settings** | It says "Not connected yet". Changing it does nothing |
 
 To see what is set up on the site you are using, an administrator opens **Settings** and reads **Integrations**.
 **Configured** means the details are present. It does not mean someone has tested the connection.
@@ -42,19 +42,19 @@ The admin is at `/admin` on the website. No public page links to it.
 
 ### First time
 
-1. Accept the invitation email and set a password.
+1. Get your email address for signing in and a password from the person who made your account. The website has no page yet where you can choose or change a password.
 2. Go to `/admin`. On **Staff sign-in**, enter your **Email** and **Password** and select **Sign in**.
 3. Select **Set up two-step sign-in**.
 4. Open an authenticator app on your phone, such as Google Authenticator or Microsoft Authenticator. Scan the QR code, or type in the **Key**.
 5. Type the **Six-digit code** from the app and select **Continue**.
 
-After that, every sign-in asks for your password and the current code. To leave, select **Sign out** in the side menu (on a phone, select **Menu** first).
+After that, every sign-in asks for your password and the current code. Closing the browser normally ends your sign-in, but some browsers restore it. To leave, always select **Sign out** in the side menu (on a phone, select **Menu** first).
 
 ### If it does not work
 
 | You see | Do this |
 |---|---|
-| "That email and password do not match a staff account." | Check both. Use the email you were invited with |
+| "That email and password do not match a staff account." | Check both. Use the email your account was made with |
 | "That code did not work. Codes change every 30 seconds; try the current one." | Wait for a new code. If it keeps failing, set your phone's clock to automatic |
 | "Could not start two-step set-up. Try again." | Try again. If it keeps happening, tell the development team |
 | **No access** | Your account is switched off, or the page is for administrators. Ask an administrator |
@@ -83,7 +83,7 @@ Editors can open everything without a star. Inside those pages, only an administ
 
 **Dashboard** opens after sign-in. It shows scheme changes waiting for review, published schemes due for checking, new enquiries and the health of the scheme sources. Start your day there.
 
-**Analytics** shows enquiries and callbacks for the last 12 weeks, and the answers to "Was this article helpful?". Visitor and search figures show there too once Google is connected. The visitor figures count only people who accepted analytics cookies, so real numbers are higher.
+**Analytics** shows enquiries and callbacks for the last 12 weeks, and the answers to "Was this article helpful?". Google's visitor and search figures show there too, once Google is connected. The visitor figures count only people who accepted analytics cookies, so real numbers are higher.
 
 ## 3. How saving and publishing work
 
@@ -284,7 +284,7 @@ For the Hindi pages, add Hindi alt text. If the picture is already public, selec
 1. Open the picture. Tick **The person (or their guardian) has withdrawn consent**.
 2. Select **Withdraw consent**.
 
-It leaves the site and its public copies are deleted. Copies may stay in a cache for a while; the report says so. The report lists every place that used the picture. Withdrawn consent cannot be restored: record a new one to use the picture again. If it was the receipt signature, new receipts leave it off; receipts already issued keep it, and the report says so.
+It leaves the site and its public copies are deleted. Copies may stay in a cache for a while; the report says so. If the report says the public files could not be deleted, select **Delete public files** near the top of the page until it says they are deleted. The report lists every place that used the picture. Withdrawn consent cannot be restored: record a new one to use the picture again. If it was the receipt signature, new receipts leave it off; receipts already issued keep it, and the report says so.
 
 Editors: tell an administrator the same day.
 
@@ -299,6 +299,7 @@ Editors: tell an administrator the same day.
 | "The image must be 10 MB or smaller." | Save a smaller copy |
 | "That file is not an image we can read." or "Upload a JPEG, PNG, WebP or AVIF image." | Save it as a JPEG and try again |
 | A message ending "Nothing was published." | The picture is still private. Try again |
+| A message ending "Select Delete public files to try again." | The picture is off the site, but its files are still public. Select **Delete public files**. If it keeps failing, tell the development team |
 
 ## 8. Search, sharing, links and redirects
 
@@ -395,6 +396,7 @@ The Ask page does not write answers itself. Visitors see only what staff have wr
 1. Open **Enquiries**. Filter by **Status** or **About**, or choose **Callbacks** under **Show** for people who asked to be rung.
 2. Open one, choose an **Owner**, set **Status** to **In progress** and select **Save**.
 3. Reply from your own email or phone. The admin sends no replies. Then set it to **Closed**.
+4. If a volunteer joins you, set **Placed as volunteer** instead, and leave it there. It keeps their application when old ones are deleted ([Settings](#settings)).
 
 The list shows the newest 1,000. **Export CSV** downloads what you have filtered.
 
@@ -402,8 +404,10 @@ The list shows the newest 1,000. **Export CSV** downloads what you have filtered
 
 - **Enquiry:** open it, tick **They asked for their details to be deleted (DPDP Act)** and select **Delete enquiry**.
 - **Newsletter or alerts:** open **Subscribers**, find the row, tick **They asked to be deleted** and select **Delete**.
+- **A gift they started but did not pay:** the same, under **Gifts started but not paid** on **Subscribers**. A paid gift is not listed there: the Foundation keeps its record.
 
 Check every place, including your own exports and emails. Deleting cannot be undone.
+Old details can also be deleted by themselves: see [How long details are kept](#how-long-details-are-kept-administrators).
 
 ### Subscribers (administrators)
 
@@ -412,6 +416,8 @@ Addresses are partly hidden on screen and complete in **Export CSV**. Treat that
 **The site does not send newsletters.** It collects and confirms the addresses. The Foundation still has to decide who sends them and with which tool. Whoever does must use a fresh export each time, write only to people who confirmed and have not stopped, and give every reader a way to stop.
 
 **Scheme alerts** are different: the system is built to send them when a published women-only or women-priority scheme opens, changes, shuts or has 7 days or less left. Correcting a name, summary or source sends nothing. They need the alerts switch in **Settings** and the background worker, which is not running yet.
+
+Once WhatsApp is connected, a person can also stop by answering an alert with only **STOP**, **UNSUBSCRIBE** or **बंद करें**. Their alerts end on WhatsApp and SMS, and **Confirmed** changes to **No**. START does not bring them back: they sign up again on the website and confirm. **Nobody sees any other reply.** It is not stored or passed on, so do not invite questions in a WhatsApp wording.
 
 ## 12. Donations and receipts
 
@@ -443,7 +449,7 @@ Administrators only.
 1. Complete the **Organisation record** first ([section 9](#9-organisation-record-documents-metrics-and-unproven-claims)). The system does not stop you if 80G details are missing.
 2. Open **Receipts**, choose the **Financial year** and select **Show**.
 3. Under **Gifts without a receipt**, enter the **Donor name**, address and email, the **Mode** and the **Donation type**. Select **Issue receipt**.
-4. If the page says it was not emailed, **copy the donor's link now and send it yourself. It is shown only once.**
+4. The donor's link appears at the top of the list. If the page says it was not emailed, **copy the donor's link now and send it yourself. It is shown only once.**
 
 Receipts are numbered in order each financial year, like `TMEF/2026-27/0001`. They are never issued by themselves: someone issues each one here.
 
@@ -469,7 +475,7 @@ Administrators only.
 
 ### How to add a colleague
 
-1. In the Supabase dashboard, open **Authentication**, then **Users**, select **Invite user** and enter their work email.
+1. In the Supabase dashboard, open **Authentication**, then **Users**. Create the account with their work email and a password. Do not send an invitation, whatever the note on the **Users** page says: the website has no page yet where an invited person can set a password. Give them the password in person or by phone.
 2. In the admin, open **Users**. Under **Add to the staff list**, enter the same email, their name and a **Role**. Select **Add**.
 
 ### How to change a role or remove access
@@ -502,9 +508,28 @@ Under **Feature switches**, type a one-line **Reason** and select **Turn on** or
 |---|---|
 | Alerts to subscribers | Lets scheme alerts go out. **Real people receive them**, so agree it first |
 | Nightly ingestion | Lets the worker read the switched-on scheme sources |
-| Search indexing, data retention | Not connected yet |
+| Deletion of old details | Lets the worker delete what is over its time every day. **It cannot be undone**, so read the next part first |
+| Search indexing | Not connected yet |
 
 **Integrations** shows what is set up. Keys are never shown. The development team sets them.
+
+### How long details are kept (administrators)
+
+While the deletion switch is on and the worker runs, it deletes every day:
+
+| What | When |
+|---|---|
+| Volunteer applications that are not **Placed as volunteer** | One year after they arrive, as the privacy policy says. A callback about volunteering counts as a callback |
+| Other enquiries, and callbacks | The days you set, counted from the last change after you set them to **Closed**. Open ones are kept, so close what is finished |
+| Give forms without a recorded gift | The days you set, counted from the day the form was sent |
+| Newsletter and alert sign-ups never confirmed | The days you set, counted from the day their last link ran out |
+| Answers to "Was this useful?" | The days you set |
+
+**An empty box means the details are kept.** The Foundation decides the numbers; type them under **Settings**, **How long details are kept**, from 7 to 3650 days. **Analytics** counts only what is kept.
+
+Gifts, receipts and the details of someone who paid are never deleted. A gift you typed in by hand is not linked to the donor's Give form. Issue its receipt before the form's days are over, or their name and address are gone.
+
+Addresses that confirmed and later stopped the newsletter or alerts are not covered. Delete them under **Subscribers** when asked.
 
 ## 14. Messages you may see anywhere
 

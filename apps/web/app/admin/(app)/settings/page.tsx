@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
+import { ContentForm } from "@/components/admin/content-form";
 import { Button } from "@/components/ui/primitives";
 import { adminDb, requireStaff } from "@/lib/supabase/admin";
-import { setFlag } from "./actions";
-import { FLAG_LABEL, INTEGRATIONS, isSet } from "./fields";
+import { saveRetention, setFlag } from "./actions";
+import { FLAG_LABEL, INTEGRATIONS, isSet, RETENTION_FIELDS } from "./fields";
 
 export const metadata: Metadata = { title: "Settings" };
 
 type Flag = { key: string; enabled: boolean; note: string | null; updated_at: string; admin_users: { display_name: string } | null };
+type Kept = { value: Record<string, number>; updated_at: string; admin_users: { display_name: string } | null };
 
 const cell = { padding: "8px 8px 8px 0", borderBottom: "1px solid var(--rule)", verticalAlign: "top" } as const;
 const section = { borderTop: "1px solid var(--rule)", paddingTop: "24px", marginTop: "40px" } as const;
@@ -15,13 +17,17 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
   await requireStaff("administrator");
   const sp = await searchParams;
   const db = await adminDb();
-  const { data: flags } = await db.from("feature_flags").select("key, enabled, note, updated_at, admin_users(display_name)").order("key");
+  const [{ data: flags }, { data: kept }] = await Promise.all([
+    db.from("feature_flags").select("key, enabled, note, updated_at, admin_users(display_name)").order("key"),
+    db.from("site_settings").select("value, updated_at, admin_users(display_name)").eq("key", "retention_days").maybeSingle<Kept>(),
+  ]);
 
   return (
     <>
       <h1 className="h-xl">Settings</h1>
       <p className="small" style={{ margin: "8px 0 0" }}>Administrators only.</p>
       {sp.flag && <p className="small" role="status">Switch changed.</p>}
+      {sp.saved && <p className="small" role="status">Saved.</p>}
       {sp.error && <p className="small" role="alert" style={{ color: "var(--coral-ink)" }}>{sp.error}</p>}
 
       <section aria-labelledby="flags" style={section}>
@@ -57,6 +63,26 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
             ))}
           </tbody>
         </table>
+      </section>
+
+      <section aria-labelledby="keep" style={section}>
+        <h2 id="keep" className="h-sm">How long details are kept</h2>
+        <p className="small" style={{ margin: "4px 0 12px", maxWidth: "70ch" }}>
+          Used only while the switch <code>retention_job</code> is on. Volunteer applications are deleted one year after they arrive, as the privacy policy says, unless
+          their status is Placed as volunteer. For the rest the policy gives no number of days: type the Foundation&rsquo;s decision, from 7 to 3650 days, or leave a box empty to
+          keep those details. Gifts, receipts and the details of people who paid are never deleted.
+        </p>
+        {kept && (
+          <p className="small" style={{ margin: "0 0 12px" }}>
+            Last change: {kept.admin_users?.display_name ?? "unknown"}, {new Date(kept.updated_at).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })}
+          </p>
+        )}
+        <ContentForm
+          action={saveRetention}
+          initial={Object.fromEntries(Object.entries(kept?.value ?? {}).map(([k, v]) => [k, String(v)]))}
+          fields={RETENTION_FIELDS}
+          translated={[]}
+        />
       </section>
 
       <section aria-labelledby="integrations" style={section}>
