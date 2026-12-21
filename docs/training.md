@@ -91,7 +91,7 @@ Dates, names, the trainer and where the recordings are kept: the Foundation and 
 3. The receipt details in the **Organisation record**. Issue a receipt, copy the link shown once, open it, void it, issue it again.
 4. Form 10BD, the empty PAN columns, the acknowledgement number, Form 10BE certificates.
 5. Adding a colleague, and switching off someone who has left.
-6. **Settings:** switches, reasons, integrations.
+6. **Settings:** switches, reasons, who receives each kind of enquiry, integrations.
 7. Running the site: whom to call, the renewals table, the Google Cloud date in January 2027.
 
 **Practise**

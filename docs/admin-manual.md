@@ -19,7 +19,7 @@ Words in **bold** are the exact labels on screen. To practise with made-up recor
 | Write the questions on the Ask page | [10](#10-questions) |
 | Answer an enquiry, delete someone's details | [11](#11-enquiries-and-subscribers) |
 | Record a gift, issue a receipt, prepare Form 10BD | [12](#12-donations-and-receipts) |
-| Add a colleague, change a switch | [13](#13-users-message-templates-and-settings) |
+| Add a colleague, change a switch, choose who receives enquiries | [13](#13-users-message-templates-and-settings) |
 | Understand a refusal message | [14](#14-messages-you-may-see-anywhere) |
 
 **Not connected yet.** These screens exist, but the outside service behind them is not set up:
@@ -393,10 +393,12 @@ The Ask page does not write answers itself. Visitors see only what staff have wr
 ### How to handle an enquiry
 
 1. Open **Enquiries**. Filter by **Status** or **About**, or choose **Callbacks** under **Show** for people who asked to be rung.
-2. Open one, choose an **Owner**, set **Status** to **In progress** and select **Save**.
+2. Open one, check the **Owner** or choose one, set **Status** to **In progress** and select **Save**.
 3. Reply from your own email or phone. The admin sends no replies. Then set it to **Closed**.
 
 The list shows the newest 1,000. **Export CSV** downloads what you have filtered.
+
+An administrator can choose who receives each kind of enquiry ([Settings](#settings)). That person is then the owner from the start and gets the email saying it arrived. Otherwise it has no owner and the email goes to the shared address.
 
 ### When someone asks to be deleted (administrators)
 
@@ -503,6 +505,8 @@ Under **Feature switches**, type a one-line **Reason** and select **Turn on** or
 | Alerts to subscribers | Lets scheme alerts go out. **Real people receive them**, so agree it first |
 | Nightly ingestion | Lets the worker read the switched-on scheme sources |
 | Search indexing, data retention | Not connected yet |
+
+Under **Who receives enquiries**, choose a colleague for each of the seven kinds and select **Save receivers**. New enquiries and callbacks of that kind get that person as their owner, and the email goes to them only. Earlier ones keep the owner they have. If you leave **Nobody chosen**, or the person is no longer active, new ones have no owner and the email goes to the shared address. When someone leaves, choose another person here. If the section says it could not load, the site's database still needs an update: tell the development team.
 
 **Integrations** shows what is set up. Keys are never shown. The development team sets them.
 
