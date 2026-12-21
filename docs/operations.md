@@ -92,7 +92,8 @@ A rollback changes the code only, never the database. Migrations are forward-onl
 Migrations are in `supabase/migrations`, `0001` to `0039`. There is no `0027` or `0035`. Rules: `supabase/README.md`.
 
 1. Run `npm run db:test`: it applies every migration to a throwaway database and runs the SQL tests.
-2. Take a backup of the target project (Supabase dashboard, Database → Backups).
+2. Take a backup of the target project: run the [nightly copy](#nightly-copy) once by hand, or Supabase dashboard,
+   Database → Backups on a paid plan.
 3. Apply to the **non-production** project first, check dev and test.
 4. Apply to **live** only on explicit approval, and before the code that needs them is deployed.
 
@@ -137,6 +138,32 @@ Follow Supabase's documentation (https://supabase.com/docs/guides/platform/backu
 
 **Files are not in the backup.** Images, PDFs and signatures live in Supabase Storage. A restore does not bring back
 a deleted file. The Foundation should keep its originals.
+
+### Nightly copy
+
+A copy outside Supabase, in the Foundation's own Google Cloud storage: every night at 01:00, two files, deleted after
+30 days (and gone for good 7 days later). It holds everything people sent us, so only the project owner should be able to open the bucket, and someone
+deleted on request stays in the copies until those days have passed.
+
+**Set up** (project owner, Cloud Shell, once per environment; it asks for the connection string and takes the first copy):
+`bash apps/worker/backup.sh prod`. It ends with `BACKUP_DONE`; anything else means there is no copy.
+
+**Take one now:** `gcloud run jobs execute tanmaysaachi-backup-prod --region asia-south1 --wait`
+
+**Check once a month** that last night's files are there: `gcloud storage ls -l gs://tanmaysaachi-web-backup-prod`.
+Nothing emails when a night fails. If the database password changes, add the new connection string as a new version
+of the secret `supabase-db-url-prod`, then take a copy.
+
+**Restore into a new, empty Supabase project** (for one that is lost; to undo a mistake on a working project use Supabase's own
+backups, or copy single rows from here by hand). In Cloud Shell, with `$URL` the new project's Session pooler string:
+
+1. Download both files: `gcloud storage cp "gs://tanmaysaachi-web-backup-prod/<date>-*.dump" .`
+2. Staff sign-ins first: `docker run --rm -v "$PWD:/d" postgres:17-alpine pg_restore -d "$URL" /d/<date>-accounts.dump`
+3. Then the site, same command with `<date>-site.dump`. One error, `schema "public" already exists`, is normal.
+4. In the SQL editor run `0012_storage.sql` and `0020_document_files_storage.sql` from `supabase/migrations`. Without them
+   staff cannot upload or see files: their rules are not in the copy.
+5. Upload the pictures and PDFs again, give the site and the worker the new project's address and keys, delete the downloaded files, and go on
+   with step 5 of the list above.
 
 ## Rotate a secret
 
@@ -241,7 +268,7 @@ by the Foundation and the development team; write the name and date in the Found
 |---|---|---|
 | **Google Cloud free trial** | Ends around **20 January 2027** | All three sites stop. Google deletes the stopped resources for good after a 30-day grace period. A billing account administrator must activate the paid account **before** that date (Google Cloud console, **Activate**). See https://docs.cloud.google.com/free/docs/free-cloud-features |
 | Domain `tanmaysaachi.org` | Yearly; check the date at the registrar | Site and email addresses on the domain stop |
-| Supabase plan | Monthly, on a paid plan | No daily backups; a free project can be paused when unused |
+| Supabase plan | Monthly, on a paid plan | No daily backups by Supabase (the [nightly copy](#nightly-copy) goes on); a free project can be paused when unused |
 | Postmark | Once in use | No emails |
 | Razorpay, WhatsApp and SMS accounts | Once in use | No online gifts; no phone alerts |
 | 80G registration | Its end date is in the **Organisation record** | Receipts print an ended registration. The Foundation's accountant renews it |
@@ -250,7 +277,7 @@ HTTPS certificates for the domains are renewed by Firebase Hosting without any a
 
 ## Not set up yet
 
-- The worker's job and schedule (above).
+- The worker's job and schedule (above), and the [nightly copy](#nightly-copy).
 - Uptime and error alerts: nothing in this repository configures them.
 - Mail, Razorpay, WhatsApp, SMS, Google figures and Vertex AI: whether each has its variables shows in the admin,
   **Settings**, **Integrations**.
