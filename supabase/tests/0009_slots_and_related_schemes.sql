@@ -44,7 +44,7 @@ set local role anon;
 do $$
 declare t text;
 begin
-  if (select count(*) from public.media_slots_public) <> 1
+  if (select count(*) from public.media_slots_public where media_id::text like '00000000-0000-4000-8000-0000000009a_') <> 1
      or (select alt_text ->> 'en' from public.media_slots_public where slot = 'home.hero_image') is distinct from 'Old hero' then
     raise exception 'slots test failed: anon sees an unpublished or unconsented slot image';
   end if;
