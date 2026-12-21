@@ -69,7 +69,8 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
         <ol style={{ marginTop: "8px" }}>
           <li>In the Supabase dashboard, open Authentication, then Users, and choose Invite user. Enter their work email.</li>
           <li>Add them to the staff list below with the same email and a role.</li>
-          <li>They accept the invite, set a password and set up two-step sign-in on first visit. Until then they cannot see anything.</li>
+          <li>They open the link in the invitation email, choose a password and set up two-step sign-in. Until then they cannot see anything.</li>
+          <li>If the link has expired, they choose “Forgotten your password?” on the sign-in page to get a new one.</li>
         </ol>
         <p className="small" style={{ marginTop: "8px" }}>Deactivating someone here stops their access at once; their name stays on what they made.</p>
 

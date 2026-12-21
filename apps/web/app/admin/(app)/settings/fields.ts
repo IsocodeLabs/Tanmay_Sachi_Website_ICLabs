@@ -4,6 +4,7 @@ import type { Field } from "@/components/admin/content-form";
 export const FLAG_LABEL: Record<string, string> = {
   outbound_alerts: "WhatsApp, SMS and email alerts to subscribers",
   live_ingestion: "Nightly ingestion from government scheme sources",
+  rank_tracking: "Weekly lookup of keyword positions in Google, paid from the Foundation's DataForSEO account",
   search_indexing: "Not connected yet. Whether search engines may index the site is set on the server (ROBOTS_MODE)",
   retention_job: "Daily deletion of personal details whose time is over, as set under How long details are kept. What is deleted cannot be brought back",
 };

@@ -9,7 +9,7 @@ code has but no environment uses.
 | Part | Where | What it does |
 |---|---|---|
 | Website and admin | `apps/web` (Next.js 15, one Cloud Run service per environment) | Public pages at `/en/…` and `/hi/…`, staff admin at `/admin`, five API routes: Razorpay webhook, WhatsApp webhook, one-click unsubscribe, page refresh for the worker, `/api/health` for the uptime check |
-| Worker | `apps/worker` (plain Node, its own container, made to run as a Cloud Run job) | Reads government scheme sources, queues changes for review, finds schemes due for re-checking, sends scheme alerts, scans for broken links, records missed Razorpay refunds, deletes personal details whose time is over |
+| Worker | `apps/worker` (plain Node, its own container, made to run as a Cloud Run job) | Reads government scheme sources, queues changes for review, finds schemes due for re-checking, sends scheme alerts, scans for broken links, records missed Razorpay refunds, deletes personal details whose time is over, looks up keyword positions in Google |
 | Database, sign-in, files | Supabase: Postgres, Auth, Storage | Holds all content, visitor forms, donations and images, and enforces who may see or change what |
 
 The website and the worker share no code, except that `messaging.ts` is copied in both and a test compares the two. They meet in the database, and the worker also calls one
@@ -34,6 +34,9 @@ and inserts with the public key. The database accepts
 the insert only with the website's secret header, so posting straight to the database fails.
 Visitors can add rows and never read them back, and nobody can write through the public views (migration 0034). Staff get an email holding the enquiry's topic and an
 admin link, not the person's details. A callback is an enquiry (`leads`) with a preferred time.
+An administrator chooses who receives each enquiry type (`enquiry_routes`, migration 0043). A database trigger makes that person
+the new row's owner, and the website, with its secret header, asks the database for their address. With nobody active chosen
+the row has no owner and the email goes to `STAFF_NOTIFY_EMAIL`, as it does when that lookup fails or the email to the chosen person is refused. The enquiry is saved either way.
 
 **How the hourly limit knows a visitor** (`clientIp` in `apps/web/lib/forms/guard.ts`). Firebase Hosting writes the
 visitor's address into `X-Forwarded-For` and Cloud Run adds Hosting's own after it, so the code takes the second
@@ -90,7 +93,9 @@ refuses text telling a reader they are eligible.
 
 - **Visitors** use the public key. The `anon` role has no right to read any table, only the public
   views, plus insert rights on named columns of the form tables.
-- **Staff** sign in with a password and an authenticator code. Accounts are by invitation. The admin
+- **Staff** sign in with a password and an authenticator code. Accounts are by invitation. Invitation and
+  reset emails open `/admin/email-link`: the token is after the `#`, so it reaches no server log, and is used
+  only when the person presses Continue. A new password never skips the authenticator code. The admin
   runs as the signed-in person, not with a privileged key. `app.staff_role()` returns a role only for
   an active staff member in a two-step session, and row-level security on every table uses it.
 - **Two roles.** Editors work on content and enquiries. Administrators also handle donations,
@@ -99,7 +104,7 @@ refuses text telling a reader they are eligible.
   (`requireStaff`), and the database checks it again.
 - **The service-role key** bypasses row-level security. Only the worker uses it.
 - A few database functions run with raised rights for one narrow job each: confirming or ending a
-  subscription, the rate limit, the Razorpay and WhatsApp webhooks, a donation's status, opening a receipt by its link.
+  subscription, the rate limit, an enquiry's owner and notice address, the Razorpay and WhatsApp webhooks, a donation's status, opening a receipt by its link.
 - Admin pages carry a strict content security policy and are never cached or indexed.
 
 ## Environments
@@ -126,6 +131,7 @@ unset the feature is off and the site still works.
 | Postmark | Email | The recipient's address and the message |
 | Google Analytics 4 | Page views | Visits, only from people who accept the analytics banner |
 | GA4 Data API, Search Console API | Figures in `/admin/analytics` | Read-only requests; no visitor data is sent |
+| DataForSEO | Weekly keyword positions in Google, when switched on; on the Foundation's own account | The keywords staff list; no visitor data |
 | WhatsApp (Meta Cloud API), an SMS provider (not chosen) | Scheme alerts to phones, when connected; from Meta, delivery reports and STOP replies | The phone number and the approved message |
 | Vertex AI (Gemini) | Draft scheme summaries; alt-text suggestions | Public scheme text; images with consent on file, when a staff member asks |
 | Government sources | Scheme data | Read-only requests |
@@ -135,7 +141,8 @@ No Google key is stored.
 
 ## Not running yet
 
-- The worker has no Cloud Run job or schedule, so ingestion, alerts, page refresh, link scans and the deletion of old details run only by hand.
+- The worker has no Cloud Run job or schedule, so ingestion, alerts, page refresh, link scans, keyword ranks and the deletion of old details run only by hand.
+- Keyword ranks are written but have no DataForSEO account.
 - PIB has been read live by hand. myScheme and NITI WEP wait for written permission.
 - WhatsApp and SMS alerts are written but have no provider account, so no WhatsApp delivery report or STOP reply arrives yet.
   SMS has neither: that needs a provider first.

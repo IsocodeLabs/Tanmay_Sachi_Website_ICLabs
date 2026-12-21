@@ -10,7 +10,7 @@ export function fakeDb(tables: Record<string, Row[]>, unique: Record<string, str
   const from = (name: string) => {
     const all = () => (tables[name] ??= []);
     const tests: ((r: Row) => boolean)[] = [];
-    let error: { message: string } | null = null;
+    let error: { message: string; code?: string } | null = null;
     let [first, last] = [0, Infinity];
     let sort: [string, boolean] | null = null;
     const value = (r: Row, k: string) => (k.includes("->>") ? (r[k.split("->>")[0]!] as Row | undefined)?.[k.split("->>")[1]!] : r[k]);
@@ -46,7 +46,7 @@ export function fakeDb(tables: Record<string, Row[]>, unique: Record<string, str
       insert: step((rows: Row | Row[]) => {
         const added = [rows].flat().map((r) => ({ id: String(nextId++), ...r }));
         run = () => {
-          if (added.some((r) => clash(r, unique[name] ?? ["id"]))) return (error = { message: "duplicate key value violates unique constraint" }), [];
+          if (added.some((r) => clash(r, unique[name] ?? ["id"]))) return (error = { message: "duplicate key value violates unique constraint", code: "23505" }), [];
           return all().push(...added), added;
         };
       }),

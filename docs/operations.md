@@ -39,8 +39,8 @@ In the commands below `<svc>` is one of the three service names.
   3. `gcloud run deploy tanmaysaachi-web --source . --region asia-south1 --project tanmaysaachi-web`
   4. Delete `build.env`. Open `/en`, `/hi`, `/admin` and `/robots.txt`.
   5. Once, on the live Supabase project: Authentication → Sign In / Providers → turn off **Allow new users to sign up**.
-     Off on non-production since 2026-12-21. Staff accounts are made in the dashboard, with a password: the website has no
-     page where an invited person can set one. The first administrator needs one SQL statement ([launch.md](launch.md), part 7).
+     Off on non-production since 2026-12-21. Staff accounts are made in the dashboard: by invitation once the
+     [emails](#invitation-and-password-emails) are set up, with a password until then. The first administrator needs one SQL statement ([launch.md](launch.md), part 7).
 - CI (`.github/workflows/ci.yml`) must be green before any merge.
 
 **Values fixed at build time.** Anything the browser itself reads must be in `build.env` when the image is
@@ -107,7 +107,7 @@ A version from before `0018` opens on a newer database, but its forms fail (see 
 
 ## Apply database migrations
 
-Migrations are in `supabase/migrations`, `0001` to `0042`. There is no `0027` or `0035`. Rules: `supabase/README.md`.
+Migrations are in `supabase/migrations`, `0001` to `0044`. There is no `0027` or `0035`. Rules: `supabase/README.md`.
 
 1. Run `npm run db:test`: it applies every migration to a throwaway database, runs the SQL tests, and rehearses the
    upgrade below on a database at `0007` that already holds made-up rows.
@@ -120,6 +120,12 @@ For more than one new migration use the [one-step upgrade](#bring-a-database-up-
 paste the file into the Supabase dashboard's SQL editor, or
 with the Supabase CLI: `supabase link --project-ref <ref>` then `supabase db push`. Use one way per project: the
 CLI does not know about files pasted by hand.
+
+`0044` changes no row: it adds the keyword ranks, their switch (off) and the rule on their monthly limit. Without it the admin's
+**Keyword ranks** page says that it is missing, and the `ranks` command asks for nothing.
+
+`0043` changes no row: it adds who receives each enquiry type. The code may run before it: until then every notice goes to
+`STAFF_NOTIFY_EMAIL` and that part of the admin's Settings page says it could not load.
 
 `0042` changes no row: it adds the data-keeping job and the enquiry status **Placed as volunteer** (saving that status is refused
 until it runs). From then on nobody can delete a gift, a payment event or a Form 10BD filing, not even in the SQL editor.
@@ -336,7 +342,7 @@ short-lived tokens.
 ## Background worker (`apps/worker`)
 
 Reads scheme sources, finds schemes due for checking, sends alerts, scans links, records Razorpay refunds the website
-missed, deletes personal details whose time is over and refreshes pages. What each command does, its variables and the set-up commands are in `apps/worker/README.md`.
+missed, deletes personal details whose time is over, looks up keyword positions in Google and refreshes pages. What each command does, its variables and the set-up commands are in `apps/worker/README.md`.
 
 **Not set up yet:** no Cloud Run job and no Cloud Scheduler entry exist. Until then it runs only by hand.
 
@@ -349,6 +355,7 @@ missed, deletes personal details whose time is over and refreshes pages. What ea
 | `npm run worker:once -- links` | Sunday 04:00 | `SITE_URL` of a site with `ROBOTS_MODE=index`, so not dev or test |
 | `npm run worker:once -- refunds` | daily 05:00 | `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`; the mail variables for its email |
 | `npm run worker:once -- retention` | daily 03:00 | `retention_job` on to delete; with it off it only counts |
+| `npm run worker:once -- ranks` | Monday 03:00 | `rank_tracking` on and a monthly limit set, `DATAFORSEO_LOGIN`, `DATAFORSEO_PASSWORD`, `SITE_URL`. **Costs money** |
 
 Every run needs `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`, and ends by refreshing the pages waiting in
 `cache_refresh_queue`, which needs `SITE_URL` and `REVALIDATE_SECRET`. Without those two the pages wait.
@@ -394,6 +401,66 @@ message and has not said more. A failed message is not sent again.
 If the logs show `whatsapp webhook failed`, the database refused a call. Meta repeats it for up to seven days. An answer of
 401 means the App Secret in the database is not the app's.
 
+## Keyword ranks (DataForSEO)
+
+Optional, and paid by the Foundation from its own account. Turning it off changes nothing else on the site. To start:
+
+1. The Foundation opens an account at DataForSEO and adds money to it. Its dashboard, **API Access**, shows the API login and password.
+2. Save the two in Secret Manager as `dataforseo-login-<environment>` and `dataforseo-password-<environment>`, then run
+   `setup.sh` again and create the `ranks` schedule (`apps/worker/README.md`). Do this for live only: on test the site's own
+   address is not in Google.
+3. In the admin, an administrator sets the **Monthly limit** under **Keyword ranks**, then turns on `rank_tracking` in **Settings**.
+
+To stop: turn off the switch. No further lookup is paid for from that moment, also in the middle of a run.
+How the limit is kept, and what a failed run costs, is in `apps/worker/README.md`.
+
+## Invitation and password emails
+
+Supabase sends two emails to staff: the invitation and the reset link. Until the steps below are done, their links do not
+reach the page where a password is chosen. Project owner, Supabase dashboard, once per project (non-production first,
+then live, each **after** the website version with `/admin/email-link` is running there):
+
+1. **Authentication → URL Configuration → Site URL:** `https://test.tanmaysaachi.org` for non-production,
+   `https://tanmaysaachi.org` for live, without a slash at the end. Dev and test share one project, so both get links to the test
+   site; the new password works on both. No redirect URL is needed.
+2. **Authentication → Emails → SMTP Settings:** turn on custom SMTP with the Foundation's mail provider. Without it Supabase
+   writes only to members of the Supabase organisation, a few emails an hour, and a free project made since June 2026 cannot change the
+   templates. Turn off link tracking at the provider: it rewrites the links and they stop working.
+3. **Authentication → Emails → Templates → Invite user.** Subject `Your Tanmaysaachi admin account`. Replace the whole body with:
+
+   ```html
+   <h2>Your Tanmaysaachi admin account</h2>
+   <p>An account was made for you to work on the Tanmaysaachi website. Choose a password to start:</p>
+   <p><a href="{{ .SiteURL }}/admin/email-link#token_hash={{ .TokenHash }}&type=invite">Choose a password</a></p>
+   <p>The link works once, for one hour. If it has expired, ask for a new one on the page it opens.</p>
+   ```
+
+4. **Reset password** (same screen). Subject `Choose a new password`. Replace the whole body with:
+
+   ```html
+   <h2>Choose a new password</h2>
+   <p>Someone asked for a new password for your Tanmaysaachi admin account. If it was you, choose one here:</p>
+   <p><a href="{{ .SiteURL }}/admin/email-link#token_hash={{ .TokenHash }}&type=recovery">Choose a new password</a></p>
+   <p>The link works once, for one hour. If you did not ask for this, ignore this email: your password stays the same.</p>
+   ```
+
+   Keep the `#` in both links: what follows it is never sent to a server, so the token stays out of the logs. Do not use
+   `{{ .ConfirmationURL }}`: mail scanners that open links would use it up.
+5. **Authentication → Sign In / Providers → Email:** set **Minimum password length** to 12, the rule shown next to the field
+   (`MIN_PASSWORD_LENGTH` in `apps/web/lib/admin/password.ts`; change both together). Leave **Email OTP expiration** at 3600 seconds, the
+   hour the emails promise. Leave **Secure password change** and **Require current password when updating** off: the page asks for the
+   authenticator code instead, and with either on a signed-in change can be refused.
+6. **Authentication → Emails → Security notifications:** turn on **Password changed**, so that the person hears of a change they did not make.
+7. **Check it:** on the sign-in page select **Forgotten your password?** with your own address, open the link, choose a password
+   and sign in with it and your code. Then invite a second address of yours and follow that link too.
+
+If no email comes, look in the website's log for `password reset email failed` with Supabase's reason, and in Supabase under
+Logs → Auth. The page itself never says so, because that would show which addresses have accounts. The page takes 5 requests an hour from one
+connection and sends 3 an hour to one address.
+
+**A lost phone:** in Authentication → Users open the person, remove their authenticator (MFA factor), and make sure it is really them
+asking. They set up a new one at the next sign-in.
+
 ## Google Analytics and Search Console figures
 
 `/admin/analytics` reads both as the website's own service account, through the Cloud Run metadata
@@ -432,6 +499,7 @@ by the Foundation and the development team; write the name and date in the Found
 | Supabase plan | Monthly, on a paid plan | No daily backups by Supabase (the [nightly copy](#nightly-copy) goes on); a free project can be paused when unused |
 | Postmark | Once in use | No emails |
 | Razorpay, WhatsApp and SMS accounts | Once in use | No online gifts; no phone alerts |
+| DataForSEO balance | Once in use | No new keyword positions; nothing else changes |
 | 80G registration | Its end date is in the **Organisation record** | Receipts print an ended registration. The Foundation's accountant renews it |
 
 HTTPS certificates for the domains are renewed by Firebase Hosting without any action.
@@ -439,6 +507,7 @@ HTTPS certificates for the domains are renewed by Firebase Hosting without any a
 ## Not set up yet
 
 - The worker's job and schedule (above), and the [nightly copy](#nightly-copy).
+- The [invitation and password emails](#invitation-and-password-emails) in Supabase.
 - The [email alerts](#be-told-by-email): the script is ready, the project owner has to run it.
 - Mail, Razorpay, WhatsApp, SMS, Google figures and Vertex AI: whether each has its variables shows in the admin,
   **Settings**, **Integrations**.

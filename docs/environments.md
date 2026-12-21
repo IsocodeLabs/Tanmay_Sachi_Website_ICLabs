@@ -27,7 +27,7 @@ Rules (TDD v2.0 §12, §15.1):
 | `FORM_SECRET` | no | visitor forms are refused without it; its SHA-256 is stored in the database |
 | `UNSUBSCRIBE_SECRET` | no | makes the stop and preferences links; the same value on the worker. Alert sign-up is refused without it |
 | `POSTMARK_SERVER_TOKEN`, `MAIL_FROM` | no | all outgoing email; unset means nothing is sent |
-| `STAFF_NOTIFY_EMAIL` | no | who is told about a new enquiry |
+| `STAFF_NOTIFY_EMAIL` | no | who is told about a new enquiry when no active person is chosen for its type in **Settings**, or the email to them is refused |
 | `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` | no | online gifts; the same values on the worker, for its daily refund check. The webhook secret is in the database, not here |
 | `NEXT_PUBLIC_RAZORPAY_KEY_ID` | yes | the same key id, for Razorpay Checkout |
 | `RAZORPAY_PAGE_URL` | no | hosted payment page used when the three keys are unset |
@@ -40,5 +40,5 @@ Rules (TDD v2.0 §12, §15.1):
 | `VERTEX_PROJECT`, `VERTEX_LOCATION`, `VERTEX_MODEL` | no | alt text suggestions in the media library; unset hides the button |
 | `REVALIDATE_SECRET` | no | the background worker sends the same value to `POST /api/revalidate` to refresh pages; unset means every call is refused |
 
-The background worker's variables are in `apps/worker/README.md`. How to change a secret is in `operations.md`.
+The background worker's variables, among them the DataForSEO login that only the worker may have, are in `apps/worker/README.md`. How to change a secret is in `operations.md`.
 `NEXT_PUBLIC_ADMIN_URL`, `DATABASE_URL` and `DATABASE_URL_DIRECT` are in `.env.example`, but no code reads them today.

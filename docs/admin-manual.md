@@ -19,7 +19,7 @@ Words in **bold** are the exact labels on screen. To practise with made-up recor
 | Write the questions on the Ask page | [10](#10-questions) |
 | Answer an enquiry, delete someone's details | [11](#11-enquiries-and-subscribers) |
 | Record a gift, issue a receipt, prepare Form 10BD | [12](#12-donations-and-receipts) |
-| Add a colleague, change a switch | [13](#13-users-message-templates-and-settings) |
+| Add a colleague, change a switch, choose who receives enquiries | [13](#13-users-message-templates-and-settings) |
 | Understand a refusal message | [14](#14-messages-you-may-see-anywhere) |
 
 **Not connected yet.** These screens exist, but the outside service behind them is not set up:
@@ -29,6 +29,7 @@ Words in **bold** are the exact labels on screen. To practise with made-up recor
 | WhatsApp and SMS alerts | Nothing is sent on either channel |
 | Razorpay (online gifts) | The Give page saves what a visitor wanted to give but takes no money. Record gifts by hand |
 | Google Analytics and Search Console | The test site shows Google's figures. They are 0 until the live site counts visits. The live site is not connected yet |
+| Keyword ranks | You can list keywords, but no position is looked up |
 | Vertex AI drafts | No drafted scheme summaries and no suggested alt text. Write them yourself |
 | Nightly scheme reading, alert sending and the deletion of old details | Run only by hand, by the development team |
 | The **Search indexing** switch in **Settings** | It says "Not connected yet". Changing it does nothing |
@@ -42,25 +43,36 @@ The admin is at `/admin` on the website. No public page links to it.
 
 ### First time
 
-1. Get your email address for signing in and a password from the person who made your account. The website has no page yet where you can choose or change a password.
-2. Go to `/admin`. On **Staff sign-in**, enter your **Email** and **Password** and select **Sign in**.
+1. Open the link in the invitation email and select **Continue**. The link works once, for one hour.
+2. Type a **New password** of at least 12 characters and select **Save password**, then **Continue**.
 3. Select **Set up two-step sign-in**.
 4. Open an authenticator app on your phone, such as Google Authenticator or Microsoft Authenticator. Scan the QR code, or type in the **Key**.
 5. Type the **Six-digit code** from the app and select **Continue**.
 
-After that, every sign-in asks for your password and the current code. Closing the browser normally ends your sign-in, but some browsers restore it. To leave, always select **Sign out** in the side menu (on a phone, select **Menu** first).
+After that, go to `/admin`: every sign-in asks for your password and the current code. Closing the browser normally ends your sign-in, but some browsers restore it. To leave, always select **Sign out** in the side menu (on a phone, select **Menu** first).
 
 ### If it does not work
 
 | You see | Do this |
 |---|---|
-| "That email and password do not match a staff account." | Check both. Use the email your account was made with |
+| "That email and password do not match a staff account." | Check both. Use the email you were invited with |
+| "This link has expired or was already used. Ask for a new one below." | Select **Ask for a new link**. This also works for an invitation |
+| "This address is not complete. Open the link from the email again." | Select the link in the email itself; a copied address may be cut off |
 | "That code did not work. Codes change every 30 seconds; try the current one." | Wait for a new code. If it keeps failing, set your phone's clock to automatic |
 | "Could not start two-step set-up. Try again." | Try again. If it keeps happening, tell the development team |
 | **No access** | Your account is switched off, or the page is for administrators. Ask an administrator |
 | "Sign-in is not available in this environment." | The site is not connected to its database. Tell the development team |
 
-**Forgotten password or lost phone:** the admin has no reset of its own. Someone with access to the Supabase dashboard must do it. The Foundation and the development team still have to decide who that is after handover.
+### Change or reset your password
+
+- **Signed in:** select **Change password** in the side menu, above **Sign out** (on a phone, select **Menu** first). Type the new password and the current **Six-digit code**, then select **Save password**.
+- **Forgotten:** on **Staff sign-in** select **Forgotten your password?**, enter your email and select **Email me a link**. Open the link within one hour, select **Continue**, and choose a new password as above. The page gives the same answer for every address, so check that you typed yours correctly.
+
+A new password signs the account out on every other device. If you get "Too many requests", wait an hour.
+
+**Not connected yet:** the invitation and reset emails lead to these pages only after the project owner has set them up in Supabase (`operations.md`, "Invitation and password emails").
+
+**Lost phone:** a new password does not replace the code. Someone with access to the Supabase dashboard must remove the old authenticator; you then set up a new one at the next sign-in. The Foundation and the development team still have to decide who that is after handover.
 
 ## 2. The menu and the two roles
 
@@ -69,7 +81,7 @@ Your name and role are in the side menu. Items marked * show only to administrat
 | Group | Items |
 |---|---|
 | Overview | Dashboard, Analytics |
-| Content | Site pages, Pillars, Projects, Articles, Schemes, Scheme sources, Questions, Media, Search and sharing, Broken links |
+| Content | Site pages, Pillars, Projects, Articles, Schemes, Scheme sources, Questions, Media, Search and sharing, Broken links, Keyword ranks |
 | Organisation | Organisation record, Documents, Metrics, Unproven claims, All content (read-only) |
 | Inbox | Enquiries, Subscribers*, Donations*, Receipts* |
 | Administration* | Redirects*, Users*, Message templates*, Settings* |
@@ -79,6 +91,7 @@ Editors can open everything without a star. Inside those pages, only an administ
 - change the **Organisation record** or a scheme source;
 - adjust a giving tier, or see what a project has raised;
 - withdraw consent for an image;
+- set the monthly limit for keyword ranks;
 - delete an enquiry.
 
 **Dashboard** opens after sign-in. It shows scheme changes waiting for review, published schemes due for checking, new enquiries and the health of the scheme sources. Start your day there.
@@ -317,6 +330,27 @@ If you see "That image is no longer published in this language. Choose another."
 
 **Broken links** lists links that lead nowhere and the pages they are on. Correct the link on that page. It leaves the list after the next scan. The development team runs the scan by hand today, so the list may be old or say "No scan has run yet."
 
+### Keyword ranks
+
+**Keyword ranks** shows where this site stands in Google in India, on a phone, for the words you list. It is looked up once a week, and the Foundation pays for each lookup from its own DataForSEO account. It starts switched off.
+
+1. Under **Add a keyword**, type what someone would type into Google, choose **English** or **Hindi**, and select **Add keyword**. Leave out the colon (:).
+2. After the next weekly run the list shows the **Position**, the **Change** since the time before, and the **Page found**. Position 1 is the top. "Not in the first 30" means Google did not show this site that high.
+3. Select **Stop** when you no longer need a keyword. Its history stays, and **Follow again** brings it back.
+
+**Cost** shows what was spent this month and what the next run will cost at the last price, in US dollars. Before anything is looked up, an administrator must:
+
+1. type an amount under **Monthly limit** and select **Save limit**. When it is used up, lookups stop until the next month. 0 stops them all;
+2. turn on the `rank_tracking` switch in **Settings**.
+
+If nothing is being looked up, the page says why.
+
+| You see | Do this |
+|---|---|
+| "The background worker has no DATAFORSEO_LOGIN, DATAFORSEO_PASSWORD." | The account is not connected. Tell the development team |
+| "DataForSEO refused the account: …" | Often the balance is empty. Whoever looks after the account checks it |
+| "… counts as spent and is not asked again this week." | DataForSEO did not answer clearly, so the run stopped. The keywords it had not reached wait for the next weekly run; to have them sooner, ask the development team to run it again |
+
 ### How to redirect an old address (administrators)
 
 1. Open **Redirects** and select **New redirect**.
@@ -394,11 +428,13 @@ The Ask page does not write answers itself. Visitors see only what staff have wr
 ### How to handle an enquiry
 
 1. Open **Enquiries**. Filter by **Status** or **About**, or choose **Callbacks** under **Show** for people who asked to be rung.
-2. Open one, choose an **Owner**, set **Status** to **In progress** and select **Save**.
+2. Open one, check the **Owner** or choose one, set **Status** to **In progress** and select **Save**.
 3. Reply from your own email or phone. The admin sends no replies. Then set it to **Closed**.
 4. If a volunteer joins you, set **Placed as volunteer** instead, and leave it there. It keeps their application when old ones are deleted ([Settings](#settings)).
 
 The list shows the newest 1,000. **Export CSV** downloads what you have filtered.
+
+An administrator can choose who receives each kind of enquiry ([Settings](#settings)). That person is then the owner from the start and gets the email saying it arrived. Otherwise it has no owner and the email goes to the shared address.
 
 ### When someone asks to be deleted (administrators)
 
@@ -475,8 +511,9 @@ Administrators only.
 
 ### How to add a colleague
 
-1. In the Supabase dashboard, open **Authentication**, then **Users**. Create the account with their work email and a password. Do not send an invitation, whatever the note on the **Users** page says: the website has no page yet where an invited person can set a password. Give them the password in person or by phone.
+1. In the Supabase dashboard, open **Authentication**, then **Users**. Select **Invite user** and enter their work email. This needs the email set-up in [operations.md](operations.md#invitation-and-password-emails); until it is done, create the account with a password instead and give it to them in person or by phone. They can then change it with **Change password** in the side menu.
 2. In the admin, open **Users**. Under **Add to the staff list**, enter the same email, their name and a **Role**. Select **Add**.
+3. They open the link in the invitation email, choose a password and set up two-step sign-in ([section 1](#1-sign-in)). If the link has expired, they select **Forgotten your password?** on the sign-in page.
 
 ### How to change a role or remove access
 
@@ -508,8 +545,11 @@ Under **Feature switches**, type a one-line **Reason** and select **Turn on** or
 |---|---|
 | Alerts to subscribers | Lets scheme alerts go out. **Real people receive them**, so agree it first |
 | Nightly ingestion | Lets the worker read the switched-on scheme sources |
+| Keyword ranks | Lets the worker look up the listed keywords every week. **It costs money**; set the monthly limit first |
 | Deletion of old details | Lets the worker delete what is over its time every day. **It cannot be undone**, so read the next part first |
 | Search indexing | Not connected yet |
+
+Under **Who receives enquiries**, choose a colleague for each of the seven kinds and select **Save receivers**. New enquiries and callbacks of that kind get that person as their owner, and the email goes to them only. If their mailbox is refused, it goes to the shared address. Earlier ones keep the owner they have. If you leave **Nobody chosen**, or the person is no longer active, new ones have no owner and the email goes to the shared address. When someone leaves, choose another person here. If the section says it could not load, open the page again. If it still does, the site's database may need an update: tell the development team.
 
 **Integrations** shows what is set up. Keys are never shown. The development team sets them.
 
