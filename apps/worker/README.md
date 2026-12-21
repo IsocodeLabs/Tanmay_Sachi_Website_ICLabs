@@ -30,7 +30,7 @@ entry is replaced by one with the current content. Two runs at the same time are
 | `SITE_URL` | for `links`, `alerts` and page refresh | The website's address, such as `https://tanmaysaachi.org` |
 | `REVALIDATE_SECRET` | for page refresh | Shared with the website, which needs the same value. Any long random string, from Secret Manager |
 | `POSTMARK_SERVER_TOKEN`, `MAIL_FROM` | for `alerts` | Alert, failure and day-75 emails. Any unset: `alerts` fails before it matches anything, the other commands send no mail |
-| `SCHEME_REVIEWER_EMAIL` | no | Who gets the failure and day-75 emails. Unset: nobody |
+| `SCHEME_REVIEWER_EMAIL` | no | Who gets the source, failed alerts run and day-75 emails. Unset: nobody |
 | `VERTEX_PROJECT`, `VERTEX_LOCATION`, `VERTEX_MODEL` | no | AI drafting (§8.6). Any unset: drafting is off |
 | `DRAFT_CAP` | no | Drafts per run (default 20; not a number: none) |
 | `UNSUBSCRIBE_SECRET` | for `alerts` | The same secret as the web app, or every alert is refused |
@@ -190,7 +190,13 @@ that catalogue source (same polite client and request budget) and compares only 
 so a fresh `changed` signal sits next to the high-priority one. Results are under `refetch` in the
 PIB entry of the `job_runs` detail. Disabled, manual or disallowed sources are skipped.
 
-## Failure email
+## Source emails: once down, once back
 
-A failed source run emails the failing sources to `SCHEME_REVIEWER_EMAIL` (`src/mail.ts`). Every failed run
-also exits non-zero, for the scheduler to alert on.
+`SCHEME_REVIEWER_EMAIL` gets one email when a source stops working and one when it works again (`src/mail.ts`).
+Each source is compared with its own previous finished run (`previous` in its `job_runs` entry): failed now after a
+success, or on its first run, is "stopped working"; succeeded now after a failure is "working again". A source that
+keeps failing sends nothing, so a day-long PIB outage sends two emails, not 24. One email lists both groups.
+An error that stops the whole run (a mistyped command, a database error) is treated the same way against the previous
+ingest run (`previous_error`): one email when it starts, one when a run gets through again. Skipped runs do not count.
+The nightly and hourly runs are one series here, so an error only one of them hits is emailed again after the other
+succeeds. A refused email is not sent again. Every failed run still exits non-zero, for the scheduler to alert on.

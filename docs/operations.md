@@ -189,9 +189,10 @@ command does, its variables and the set-up commands are in `apps/worker/README.m
 Every run needs `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`, and ends by refreshing the pages waiting in
 `cache_refresh_queue`, which needs `SITE_URL` and `REVALIDATE_SECRET`. Without those two the pages wait.
 
-**If a run fails** it exits with an error, and a failed ingest or alerts run is emailed to `SCHEME_REVIEWER_EMAIL` once
-mail is set up. The public pages keep their last checked content. Look in the admin under **Scheme sources**, then in
-the `job_runs` table. Run the command again: repeats do not create duplicates. An alert that was being sent when a run
+**If a run fails** it exits with an error. Once mail is set up, `SCHEME_REVIEWER_EMAIL` gets an email
+after every failed alerts run. For ingest it gets one email when a source stops working and one when it works again;
+until the second one arrives, the source is still down. The public pages keep their last checked content. Look in the
+admin under **Scheme sources**, then in the `job_runs` table. Run the command again: repeats do not create duplicates. An alert that was being sent when a run
 broke is not sent again, on purpose. Once the job exists, a re-run is `gcloud run jobs execute <job> --region asia-south1`.
 
 **Before turning `outbound_alerts` on:** real people receive these messages. Check the subscriber list, and that this is
