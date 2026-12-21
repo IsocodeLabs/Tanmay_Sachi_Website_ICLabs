@@ -54,7 +54,7 @@ type RunResult = { status: string; detail: Record<string, unknown> };
 
 /**
  * The scheme reviewer's mail after a run, or null when there is nothing to say:
- * a failed ingest or alerts run says why; a staleness sweep lists the schemes reaching day 75.
+ * a source that stopped working or works again, or a failed alerts run; a staleness sweep lists the schemes reaching day 75.
  */
 export function reviewerMail(job: "ingest" | "staleness" | "alerts", { status, detail }: RunResult) {
   if (job === "staleness") {
@@ -66,20 +66,40 @@ export function reviewerMail(job: "ingest" | "staleness" | "alerts", { status, d
       "Re-verify them in the admin under Schemes.",
     ]);
   }
-  if (status !== "failed") return null;
   if (job === "alerts") {
+    if (status !== "failed") return null;
     return layout("Scheme alerts run failed", [
       "The scheme alerts run failed. Alerts still waiting are tried again on the next run.",
       String(detail.error ?? "No message was accepted. See the outbox table for the reason."),
     ]);
   }
-  const failed = Object.entries(detail)
-    .filter(([, v]) => (v as { status?: string } | null)?.status === "failed")
-    .map(([key, v]) => `- ${key}: ${String((v as { error?: unknown }).error ?? "failed")}`);
-  return layout("Scheme ingest run failed", [
-    "The scheme ingest run failed. Public pages keep their last verified content.",
-    ...(typeof detail.error === "string" ? [`Run error: ${detail.error}`] : []),
-    ...failed,
+  // Once down, once back: compared with each source's previous run, so a source that keeps failing sends nothing.
+  const sources = Object.entries(detail) as [string, { status?: string; error?: unknown; previous?: string | null } | null][];
+  const down = sources.filter(([, v]) => v?.status === "failed" && v.previous !== "failed");
+  const back = sources.filter(([, v]) => v?.status === "succeeded" && v.previous === "failed");
+  // The same for an error that stopped the whole run. Its text is not compared: gateway errors can differ every time.
+  const runError = typeof detail.error === "string" ? detail.error : null;
+  const lastError = typeof detail.previous_error === "string" ? detail.previous_error : null;
+  const runDown = runError !== null && lastError === null;
+  const runBack = runError === null && lastError !== null && status !== "skipped";
+  if (!down.length && !back.length && !runDown && !runBack) return null;
+  const count = (n: number) => `${n} scheme source${n === 1 ? "" : "s"}`;
+  const subject = down.length && back.length
+    ? `${count(down.length)} stopped working, ${back.length} working again`
+    : down.length
+    ? `${count(down.length)} stopped working`
+    : back.length
+    ? `${count(back.length)} working again`
+    : runDown
+    ? "Scheme ingest run failed"
+    : "Scheme ingest run working again";
+  return layout(subject, [
+    ...(down.length
+      ? ["Stopped working. Public pages keep their last verified content. No more email about these until they work again.", ...down.map(([key, v]) => `- ${key}: ${String(v?.error ?? "failed")}`)]
+      : []),
+    ...(back.length ? ["Working again:", ...back.map(([key]) => `- ${key}`)] : []),
+    ...(runDown ? [`The ingest run failed as a whole: ${runError}`] : []),
+    ...(runBack ? [`The ingest run works again. It had failed as a whole: ${lastError}`] : []),
     "See the source health in the admin, and the job_runs and source_runs tables.",
   ]);
 }

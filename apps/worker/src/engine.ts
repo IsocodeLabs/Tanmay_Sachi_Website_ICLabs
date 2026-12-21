@@ -54,6 +54,11 @@ export async function runOnce(db: Db, { only = [] as string[], fixtures = false 
     status = "failed";
     detail.error = message(e);
   }
+  // The last run's error, so a run error is mailed once when it appears and once when it clears (mail.ts). Skipped runs say nothing either way.
+  // shortcut: the nightly and hourly runs count as one series, so an error only one of them hits is mailed again after the other succeeds; compare detail.only if that gets noisy.
+  const last = await db.from("job_runs").select("detail").eq("job", "ingest").neq("id", job.id).in("status", ["succeeded", "failed"]).order("started_at", { ascending: false }).limit(1).maybeSingle();
+  const lastError = (last.data as { detail?: { error?: unknown } } | null)?.detail?.error;
+  if (typeof lastError === "string") detail.previous_error = lastError;
   must(await db.from("job_runs").update({ status, detail, finished_at: new Date().toISOString() }).eq("id", job.id));
   return { status, detail };
 }
@@ -61,6 +66,11 @@ export async function runOnce(db: Db, { only = [] as string[], fixtures = false 
 async function runSource(db: Db, source: SourceRow, fixtures: boolean) {
   const adapter = ADAPTERS[source.adapter_key]!;
   const startedAt = new Date().toISOString();
+  // How the last finished run went, so the reviewer hears once when the source stops working and once when it works again.
+  const last = must<{ status: "succeeded" | "failed" } | null>(
+    await db.from("source_runs").select("status").eq("source_id", source.id).neq("status", "running").order("started_at", { ascending: false }).limit(1).maybeSingle(),
+  );
+  const previous = last?.status ?? null;
   const run = must<{ id: string }>(await db.from("source_runs").insert({ source_id: source.id }).select("id").single());
   const counts: Counts = { fetched: 0, new: 0, changed: 0, conflict: 0, disappeared: 0, signals: 0, unchanged: 0, below_threshold: 0, errors: 0 };
   let error: string | null = null;
@@ -94,12 +104,12 @@ async function runSource(db: Db, source: SourceRow, fixtures: boolean) {
     const stale = !source.last_success_at || Date.parse(failedAt) - Date.parse(source.last_success_at) > STALE_MS;
     must(await db.from("source_runs").update({ status: "failed", finished_at: failedAt, counts, error }).eq("id", run.id));
     must(await db.from("sources").update({ health_status: stale ? "failing" : "degraded" }).eq("id", source.id));
-    return { status: "failed" as const, counts, error, refetch };
+    return { status: "failed" as const, counts, error, refetch, previous };
   }
   const finishedAt = new Date().toISOString();
   must(await db.from("source_runs").update({ status: "succeeded", finished_at: finishedAt, counts, error }).eq("id", run.id));
   must(await db.from("sources").update({ health_status: counts.errors ? "degraded" : "healthy", last_success_at: finishedAt }).eq("id", source.id));
-  return { status: "succeeded" as const, counts, error, refetch };
+  return { status: "succeeded" as const, counts, error, refetch, previous };
 }
 
 /** Store the record and return its row id with the hash it had before this run ('' when new). */

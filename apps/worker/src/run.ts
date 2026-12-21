@@ -31,6 +31,7 @@ const result = args[0] === "stale"
   : await runOnce(db, { only: args, fixtures: process.env.WORKER_FIXTURES === "1" });
 console.log(JSON.stringify(result, null, 2));
 // The staleness sweep mails its own list.
+// shortcut: a refused "stopped working" mail is not sent again, the non-zero exit and the admin's source health still show it; keep a sent mark if mails get lost.
 const mail = args[0] === "links" || args[0] === "stale" ? null : reviewerMail(args[0] === "alerts" ? "alerts" : "ingest", result);
 if (mail) await sendMail({ to: process.env.SCHEME_REVIEWER_EMAIL ?? "", ...mail });
 const refresh = await drainRefreshQueue(db);
