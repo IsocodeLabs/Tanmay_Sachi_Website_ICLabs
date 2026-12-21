@@ -43,25 +43,36 @@ The admin is at `/admin` on the website. No public page links to it.
 
 ### First time
 
-1. Get your email address for signing in and a password from the person who made your account. The website has no page yet where you can choose or change a password.
-2. Go to `/admin`. On **Staff sign-in**, enter your **Email** and **Password** and select **Sign in**.
+1. Open the link in the invitation email and select **Continue**. The link works once, for one hour.
+2. Type a **New password** of at least 12 characters and select **Save password**, then **Continue**.
 3. Select **Set up two-step sign-in**.
 4. Open an authenticator app on your phone, such as Google Authenticator or Microsoft Authenticator. Scan the QR code, or type in the **Key**.
 5. Type the **Six-digit code** from the app and select **Continue**.
 
-After that, every sign-in asks for your password and the current code. Closing the browser normally ends your sign-in, but some browsers restore it. To leave, always select **Sign out** in the side menu (on a phone, select **Menu** first).
+After that, go to `/admin`: every sign-in asks for your password and the current code. Closing the browser normally ends your sign-in, but some browsers restore it. To leave, always select **Sign out** in the side menu (on a phone, select **Menu** first).
 
 ### If it does not work
 
 | You see | Do this |
 |---|---|
-| "That email and password do not match a staff account." | Check both. Use the email your account was made with |
+| "That email and password do not match a staff account." | Check both. Use the email you were invited with |
+| "This link has expired or was already used. Ask for a new one below." | Select **Ask for a new link**. This also works for an invitation |
+| "This address is not complete. Open the link from the email again." | Select the link in the email itself; a copied address may be cut off |
 | "That code did not work. Codes change every 30 seconds; try the current one." | Wait for a new code. If it keeps failing, set your phone's clock to automatic |
 | "Could not start two-step set-up. Try again." | Try again. If it keeps happening, tell the development team |
 | **No access** | Your account is switched off, or the page is for administrators. Ask an administrator |
 | "Sign-in is not available in this environment." | The site is not connected to its database. Tell the development team |
 
-**Forgotten password or lost phone:** the admin has no reset of its own. Someone with access to the Supabase dashboard must do it. The Foundation and the development team still have to decide who that is after handover.
+### Change or reset your password
+
+- **Signed in:** select **Change password** in the side menu, above **Sign out** (on a phone, select **Menu** first). Type the new password and the current **Six-digit code**, then select **Save password**.
+- **Forgotten:** on **Staff sign-in** select **Forgotten your password?**, enter your email and select **Email me a link**. Open the link within one hour, select **Continue**, and choose a new password as above. The page gives the same answer for every address, so check that you typed yours correctly.
+
+A new password signs the account out on every other device. If you get "Too many requests", wait an hour.
+
+**Not connected yet:** the invitation and reset emails lead to these pages only after the project owner has set them up in Supabase (`operations.md`, "Invitation and password emails").
+
+**Lost phone:** a new password does not replace the code. Someone with access to the Supabase dashboard must remove the old authenticator; you then set up a new one at the next sign-in. The Foundation and the development team still have to decide who that is after handover.
 
 ## 2. The menu and the two roles
 
@@ -500,8 +511,9 @@ Administrators only.
 
 ### How to add a colleague
 
-1. In the Supabase dashboard, open **Authentication**, then **Users**. Create the account with their work email and a password. Do not send an invitation, whatever the note on the **Users** page says: the website has no page yet where an invited person can set a password. Give them the password in person or by phone.
+1. In the Supabase dashboard, open **Authentication**, then **Users**. Select **Invite user** and enter their work email. This needs the email set-up in [operations.md](operations.md#invitation-and-password-emails); until it is done, create the account with a password instead and give it to them in person or by phone. They can then change it with **Change password** in the side menu.
 2. In the admin, open **Users**. Under **Add to the staff list**, enter the same email, their name and a **Role**. Select **Add**.
+3. They open the link in the invitation email, choose a password and set up two-step sign-in ([section 1](#1-sign-in)). If the link has expired, they select **Forgotten your password?** on the sign-in page.
 
 ### How to change a role or remove access
 

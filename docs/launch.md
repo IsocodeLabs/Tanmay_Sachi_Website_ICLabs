@@ -118,10 +118,10 @@ The address is public from this moment, with sample text until part 8 is finishe
 | Step | Who | How to check it | How to undo it |
 |---|---|---|---|
 | 7.1 On the live database project: Authentication, Sign In / Providers, turn off **Allow new users to sign up**. This can be done today | Launcher | The switch is off | Turn it on again |
-| 7.2 Create the first administrator's account in the dashboard, under Authentication, Users, **with a password**. Do not send an invitation: the website has no page where an invited person sets one | Launcher and administrator | The account is in the list | Delete the account |
+| 7.2 Create the first administrator's account in the dashboard, under Authentication, Users: by invitation if the [invitation emails](operations.md#invitation-and-password-emails) are set up, otherwise **with a password**, which they then change with **Change password** in the side menu | Launcher and administrator | The account is in the list | Delete the account |
 | 7.3 Put that first person on the staff list in the SQL editor (statement below). After that the admin does it | Launcher | They sign in at `/admin`, select **Set up two-step sign-in**, and see the Dashboard | Set `is_active` to false |
 | 7.4 Add the others: an account in the dashboard, then **Users**, **Add to the staff list**. At least two administrators | Administrator | Each person signs in once with a code | Untick **Active** |
-| 7.5 Write down who can help with a lost phone or password. Only someone with access to the dashboard can | Owner | A name in the Foundation's own records | — |
+| 7.5 Write down who can help with a lost phone. A forgotten password they reset themselves, once the emails are set up. For the phone, only someone with access to the dashboard can | Owner | A name in the Foundation's own records | — |
 
 ```sql
 insert into public.admin_users (id, email, display_name, role)
