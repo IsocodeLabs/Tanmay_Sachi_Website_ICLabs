@@ -155,7 +155,7 @@ end $$;
 do $$
 declare t text;
 begin
-  foreach t in array array['Please stop by our office', 'don''t stop', 'stopped', 'START', 'Unsubscribe me from life?', 'बंद', 'यह योजना बंद करें या नहीं', ''] loop
+  foreach t in array array['Please stop by our office', 'don''t stop', 'stopped', 'START', 'Unsubscribe me from life?', 'STOP मत करो', 'बंद', 'यह योजना बंद करें या नहीं', ''] loop
     perform pg_temp.call(pg_temp.text('919876543210', t));
   end loop;
   perform pg_temp.ok(pg_temp.active() = 'whatsapp0,sms0,whatsapp1,whatsapp2,whatsapp3', 'an ordinary message stopped someone');
@@ -163,8 +163,8 @@ begin
   -- The number's SMS alerts stop too, as with the stop link (0028). Nobody else's do.
   perform pg_temp.call(pg_temp.text('919876543210', E' "Stop."\n'));
   perform pg_temp.ok(pg_temp.active() = 'whatsapp1,whatsapp2,whatsapp3', 'STOP: ' || pg_temp.active());
-  perform pg_temp.call(pg_temp.text('+919876543211', 'UNSUBSCRIBE'));
-  perform pg_temp.call(pg_temp.text('919876543212', 'बंद करें।'));
+  perform pg_temp.call(pg_temp.text('+919876543211', '“UNSUBSCRIBE”'));
+  perform pg_temp.call(pg_temp.text('919876543212', '*बंद करें।*'));
   perform pg_temp.call('{"messages": [{"from": "919876543213", "type": "button", "button": {"payload": "x", "text": "Stop"}}]}');
   perform pg_temp.ok(pg_temp.active() is null, 'still active: ' || pg_temp.active());
 
@@ -185,6 +185,20 @@ do $$ begin
   perform pg_temp.ok(pg_temp.active() = 'whatsapp0,sms0', 'an old STOP undid a new sign-up');
   perform pg_temp.call(pg_temp.text('919876543210', 'STOP'));
   perform pg_temp.ok(pg_temp.active() is null, 'a second STOP was ignored');
+end $$;
+reset role;
+
+-- After a STOP two hours ago she confirmed SMS again and has a WhatsApp link waiting. The same STOP, repeated, touches neither.
+update public.alert_subscriptions
+   set unsubscribed_at = case channel when 'whatsapp' then now() - interval '2 hours' end,
+       confirmed_at = now() - case channel when 'whatsapp' then interval '9 days' else interval '1 hour' end,
+       confirm_token_hash = case channel when 'whatsapp' then repeat('d', 64) end, token_expires_at = now() + interval '1 day'
+ where address = '+919876543210';
+set local role anon;
+do $$ begin
+  perform pg_temp.call(pg_temp.text('919876543210', 'STOP', now() - interval '2 hours 2 seconds'));
+  perform pg_temp.ok(pg_temp.active() = 'sms0', 'a repeated STOP undid a newer SMS sign-up');
+  perform pg_temp.ok(public.confirm_subscription(repeat('d', 64)), 'a repeated STOP cancelled a newer confirmation link');
 end $$;
 reset role;
 

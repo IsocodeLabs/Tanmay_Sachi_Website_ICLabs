@@ -69,10 +69,11 @@ begin
      from jsonb_path_query(v, '$.entry[*].changes[*].value.messages[*]') m
      join public.alert_subscriptions a on a.address = '+' || regexp_replace(m ->> 'from', '\D', '', 'g')
     where coalesce(m #>> '{text,body}', m #>> '{button,text}')
-          ~* '^[\s."''!]*(stop|unsubscribe|बंद करें|सब्सक्रिप्शन बंद करें)[\s."''!।]*$'
-      -- Meta may repeat a STOP days later, after the person signed up again. The minute allows for the two clocks.
-      and coalesce(a.confirmed_at < case when m ->> 'timestamp' ~ '^\d{1,11}$'
-                                         then to_timestamp((m ->> 'timestamp')::bigint) end + interval '1 minute', true);
+          ~* '^[\s."''“”‘’*!]*(stop|unsubscribe|बंद करें|सब्सक्रिप्शन बंद करें)[\s."''“”‘’*!।]*$'
+      -- Meta may repeat a STOP days later, when the person has signed up again or has a new link to confirm.
+      -- The minute allows for the two clocks.
+      and coalesce(greatest(a.confirmed_at - interval '1 minute', a.unsubscribed_at)
+                   < case when m ->> 'timestamp' ~ '^\d{1,11}$' then to_timestamp((m ->> 'timestamp')::bigint) end, true);
 
   return case when v_early then 'early' else 'accepted' end;
 end $$;
