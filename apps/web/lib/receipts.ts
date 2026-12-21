@@ -21,6 +21,8 @@ export type Receipt = {
   created_at: string;
   voided_at: string | null;
   void_reason: string | null;
+  /** The Foundation's details, copied when the receipt was issued (0039). */
+  issuer: ReceiptSettings & { signature_media_id: string | null };
 };
 
 /** Receipt settings on organisation_record (0023), edited on /admin/organisation. */
@@ -85,8 +87,18 @@ export const FORM_10BD_HEADER = [
   "Amount of donation (Indian rupees)",
 ];
 
+type Registration = Pick<ReceiptSettings, "reg_80g_number" | "reg_80g_valid_from">;
+
+/** The 80G registration printed on the receipt, so the forms agree with it; today's fills in what the receipt lacks. */
+export function registration(r: Receipt, today: Registration): Registration {
+  const { reg_80g_number, reg_80g_valid_from } = r.issuer;
+  if (!reg_80g_number || (!reg_80g_valid_from && reg_80g_number === today.reg_80g_number)) return today;
+  return { reg_80g_number, reg_80g_valid_from };
+}
+
 /** One 10BD row per live receipt. */
-export function form10bdRow(srNo: number, r: Receipt, s: Pick<ReceiptSettings, "reg_80g_number" | "reg_80g_valid_from">): string[] {
+export function form10bdRow(srNo: number, r: Receipt, today: Registration): string[] {
+  const s = registration(r, today);
   return [
     String(srNo),
     "", // only for a donation reported in an earlier 10BD
@@ -105,14 +117,15 @@ export function form10bdRow(srNo: number, r: Receipt, s: Pick<ReceiptSettings, "
 }
 
 /**
- * Live receipts grouped by donor for Form 10BE, one certificate each.
+ * Live receipts grouped by donor and 80G registration for Form 10BE, one certificate each.
  * shortcut: donors are matched by name and address because no ID number is stored; match by PAN once it is.
  */
-export function byDonor(receipts: Receipt[]): Receipt[][] {
+export function byDonor(receipts: Receipt[], today: Registration): Receipt[][] {
   const groups = new Map<string, Receipt[]>();
   for (const r of receipts) {
     if (r.voided_at) continue;
-    const key = `${r.donor_name}|${r.donor_address ?? ""}`.toLowerCase().replace(/\s+/g, " ").trim();
+    const reg = registration(r, today);
+    const key = `${r.donor_name}|${r.donor_address ?? ""}|${reg.reg_80g_number ?? ""}|${reg.reg_80g_valid_from ?? ""}`.toLowerCase().replace(/\s+/g, " ").trim();
     groups.set(key, [...(groups.get(key) ?? []), r]);
   }
   return [...groups.values()];

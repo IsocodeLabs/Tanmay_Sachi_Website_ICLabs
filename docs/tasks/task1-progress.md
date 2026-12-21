@@ -297,3 +297,16 @@ Left open:
 - **Public sign-up is off** on the non-production Supabase project; staff are invited from the dashboard. Turning it off on live is now a launch step.
 - **Speed, measured again** on the test site (simulated mid-range phone on slow 4G, three runs each, middle value of the largest paint): `/en` 2.4 s, `/hi` 2.5 s, `/en/give`, `/en/about` and `/en/knowledge` 2.0 to 2.1 s. The Hindi home page varies from 2.3 to 2.6 s, so it sits at the 2.5 s target. Loading its second picture later made no measurable difference. Not measured: a server that has to wake up first, and real phones.
 - Checks: `db:test`, unit, worker, both type checks and lint pass. Not checked: a real portrait in a browser, the new outlines on the real pages, the Playwright suite (runs on GitHub).
+
+## 2026-12-21 · Receipts keep the Foundation's details (0039)
+
+- **Decided by the project owner:** when the person who signs receipts withdraws consent for the signature image, new receipts leave it off and receipts already issued keep it. Added so that this works: a signature prints only while consent is on file, as for every other picture; before, one without any consent record printed and its withdrawal could not be recorded.
+- **Found while building it:** a receipt copied the donor's details when it was issued, but read the Foundation's (name, address, PAN, 80G and 12A numbers and dates, signatory, signature) from the organisation record at every viewing. Renewing 80G would have changed receipts already sent. `0039` copies them onto the receipt when it is issued; they cannot be edited afterwards.
+- Receipts issued before `0039` get the details of the day it is applied. Form 10BD and 10BE now use the 80G number printed on each receipt; the rest of Form 10BE uses today's record. The accountant should confirm which number to report after a renewal: no official rule was found.
+- The donor's copy shows no signature image, as before.
+- A withdrawal report names "Receipts already issued" when they still show the picture, and such a picture cannot be deleted.
+- **Analytics:** the project owner confirmed `G-H6X4MYKQBC` as the Measurement ID of property 571135059. Nothing in `docs/operations.md` had to change.
+- **Pages kept by Firebase Hosting (corrects the entry of 2026-12-20):** Hosting did keep pages, for five minutes and then until the next visitor. Seen on dev after a deployment: an old Contact page asked for a script that no longer existed and its form did not load. Edits and withdrawn pictures could show late too. Pages now tell Hosting not to keep them; the server's own page cache, fonts, scripts and share images are unchanged. A browser test covers it.
+- For the few seconds while a new version takes over, a page opened at that moment can still need a reload. Deploy at a quiet time.
+- **Pictures uploaded twice:** unpublishing one copy no longer deletes the files the other copy shows.
+- Reviewed by three independent reviewers and a second opinion on each finding. Checks: `db:test`, unit, both type checks and lint pass.

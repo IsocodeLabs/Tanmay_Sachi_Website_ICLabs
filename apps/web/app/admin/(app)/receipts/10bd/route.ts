@@ -9,7 +9,7 @@ export async function GET(request: Request) {
   const fy = new URL(request.url).searchParams.get("fy") ?? "";
   if (!/^\d{4}-\d{2}$/.test(fy)) return new Response("Choose a financial year.", { status: 400 });
   const db = await adminDb();
-  const [{ data, error }, { settings }] = await Promise.all([
+  const [{ data, error }, settings] = await Promise.all([
     db.from("receipts").select(RECEIPT_COLUMNS).eq("financial_year", fy).is("voided_at", null).order("serial").returns<Receipt[]>(),
     loadSettings(db),
   ]);

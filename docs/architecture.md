@@ -21,7 +21,9 @@ tests in `supabase/tests`, run in CI.
 
 **Reading a public page.** `lib/content` reads the `*_public` database views with the public key and
 caches each read, except search, for up to five minutes. A view lists only published rows and only the columns a
-visitor may see. Publishing in the admin refreshes the pages it affects. Where the database has
+visitor may see. Publishing in the admin refreshes the pages it affects. Pages under
+`/en` and `/hi` tell Firebase Hosting not to keep them (`next.config.ts`), so none outlives a deployment. An edit shows
+at once on the server that took it, and within five minutes on any other running at that moment. Where the database has
 nothing to show, pages fall back to the approved launch text or an honest empty state.
 
 **A visitor form** (contact, callback, donation intent, newsletter, article feedback). A server action
