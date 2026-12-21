@@ -162,7 +162,8 @@ website is refused, so keep that gap short.
 7. **Let the website's forms in.** Put the SHA-256 of the live `FORM_SECRET` into `app.form_secrets`, as in
    [Rotate a secret](#rotate-a-secret). Without it every form is refused.
 8. **Add the first administrator.** Only the first needs SQL: the admin's Users page adds the rest. Invite them in
-   Authentication → Users, then run this with their address and name. It must report one row.
+   Authentication → Users, then run this with their address and name. It must report one row. Ask them to leave the
+   invitation email alone until step 9 is done: the old website has no staff pages.
 
    ```sql
    insert into public.admin_users (id, email, display_name, role)

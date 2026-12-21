@@ -76,6 +76,9 @@ for (const [name, defaults] of [["old", OLD_DEFAULTS], ["new", NEW_DEFAULTS]]) {
   await db.exec(all.find((m) => m.number === FROM).sql);
   await db.exec(read("scripts", "upgrade-rows-0007.sql"));
 
+  // What the dashboard makes when nobody picks a role: a policy for everyone.
+  assert.match(await stops(db, `create policy stray on public.leads for select using (true); ${guard}`), /not expected: public\.leads policy stray r for public/);
+
   for (const [i, [, repair]] of REFUSED_ROWS.entries()) {
     const refusal = await stops(db, `${BAD_ROWS[i]}; ${guard}`);
     assert.ok(refusal?.startsWith("Nothing was changed. Repair these rows first:") && refusal.includes(repair), `not refused: ${BAD_ROWS[i]} (${refusal})`);

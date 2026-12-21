@@ -14,6 +14,7 @@ import { NEW_DEFAULTS, migrations, openDb } from "./throwaway-db.mjs";
 // What a database holds, one line per fact, compared with the same list made from the migrations.
 // shortcut: check expressions, policy conditions and view queries are compared by name only, because
 // Postgres versions print them differently; the function text, which carries most rules, is compared whole.
+// Column defaults, view options and function settings are not compared: no migration changes only those.
 // rls_auto_enable is Supabase's own helper (docs: database/postgres/event-triggers), not ours.
 const FACTS = `
 create or replace function pg_temp.schema_facts() returns table (area text, fact text)
@@ -52,7 +53,8 @@ language sql set search_path = '' as $facts$
   select 'Access policies', label || ' row-level security on' from rel where relrowsecurity and label like 'public.%'
   union all
   select 'Access policies', r.label || ' policy ' || p.polname || ' ' || p.polcmd::text || ' for '
-         || (select pg_catalog.string_agg(x.rolname, ',' order by x.rolname) from pg_catalog.pg_roles x where x.oid = any (p.polroles))
+         -- no named role means everyone
+         || coalesce((select pg_catalog.string_agg(x.rolname, ',' order by x.rolname) from pg_catalog.pg_roles x where x.oid = any (p.polroles)), 'public')
     from rel r join pg_catalog.pg_policy p on p.polrelid = r.oid
   union all
   select 'Rights', r.label || ' ' || x.who || ' may ' || pg_catalog.string_agg(p.what, ', ' order by p.what)
