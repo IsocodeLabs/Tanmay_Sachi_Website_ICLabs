@@ -107,7 +107,7 @@ A version from before `0018` opens on a newer database, but its forms fail (see 
 
 ## Apply database migrations
 
-Migrations are in `supabase/migrations`, `0001` to `0042`. There is no `0027` or `0035`. Rules: `supabase/README.md`.
+Migrations are in `supabase/migrations`, `0001` to `0044`. There is no `0027` or `0035`. Rules: `supabase/README.md`.
 
 1. Run `npm run db:test`: it applies every migration to a throwaway database, runs the SQL tests, and rehearses the
    upgrade below on a database at `0007` that already holds made-up rows.
@@ -120,6 +120,9 @@ For more than one new migration use the [one-step upgrade](#bring-a-database-up-
 paste the file into the Supabase dashboard's SQL editor, or
 with the Supabase CLI: `supabase link --project-ref <ref>` then `supabase db push`. Use one way per project: the
 CLI does not know about files pasted by hand.
+
+`0044` changes no row: it adds the keyword ranks, their switch (off) and the rule on their monthly limit. Without it the admin's
+**Keyword ranks** page says that it is missing, and the `ranks` command asks for nothing. Applied nowhere yet.
 
 `0042` changes no row: it adds the data-keeping job and the enquiry status **Placed as volunteer** (saving that status is refused
 until it runs). From then on nobody can delete a gift, a payment event or a Form 10BD filing, not even in the SQL editor.
@@ -336,7 +339,7 @@ short-lived tokens.
 ## Background worker (`apps/worker`)
 
 Reads scheme sources, finds schemes due for checking, sends alerts, scans links, records Razorpay refunds the website
-missed, deletes personal details whose time is over and refreshes pages. What each command does, its variables and the set-up commands are in `apps/worker/README.md`.
+missed, deletes personal details whose time is over, looks up keyword positions in Google and refreshes pages. What each command does, its variables and the set-up commands are in `apps/worker/README.md`.
 
 **Not set up yet:** no Cloud Run job and no Cloud Scheduler entry exist. Until then it runs only by hand.
 
@@ -349,6 +352,7 @@ missed, deletes personal details whose time is over and refreshes pages. What ea
 | `npm run worker:once -- links` | Sunday 04:00 | `SITE_URL` of a site with `ROBOTS_MODE=index`, so not dev or test |
 | `npm run worker:once -- refunds` | daily 05:00 | `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`; the mail variables for its email |
 | `npm run worker:once -- retention` | daily 03:00 | `retention_job` on to delete; with it off it only counts |
+| `npm run worker:once -- ranks` | Monday 03:00 | `rank_tracking` on and a monthly limit set, `DATAFORSEO_LOGIN`, `DATAFORSEO_PASSWORD`, `SITE_URL`. **Costs money** |
 
 Every run needs `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`, and ends by refreshing the pages waiting in
 `cache_refresh_queue`, which needs `SITE_URL` and `REVALIDATE_SECRET`. Without those two the pages wait.
@@ -394,6 +398,19 @@ message and has not said more. A failed message is not sent again.
 If the logs show `whatsapp webhook failed`, the database refused a call. Meta repeats it for up to seven days. An answer of
 401 means the App Secret in the database is not the app's.
 
+## Keyword ranks (DataForSEO)
+
+Optional, and paid by the Foundation from its own account. Turning it off changes nothing else on the site. To start:
+
+1. The Foundation opens an account at DataForSEO and adds money to it. Its dashboard, **API Access**, shows the API login and password.
+2. Save the two in Secret Manager as `dataforseo-login-<environment>` and `dataforseo-password-<environment>`, then run
+   `setup.sh` again and create the `ranks` schedule (`apps/worker/README.md`). Do this for live only: on test the site's own
+   address is not in Google.
+3. In the admin, an administrator sets the **Monthly limit** under **Keyword ranks**, then turns on `rank_tracking` in **Settings**.
+
+To stop: turn off the switch. No further lookup is paid for from that moment, also in the middle of a run.
+How the limit is kept, and what a failed run costs, is in `apps/worker/README.md`.
+
 ## Google Analytics and Search Console figures
 
 `/admin/analytics` reads both as the website's own service account, through the Cloud Run metadata
@@ -432,6 +449,7 @@ by the Foundation and the development team; write the name and date in the Found
 | Supabase plan | Monthly, on a paid plan | No daily backups by Supabase (the [nightly copy](#nightly-copy) goes on); a free project can be paused when unused |
 | Postmark | Once in use | No emails |
 | Razorpay, WhatsApp and SMS accounts | Once in use | No online gifts; no phone alerts |
+| DataForSEO balance | Once in use | No new keyword positions; nothing else changes |
 | 80G registration | Its end date is in the **Organisation record** | Receipts print an ended registration. The Foundation's accountant renews it |
 
 HTTPS certificates for the domains are renewed by Firebase Hosting without any action.

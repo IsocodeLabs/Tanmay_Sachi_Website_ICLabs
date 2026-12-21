@@ -40,5 +40,5 @@ Rules (TDD v2.0 §12, §15.1):
 | `VERTEX_PROJECT`, `VERTEX_LOCATION`, `VERTEX_MODEL` | no | alt text suggestions in the media library; unset hides the button |
 | `REVALIDATE_SECRET` | no | the background worker sends the same value to `POST /api/revalidate` to refresh pages; unset means every call is refused |
 
-The background worker's variables are in `apps/worker/README.md`. How to change a secret is in `operations.md`.
+The background worker's variables, among them the DataForSEO login that only the worker may have, are in `apps/worker/README.md`. How to change a secret is in `operations.md`.
 `NEXT_PUBLIC_ADMIN_URL`, `DATABASE_URL` and `DATABASE_URL_DIRECT` are in `.env.example`, but no code reads them today.

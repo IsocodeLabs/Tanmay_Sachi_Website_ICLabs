@@ -9,7 +9,7 @@ code has but no environment uses.
 | Part | Where | What it does |
 |---|---|---|
 | Website and admin | `apps/web` (Next.js 15, one Cloud Run service per environment) | Public pages at `/en/…` and `/hi/…`, staff admin at `/admin`, five API routes: Razorpay webhook, WhatsApp webhook, one-click unsubscribe, page refresh for the worker, `/api/health` for the uptime check |
-| Worker | `apps/worker` (plain Node, its own container, made to run as a Cloud Run job) | Reads government scheme sources, queues changes for review, finds schemes due for re-checking, sends scheme alerts, scans for broken links, records missed Razorpay refunds, deletes personal details whose time is over |
+| Worker | `apps/worker` (plain Node, its own container, made to run as a Cloud Run job) | Reads government scheme sources, queues changes for review, finds schemes due for re-checking, sends scheme alerts, scans for broken links, records missed Razorpay refunds, deletes personal details whose time is over, looks up keyword positions in Google |
 | Database, sign-in, files | Supabase: Postgres, Auth, Storage | Holds all content, visitor forms, donations and images, and enforces who may see or change what |
 
 The website and the worker share no code, except that `messaging.ts` is copied in both and a test compares the two. They meet in the database, and the worker also calls one
@@ -126,6 +126,7 @@ unset the feature is off and the site still works.
 | Postmark | Email | The recipient's address and the message |
 | Google Analytics 4 | Page views | Visits, only from people who accept the analytics banner |
 | GA4 Data API, Search Console API | Figures in `/admin/analytics` | Read-only requests; no visitor data is sent |
+| DataForSEO | Weekly keyword positions in Google, when switched on; on the Foundation's own account | The keywords staff list; no visitor data |
 | WhatsApp (Meta Cloud API), an SMS provider (not chosen) | Scheme alerts to phones, when connected; from Meta, delivery reports and STOP replies | The phone number and the approved message |
 | Vertex AI (Gemini) | Draft scheme summaries; alt-text suggestions | Public scheme text; images with consent on file, when a staff member asks |
 | Government sources | Scheme data | Read-only requests |
@@ -135,7 +136,8 @@ No Google key is stored.
 
 ## Not running yet
 
-- The worker has no Cloud Run job or schedule, so ingestion, alerts, page refresh, link scans and the deletion of old details run only by hand.
+- The worker has no Cloud Run job or schedule, so ingestion, alerts, page refresh, link scans, keyword ranks and the deletion of old details run only by hand.
+- Keyword ranks are written but have no DataForSEO account; migration `0044` is applied nowhere yet.
 - PIB has been read live by hand. myScheme and NITI WEP wait for written permission.
 - WhatsApp and SMS alerts are written but have no provider account, so no WhatsApp delivery report or STOP reply arrives yet.
   SMS has neither: that needs a provider first.

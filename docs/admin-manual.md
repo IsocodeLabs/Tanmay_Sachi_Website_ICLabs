@@ -29,6 +29,7 @@ Words in **bold** are the exact labels on screen. To practise with made-up recor
 | WhatsApp and SMS alerts | Nothing is sent on either channel |
 | Razorpay (online gifts) | The Give page saves what a visitor wanted to give but takes no money. Record gifts by hand |
 | Google Analytics and Search Console | The test site shows Google's figures. They are 0 until the live site counts visits. The live site is not connected yet |
+| Keyword ranks | You can list keywords, but no position is looked up |
 | Vertex AI drafts | No drafted scheme summaries and no suggested alt text. Write them yourself |
 | Nightly scheme reading, alert sending and the deletion of old details | Run only by hand, by the development team |
 | The **Search indexing** switch in **Settings** | It says "Not connected yet". Changing it does nothing |
@@ -69,7 +70,7 @@ Your name and role are in the side menu. Items marked * show only to administrat
 | Group | Items |
 |---|---|
 | Overview | Dashboard, Analytics |
-| Content | Site pages, Pillars, Projects, Articles, Schemes, Scheme sources, Questions, Media, Search and sharing, Broken links |
+| Content | Site pages, Pillars, Projects, Articles, Schemes, Scheme sources, Questions, Media, Search and sharing, Broken links, Keyword ranks |
 | Organisation | Organisation record, Documents, Metrics, Unproven claims, All content (read-only) |
 | Inbox | Enquiries, Subscribers*, Donations*, Receipts* |
 | Administration* | Redirects*, Users*, Message templates*, Settings* |
@@ -79,6 +80,7 @@ Editors can open everything without a star. Inside those pages, only an administ
 - change the **Organisation record** or a scheme source;
 - adjust a giving tier, or see what a project has raised;
 - withdraw consent for an image;
+- set the monthly limit for keyword ranks;
 - delete an enquiry.
 
 **Dashboard** opens after sign-in. It shows scheme changes waiting for review, published schemes due for checking, new enquiries and the health of the scheme sources. Start your day there.
@@ -317,6 +319,27 @@ If you see "That image is no longer published in this language. Choose another."
 
 **Broken links** lists links that lead nowhere and the pages they are on. Correct the link on that page. It leaves the list after the next scan. The development team runs the scan by hand today, so the list may be old or say "No scan has run yet."
 
+### Keyword ranks
+
+**Keyword ranks** shows where this site stands in Google in India, on a phone, for the words you list. It is looked up once a week, and the Foundation pays for each lookup from its own DataForSEO account. It starts switched off.
+
+1. Under **Add a keyword**, type what someone would type into Google, choose **English** or **Hindi**, and select **Add keyword**. Leave out the colon (:).
+2. After the next weekly run the list shows the **Position**, the **Change** since the time before, and the **Page found**. Position 1 is the top. "Not in the first 30" means Google did not show this site that high.
+3. Select **Stop** when you no longer need a keyword. Its history stays, and **Follow again** brings it back.
+
+**Cost** shows what was spent this month and what the next run will cost at the last price, in US dollars. Before anything is looked up, an administrator must:
+
+1. type an amount under **Monthly limit** and select **Save limit**. When it is used up, lookups stop until the next month. 0 stops them all;
+2. turn on the `rank_tracking` switch in **Settings**.
+
+If nothing is being looked up, the page says why.
+
+| You see | Do this |
+|---|---|
+| "The background worker has no DATAFORSEO_LOGIN, DATAFORSEO_PASSWORD." | The account is not connected. Tell the development team |
+| "DataForSEO refused the account: …" | Often the balance is empty. Whoever looks after the account checks it |
+| "… counts as spent and is not asked again this week." | DataForSEO did not answer clearly, so the run stopped. The keywords it had not reached wait for the next weekly run; to have them sooner, ask the development team to run it again |
+
 ### How to redirect an old address (administrators)
 
 1. Open **Redirects** and select **New redirect**.
@@ -508,6 +531,7 @@ Under **Feature switches**, type a one-line **Reason** and select **Turn on** or
 |---|---|
 | Alerts to subscribers | Lets scheme alerts go out. **Real people receive them**, so agree it first |
 | Nightly ingestion | Lets the worker read the switched-on scheme sources |
+| Keyword ranks | Lets the worker look up the listed keywords every week. **It costs money**; set the monthly limit first |
 | Deletion of old details | Lets the worker delete what is over its time every day. **It cannot be undone**, so read the next part first |
 | Search indexing | Not connected yet |
 
