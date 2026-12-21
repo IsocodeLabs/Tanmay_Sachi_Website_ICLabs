@@ -37,6 +37,8 @@ In the commands below `<svc>` is one of the three service names.
      the service itself.
   3. `gcloud run deploy tanmaysaachi-web --source . --region asia-south1 --project tanmaysaachi-web`
   4. Delete `build.env`. Open `/en`, `/hi`, `/admin` and `/robots.txt`.
+  5. Once, on the live Supabase project: Authentication → Sign In / Providers → turn off **Allow new users to sign up**.
+     Staff are still invited from the dashboard. Off on non-production since 2026-12-21.
 - CI (`.github/workflows/ci.yml`) must be green before any merge.
 
 **Values fixed at build time.** Anything the browser itself reads must be in `build.env` when the image is
