@@ -8,7 +8,7 @@ import { getCredentials, getDocuments, getOrganisation, getTeam, getUnproven, ty
 import type { Credential } from "@/lib/content/queries";
 import { formatDate } from "@/lib/format/date";
 import { hasPublishedContent } from "@/lib/i18n/content";
-import { supabaseConfig } from "@/lib/supabase/public";
+import { documentUrl } from "@/lib/supabase/public";
 
 // Ported verbatim from the Approved Design, page #p-accountability.
 // Published content replaces the mockup copy; the mockup copy stays wherever nothing is published.
@@ -16,7 +16,6 @@ import { supabaseConfig } from "@/lib/supabase/public";
 export const generateMetadata = staticMetadata("/accountability");
 
 const rowStyle = { padding: "11px 0", borderBottom: "1px solid var(--rule)" };
-const pdfUrl = (path: string) => `${supabaseConfig()?.url}/storage/v1/object/public/documents-public/${path}`;
 
 export default async function AccountabilityPage({ params }: { params: Promise<{ locale: string }> }) {
   const locale = (await params).locale as Locale;
@@ -35,7 +34,7 @@ export default async function AccountabilityPage({ params }: { params: Promise<{
     return c.granted_at ? t("grantedOn", { value, date: formatDate(c.granted_at, locale) }) : value;
   };
   const cell = (text: string | null | undefined, fallback = "——") => <td className={text ? undefined : "ph"} lang={text ? undefined : "en"}>{text || fallback}</td>;
-  const financial = documents.filter((d) => d.title && d.kind !== "policy" && d.kind !== "registration");
+  const financial = documents.filter((d) => d.title && !["policy", "registration", "organisation_profile"].includes(d.kind));
   const policies = documents.filter((d) => d.title && d.kind === "policy");
   const fellBack =
     Boolean(org?.fellBack) ||
@@ -161,11 +160,7 @@ export default async function AccountabilityPage({ params }: { params: Promise<{
             {team.length ? (
               team.map((m) => (
                 <div key={m.id}>
-                  <SlotShot image={m.photo} style={{ minHeight: "150px" }}>
-                    <p>
-                      {t("boardPortrait")}
-                    </p>
-                  </SlotShot>
+                  {m.photo && <SlotShot image={m.photo} style={{ minHeight: "150px" }} />}
                   <h3 className="h-sm" style={{ marginTop: "12px" }}>
                     {m.name}
                   </h3>
@@ -209,7 +204,7 @@ export default async function AccountabilityPage({ params }: { params: Promise<{
                 {financial.length ? (
                   financial.map((d) => (
                     <li key={d.id} className="small" style={rowStyle}>
-                      <a href={pdfUrl(d.file_path)}>{d.title}</a>
+                      <a href={documentUrl(d.file_path)}>{d.title}</a>
                       {d.period ? ` · ${d.period}` : ""} (PDF)
                     </li>
                   ))
@@ -238,7 +233,7 @@ export default async function AccountabilityPage({ params }: { params: Promise<{
                 {policies.length ? (
                   policies.map((d) => (
                     <li key={d.id} className="small" style={rowStyle}>
-                      <a href={pdfUrl(d.file_path)}>{d.title}</a> (PDF)
+                      <a href={documentUrl(d.file_path)}>{d.title}</a> (PDF)
                     </li>
                   ))
                 ) : (

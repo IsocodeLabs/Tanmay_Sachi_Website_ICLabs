@@ -12,7 +12,7 @@ import { getPillarBySlug, getPillars, getProjects, getRelatedSchemes, getSlotIma
 
 // Ported from the Approved Design, page #p-pillar. The pillar comes from
 // pillars_public; the mockup's copy below is the seeded slug's fallback while
-// nothing is published.
+// nothing is published. A published pillar shows only what staff filled in.
 
 type Props = { params: Promise<{ locale: string; slug: string }> };
 
@@ -52,6 +52,8 @@ export default async function PillarPage(props: Props) {
   ]);
   const title = pillar?.title ?? "Women's economic independence";
   const status = pillar?.status ?? "active";
+  // The pillar's own hero image (0036), else the one chosen for every pillar page.
+  const image = slots[`pillar.image:${slug}`] ?? slots["pillar.image"];
   const sample = pillar ? undefined : "en";
   return (
     <>
@@ -156,64 +158,70 @@ export default async function PillarPage(props: Props) {
               </p>
             </div>
             )}
-            <aside>
-              {/* The pillar's own hero image (0036), else the one chosen for every pillar page. */}
-              <SlotShot image={slots[`pillar.image:${slug}`] ?? slots["pillar.image"]} className="tall" style={{ minHeight: "300px" }}>
-                <p lang="en">
-                  Photograph — hands at work. A skill being performed. Faces optional.
-                  {/* cms: pillar.image */}
-                </p>
-              </SlotShot>
-              <div style={{ marginTop: "22px", border: "1px solid var(--rule)", padding: "20px" }}>
-                <h4 className="h-sm">
-                  {t("related")}
-                </h4>
-                <p className="small" style={{ marginTop: "6px" }}>
-                  {t("relatedText")}
-                </p>
-                <div style={{ display: "flex", flexWrap: "wrap", gap: "7px", marginTop: "12px" }}>
-                  {related.length ? related.map((s) => (
-                    <Chip key={s.id} href={`/schemes/${s.slug}`}>{s.title}</Chip>
-                  )) : (<>
-                  {/* The mockup's chips until staff link schemes to this pillar (pillar_schemes, 0017). */}
-                  <Chip href="/schemes">
-                    Mudra Yojana
-                  </Chip>
-                  <Chip href="/schemes">
-                    PMEGP
-                  </Chip>
-                  {" "}
-                  <Chip href="/schemes">
-                    CGTMSE
-                  </Chip>
-                  <Chip href="/schemes">
-                    PM Vishwakarma
-                  </Chip>
-                  </>)}
-                </div>
-              </div>
-              <div style={{ marginTop: "16px", border: "1px solid var(--rule)", padding: "20px" }}>
-                <h4 className="h-sm">
-                  {t("projects")}
-                </h4>
-                {projects.length ? (
-                  <ul className="small" style={{ marginTop: "6px" }}>
-                    {projects.map((p) => (
-                      <li key={p.id}>
-                        <Link href={`/projects/${p.slug}`}>{p.title}</Link>
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <p className="small ph" lang="en" style={{ marginTop: "6px" }}>
-                    Filled from the projects collection.
-                  </p>
+            {(!pillar || image || related.length > 0 || projects.length > 0) && (
+              <aside>
+                {(!pillar || image) && (
+                  <SlotShot image={image} className="tall" style={{ minHeight: "300px" }}>
+                    <p lang="en">
+                      Photograph — hands at work. A skill being performed. Faces optional.
+                      {/* cms: pillar.image */}
+                    </p>
+                  </SlotShot>
                 )}
-                <Button ghost sm style={{ marginTop: "12px" }} href="/projects">
-                  {t("seeProjects")}
-                </Button>
-              </div>
-            </aside>
+                {(!pillar || related.length > 0) && (
+                  <div style={{ marginTop: !pillar || image ? "22px" : "0", border: "1px solid var(--rule)", padding: "20px" }}>
+                    <h4 className="h-sm">
+                      {t("related")}
+                    </h4>
+                    <p className="small" style={{ marginTop: "6px" }}>
+                      {t("relatedText")}
+                    </p>
+                    <div style={{ display: "flex", flexWrap: "wrap", gap: "7px", marginTop: "12px" }}>
+                      {pillar ? related.map((s) => (
+                        <Chip key={s.id} href={`/schemes/${s.slug}`}>{s.title}</Chip>
+                      )) : (<>
+                      <Chip href="/schemes">
+                        Mudra Yojana
+                      </Chip>
+                      <Chip href="/schemes">
+                        PMEGP
+                      </Chip>
+                      {" "}
+                      <Chip href="/schemes">
+                        CGTMSE
+                      </Chip>
+                      <Chip href="/schemes">
+                        PM Vishwakarma
+                      </Chip>
+                      </>)}
+                    </div>
+                  </div>
+                )}
+                {(!pillar || projects.length > 0) && (
+                  <div style={{ marginTop: "16px", border: "1px solid var(--rule)", padding: "20px" }}>
+                    <h4 className="h-sm">
+                      {t("projects")}
+                    </h4>
+                    {projects.length ? (
+                      <ul className="small" style={{ marginTop: "6px" }}>
+                        {projects.map((p) => (
+                          <li key={p.id}>
+                            <Link href={`/projects/${p.slug}`}>{p.title}</Link>
+                          </li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <p className="small ph" lang="en" style={{ marginTop: "6px" }}>
+                        Filled from the projects collection.
+                      </p>
+                    )}
+                    <Button ghost sm style={{ marginTop: "12px" }} href="/projects">
+                      {t("seeProjects")}
+                    </Button>
+                  </div>
+                )}
+              </aside>
+            )}
           </div>
         </div>
       </section>

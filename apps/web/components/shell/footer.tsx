@@ -21,8 +21,12 @@ export async function Footer() {
         <div className="f-top">
           <div className="legal">
             <b>Tanmaysaachi Mahila Empower Foundation</b>{" "}
-            <span className={org?.registered_address ? undefined : "ph"} lang={org?.registered_address ? undefined : "en"}>{org?.registered_address || "Registered office address"}</span>
-            <br />
+            {(!org?.filled || org.registered_address) && (
+              <>
+                <span className={org?.registered_address ? undefined : "ph"} lang={org?.registered_address ? undefined : "en"}>{org?.registered_address || "Registered office address"}</span>
+                <br />
+              </>
+            )}
             {held("CIN", "cin")} · {held("PAN", "pan")}
             <br />
             {held("NGO Darpan", "ngo_darpan")}

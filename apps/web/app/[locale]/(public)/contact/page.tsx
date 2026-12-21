@@ -52,7 +52,7 @@ export default async function ContactPage({ params }: { params: Promise<{ locale
                     org.contacts.map((c, i) => (
                       <ContactEntry key={i} contact={c} />
                     ))
-                  ) : (
+                  ) : !org?.filled && (
                     <>
                       <dt lang="en" style={{ color: "var(--ink50)" }}>
                         Partnerships
@@ -74,12 +74,16 @@ export default async function ContactPage({ params }: { params: Promise<{ locale
                       </dd>
                     </>
                   )}
-                  <dt style={{ color: "var(--ink50)", marginTop: "12px" }}>
-                    {t("registeredOffice")}
-                  </dt>
-                  <dd className={org?.registered_address ? undefined : "ph"} lang={org?.registered_address ? undefined : "en"}>
-                    {org?.registered_address || "Address"}
-                  </dd>
+                  {(!org?.filled || org.registered_address) && (
+                    <>
+                      <dt style={{ color: "var(--ink50)", marginTop: "12px" }}>
+                        {t("registeredOffice")}
+                      </dt>
+                      <dd className={org?.registered_address ? undefined : "ph"} lang={org?.registered_address ? undefined : "en"}>
+                        {org?.registered_address || "Address"}
+                      </dd>
+                    </>
+                  )}
                 </dl>
               </div>
             </aside>

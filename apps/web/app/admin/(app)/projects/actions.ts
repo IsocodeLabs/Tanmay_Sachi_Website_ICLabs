@@ -38,7 +38,7 @@ const schema = z.object({
   en_title: t(200).min(1, "en_title"),
   hi_title: t(200),
   ...Object.fromEntries(
-    ["summary", "body", "unknowns", "outcomes", "utilisation", "shortfall_note", "community", "measures"].flatMap((f) => [
+    ["summary", "body", "plan", "unknowns", "outcomes", "utilisation", "shortfall_note", "community", "measures"].flatMap((f) => [
       [`en_${f}`, t(50_000)],
       [`hi_${f}`, t(50_000)],
     ]),
@@ -106,6 +106,15 @@ export async function saveProject(id: string | null, _prev: FormState, form: For
     })),
   );
   if (failed) return { status: "error", message: failed, values };
+  // Saved apart from the rest: before migration 0045 there is no plan column, and an empty field must not stop the save.
+  for (const l of ["en", "hi"] as const) {
+    const plan = v(`${l}_plan`) ? { text: v(`${l}_plan`) } : null;
+    const { error } = await db.from("project_translations").update({ plan }).eq("project_id", saved.data.id).eq("locale", l);
+    if (error && (plan || error.code !== "PGRST204")) {
+      console.error("project plan save failed", error.code);
+      return { status: "error", message: dbErrorMessage(error), values };
+    }
+  }
   revalidateProject(v("slug"));
   redirect(`/admin/projects/${saved.data.id}?saved=1`);
 }

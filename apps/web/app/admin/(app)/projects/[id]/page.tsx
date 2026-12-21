@@ -65,6 +65,9 @@ export default async function EditProjectPage({
   // Closed for good by the first publication (commitment 2, 0036), also while the project is withdrawn.
   const closed = p.is_published || Boolean(p.published_at) || ((objectives.data ?? []) as Objective[]).some((o) => o.locked_at);
 
+  // Separate read: before migration 0045 there is no plan column, and the field starts empty.
+  const { data: plans } = await db.from("project_translations").select("locale, plan").eq("project_id", id).returns<{ locale: string; plan: { text?: string } | null }[]>();
+
   const tr = (locale: string) => (p.project_translations as Translation[]).find((t) => t.locale === locale);
   const initial: Record<string, string> = {
     slug: p.slug,
@@ -85,6 +88,7 @@ export default async function EditProjectPage({
     initial[`${l}_title`] = t?.title ?? "";
     initial[`${l}_summary`] = t?.summary ?? "";
     initial[`${l}_body`] = t?.body?.text ?? "";
+    initial[`${l}_plan`] = plans?.find((x) => x.locale === l)?.plan?.text ?? "";
     initial[`${l}_unknowns`] = t?.unknowns?.text ?? "";
     for (const f of ["outcomes", "utilisation", "shortfall_note", "community"]) initial[`${l}_${f}`] = (p[f] as Bilingual)?.[l] ?? "";
     initial[`${l}_measures`] = ((p.measures ?? []) as Bilingual[]).map((m) => m?.[l] ?? "").join("\n");

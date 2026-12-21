@@ -12,8 +12,8 @@ COPY apps/web/package.json apps/web/package.json
 COPY apps/worker/package.json apps/worker/package.json
 RUN npm ci --no-audit --no-fund
 COPY . .
-# The site address is fixed at build time, so a deploy
-# writes NEXT_PUBLIC_SITE_URL (and ROBOTS_MODE=index for live) to build.env first. No secrets there.
+# The site address is fixed at build time, so a deploy writes NEXT_PUBLIC_SITE_URL to build.env first.
+# No secrets there. ROBOTS_MODE is not needed here: the service's own setting is read at run time.
 RUN set -a; if [ -f build.env ]; then . ./build.env; fi; npm run build
 
 FROM node:22-slim AS run

@@ -81,7 +81,9 @@ export async function getOrganisation(db: Db, locale: Locale) {
   const [row] = await read(db, "organisation_record_public", Organisation);
   if (!row) return null;
   const { t, fellBack } = localise(locale);
-  return { ...row, legal_name: t(row.legal_name), registered_address: t(row.registered_address), track_record: t(row.track_record), fellBack: fellBack() };
+  // Once staff have filled it in, a page leaves out a missing part instead of showing the mockup's words.
+  const filled = Boolean(row.contacts.length || row.registered_address?.en);
+  return { ...row, filled, legal_name: t(row.legal_name), registered_address: t(row.registered_address), track_record: t(row.track_record), fellBack: fellBack() };
 }
 
 export const CREDENTIAL_KEYS = ["12ab", "80g", "csr1", "fcra", "cin", "pan", "section8", "ngo_darpan"] as const;
@@ -185,7 +187,7 @@ export async function getMetrics(db: Db, locale: Locale, keys: string[]) {
 
 const Document = z.object({
   id: z.string(),
-  kind: z.enum(["annual_report", "audited_accounts", "policy", "registration", "other", "utilisation_statement", "income_tax_filing"]),
+  kind: z.enum(["annual_report", "audited_accounts", "policy", "registration", "other", "utilisation_statement", "income_tax_filing", "organisation_profile"]),
   title: Bi,
   period: str,
   file_path: z.string(),
@@ -283,6 +285,8 @@ const Project = z.object({
   outcomes: Bi,
   utilisation: Bi,
   shortfall_note: Bi,
+  // Added in 0045: absent until that migration is applied.
+  plan: Text,
   // Total only, and null unless the project opted in (0016).
   raised_paise: laterNum,
 });

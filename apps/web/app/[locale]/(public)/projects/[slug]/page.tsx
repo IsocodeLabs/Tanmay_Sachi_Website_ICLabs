@@ -13,7 +13,8 @@ import { siteUrl } from "@/lib/seo";
 
 // Ported from the Approved Design, page #p-project. The project, its objectives,
 // cost lines and giving tiers come from the *_public views; the mockup's
-// placeholders show for the seeded slug while nothing is published.
+// placeholders show for the seeded slug while nothing is published. A published
+// project shows only what staff filled in; an empty part is left out.
 
 type Props = { params: Promise<{ locale: string; slug: string }> };
 
@@ -47,7 +48,19 @@ export default async function ProjectPage(props: Props) {
   const lines = p?.cost_lines ?? [];
   const required = lines.reduce((sum, c) => sum + c.unit_cost_paise * c.quantity, 0);
   const raised = p?.raised_paise ?? null;
-  const fact = (text: string | null | undefined) => <dd className={text ? undefined : "ph"}>{text || "——"}</dd>;
+  const facts = ([
+    ...(p?.location && !p.state && !p.district ? [[t("location"), p.location]] : [[t("state"), p?.state], [t("district"), p?.district]]),
+    [t("community"), p?.community],
+    [t("participants"), p?.participants == null ? null : new Intl.NumberFormat(`${locale}-IN`).format(p.participants)],
+    [t("started"), p?.start_date && formatDate(p.start_date, locale, { month: "long" })],
+    [t("deliveryPartner"), p?.delivery_partner],
+  ] as [string, string | null | undefined][]).filter(([, text]) => !p || text);
+  // No cost lines means no target; the raised figure shows only where staff switched it on.
+  const funding = [
+    raised != null && t("raised", { amount: formatPaise(raised, locale) }),
+    lines.length > 0 && t("required", { amount: formatPaise(required, locale) }),
+    raised != null && lines.length > 0 && t("gap", { amount: formatPaise(Math.max(required - raised, 0), locale) }),
+  ].filter(Boolean).join(" · ");
   return (
     <>
       {p && <JsonLd data={breadcrumbLd(siteUrl(), locale, [[t("projects"), "/projects"], [p.title, `/projects/${p.slug}`]])} />}
@@ -93,264 +106,253 @@ export default async function ProjectPage(props: Props) {
       <section>
         <div className="wrap">
           <Sheet>
-            <dl className="meta" style={{ borderTop: "0", paddingTop: "0", marginTop: "0" }}>
-              {p?.location && !p.state && !p.district ? (
-                <div>
-                  <dt>
-                    {t("location")}
-                  </dt>
-                  <dd>
-                    {p.location}
-                  </dd>
-                </div>
-              ) : (
-                <>
-                  <div>
+            {facts.length > 0 && (
+              <dl className="meta" style={{ borderTop: "0", paddingTop: "0", marginTop: "0" }}>
+                {facts.map(([label, text]) => (
+                  <div key={label}>
                     <dt>
-                      {t("state")}
+                      {label}
                     </dt>
-                    {fact(p?.state)}
+                    <dd className={text ? undefined : "ph"}>{text || "——"}</dd>
                   </div>
-                  <div>
-                    <dt>
-                      {t("district")}
-                    </dt>
-                    {fact(p?.district)}
-                  </div>
-                </>
-              )}
+                ))}
+              </dl>
+            )}
+            <div className="two" style={{ marginTop: facts.length > 0 ? "32px" : "0" }}>
               <div>
-                <dt>
-                  {t("community")}
-                </dt>
-                {fact(p?.community)}
-              </div>
-              <div>
-                <dt>
-                  {t("participants")}
-                </dt>
-                {fact(p?.participants == null ? null : new Intl.NumberFormat(`${locale}-IN`).format(p.participants))}
-              </div>
-              <div>
-                <dt>
-                  {t("started")}
-                </dt>
-                {fact(p?.start_date && formatDate(p.start_date, locale, { month: "long" }))}
-              </div>
-              <div>
-                <dt>
-                  {t("deliveryPartner")}
-                </dt>
-                {fact(p?.delivery_partner)}
-              </div>
-            </dl>
-            <div className="two" style={{ marginTop: "32px" }}>
-              <div>
-                <h2 className="h-sm">
-                  {t("problem")}
-                </h2>
-                {p?.body ? (
-                  <p className="body" style={{ marginTop: "7px", whiteSpace: "pre-line" }}>
-                    {p.body}
-                  </p>
-                ) : (
-                  <p className="body ph" lang="en" style={{ marginTop: "7px" }}>
-                    80 to 120 words, specific to this place, with a source for any statistic quoted.
-                  </p>
-                )}
-                {/* content-gap: problem and intervention share one body field, so "What we will do" stays a placeholder */}
-                <h2 className="h-sm" style={{ marginTop: "24px" }}>
-                  {t("whatWeWillDo")}
-                </h2>
-                <p className="body ph" lang="en" style={{ marginTop: "7px" }}>
-                  The intervention, stepwise, in plain language.
-                </p>
-                <h2 className="h-sm" style={{ marginTop: "24px" }}>
-                  {t("objectives")}
-                </h2>
-                <p className="small" style={{ marginTop: "7px" }}>
-                  {t("objectivesNote")}
-                </p>
-                {p && (p.objectives.length > 0 || p.additions.length > 0) && (
-                  <ul className="small" style={{ marginTop: "7px", listStyle: "disc", paddingLeft: "18px" }}>
-                    {p.objectives.map((o) => (
-                      <li key={o.id}>{o.body}</li>
-                    ))}
-                    {p.additions.map((a) => (
-                      <li key={a.id}>
-                        {a.body} ({t("added", { date: formatDate(a.added_at, locale) })})
-                      </li>
-                    ))}
-                  </ul>
-                )}
-                <h2 className="h-sm" style={{ marginTop: "24px" }}>
-                  {t("measure")}
-                </h2>
-                {p?.measures.length ? (
-                  <ul className="small" style={{ marginTop: "7px", listStyle: "disc", paddingLeft: "18px" }}>
-                    {p.measures.map((m, i) => (
-                      <li key={i}>{m}</li>
-                    ))}
-                  </ul>
-                ) : (
-                  <ul lang="en" className="small" style={{ marginTop: "7px", listStyle: "disc", paddingLeft: "18px" }}>
-                    <li>
-                      Enrolment, attendance, completion
-                    </li>
-                    <li>
-                      Certification
-                    </li>
-                    <li>
-                      Placement or self-employment
-                    </li>
-                    <li>
-                      Income change at six and twelve months
-                    </li>
-                  </ul>
-                )}
-              </div>
-              <div>
-                <h2 className="h-sm">
-                  {t("funding")}
-                </h2>
-                <div className="bar">
-                  <i style={p?.progress_percent == null ? undefined : { width: `${p.progress_percent}%` }} />
-                </div>
-                <p className="small">
-                  {/* No cost lines means no target; the raised figure shows only where staff switched it on. */}
-                  {[
-                    raised != null && t("raised", { amount: formatPaise(raised, locale) }),
-                    lines.length > 0 && t("required", { amount: formatPaise(required, locale) }),
-                    raised != null && lines.length > 0 && t("gap", { amount: formatPaise(Math.max(required - raised, 0), locale) }),
-                  ].filter(Boolean).join(" · ")}
-                </p>
-                <table className="ledger" style={{ marginTop: "22px" }}>
-                  <thead>
-                    <tr>
-                      <th>
-                        {t("costLine")}
-                      </th>
-                      <th>
-                        {t("amount")}
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {lines.length ? (
-                      <>
-                        {lines.map((c) => (
-                          <tr key={c.id}>
-                            <td>{c.label}</td>
-                            <td>{formatPaise(c.unit_cost_paise * c.quantity, locale)}</td>
-                          </tr>
-                        ))}
-                        <tr>
-                          <td>
-                            {t("total")}
-                          </td>
-                          <td>{formatPaise(required, locale)}</td>
-                        </tr>
-                      </>
+                {(!p || p.body) && (
+                  <>
+                    <h2 className="h-sm">
+                      {t("problem")}
+                    </h2>
+                    {p ? (
+                      <p className="body" style={{ marginTop: "7px", whiteSpace: "pre-line" }}>
+                        {p.body}
+                      </p>
                     ) : (
-                      <>
-                        <tr>
-                          <td className="ph" lang="en">
-                            Trainer fees
-                          </td>
-                          <td className="ph">
-                            ₹——
-                          </td>
-                        </tr>
-                        <tr>
-                          <td className="ph" lang="en">
-                            Devices and connectivity
-                          </td>
-                          <td className="ph">
-                            ₹——
-                          </td>
-                        </tr>
-                        <tr>
-                          <td className="ph" lang="en">
-                            Materials, per participant
-                          </td>
-                          <td className="ph">
-                            ₹——
-                          </td>
-                        </tr>
-                        <tr>
-                          <td className="ph" lang="en">
-                            Venue and logistics
-                          </td>
-                          <td className="ph">
-                            ₹——
-                          </td>
-                        </tr>
-                        <tr>
-                          <td className="ph" lang="en">
-                            Monitoring and follow-up
-                          </td>
-                          <td className="ph">
-                            ₹——
-                          </td>
-                        </tr>
-                        <tr>
-                          <td>
-                            {t("total")}
-                          </td>
-                          <td className="ph">
-                            ₹——
-                          </td>
-                        </tr>
-                      </>
+                      <p className="body ph" lang="en" style={{ marginTop: "7px" }}>
+                        80 to 120 words, specific to this place, with a source for any statistic quoted.
+                      </p>
                     )}
-                  </tbody>
-                </table>
-                <h2 className="h-sm" style={{ marginTop: "26px" }}>
-                  {t("funds")}
-                </h2>
-                <ul className="tiers" style={{ marginTop: "9px" }}>
-                  {p?.giving_tiers.length ? (
-                    p.giving_tiers.map((g) => (
-                      <li key={g.id}>
-                        <b>{formatPaise(g.amount_paise, locale)}</b>
-                        <span>
-                          {g.units} × {g.label}
-                          {g.is_adjusted && ` · ${t("adjusted")}${g.adjustment_reason ? `: ${g.adjustment_reason}` : ""}`}
-                        </span>
-                      </li>
-                    ))
-                  ) : (
-                    <>
-                      <li>
-                        <b>
-                          ₹500
-                        </b>
-                        <span className="ph" lang="en">
-                          from cost line 3
-                        </span>
-                      </li>
-                      <li>
-                        <b>
-                          ₹2,500
-                        </b>
-                        <span className="ph" lang="en">
-                          from cost line 2
-                        </span>
-                      </li>
-                      <li>
-                        <b>
-                          ₹10,000
-                        </b>
-                        <span className="ph" lang="en">
-                          from cost line 1
-                        </span>
-                      </li>
-                    </>
-                  )}
-                </ul>
-                <p className="small" style={{ marginTop: "10px" }}>
-                  {t("tiersNote")}
-                </p>
+                  </>
+                )}
+                {(!p || p.plan) && (
+                  <>
+                    <h2 className="h-sm" style={{ marginTop: "24px" }}>
+                      {t("whatWeWillDo")}
+                    </h2>
+                    {p ? (
+                      <p className="body" style={{ marginTop: "7px", whiteSpace: "pre-line" }}>
+                        {p.plan}
+                      </p>
+                    ) : (
+                      <p className="body ph" lang="en" style={{ marginTop: "7px" }}>
+                        The intervention, stepwise, in plain language.
+                      </p>
+                    )}
+                  </>
+                )}
+                {(!p || p.objectives.length > 0 || p.additions.length > 0) && (
+                  <>
+                    <h2 className="h-sm" style={{ marginTop: "24px" }}>
+                      {t("objectives")}
+                    </h2>
+                    <p className="small" style={{ marginTop: "7px" }}>
+                      {t("objectivesNote")}
+                    </p>
+                    {p && (
+                      <ul className="small" style={{ marginTop: "7px", listStyle: "disc", paddingLeft: "18px" }}>
+                        {p.objectives.map((o) => (
+                          <li key={o.id}>{o.body}</li>
+                        ))}
+                        {p.additions.map((a) => (
+                          <li key={a.id}>
+                            {a.body} ({t("added", { date: formatDate(a.added_at, locale) })})
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </>
+                )}
+                {(!p || p.measures.length > 0) && (
+                  <>
+                    <h2 className="h-sm" style={{ marginTop: "24px" }}>
+                      {t("measure")}
+                    </h2>
+                    {p ? (
+                      <ul className="small" style={{ marginTop: "7px", listStyle: "disc", paddingLeft: "18px" }}>
+                        {p.measures.map((m, i) => (
+                          <li key={i}>{m}</li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <ul lang="en" className="small" style={{ marginTop: "7px", listStyle: "disc", paddingLeft: "18px" }}>
+                        <li>
+                          Enrolment, attendance, completion
+                        </li>
+                        <li>
+                          Certification
+                        </li>
+                        <li>
+                          Placement or self-employment
+                        </li>
+                        <li>
+                          Income change at six and twelve months
+                        </li>
+                      </ul>
+                    )}
+                  </>
+                )}
+              </div>
+              <div>
+                {(!p || p.progress_percent != null || funding) && (
+                  <>
+                    <h2 className="h-sm">
+                      {t("funding")}
+                    </h2>
+                    {(!p || p.progress_percent != null) && (
+                      <div className="bar">
+                        <i style={p?.progress_percent == null ? undefined : { width: `${p.progress_percent}%` }} />
+                      </div>
+                    )}
+                    <p className="small">
+                      {funding}
+                    </p>
+                  </>
+                )}
+                {(!p || lines.length > 0) && (
+                  <table className="ledger" style={{ marginTop: "22px" }}>
+                    <thead>
+                      <tr>
+                        <th>
+                          {t("costLine")}
+                        </th>
+                        <th>
+                          {t("amount")}
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {p ? (
+                        <>
+                          {lines.map((c) => (
+                            <tr key={c.id}>
+                              <td>{c.label}</td>
+                              <td>{formatPaise(c.unit_cost_paise * c.quantity, locale)}</td>
+                            </tr>
+                          ))}
+                          <tr>
+                            <td>
+                              {t("total")}
+                            </td>
+                            <td>{formatPaise(required, locale)}</td>
+                          </tr>
+                        </>
+                      ) : (
+                        <>
+                          <tr>
+                            <td className="ph" lang="en">
+                              Trainer fees
+                            </td>
+                            <td className="ph">
+                              ₹——
+                            </td>
+                          </tr>
+                          <tr>
+                            <td className="ph" lang="en">
+                              Devices and connectivity
+                            </td>
+                            <td className="ph">
+                              ₹——
+                            </td>
+                          </tr>
+                          <tr>
+                            <td className="ph" lang="en">
+                              Materials, per participant
+                            </td>
+                            <td className="ph">
+                              ₹——
+                            </td>
+                          </tr>
+                          <tr>
+                            <td className="ph" lang="en">
+                              Venue and logistics
+                            </td>
+                            <td className="ph">
+                              ₹——
+                            </td>
+                          </tr>
+                          <tr>
+                            <td className="ph" lang="en">
+                              Monitoring and follow-up
+                            </td>
+                            <td className="ph">
+                              ₹——
+                            </td>
+                          </tr>
+                          <tr>
+                            <td>
+                              {t("total")}
+                            </td>
+                            <td className="ph">
+                              ₹——
+                            </td>
+                          </tr>
+                        </>
+                      )}
+                    </tbody>
+                  </table>
+                )}
+                {(!p || p.giving_tiers.length > 0) && (
+                  <>
+                    <h2 className="h-sm" style={{ marginTop: "26px" }}>
+                      {t("funds")}
+                    </h2>
+                    <ul className="tiers" style={{ marginTop: "9px" }}>
+                      {p ? (
+                        p.giving_tiers.map((g) => (
+                          <li key={g.id}>
+                            <b>{formatPaise(g.amount_paise, locale)}</b>
+                            <span>
+                              {g.units} × {g.label}
+                              {g.is_adjusted && ` · ${t("adjusted")}${g.adjustment_reason ? `: ${g.adjustment_reason}` : ""}`}
+                            </span>
+                          </li>
+                        ))
+                      ) : (
+                        <>
+                          <li>
+                            <b>
+                              ₹500
+                            </b>
+                            <span className="ph" lang="en">
+                              from cost line 3
+                            </span>
+                          </li>
+                          <li>
+                            <b>
+                              ₹2,500
+                            </b>
+                            <span className="ph" lang="en">
+                              from cost line 2
+                            </span>
+                          </li>
+                          <li>
+                            <b>
+                              ₹10,000
+                            </b>
+                            <span className="ph" lang="en">
+                              from cost line 1
+                            </span>
+                          </li>
+                        </>
+                      )}
+                    </ul>
+                    <p className="small" style={{ marginTop: "10px" }}>
+                      {t("tiersNote")}
+                    </p>
+                  </>
+                )}
                 <div className="cta">
                   <Button href={p ? `/give?project=${p.slug}` : "/give"}>
                     {t("fund")}
@@ -361,20 +363,22 @@ export default async function ProjectPage(props: Props) {
                 </div>
               </div>
             </div>
-            <div className="unknown">
-              <h2 className="h-sm">
-                {t("unknowns")}
-              </h2>
-              {p?.unknowns ? (
-                <p className="body" style={{ marginTop: "6px", whiteSpace: "pre-line" }}>
-                  {p.unknowns}
-                </p>
-              ) : (
-                <p className="body ph" lang="en" style={{ marginTop: "6px" }}>
-                  One honest paragraph: what this intervention has not yet demonstrated, and what evidence would settle it.
-                </p>
-              )}
-            </div>
+            {(!p || p.unknowns) && (
+              <div className="unknown">
+                <h2 className="h-sm">
+                  {t("unknowns")}
+                </h2>
+                {p ? (
+                  <p className="body" style={{ marginTop: "6px", whiteSpace: "pre-line" }}>
+                    {p.unknowns}
+                  </p>
+                ) : (
+                  <p className="body ph" lang="en" style={{ marginTop: "6px" }}>
+                    One honest paragraph: what this intervention has not yet demonstrated, and what evidence would settle it.
+                  </p>
+                )}
+              </div>
+            )}
           </Sheet>
         </div>
       </section>
