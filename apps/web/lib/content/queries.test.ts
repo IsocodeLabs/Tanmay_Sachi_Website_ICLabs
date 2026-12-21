@@ -62,7 +62,7 @@ test("rows that fail validation are dropped, the rest kept", async () => {
   assert.deepEqual(rows.map((r) => r.title), ["ok"]);
 });
 
-test("no database, or a failed read, gives empty results", async () => {
+test("no database, or a view that does not exist yet, gives empty results", async () => {
   assert.deepEqual(await getArticles(null, "en"), []);
   assert.equal(await getProjectBySlug(null, "x", "en"), null);
   assert.deepEqual(await getSchemes(stub({ schemes_public: { error: { code: "42P01" } } }), "en"), []);
@@ -157,9 +157,8 @@ test("team portraits: published only, and on a Hindi page only with Hindi alt te
   const hi = await getTeam(stub(views), "hi");
   assert.deepEqual(hi.map((m) => m.photo?.alt), ["HI alt", undefined, undefined]);
   assert.deepEqual(hi.map((m) => m.fellBack), [false, false, false]); // no picture shown, so no English on the page
-  // The names still show when the pictures cannot be read.
-  const failed = await getTeam(stub({ ...views, media_public: { error: { code: "42501" } } }), "en");
-  assert.deepEqual(failed.map((m) => [m.name, m.photo]), [["both", undefined], ["english", undefined], ["none", undefined]]);
+  // An empty code is what a network failure gives.
+  for (const code of ["42501", "57014", ""]) await assert.rejects(getTeam(stub({ ...views, media_public: { error: { code } } }), "en"), /media_public read failed/);
 });
 
 test("related schemes keep the staff's order and drop a link to a scheme no longer public", async () => {

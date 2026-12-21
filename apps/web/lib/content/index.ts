@@ -15,7 +15,7 @@ import * as q from "./queries";
 export type { CredentialKey, Locale, SlotImage } from "./queries";
 export { CREDENTIAL_KEYS, METRICS } from "./queries";
 
-// Also bounds how long the empty result of a failed read is served.
+// When a refresh fails, the last good answer stays and the next visit tries again.
 const REVALIDATE = 300;
 
 function cached<A extends unknown[], R>(key: string, read: (db: q.Db, ...args: A) => Promise<R>, tags: (...args: A) => string[]) {
