@@ -222,8 +222,9 @@ export async function unpublishMedia(id: string) {
   const { data: m } = await db.from("media").select("public_path").eq("id", id).single();
   const { error } = await db.from("media").update({ is_published: false, published_locales: [], updated_by: staff.id }).eq("id", id);
   if (error) return fail(id, message(error));
-  const paths = await removePublicFiles(db, m?.public_path ?? null);
-  await purgePaths(paths);
+  // The same file uploaded twice shares one public folder: keep it while the other picture is published.
+  const { count } = await db.from("media").select("id", { count: "exact", head: true }).eq("public_path", m?.public_path ?? "").eq("is_published", true);
+  if (!count) await purgePaths(await removePublicFiles(db, m?.public_path ?? null));
   await db.from("media").update({ public_path: null, variants: {} }).eq("id", id);
   revalidatePath("/", "layout");
   back(id, "unpublished=1");

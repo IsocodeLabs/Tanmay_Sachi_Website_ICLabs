@@ -1,24 +1,43 @@
 -- 0039 A receipt keeps the Foundation's details as they were when it was issued. They were read
 -- from the organisation record at each viewing, so renewing 80G or changing the signatory also
--- changed receipts already sent. The signature is left off once consent for it is withdrawn;
--- receipts issued before that keep it. Receipts issued so far get today's details.
+-- changed receipts already sent. The signature is copied only while consent for it is on file;
+-- receipts issued before a withdrawal keep it. Receipts issued so far get today's details.
 
 create function app.receipt_issuer() returns jsonb
 language sql stable set search_path = '' as $$
-  select coalesce((
-    select jsonb_build_object(
-      'legal_name', o.legal_name ->> 'en', 'registered_address', o.registered_address ->> 'en',
-      'reg_80g_number', o.reg_80g_number, 'reg_80g_valid_from', o.reg_80g_valid_from,
-      'reg_80g_valid_to', o.reg_80g_valid_to, 'reg_12a_number', o.reg_12a_number, 'trust_pan', o.trust_pan,
-      'signatory_name', o.signatory_name, 'signatory_designation', o.signatory_designation,
-      'signature_media_id', case when m.consent_status <> 'withdrawn' then m.id end)
-      from public.organisation_record o left join public.media m on m.id = o.signature_media_id), '{}')
+  select jsonb_build_object(
+    'legal_name', o.legal_name ->> 'en', 'registered_address', o.registered_address ->> 'en',
+    'reg_80g_number', o.reg_80g_number, 'reg_80g_valid_from', o.reg_80g_valid_from,
+    'reg_80g_valid_to', o.reg_80g_valid_to, 'reg_12a_number', o.reg_12a_number, 'trust_pan', o.trust_pan,
+    'signatory_name', o.signatory_name, 'signatory_designation', o.signatory_designation,
+    'signature_media_id', case when m.consent_status = 'held' then m.id end)
+    from (select 1) one -- every key is there, empty, even without an organisation record
+    left join public.organisation_record o on true
+    left join public.media m on m.id = o.signature_media_id
 $$;
 revoke all on function app.receipt_issuer() from public, anon, authenticated;
 
 alter table public.receipts add column issuer jsonb;
 update public.receipts set issuer = app.receipt_issuer();
 alter table public.receipts alter column issuer set not null;
+-- A real reference, so a picture an issued receipt shows cannot be deleted.
+alter table public.receipts add column signature_media_id uuid
+  generated always as ((issuer ->> 'signature_media_id')::uuid) stored references public.media (id);
+
+-- As in 0036, plus the last line: a withdrawal report must name the receipts that still show a signature.
+create or replace view public.media_usages with (security_invoker = true) as
+  select s.media_id, 'slot'::text as entity_type, null::uuid as entity_id, s.slot
+    from public.media_slots_public s where s.slot not like 'pillar.image:%'
+  union all select g.id, 'gallery', null, '' from public.media_gallery_public g
+  union all select p.hero_media_id, 'pillar', p.id, p.slug from public.pillars p where p.hero_media_id is not null
+  union all select p.hero_media_id, 'project', p.id, p.slug from public.projects p where p.hero_media_id is not null
+  union all select a.hero_media_id, 'article', a.id, a.slug from public.articles a where a.hero_media_id is not null
+  union all select t.photo_media_id, 'team_member', t.id, t.name from public.team_members t where t.photo_media_id is not null
+  union all select d.media_id, 'document', d.id, d.title ->> 'en' from public.documents d where d.media_id is not null
+  union all select c.certificate_media_id, 'credential', null, c.key::text from public.credentials c where c.certificate_media_id is not null
+  union all select f.og_media_id, 'share_image', f.id, '/' || f.locale || f.path from public.seo_fields f where f.og_media_id is not null
+  union all select o.signature_media_id, 'receipt_signature', null, '' from public.organisation_record o where o.signature_media_id is not null
+  union all select distinct r.signature_media_id, 'issued_receipt', null::uuid, '' from public.receipts r where r.signature_media_id is not null;
 
 -- As in 0033, plus the last line. Whatever a caller sends as issuer is replaced.
 create or replace function app.assign_receipt_number() returns trigger

@@ -4,7 +4,7 @@ import type { ReceiptSettings } from "@/lib/receipts";
 type Db = Awaited<ReturnType<typeof adminDb>>;
 type Bilingual = { en?: string } | null;
 
-/** Today's receipt settings, for Form 10BD and 10BE. A receipt prints its own `issuer`, copied when it was issued (0039). */
+/** Today's organisation details, for Form 10BD and 10BE. A receipt, and the 80G number on both forms, use the receipt's own `issuer` (0039). */
 export async function loadSettings(db: Db): Promise<ReceiptSettings> {
   const { data: o } = await db
     .from("organisation_record")
@@ -30,4 +30,4 @@ export async function signatureUrl(db: Db, mediaId: string | null | undefined): 
   return m ? ((await db.storage.from("media-private").createSignedUrl(m.storage_path, 600)).data?.signedUrl ?? null) : null;
 }
 
-export const RECEIPT_COLUMNS = "id, receipt_number, financial_year, donor_name, donor_address, donor_email, amount_paise, received_at, mode, donation_type, created_at, voided_at, void_reason";
+export const RECEIPT_COLUMNS = "id, receipt_number, financial_year, donor_name, donor_address, donor_email, amount_paise, received_at, mode, donation_type, created_at, voided_at, void_reason, issuer";

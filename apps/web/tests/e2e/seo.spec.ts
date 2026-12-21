@@ -17,3 +17,13 @@ for (const path of ["/en", "/en/about", "/en/knowledge/writing-a-project-report-
     }
   });
 }
+
+// Firebase Hosting would keep a page past a deployment, an edit or a withdrawn picture (next.config.ts).
+test("no shared cache may keep a page; share images and scripts may be kept", async ({ request }) => {
+  const cache = async (path: string) => (await request.get(path)).headers()["cache-control"];
+  for (const path of ["/en", "/hi/about", "/en/give"]) {
+    expect(await cache(path), path).toContain("no-store");
+    expect(await cache(path), path).not.toContain("s-maxage");
+  }
+  expect(await cache("/en/opengraph-image")).toContain("max-age=3600");
+});

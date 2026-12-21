@@ -6,6 +6,8 @@ import { usageText } from "@/app/admin/(app)/media/usage";
 import { Button } from "@/components/ui/primitives";
 
 const PURGE_LABEL = { purged: "purged from the CDN", failed: "CDN purge failed", not_configured: "CDN purge not configured yet: copies may stay cached until they expire" };
+// Every page that used the picture is refreshed; receipts are not pages (0039).
+const EFFECT: Record<string, string> = { receipt_signature: "left off new receipts", issued_receipt: "they keep it" };
 
 /** Withdraws consent and shows what was affected, path by path (TDD §9.3 step 5). */
 export function WithdrawConsent({ available, action }: { available: boolean; action: (prev: WithdrawalReport, form: FormData) => Promise<WithdrawalReport> }) {
@@ -19,7 +21,7 @@ export function WithdrawConsent({ available, action }: { available: boolean; act
         {state.affected.length === 0 ? (
           <p className="small">Nowhere.</p>
         ) : (
-          <ul>{state.affected.map((a) => <li key={`${a.entity_type}-${a.entity_id}-${a.slot}`}>{usageText(a)}: refreshed</li>)}</ul>
+          <ul>{state.affected.map((a) => <li key={`${a.entity_type}-${a.entity_id}-${a.slot}`}>{usageText(a)}: {EFFECT[a.entity_type] ?? "refreshed"}</li>)}</ul>
         )}
         <h3 className="h-sm" style={{ marginTop: "12px" }}>Public files</h3>
         {state.purges.length === 0 ? (

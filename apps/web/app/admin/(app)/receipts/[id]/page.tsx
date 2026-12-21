@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { ReceiptDocument } from "@/components/receipt-document";
 import { Button } from "@/components/ui/primitives";
 import { formatDate } from "@/lib/format/date";
-import type { Receipt, ReceiptSettings } from "@/lib/receipts";
+import type { Receipt } from "@/lib/receipts";
 import { siteUrl } from "@/lib/seo";
 import { adminDb, requireStaff } from "@/lib/supabase/admin";
 import { voidReceipt } from "../actions";
@@ -15,7 +15,7 @@ export default async function ReceiptPage({ params, searchParams }: { params: Pr
   await requireStaff("administrator");
   const [{ id }, { link, mailed, error }] = await Promise.all([params, searchParams]);
   const db = await adminDb();
-  const { data: r } = await db.from("receipts").select(`${RECEIPT_COLUMNS}, issuer`).eq("id", id).maybeSingle<Receipt & { issuer: ReceiptSettings & { signature_media_id: string | null } }>();
+  const { data: r } = await db.from("receipts").select(RECEIPT_COLUMNS).eq("id", id).maybeSingle<Receipt>();
   if (!r) notFound();
   const site = siteUrl();
 

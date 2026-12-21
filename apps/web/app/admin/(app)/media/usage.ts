@@ -13,6 +13,7 @@ const PLACE: Record<string, string> = {
   credential: "Certificate",
   share_image: "Share image of",
   receipt_signature: "Signature on receipts",
+  issued_receipt: "Receipts already issued",
 };
 
 /** "Home: hero", "Pillar: skills", "Share image of: /en/about". */
