@@ -116,20 +116,25 @@ const TeamMember = z.object({
   declared_interests: Bi,
   is_grievance_officer: z.boolean(),
   position: z.number(),
+  // Null unless the portrait is published with consent on file.
   photo_path: str,
-  photo_alt: Bi,
 });
 
+/** Portraits follow the page-slot rule: a Hindi page gets only one published with Hindi alt text, otherwise none. */
 export async function getTeam(db: Db, locale: Locale) {
   const rows = await read(db, "team_members_public", TeamMember, (q) => q.order("position"));
-  return rows.map((r) => {
+  const paths = rows.flatMap((r) => r.photo_path ?? []);
+  // The team view has only the folder of the picture; its sizes are in media_public.
+  const media = paths.length ? await read(db, "media_public", PathRow, (q) => q.in("public_path", paths)) : [];
+  return rows.map(({ photo_path, ...r }) => {
     const { t, fellBack } = localise(locale);
     return {
       ...r,
       role: t(r.role),
       credential_line: t(r.credential_line),
       declared_interests: t(r.declared_interests),
-      photo_alt: t(r.photo_alt),
+      // The same file uploaded twice shares one path, so take the first that may show in this language.
+      photo: media.flatMap((m) => (m.public_path === photo_path ? toImage(m, locale) ?? [] : []))[0],
       fellBack: fellBack(),
     };
   });
@@ -491,23 +496,30 @@ export async function getRelatedSchemes(db: Db, locale: Locale, of: "pillar" | "
 
 // Page-slot images (GAP 1) ------------------------------------------------------
 
-const SlotRow = z.object({
-  slot: z.string(),
+const ImageRow = z.object({
   variants: z.record(z.string(), z.string()).catch({}),
   width: z.number().nullable(),
   height: z.number().nullable(),
   alt_text: Bi,
   published_locales: z.array(z.string()),
 });
+const SlotRow = ImageRow.extend({ slot: z.string() });
+const PathRow = ImageRow.extend({ public_path: z.string() });
 export type SlotImage = { variants: Record<string, string>; width: number | null; height: number | null; alt: string };
+
+const toImage = (r: z.output<typeof ImageRow>, locale: Locale): SlotImage | null =>
+  r.published_locales.includes(locale) && Object.keys(r.variants).length
+    ? { variants: r.variants, width: r.width, height: r.height, alt: r.alt_text?.[locale] ?? "" }
+    : null;
 
 /** One image per slot key (admin media/slots.ts); a Hindi page gets only images published with Hindi alt text (commitment 7). Empty until 0017 is applied. */
 export async function getSlotImages(db: Db, locale: Locale): Promise<Record<string, SlotImage>> {
   const rows = await read(db, "media_slots_public", SlotRow);
   return Object.fromEntries(
-    rows
-      .filter((r) => r.published_locales.includes(locale) && Object.keys(r.variants).length)
-      .map((r) => [r.slot, { variants: r.variants, width: r.width, height: r.height, alt: r.alt_text?.[locale] ?? "" }]),
+    rows.flatMap((r) => {
+      const image = toImage(r, locale);
+      return image ? [[r.slot, image]] : [];
+    }),
   );
 }
 
@@ -554,7 +566,7 @@ export async function searchSite(db: Db, locale: Locale, raw: string) {
   return byLocale(rows, (r) => `${r.kind}:${r.id}`, locale).map((r) => ({ ...r, href: `${HIT_BASE[r.kind]}/${r.slug}` }));
 }
 
-const GalleryRow = SlotRow.omit({ slot: true }).extend({ id: z.string(), caption: Bi });
+const GalleryRow = ImageRow.extend({ id: z.string(), caption: Bi });
 
 /** Newest published images with consent on file; like page slots, a Hindi page gets only images published with Hindi alt text (commitment 7). */
 export async function getGallery(db: Db, locale: Locale) {

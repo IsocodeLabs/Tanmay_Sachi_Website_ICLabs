@@ -49,7 +49,7 @@ test("an English page never shows Hindi, and an unknown slug is null", async () 
 });
 
 test("bilingual fields fall back per value", async () => {
-  const member = { id: "t1", name: "A", is_grievance_officer: false, position: 0, photo_path: null, photo_alt: null, credential_line: null, declared_interests: null };
+  const member = { id: "t1", name: "A", is_grievance_officer: false, position: 0, photo_path: null, credential_line: null, declared_interests: null };
   const db = stub({ team_members_public: [{ ...member, role: { en: "Director", hi: "  " } }, { ...member, id: "t2", role: { en: "Director", hi: "HI role" } }] });
   const [blank, translated] = await getTeam(db, "hi");
   assert.deepEqual([blank?.role, blank?.fellBack], ["Director", true]);
@@ -138,6 +138,28 @@ test("slot images: a Hindi page gets only images published in Hindi, and no data
   assert.equal(hi["home.hero_image"]?.alt, "HI alt");
   assert.deepEqual(Object.keys(await getSlotImages(db, "en")).sort(), ["about.image", "home.hero_image"]);
   assert.deepEqual(await getSlotImages(stub({ media_slots_public: { error: { code: "42P01" } } }), "en"), {});
+});
+
+test("team portraits: published only, and on a Hindi page only with Hindi alt text", async () => {
+  const member = (id: string, photo_path: string | null) => ({
+    id, name: id, role: { en: "Director", hi: "HI role" }, is_grievance_officer: false, position: 0, photo_path, credential_line: null, declared_interests: null,
+  });
+  const image = (public_path: string, published_locales: string[]) => ({
+    public_path, variants: { "480": `${public_path}/480.webp` }, width: 480, height: 600, alt_text: { en: "EN alt", hi: "HI alt" }, published_locales,
+  });
+  const views = {
+    team_members_public: [member("both", "p1"), member("english", "p2"), member("none", null)],
+    media_public: [image("p1", ["en", "hi"]), image("p2", ["en"])],
+  };
+  const en = await getTeam(stub(views), "en");
+  assert.deepEqual(en.map((m) => m.photo?.variants["480"]), ["p1/480.webp", "p2/480.webp", undefined]);
+  assert.equal(en[0]?.photo?.alt, "EN alt");
+  const hi = await getTeam(stub(views), "hi");
+  assert.deepEqual(hi.map((m) => m.photo?.alt), ["HI alt", undefined, undefined]);
+  assert.deepEqual(hi.map((m) => m.fellBack), [false, false, false]); // no picture shown, so no English on the page
+  // The names still show when the pictures cannot be read.
+  const failed = await getTeam(stub({ ...views, media_public: { error: { code: "42501" } } }), "en");
+  assert.deepEqual(failed.map((m) => [m.name, m.photo]), [["both", undefined], ["english", undefined], ["none", undefined]]);
 });
 
 test("related schemes keep the staff's order and drop a link to a scheme no longer public", async () => {

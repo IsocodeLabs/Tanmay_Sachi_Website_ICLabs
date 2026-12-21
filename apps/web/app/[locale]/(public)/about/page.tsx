@@ -149,12 +149,11 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
             {team.length ? (
               team.map((m) => (
                 <div key={m.id}>
-                  {/* content-gap: photo URL needs a variant width that team_members_public does not expose */}
-                  <Shot style={{ minHeight: "150px" }}>
+                  <SlotShot image={m.photo} style={{ minHeight: "150px" }}>
                     <p>
                       {t("portrait")}
                     </p>
-                  </Shot>
+                  </SlotShot>
                   <h2 className="h-sm" style={{ marginTop: "12px" }}>
                     {m.name}
                   </h2>

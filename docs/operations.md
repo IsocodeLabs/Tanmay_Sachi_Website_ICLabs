@@ -37,6 +37,8 @@ In the commands below `<svc>` is one of the three service names.
      the service itself.
   3. `gcloud run deploy tanmaysaachi-web --source . --region asia-south1 --project tanmaysaachi-web`
   4. Delete `build.env`. Open `/en`, `/hi`, `/admin` and `/robots.txt`.
+  5. Once, on the live Supabase project: Authentication → Sign In / Providers → turn off **Allow new users to sign up**.
+     Staff are still invited from the dashboard. Off on non-production since 2026-12-21.
 - CI (`.github/workflows/ci.yml`) must be green before any merge.
 
 **Values fixed at build time.** Anything the browser itself reads must be in `build.env` when the image is
@@ -87,7 +89,7 @@ A rollback changes the code only, never the database. Migrations are forward-onl
 
 ## Apply database migrations
 
-Migrations are in `supabase/migrations`, `0001` to `0037`. There is no `0027` or `0035`. Rules: `supabase/README.md`.
+Migrations are in `supabase/migrations`, `0001` to `0038`. There is no `0027` or `0035`. Rules: `supabase/README.md`.
 
 1. Run `npm run db:test`: it applies every migration to a throwaway database and runs the SQL tests.
 2. Take a backup of the target project (Supabase dashboard, Database → Backups).
@@ -97,6 +99,8 @@ Migrations are in `supabase/migrations`, `0001` to `0037`. There is no `0027` or
 Either paste each new migration file, in number order, into the Supabase dashboard's SQL editor, or
 with the Supabase CLI: `supabase link --project-ref <ref>` then `supabase db push`. Use one way per project: the
 CLI does not know about files pasted by hand.
+
+`0038` changes no row: it adds the daily refund check and leaves what the payment webhook does unchanged.
 
 `0037` changes no row: it gives the background service (every table, view and function in `public`) and staff (every
 base table) the rights Supabase's old defaults gave, and sets the new defaults so later objects get nothing until their
@@ -149,7 +153,7 @@ applies once its job exists; its secrets are in Secret Manager (`apps/worker/REA
 | `SUPABASE_SERVICE_ROLE_KEY` | worker only | Create it in Supabase, add it as a new version in Secret Manager, run the worker once, revoke the old key |
 | `FORM_SECRET` | web, and its SHA-256 in the database | See below |
 | Razorpay webhook secret | the database and Razorpay, not a variable | See below |
-| `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `NEXT_PUBLIC_RAZORPAY_KEY_ID` | web | Make a new key pair in Razorpay. Change all three together: the third is the same id as the first |
+| `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `NEXT_PUBLIC_RAZORPAY_KEY_ID` | web; the first two also on the worker | Make a new key pair in Razorpay. Change all three together: the third is the same id as the first |
 | `REVALIDATE_SECRET` | web and worker | Same new value on both, then run the worker once. Pages waiting to refresh are kept |
 | `POSTMARK_SERVER_TOKEN` | web and worker | New server token in Postmark, set on both, then revoke the old one |
 | `WHATSAPP_PROVIDER_TOKEN`, `SMS_PROVIDER_TOKEN` | web and worker | From the provider, set on both |
@@ -173,8 +177,8 @@ short-lived tokens.
 
 ## Background worker (`apps/worker`)
 
-Reads scheme sources, finds schemes due for checking, sends alerts, scans links and refreshes pages. What each
-command does, its variables and the set-up commands are in `apps/worker/README.md`.
+Reads scheme sources, finds schemes due for checking, sends alerts, scans links, records Razorpay refunds the website
+missed and refreshes pages. What each command does, its variables and the set-up commands are in `apps/worker/README.md`.
 
 **Not set up yet:** no Cloud Run job and no Cloud Scheduler entry exist. Until then it runs only by hand.
 
@@ -185,13 +189,15 @@ command does, its variables and the set-up commands are in `apps/worker/README.m
 | `npm run worker:once -- stale` | daily 06:00 | `SCHEME_REVIEWER_EMAIL` and the mail variables for its email |
 | `npm run worker:once -- alerts` | hourly, 08:30 to 20:30 | `outbound_alerts` on, `SITE_URL`, `UNSUBSCRIBE_SECRET`, a channel |
 | `npm run worker:once -- links` | Sunday 04:00 | `SITE_URL` of a site with `ROBOTS_MODE=index`, so not dev or test |
+| `npm run worker:once -- refunds` | daily 05:00 | `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`; the mail variables for its email |
 
 Every run needs `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`, and ends by refreshing the pages waiting in
 `cache_refresh_queue`, which needs `SITE_URL` and `REVALIDATE_SECRET`. Without those two the pages wait.
 
-**If a run fails** it exits with an error, and a failed ingest or alerts run is emailed to `SCHEME_REVIEWER_EMAIL` once
-mail is set up. The public pages keep their last checked content. Look in the admin under **Scheme sources**, then in
-the `job_runs` table. Run the command again: repeats do not create duplicates. An alert that was being sent when a run
+**If a run fails** it exits with an error. Once mail is set up, `SCHEME_REVIEWER_EMAIL` gets an email
+after every failed alerts or refunds run. For ingest it gets one email when a source stops working and one when it works again;
+until the second one arrives, the source is still down. The public pages keep their last checked content. Look in the
+admin under **Scheme sources**, then in the `job_runs` table. Run the command again: repeats do not create duplicates. An alert that was being sent when a run
 broke is not sent again, on purpose. Once the job exists, a re-run is `gcloud run jobs execute <job> --region asia-south1`.
 
 **Before turning `outbound_alerts` on:** real people receive these messages. Check the subscriber list, and that this is
@@ -200,7 +206,7 @@ the environment you mean.
 ## Google Analytics and Search Console figures
 
 `/admin/analytics` reads both as the website's own service account, through the Cloud Run metadata
-server. There is no key or OAuth client to create. **Not yet tried on a real service.** Once per environment:
+server. There is no key or OAuth client to create. Works on the test site since 2026-12-21. Once per environment:
 
 1. Turn on the APIs: `gcloud services enable analyticsdata.googleapis.com searchconsole.googleapis.com --project tanmaysaachi-web`
 2. Find the service account's email:
@@ -209,7 +215,7 @@ server. There is no key or OAuth client to create. **Not yet tried on a real ser
 4. Search Console: Settings → Users and permissions → Add user → that email, **Restricted**. Only an owner of the property sees this page.
 5. Set `GA4_PROPERTY_ID` (the number, not the `G-…` ID) and `SEARCH_CONSOLE_SITE` (`sc-domain:<domain>` for a
    domain property, or the exact `https://…/` address) on the service.
-   The Foundation's: `GA4_PROPERTY_ID=550914555` and `SEARCH_CONSOLE_SITE=sc-domain:tanmaysaachi.org`. All three
+   The Foundation's: `GA4_PROPERTY_ID=571135059` and `SEARCH_CONSOLE_SITE=sc-domain:tanmaysaachi.org`. All three
    services run as `728575488107-compute@developer.gserviceaccount.com`, which has Viewer and Restricted access
    (granted 2026-12-21), and the two APIs are on.
 

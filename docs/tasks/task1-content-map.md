@@ -191,7 +191,7 @@ Legend: **static** = page copy that stays in code (design copy, not CMS content)
 
 ## Views not read by a page function
 
-- `media_public`: published images exist, but nothing public says which image fills which page slot (GAP 1). Team photos and document files arrive through their own views' joins.
+- `media_public`: published images exist, but nothing public says which image fills which page slot (GAP 1). Document files arrive through their own view's join; a team photo's path does too, and `getTeam` reads its sizes from `media_public`.
 - `redirects_public`, `seo_fields_public`: routing and metadata, not page content; for the middleware / `generateMetadata` wiring.
 
 ## Findings: content with no home in the schema

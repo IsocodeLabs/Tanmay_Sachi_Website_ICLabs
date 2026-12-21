@@ -424,7 +424,7 @@ Administrators only.
 
 **Refund:** refund the money first, in Razorpay or at the bank. Then enter the amount and a note on the gift's row and select **Refund**.
 
-**Once Razorpay is connected**, online gifts and their refunds arrive by themselves. Refund an online gift in the Razorpay dashboard only; its row here then has no refund form.
+**Once Razorpay is connected**, online gifts and their refunds arrive by themselves. Refund an online gift in the Razorpay dashboard only; its row here then has no refund form. If a refund does not arrive, the background worker's daily check records it and emails the scheme reviewer. The worker is not running yet.
 
 | You see | Do this |
 |---|---|
