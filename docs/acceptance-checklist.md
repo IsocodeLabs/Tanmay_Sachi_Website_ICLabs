@@ -26,8 +26,8 @@ You can work through this list on the test site now, before the formal ten days 
 ## Before you start
 
 - Website: **https://test.tanmaysaachi.org**. Admin: **https://test.tanmaysaachi.org/admin**. Never test on the live site.
-- You need one administrator account and one editor account. Ask the development team for both, with a password that
-  works. The admin has no page where an invited person can set a password.
+- You need one administrator account and one editor account. Ask the development team for both. Each person sets their
+  own password from the invitation email, once the email account is connected.
 - You need a phone with an authenticator app for two-step sign-in.
 - Use made-up people only. Start every name with `TRAINING` and every web address with `training-`. Use email
   addresses that end in `.example`, unless a line asks you to receive an email.
@@ -54,7 +54,6 @@ Many lines below use these. Make them first. They also test the admin itself.
 | Works on test, sample content | The page works, but it shows sample text until the Foundation publishes real records |
 | Waits for … | Built. It cannot be tried fully until the named thing arrives |
 | Live only | It is switched off on the test site on purpose |
-| Not built | It is in the agreement and does not exist yet |
 
 Write **OK**, **Not OK** or **Not checked** under Result.
 
@@ -76,12 +75,12 @@ Open each address after `https://test.tanmaysaachi.org`. Then change `/en` to `/
 | 1c | Schemes index | `/en/schemes`. Publish P3 first, then try the filter buttons | P3 in the list, with its source and the date it was checked | Works on test, sample content. With no scheme published, the page shows sample schemes and sample figures such as "142 entries live" | | |
 | 1d | Scheme detail | Select the name of P3 in the list | The summary, the amounts, the source, the licence, the checked date and the link to the official page | Works on test. This page was not in the approved design file, so its look needs the Foundation's approval | | |
 | 1e | Knowledge base | `/en/knowledge`. Publish P1 first. Choose a topic. Search for a word | P1 in the list. The search opens the results page | Works on test, sample content | | |
-| 1f | Article | Open P1. Answer **Was this useful?** | Headings, a contents list, sources and "Thank you. Feedback decides what we write next." | Works on test, except **Download as PDF**. The approved design has it. The sample article shows a link that does nothing, and a real article has no link. Not built | | |
+| 1f | Article | Open P1. Answer **Was this useful?** | Headings, a contents list, sources and "Thank you. Feedback decides what we write next." | Works on test. **Download as PDF** opens the browser's own print window, where you choose Save as PDF | | |
 | 1g | Our work | `/en/work` | The pillars, each with its status | Works on test, sample content | | |
 | 1h | Pillar detail | `/en/work/womens-economic-independence` | What we do, what we measure, related schemes, projects | Works on test, sample content. The development team loads pillars and links schemes to them | | |
 | 1i | Projects index | `/en/projects`. Publish P2 first. Use the status buttons | P2 in the list. The buttons narrow the list | Works on test, sample content | | |
-| 1j | Project detail | Open P2 | The facts, the budget, the giving amounts, the locked objectives | Works on test, except one part: under **What we will do**, every project shows the sample sentence "The intervention, stepwise, in plain language." The admin has no box for this text. Every other part that is left empty also shows sample text | | |
-| 1k | Partner | `/en/partner` | The three routes, and the registrations as the Foundation holds them | Works on test, except one link: **Download the one-page organisational profile (PDF)** leads nowhere | | |
+| 1j | Project detail | Open P2 | The facts, the budget, the giving amounts, the locked objectives | Works on test. **What we will do** has its own box in the admin. A part that staff leave empty is not shown on a published project | | |
+| 1k | Partner | `/en/partner` | The three routes, and the registrations as the Foundation holds them | Works on test. The link to the profile PDF appears once staff publish one under **Documents**, with the kind **Organisation profile** | | |
 | 1l | Accountability | `/en/accountability` | Registrations, governance, reports, policies, what we haven't proven | Works on test. Four policies open. Names, reports, claims and registration numbers wait for the Foundation's text and numbers. The CIN and the NGO Darpan ID show a dash here, while the privacy notice already prints both | | |
 | 1m | About | `/en/about` | The Foundation's story, values and team | Works on test. The team still shows "Name" and "Role" until the Foundation's names are loaded, and the founding photograph is still a description of the picture | | |
 | 1n | Give | `/en/give` | Amounts, how often, where it should go, the details form | Works on test. See 8a for payment | | |
@@ -128,7 +127,7 @@ Open each address after `https://test.tanmaysaachi.org`. Then change `/en` to `/
 
 | No. | What was agreed | How to check it | What you should see | State today | Result | Notes |
 |---|---|---|---|---|---|---|
-| 3a | Sign-in | Open `/admin`. Enter **Email** and **Password**, **Sign in**. The first time: **Set up two-step sign-in**, scan the code, type the **Six-digit code**, **Continue** | The **Dashboard**. A wrong password or an old code is refused | Works on test. An invited person cannot set their own password yet: that page is not built | | |
+| 3a | Sign-in | Open `/admin`. Enter **Email** and **Password**, **Sign in**. The first time: **Set up two-step sign-in**, scan the code, type the **Six-digit code**, **Continue** | The **Dashboard**. A wrong password or an old code is refused | Works on test. Setting a password from the invitation, and **Forgotten password**, wait for the email account | | |
 | 3b | Two roles | Sign in as the editor. Look at the menu | No Subscribers, Donations, Receipts, Redirects, Users, Message templates or Settings | Works on test | | |
 | 3c | Access control in the database itself | As the editor, open `/admin/donations` by typing the address. For the database part, ask the team for the latest report of the database tests | "No access". The report shows every access test passed | Works on test. The tests run on every change | | |
 | 3d | Manage schemes | P3. Change the summary, **Save**, look at the site, then **Withdraw** | Each change shows. After **Withdraw** the scheme is gone from the site | Works on test | | |
@@ -173,7 +172,7 @@ To look at the hidden details of a page, right-click it, choose **View page sour
 | 5g | A score for a chosen keyword | Open P1. Fill in **Target keyword** and look at **Content check** | A score out of 100, with **Done** and **To fix**. It changes as you type | Works on test | | |
 | 5h | Suggestions for links between our own pages | Open P1 and look at **Suggested links** | Related schemes, articles or projects | Works on test. It needs a few published records | | |
 | 5i | A regular scan for broken links | **Broken links**, after the first Sunday scan on live | A list of broken links with the pages they are on | Built. Live only. On test the page says "No scan has run yet." | | |
-| 5j | Keyword rank tracking, with a running cost, on the Foundation's own account, that can be switched off | There is nothing to check | — | **Not built.** There is no screen, no setting and no cost counter. It also needs an account with a search rank data provider, if the Foundation wants it at launch. Leaving it out needs a written agreement signed by both sides (clause 5) | | |
+| 5j | Keyword rank tracking, with a running cost, on the Foundation's own account, that can be switched off | Open **Keyword ranks**. Add one keyword | The keyword is in the list. The page says why nothing is being looked up | Built and switched off. It waits for the Foundation's own account with the data provider (DataForSEO), if the Foundation wants it. Each lookup costs money, and an administrator sets a monthly limit | | |
 | 5k | Suggested alt text, and lighter pictures | Open P4 after recording its consent. Look for **Suggest alt text** | With the language model connected: a suggestion to correct. Pictures are always made smaller | Lighter pictures work on test. Suggestions wait for Google's language model, as in 4f | | |
 
 ## 3.6 WhatsApp and SMS
@@ -189,7 +188,7 @@ To look at the hidden details of a page, right-click it, choose **View page sour
 
 | No. | What was agreed | How to check it | What you should see | State today | Result | Notes |
 |---|---|---|---|---|---|---|
-| 7a | Contact form, with routing across seven subjects | Send made-up enquiries from `/en/contact` for different subjects, not more than five in an hour. Then open **Enquiries** and filter by **About** | "Thank you. Your enquiry has reached us." Each enquiry has its subject. You choose its **Owner** by hand | The form and the filter work on test. **Automatic routing is not built:** every notice goes to one email address, and nobody is chosen automatically. The Foundation should say whether that is enough | | |
+| 7a | Contact form, with routing across seven subjects | Send made-up enquiries from `/en/contact` for different subjects, not more than five in an hour. Then open **Enquiries** and filter by **About** | "Thank you. Your enquiry has reached us." Each enquiry has its subject, and the **Owner** chosen for that subject in **Settings**, **Who receives enquiries** | Works on test. The Foundation chooses one person for each subject. The notice emails wait for the email account | | |
 | 7b | The version of the consent notice is kept | Open one of these enquiries | "notice version", with a code | Works on test | | |
 | 7c | Newsletter with confirmation by email, and groups of interest | `/en/newsletter`: your email, one interest, **Sign up**. Open the link in the email. Then **Subscribers** in the admin | "Check your email." After the link, the person counts as confirmed, with the interest | Waits for the email account. Until then the form answers "We could not sign you up just now." The site collects addresses. Nobody has decided yet how newsletters are written and sent | | |
 | 7d | Email set-up and templates | After the email account is connected: repeat 7a, 7c and 6d with your own address | A notice to staff, a confirmation, an alert sign-up | Waits for the Foundation's email account and the records that let it send from its own domain. No real email has been sent yet. The emails are written in English only | | |
@@ -209,10 +208,10 @@ they are not part of this list. The accountant must check them before they are u
 
 | No. | What was agreed | How to check it | What you should see | State today | Result | Notes |
 |---|---|---|---|---|---|---|
-| 9a | Work towards WCAG 2.1 AA, with one audit and its corrections | Read `/en/accessibility`. Use three pages with the Tab key only. Ask the team for the audit notes | Everything can be reached and the marked item is easy to see | The audit and its corrections are in the log (20 and 21 December 2026). There is no separate audit report yet. No test with a real screen reader yet | | |
+| 9a | Work towards WCAG 2.1 AA, with one audit and its corrections | Read `/en/accessibility`. Use three pages with the Tab key only. Ask the team for the audit notes | Everything can be reached and the marked item is easy to see | The audit and its corrections are in the log (20 and 21 December 2026). No test with a real screen reader yet | | |
 | 9b | Speed and page weight, against an agreed target | Ask the team for the latest measurements | Each page within the target | **The target itself waits for the Foundation's agreement.** The design document proposes 2.5 seconds, about 400 KB without photographs, and under 100 KB of scripts. Measured on 21 December 2026, in the log: 2.0 to 2.6 seconds on a simulated slow phone; 245 to 273 KB in English and 368 to 397 KB in Hindi, on the version that reaches the test site next; about 145 KB of scripts, which is over the proposal | | |
 | 9c | Tests on browsers and devices | Ask for the latest automatic test report. See 1ad for real phones | All tests passed | The automatic tests run on every change. Real phones: waiting (1ad) | | |
-| 9d | Security review | Ask the team to go through the results with you | Each point closed, or listed as open | Done on 20 December 2026. The results are in the log | | |
+| 9d | Security review | Ask the team to go through the results with you | Each point closed, or listed as open | Done on 20 December 2026. The results are in [security-review.md](security-review.md) | | |
 | 9e | Written documents | Open [architecture.md](architecture.md), [operations.md](operations.md) and [admin-manual.md](admin-manual.md) | How it is built, how it is run, how staff use it | Written. Some lines need an update before handover | | |
 | 9f | Three training sessions, recorded | [training.md](training.md) is the plan | Three sessions held, and three recordings | Waits for dates and people | | |
 | 9g | Help during acceptance testing | Send your questions and your written list to the development team | An answer to each point | This list is part of it | | |
@@ -233,7 +232,6 @@ they are not part of this list. The accountant must check them before they are u
 | Team names, registration numbers, reports, projects, articles, pillars | The Foundation | 1b, 1e to 1m |
 | Agreement on the speed and page weight target | The Foundation | 9b |
 | An Android 7 phone and an iOS 14 phone, and someone to use them | The Foundation and the development team | 1ad |
-| Not built: rank tracking, choosing a password, PDF of an article, profile PDF, "What we will do" on a project, automatic routing | The development team, unless both sides agree otherwise in writing | 5j, 3a, 1f, 1k, 1j, 7a |
 
 ## Not part of Phase 1 (clause 4)
 
