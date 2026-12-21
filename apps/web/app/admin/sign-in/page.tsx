@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { SignInForm } from "@/components/admin/auth-forms";
 import { adminDb } from "@/lib/supabase/admin";
@@ -19,6 +20,9 @@ export default async function SignInPage() {
         For Tanmaysaachi staff. Accounts are created by an administrator.
       </p>
       {config ? <SignInForm config={config} /> : <p className="small">Sign-in is not available in this environment.</p>}
+      <p className="small" style={{ marginTop: "24px" }}>
+        <Link href="/admin/forgot-password">Forgotten your password?</Link>
+      </p>
     </main>
   );
 }

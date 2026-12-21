@@ -248,6 +248,53 @@ broke is not sent again, on purpose. Once the job exists, a re-run is `gcloud ru
 **Before turning `outbound_alerts` on:** real people receive these messages. Check the subscriber list, and that this is
 the environment you mean.
 
+## Invitation and password emails
+
+Supabase sends two emails to staff: the invitation and the reset link. Until the steps below are done, their links do not
+reach the page where a password is chosen. Project owner, Supabase dashboard, once per project (non-production first,
+then live, each **after** the website version with `/admin/email-link` is running there):
+
+1. **Authentication → URL Configuration → Site URL:** `https://test.tanmaysaachi.org` for non-production,
+   `https://tanmaysaachi.org` for live, without a slash at the end. Dev and test share one project, so both get links to the test
+   site; the new password works on both. No redirect URL is needed.
+2. **Authentication → Emails → SMTP Settings:** turn on custom SMTP with the Foundation's mail provider. Without it Supabase
+   writes only to members of the Supabase organisation, a few emails an hour, and a free project made since June 2026 cannot change the
+   templates. Turn off link tracking at the provider: it rewrites the links and they stop working.
+3. **Authentication → Emails → Templates → Invite user.** Subject `Your Tanmaysaachi admin account`. Replace the whole body with:
+
+   ```html
+   <h2>Your Tanmaysaachi admin account</h2>
+   <p>An account was made for you to work on the Tanmaysaachi website. Choose a password to start:</p>
+   <p><a href="{{ .SiteURL }}/admin/email-link#token_hash={{ .TokenHash }}&type=invite">Choose a password</a></p>
+   <p>The link works once, for one hour. If it has expired, ask for a new one on the page it opens.</p>
+   ```
+
+4. **Reset password** (same screen). Subject `Choose a new password`. Replace the whole body with:
+
+   ```html
+   <h2>Choose a new password</h2>
+   <p>Someone asked for a new password for your Tanmaysaachi admin account. If it was you, choose one here:</p>
+   <p><a href="{{ .SiteURL }}/admin/email-link#token_hash={{ .TokenHash }}&type=recovery">Choose a new password</a></p>
+   <p>The link works once, for one hour. If you did not ask for this, ignore this email: your password stays the same.</p>
+   ```
+
+   Keep the `#` in both links: what follows it is never sent to a server, so the token stays out of the logs. Do not use
+   `{{ .ConfirmationURL }}`: mail scanners that open links would use it up.
+5. **Authentication → Sign In / Providers → Email:** set **Minimum password length** to 12, the rule shown next to the field
+   (`MIN_PASSWORD_LENGTH` in `apps/web/lib/admin/password.ts`; change both together). Leave **Email OTP expiration** at 3600 seconds, the
+   hour the emails promise. Leave **Secure password change** and **Require current password when updating** off: the page asks for the
+   authenticator code instead, and with either on a signed-in change can be refused.
+6. **Authentication → Emails → Security notifications:** turn on **Password changed**, so that the person hears of a change they did not make.
+7. **Check it:** on the sign-in page select **Forgotten your password?** with your own address, open the link, choose a password
+   and sign in with it and your code. Then invite a second address of yours and follow that link too.
+
+If no email comes, look in the website's log for `password reset email failed` with Supabase's reason, and in Supabase under
+Logs → Auth. The page itself never says so, because that would show which addresses have accounts. The page takes 5 requests an hour from one
+connection and sends 3 an hour to one address.
+
+**A lost phone:** in Authentication → Users open the person, remove their authenticator (MFA factor), and make sure it is really them
+asking. They set up a new one at the next sign-in.
+
 ## Google Analytics and Search Console figures
 
 `/admin/analytics` reads both as the website's own service account, through the Cloud Run metadata
@@ -293,6 +340,7 @@ HTTPS certificates for the domains are renewed by Firebase Hosting without any a
 ## Not set up yet
 
 - The worker's job and schedule (above), and the [nightly copy](#nightly-copy).
+- The [invitation and password emails](#invitation-and-password-emails) in Supabase.
 - The [email alerts](#be-told-by-email): the script is ready, the project owner has to run it.
 - Mail, Razorpay, WhatsApp, SMS, Google figures and Vertex AI: whether each has its variables shows in the admin,
   **Settings**, **Integrations**.

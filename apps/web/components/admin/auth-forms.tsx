@@ -12,10 +12,10 @@ import { Button } from "@/components/ui/primitives";
  * decided by the database.
  */
 
-type Config = { url: string; key: string };
+export type Config = { url: string; key: string };
 
 // Same cookie options as SESSION_COOKIE in lib/supabase/public.ts: Firebase Hosting forwards only __session.
-const client = (config: Config) => createBrowserClient(config.url, config.key, { cookieOptions: { name: "__session", secure: process.env.NODE_ENV === "production" } });
+export const client = (config: Config) => createBrowserClient(config.url, config.key, { cookieOptions: { name: "__session", secure: process.env.NODE_ENV === "production" } });
 
 export function SignInForm({ config }: { config: Config }) {
   const router = useRouter();

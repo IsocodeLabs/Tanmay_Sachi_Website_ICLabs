@@ -78,7 +78,9 @@ refuses text telling a reader they are eligible.
 
 - **Visitors** use the public key. The `anon` role has no right to read any table, only the public
   views, plus insert rights on named columns of the form tables.
-- **Staff** sign in with a password and an authenticator code. Accounts are by invitation. The admin
+- **Staff** sign in with a password and an authenticator code. Accounts are by invitation. Invitation and
+  reset emails open `/admin/email-link`: the token is after the `#`, so it reaches no server log, and is used
+  only when the person presses Continue. A new password never skips the authenticator code. The admin
   runs as the signed-in person, not with a privileged key. `app.staff_role()` returns a role only for
   an active staff member in a two-step session, and row-level security on every table uses it.
 - **Two roles.** Editors work on content and enquiries. Administrators also handle donations,

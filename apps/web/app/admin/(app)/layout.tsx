@@ -26,6 +26,7 @@ export default async function AdminAppLayout({ children }: { children: React.Rea
           <span>
             {staff.displayName} · {ROLE_LABEL[staff.role]}
           </span>
+          <Link href="/admin/password">Change password</Link>
           <SignOutButton config={config} />
         </div>
       </aside>
