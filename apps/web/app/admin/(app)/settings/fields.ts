@@ -12,6 +12,7 @@ export const INTEGRATIONS: Array<[name: string, vars: string[], purpose: string]
   ["Postmark", ["POSTMARK_SERVER_TOKEN", "MAIL_FROM"], "Receipts, newsletter confirmations and staff alerts by email"],
   ["Unsubscribe links", ["UNSUBSCRIBE_SECRET"], "Scheme alert sign-up, and the stop link in every newsletter and alert"],
   ["WhatsApp", ["WHATSAPP_PROVIDER_PHONE_NUMBER_ID", "WHATSAPP_PROVIDER_TOKEN"], "Scheme alerts on WhatsApp"],
+  ["WhatsApp replies", ["WHATSAPP_WEBHOOK_VERIFY_TOKEN"], "Delivery reports and STOP replies from WhatsApp"],
   ["SMS", ["SMS_PROVIDER_URL", "SMS_PROVIDER_TOKEN", "SMS_PROVIDER_SENDER_ID", "SMS_PROVIDER_ENTITY_ID"], "Scheme alerts by SMS"],
   ["Razorpay", ["RAZORPAY_KEY_ID", "RAZORPAY_KEY_SECRET", "NEXT_PUBLIC_RAZORPAY_KEY_ID"], "Online donations"],
   ["Google Analytics", ["GA4_PROPERTY_ID"], "Visitors and page views in Analytics"],

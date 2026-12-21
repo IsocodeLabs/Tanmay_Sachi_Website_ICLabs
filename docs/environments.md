@@ -32,6 +32,7 @@ Rules (TDD v2.0 §12, §15.1):
 | `NEXT_PUBLIC_RAZORPAY_KEY_ID` | yes | the same key id, for Razorpay Checkout |
 | `RAZORPAY_PAGE_URL` | no | hosted payment page used when the three keys are unset |
 | `WHATSAPP_PROVIDER_PHONE_NUMBER_ID`, `WHATSAPP_PROVIDER_TOKEN` | no | alerts by WhatsApp; unset means the channel is not offered |
+| `WHATSAPP_WEBHOOK_VERIFY_TOKEN` | no | Meta shows it when it checks `/api/whatsapp/webhook` (delivery reports, STOP replies); unset means the address answers 404. The app secret that signs each call is in the database, not here |
 | `SMS_PROVIDER_URL`, `SMS_PROVIDER_TOKEN`, `SMS_PROVIDER_SENDER_ID`, `SMS_PROVIDER_ENTITY_ID` | no | alerts by SMS; the same |
 | `NEXT_PUBLIC_GA4_MEASUREMENT_ID` | yes | the analytics banner and page counting. Fixed at build time: see `operations.md` |
 | `GA4_PROPERTY_ID` | no | numeric GA4 property whose figures show in `/admin/analytics` |
