@@ -57,7 +57,7 @@ built. Today that is `NEXT_PUBLIC_GA4_MEASUREMENT_ID` (the analytics banner and 
    | Service address works, domain does not | DNS, the domain's registration or Firebase Hosting | Check the domain has not expired, then Firebase Hosting |
    | Both fail, right after a deploy | The new revision | [Roll back](#roll-back-a-bad-deploy) |
    | Both fail, no deploy | Google Cloud billing is off, or an outage | [Renewals](#renewals), then https://status.cloud.google.com |
-   | Pages open with placeholder text, admin sign-in fails | The database | Supabase dashboard: is the project paused or unhealthy? Then https://status.supabase.com |
+   | Pages show old content or "Something went wrong", admin sign-in fails | The database | Supabase dashboard: is the project paused or unhealthy? Then https://status.supabase.com |
    | Pages are fine, forms fail | `FORM_SECRET` does not match the database | [Rotate a secret](#rotate-a-secret) |
    | One page fails | That page's content or code | The logs, below |
 
@@ -73,7 +73,7 @@ Project owner, Cloud Shell, once per environment, with the address that should g
 `bash apps/web/monitor.sh prod <email address>`. It ends with `MONITOR_DONE`. Google then sends an email when:
 
 - `/en`, `/hi`, `/en/schemes` or `/api/health` cannot be opened from at least two regions (looked at every 5 minutes).
-  `/api/health` answers 503 when the website cannot reach the database, which the pages do not show;
+  `/api/health` answers 503 when the website cannot reach the database, which the pages may hide by showing their last good version;
 - more than 5 answers in 10 minutes are errors (5xx);
 - one answer in 20 takes over 5 seconds, for 15 minutes;
 - a scheduled job (worker or nightly copy) fails.
