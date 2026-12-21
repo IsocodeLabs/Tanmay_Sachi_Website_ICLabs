@@ -22,7 +22,7 @@ insert into public.rank_keywords (id, keyword, locale) values
 do $$
 declare bad text;
 begin
-  foreach bad in array array['x', '', ' padded', 'site:example.org', E'two\nlines', repeat('a', 101)] loop
+  foreach bad in array array['x', '', ' padded', 'site:example.org', E'two\nlines', E'\u0930\u094B\u095B\u0917\u093E\u0930', repeat('a', 101)] loop
     begin
       insert into public.rank_keywords (keyword, locale) values (bad, 'en');
       raise exception 'TEST keyword accepted: %', bad;

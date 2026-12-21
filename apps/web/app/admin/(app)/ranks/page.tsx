@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { ContentForm } from "@/components/admin/content-form";
 import { Button } from "@/components/ui/primitives";
-import { changeText, placeText, usd, type Lookup } from "@/lib/admin/ranks";
+import { changeText, overLimit, placeText, usd, type Lookup } from "@/lib/admin/ranks";
 import { adminDb, requireStaff } from "@/lib/supabase/admin";
 import { when } from "../sources/fields";
 import { addKeyword, saveLimit, setKeywordActive } from "./actions";
@@ -59,7 +59,7 @@ export default async function RanksPage({ searchParams }: { searchParams: Promis
   const limit = typeof setting?.value === "number" ? setting.value : null;
   const active = list.filter((k) => k.is_active).length;
   const next = price === null ? null : active * price;
-  const usedUp = limit !== null && spent + (price ?? 0) > limit;
+  const usedUp = limit !== null && overLimit(spent, price, limit);
   const why = [
     !flag?.enabled && "Keyword ranks are switched off. An administrator can turn them on in Settings.",
     limit === null && "No monthly limit is set. An administrator sets it on this page.",
@@ -87,7 +87,7 @@ export default async function RanksPage({ searchParams }: { searchParams: Promis
         <p>
           Next run: <strong>{next === null ? "not known until the first lookup" : usd(next)}</strong>
           {next !== null && price !== null && ` (${active} ${active === 1 ? "keyword" : "keywords"} at the last price, ${usd(price)} each)`}
-          {next !== null && limit !== null && !usedUp && spent + next > limit && ". That is more than is left this month, so the run will stop early, with the oldest keywords done first."}
+          {next !== null && limit !== null && !usedUp && overLimit(spent, next, limit) && ". That is more than is left this month, so the run will stop early, with the oldest keywords done first."}
         </p>
         <p className="small" style={{ marginTop: "4px" }}>
           A request that got no clear answer counts as spent. DataForSEO&apos;s own bill is the final word.
@@ -96,13 +96,13 @@ export default async function RanksPage({ searchParams }: { searchParams: Promis
           {!last && "No run yet."}
           {last?.status === "running" && `A run started ${when(last.started_at)} and has not finished.`}
           {last?.status === "skipped" && `The last run, ${when(last.started_at)}, asked for nothing: ${last.detail.reason ?? "no reason recorded"}`}
-          {last?.status === "failed" && <strong>The last run, {when(last.started_at)}, failed: {last.detail.error ?? "no keyword was accepted"}.</strong>}
+          {last?.status === "failed" && <strong>The last run, {when(last.started_at)}, failed: {(last.detail.error ?? "no keyword was accepted").replace(/\.?$/, ".")}</strong>}
           {last?.status === "succeeded" && `Last run ${when(last.started_at)}: ${last.detail.asked ?? 0} asked, ${last.detail.answered ?? 0} answered.${last.detail.reason ? ` It stopped early: ${last.detail.reason}` : ""}`}
           {last?.detail.waiting ? ` ${last.detail.waiting} still to come; the next run collects them at no cost.` : ""}
         </p>
         {problems.length > 0 && (
           <ul className="small" style={{ paddingLeft: "20px", listStyle: "disc" }}>
-            {problems.map((p) => <li key={p.keyword}>{p.keyword}: {p.error}</li>)}
+            {problems.map((p, i) => <li key={i}>{p.keyword}: {p.error}</li>)}
           </ul>
         )}
       </section>

@@ -5,8 +5,9 @@
 create table public.rank_keywords (
   id uuid primary key default gen_random_uuid(),
   -- No colon: the provider charges five times the price for "site:" and similar words.
+  -- One spelling of each letter: Hindi's dotted letters have two that look the same, and both would be paid for.
   keyword text not null check (keyword = btrim(keyword) and length(keyword) between 2 and 100
-                               and keyword !~ '[:[:cntrl:]]'),
+                               and keyword !~ '[:[:cntrl:]]' and keyword is nfc normalized),
   locale public.locale not null,
   -- Switched off rather than deleted once it was looked up, so that what it cost stays counted.
   is_active boolean not null default true,

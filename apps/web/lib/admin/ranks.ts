@@ -13,5 +13,11 @@ export function changeText(latest: Lookup, before?: Lookup) {
   return by > 0 ? `Up ${by}` : `Down ${-by}`;
 }
 
+/**
+ * Whether `more` no longer fits under the limit, as the database decides it (0044): in its smallest unit, because
+ * JavaScript's sums are not exact. With no price known yet, any amount above nothing counts.
+ */
+export const overLimit = (spent: number, more: number | null, limit: number) => Math.round((spent + (more ?? 0.00001)) * 1e5) > Math.round(limit * 1e5);
+
 /** Four decimals: one lookup costs a fraction of a cent. */
 export const usd = (n: number) => `US$${n.toFixed(4)}`;

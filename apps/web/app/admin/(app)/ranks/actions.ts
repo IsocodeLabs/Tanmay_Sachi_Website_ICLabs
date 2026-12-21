@@ -9,7 +9,7 @@ import { adminDb, requireStaff } from "@/lib/supabase/admin";
 
 export async function addKeyword(_prev: FormState, form: FormData): Promise<FormState> {
   const staff = await requireStaff();
-  const keyword = String(form.get("keyword") ?? "").trim().replace(/\s+/g, " ");
+  const keyword = String(form.get("keyword") ?? "").normalize("NFC").trim().replace(/\s+/g, " ");
   const locale = form.get("locale") === "hi" ? "hi" : "en";
   const fail = (message: string): FormState => ({ status: "error", message, values: { keyword, locale } });
   if (keyword.length < 2 || keyword.length > 100) return fail("Type a keyword of 2 to 100 characters.");

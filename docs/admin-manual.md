@@ -337,7 +337,7 @@ If nothing is being looked up, the page says why.
 |---|---|
 | "The background worker has no DATAFORSEO_LOGIN, DATAFORSEO_PASSWORD." | The account is not connected. Tell the development team |
 | "DataForSEO refused the account: …" | Often the balance is empty. Whoever looks after the account checks it |
-| "… counts as spent and is not asked again this week." | Nothing. DataForSEO did not answer clearly. The next weekly run asks again |
+| "… counts as spent and is not asked again this week." | DataForSEO did not answer clearly, so the run stopped. The keywords it had not reached wait for the next weekly run; to have them sooner, ask the development team to run it again |
 
 ### How to redirect an old address (administrators)
 
