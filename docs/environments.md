@@ -6,8 +6,8 @@ Names only. Never put values in this repository; secrets live in the host's secr
 |---|---|---|---|
 | Local | `dev/<name>` | a development Supabase project, or none (the site renders without one) | `apps/web/.env.local`, gitignored |
 | Development | `dev` | shared non-production Supabase project (with `test`) | integration |
-| Staging | `test` | shared non-production Supabase project (with `dev`) | password or IP protected, `noindex`; outbound alerts, live ingestion and search indexing **off** |
-| Production | `prod` | production Supabase project | the only place the privileged database key exists |
+| Staging | `test` | shared non-production Supabase project (with `dev`) | public pages open without a password, `noindex`; outbound alerts, live ingestion and search indexing **off** |
+| Production | `main` today, `prod` later | production Supabase project | the only place the privileged database key exists |
 
 Rules (TDD v2.0 §12, §15.1):
 

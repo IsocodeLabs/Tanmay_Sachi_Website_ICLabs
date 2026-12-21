@@ -31,9 +31,9 @@ tests/e2e/                    Playwright: no horizontal scroll, one h1, interact
 
 ## Languages
 
-English and Hindi are full locales on their own paths (Agreement cl. 3.2). Until the Foundation
-supplies Hindi copy, `/hi` pages show the English content with a visible notice, are marked
-`lang="en"` and are `noindex`. `npm run i18n:check` lists the interface strings still missing in Hindi.
+English and Hindi are full locales on their own paths (Agreement cl. 3.2). The Foundation approved the
+Hindi on 21 December 2026 (`HINDI_APPROVED` in `apps/web/lib/i18n/content.ts`). A record without a published
+Hindi version shows its English text. `npm run i18n:check` lists the interface strings still missing in Hindi.
 Never machine-translate or invent Hindi copy.
 
 ## Commands
@@ -58,7 +58,9 @@ npm run test:worker
 | For | Read |
 |---|---|
 | Foundation staff | `docs/admin-manual.md`, `docs/training.md` |
+| Checking the delivery against the agreement | `docs/acceptance-checklist.md` |
 | How the system fits together | `docs/architecture.md` |
+| Putting the site live, step by step | `docs/launch.md` |
 | Deploy, roll back, restore, rotate keys, renewals | `docs/operations.md` |
 | Variables and environments | `docs/environments.md` |
 | Branches and the merge gate | `docs/branches.md` |

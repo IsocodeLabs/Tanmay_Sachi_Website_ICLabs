@@ -24,6 +24,8 @@ caches each read, except search, for up to five minutes. A view lists only publi
 visitor may see. Publishing in the admin refreshes the pages it affects. Pages tell
 Firebase Hosting not to keep them (`next.config.ts`), so an edit shows at once and no page outlives a deployment. Where the database has
 nothing to show, pages fall back to the approved launch text or an honest empty state.
+Not everywhere yet: several pages show the design's sample figures and names until something real is published, and a few
+show them always. [launch.md](launch.md), part 8, lists them.
 
 **A visitor form** (contact, callback, donation intent, newsletter, article feedback). A server action
 drops spam (hidden field, minimum fill time), validates with Zod, applies a per-visitor hourly limit,
