@@ -116,7 +116,7 @@ export function PasswordForm({ config, email, factorId }: { config: Config; emai
         <h2 className="h-sm">Your password is saved</h2>
         <p style={{ margin: "10px 0 20px" }}>Any other device signed in to this account has been signed out.</p>
         {/* Goes on to the admin when the code was already given. */}
-        <Link href="/admin/two-step">Continue</Link>
+        <Link className="btn" href="/admin/two-step">Continue</Link>
       </div>
     );
   }
@@ -148,6 +148,9 @@ export function PasswordForm({ config, email, factorId }: { config: Config; emai
       )}
       {problem && <p className="small" role="alert" id="form-error" style={errorStyle}>{problem.message}</p>}
       <Button type="submit" disabled={busy}>Save password</Button>
+      <p className="small" style={{ marginTop: "24px" }}>
+        <Link href="/admin">Leave without changing it</Link>
+      </p>
     </form>
   );
 }

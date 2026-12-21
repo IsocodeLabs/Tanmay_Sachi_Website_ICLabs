@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { PasswordForm } from "@/components/admin/password-forms";
 import { adminDb } from "@/lib/supabase/admin";
@@ -25,9 +24,6 @@ export default async function PasswordPage() {
           : "You need it each time you sign in. Next, you set up two-step sign-in with your phone."}
       </p>
       <PasswordForm config={config} email={data.user.email ?? ""} factorId={factorId} />
-      <p className="small" style={{ marginTop: "24px" }}>
-        <Link href="/admin">Leave without changing it</Link>
-      </p>
     </main>
   );
 }

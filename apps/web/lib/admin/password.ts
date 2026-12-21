@@ -3,8 +3,8 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 /*
  * Choosing a password: from an invitation or reset email, or while signed in.
  * Runs in the browser. Supabase holds the real rules: with an authenticator set
- * up it refuses a new password without a current code, and a new password ends
- * every other session of that account.
+ * up it refuses a new password outside a two-step session, and a new password
+ * ends every other session of that account.
  */
 
 /** Keep equal to the minimum length in Supabase, which enforces it (docs/operations.md, supabase/config.toml). */
@@ -34,13 +34,16 @@ export async function changePassword(
   if (password.length < MIN_PASSWORD_LENGTH) return { field: "password", message: `Use at least ${MIN_PASSWORD_LENGTH} characters.` };
   // Supabase refuses more than 72 bytes; check before a code is spent.
   if (new TextEncoder().encode(password).length > 72) return { field: "password", message: "That password is too long. Choose a shorter one." };
+  const notSaved: PasswordProblem = { field: null, message: "The password could not be saved. Try again. If it keeps happening, ask for a new link from the sign-in page." };
   if (factorId) {
     const { error } = await auth.mfa.challengeAndVerify({ factorId, code: code.replace(/\s/g, "") });
-    if (error) return { field: "code", message: "That code did not work. Codes change every 30 seconds; try the current one." };
+    // validation_failed: no code was typed. Anything else, such as a session another device ended, is not the code's fault.
+    if (error?.code === "mfa_verification_failed" || error?.code === "validation_failed") return { field: "code", message: "That code did not work. Codes change every 30 seconds; try the current one." };
+    if (error) return notSaved;
   }
   const { error } = await auth.updateUser({ password });
   if (!error) return null;
   if (error.code === "same_password") return { field: "password", message: "That is already your password. Choose a different one." };
   if (error.code === "weak_password") return { field: "password", message: "That password is too easy to guess. Choose a longer or less common one." };
-  return { field: null, message: "The password could not be saved. Try again. If it keeps happening, ask for a new link from the sign-in page." };
+  return notSaved;
 }

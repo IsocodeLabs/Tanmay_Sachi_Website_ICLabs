@@ -35,6 +35,15 @@ test("a wrong code never changes the password", async () => {
   assert.equal(calls.length, 1);
 });
 
+test("only a refused or missing code is blamed on the code, not a session that another device ended", async () => {
+  assert.equal((await changePassword(fakeAuth({ code: "validation_failed" }).auth, GOOD, "factor-1", ""))?.field, "code");
+  for (const code of ["session_not_found", "unexpected_failure"]) {
+    const { auth, calls } = fakeAuth({ code });
+    assert.equal((await changePassword(auth, GOOD, "factor-1", "123456"))?.field, null);
+    assert.equal(calls.length, 1);
+  }
+});
+
 test("a new account without an authenticator only sets its password", async () => {
   const { auth, calls } = fakeAuth();
   assert.equal(await changePassword(auth, GOOD, null, ""), null);
