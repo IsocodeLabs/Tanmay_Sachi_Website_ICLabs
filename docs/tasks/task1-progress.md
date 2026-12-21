@@ -319,3 +319,10 @@ Left open:
 - `tests/e2e/weight.spec.ts` fails if a page grows past 410 KB.
 - **0039** is applied to the non-production database (one voided receipt there; rights and the copied details checked).
 - **Second review of the receipt and media changes:** Form 10BD and 10BE use today's 80G date when the number has not changed, so a corrected date reaches both. Unpublishing asks first whether another picture shares the files; if that question fails, nothing changes. Editors are told that only administrators see receipt uses of a picture.
+
+## 2026-12-21 · Nightly database copy
+
+- The design document (7.6) asks for a nightly copy in storage the Foundation owns; nothing made one. `apps/worker/backup.sh` sets it up: every night at 01:00, kept 30 days (the period is our choice, the design document gives none). **Not set up anywhere yet:** the project owner has to run it, because it asks for the database's connection string.
+- Tried on a throwaway PostgreSQL 18 with every migration applied and a few made-up rows: the script's own copy commands, then a restore into an empty database. All 65 tables, rules, functions and rights came back. The rules for stored files do not; the restore steps in `docs/operations.md` bring them back with `0012` and `0020`.
+- Not tried: Google Cloud itself, and a restore into a real Supabase project. The script takes a first copy while someone watches and stops with an error if that fails.
+- Pictures and PDFs are not copied, and nobody is emailed when a night fails.
