@@ -39,15 +39,19 @@ insert into public.donation_intents (id, amount_paise, frequency, name, email, a
   ('00000000-0000-4000-8000-0000000032d2', 100, 'once', 'due32-giver-payment-failed', 'due32f@example.invalid', null, 'test', 'en', now() - interval '40 days 1 second'),
   ('00000000-0000-4000-8000-0000000032d3', 100, 'once', 'kept32-giver-40-days', 'kept32g@example.invalid', null, 'test', 'en', now() - interval '40 days'),
   ('00000000-0000-4000-8000-0000000032d4', 100, 'once', 'kept32-giver-paid', 'kept32p@example.invalid', null, 'test', 'en', now() - interval '9 years'),
-  ('00000000-0000-4000-8000-0000000032d5', 100, 'once', 'kept32-giver-paid-typed-in', 'kept32t@example.invalid', null, 'test', 'en', now() - interval '9 years');
+  ('00000000-0000-4000-8000-0000000032d5', 100, 'once', 'kept32-giver-paid-typed-in', 'kept32t@example.invalid', null, 'test', 'en', now() - interval '9 years'),
+  ('00000000-0000-4000-8000-0000000032d6', 100, 'once', 'kept32-giver-paid-late', 'kept32l@example.invalid', null, 'test', 'en', now() - interval '9 years');
 insert into public.donations (id, intent_id, razorpay_payment_id, amount_paise, payment_status, received_at) values
   ('00000000-0000-4000-8000-0000000032f4', '00000000-0000-4000-8000-0000000032d4', 'pay_32_4', 100, 'captured', now() - interval '9 years'),
   -- Staff typed this gift in before its webhook came, so only the event knows the intent.
-  ('00000000-0000-4000-8000-0000000032f5', null, 'pay_32_5', 100, 'captured', now() - interval '9 years');
-insert into public.razorpay_events (event, entity_id, intent_id, received_at) values
-  ('payment.failed', 'pay_32_2', '00000000-0000-4000-8000-0000000032d2', now() - interval '40 days'),
-  ('payment.failed', 'pay_32_4a', '00000000-0000-4000-8000-0000000032d4', now() - interval '9 years'),
-  ('payment.captured', 'pay_32_5', '00000000-0000-4000-8000-0000000032d5', now() - interval '9 years');
+  ('00000000-0000-4000-8000-0000000032f5', null, 'pay_32_5', 100, 'captured', now() - interval '9 years'),
+  -- This payment failed first and went through later; its second webhook never came, so staff typed it in.
+  ('00000000-0000-4000-8000-0000000032f6', null, 'pay_32_6', 100, 'captured', now() - interval '9 years');
+insert into public.razorpay_events (event, entity_id, razorpay_payment_id, intent_id, received_at) values
+  ('payment.failed', 'pay_32_2', 'pay_32_2', '00000000-0000-4000-8000-0000000032d2', now() - interval '40 days'),
+  ('payment.failed', 'pay_32_4a', 'pay_32_4a', '00000000-0000-4000-8000-0000000032d4', now() - interval '9 years'),
+  ('payment.captured', 'pay_32_5', 'pay_32_5', '00000000-0000-4000-8000-0000000032d5', now() - interval '9 years'),
+  ('payment.failed', 'pay_32_6', 'pay_32_6', '00000000-0000-4000-8000-0000000032d6', now() - interval '9 years');
 insert into public.receipts (donation_id, donor_name, amount_paise, received_at, mode, token_hash)
   values ('00000000-0000-4000-8000-0000000032f4', 'kept32-giver-paid', 100, now() - interval '9 years', 'electronic', repeat('3', 64));
 insert into public.form_10bd_filings (financial_year, acknowledgement_number, filed_on) values ('2016-17', 'kept32', '2017-05-01');
@@ -163,7 +167,7 @@ reset role;
 do $$ begin
   perform pg_temp.ok(pg_temp.rows_with('due32') = 0, 'something of a deleted person was left behind');
   perform pg_temp.ok((select kept from before) = pg_temp.rows_with('kept32'), 'a row that should stay was deleted');
-  perform pg_temp.ok((select count(*) = 3 and bool_or(entity_id = 'pay_32_2' and intent_id is null) from public.razorpay_events where entity_id like 'pay\_32%'),
+  perform pg_temp.ok((select count(*) = 4 and bool_or(entity_id = 'pay_32_2' and intent_id is null) from public.razorpay_events where entity_id like 'pay\_32%'),
                      'a payment event was lost, or still points at deleted details');
   perform pg_temp.ok(not exists (select 1 from jsonb_each_text(public.run_retention() -> 'rows') where value <> '0'), 'a second run found more to delete');
 end $$;
@@ -192,7 +196,8 @@ begin
       $q$delete from public.razorpay_events where entity_id = 'pay_32_2'$q$,
       $q$delete from public.form_10bd_filings where financial_year = '2016-17'$q$,
       $q$delete from public.donation_intents where name = 'kept32-giver-paid'$q$,
-      $q$delete from public.donation_intents where name = 'kept32-giver-paid-typed-in'$q$] loop
+      $q$delete from public.donation_intents where name = 'kept32-giver-paid-typed-in'$q$,
+      $q$delete from public.donation_intents where name = 'kept32-giver-paid-late'$q$] loop
       perform pg_temp.refused(q);
     end loop;
     reset role;

@@ -19,12 +19,15 @@ alter table public.site_settings add constraint retention_days_valid check (
 
 -- Records of money are never deleted -------------------------------------------
 
--- A recorded gift, or a payment event for one that is not linked to it (a gift typed in by hand first).
+-- A recorded gift, or a payment event for one that is not linked to it (a gift typed in by hand). A payment
+-- that failed can still go through later under the same id.
 create function app.intent_was_paid(p_intent uuid) returns boolean
 language sql stable security definer set search_path = '' as $$
   select exists (select 1 from public.donations d where d.intent_id = p_intent)
       or exists (select 1 from public.razorpay_events e
-                  where e.intent_id = p_intent and e.event not in ('payment.failed', 'subscription.cancelled'))
+                  where e.intent_id = p_intent
+                    and (e.event not in ('payment.failed', 'subscription.cancelled')
+                         or exists (select 1 from public.donations d where d.razorpay_payment_id = e.razorpay_payment_id)))
 $$;
 
 -- Receipts have had their own refusal since 0023.

@@ -169,7 +169,7 @@ one transaction. While the `retention_job` flag is off it deletes nothing and th
 |---|---|
 | `volunteer_applications` | 1 year after arriving, unless the status is `placed`. Fixed: it is the one period the privacy policy gives |
 | `enquiries`, `callbacks` | days after the last change to a `closed` one |
-| `giving_details` | days after the Give form was sent, if no gift or payment is linked to it |
+| `giving_details` | days after the Give form was sent, if no gift or successful payment is linked to it |
 | `newsletter_signups`, `alert_signups` | days after the last confirmation link ran out, if never confirmed. An alert sign-up's `outbox` rows go with it |
 | `article_feedback` | days after the answer |
 
