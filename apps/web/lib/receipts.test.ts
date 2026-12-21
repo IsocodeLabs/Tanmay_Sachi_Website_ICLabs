@@ -56,6 +56,11 @@ test("the forms report the 80G registration printed on each receipt, not a later
   // Issued before the number was filled in: today's.
   assert.deepEqual(form10bdRow(1, receipt, today).slice(5, 7), ["URN-NEW", "01-04-2027"]);
   assert.deepEqual(byDonor([old, receipt], today).map((g) => g.map((r) => r.id)), [["r5"], ["r1"]]);
+  // Same number, date added later: today's date. Date corrected later: its own certificate, as in the 10BD file.
+  const undated = { ...receipt, id: "r6", issuer: { ...issuer, reg_80g_number: "URN-NEW" } };
+  const corrected = { ...receipt, id: "r7", issuer: { ...issuer, reg_80g_number: "URN-NEW", reg_80g_valid_from: "2026-04-01" } };
+  assert.equal(form10bdRow(1, undated, today)[6], "01-04-2027");
+  assert.deepEqual(byDonor([receipt, undated, corrected], today).map((g) => g.map((r) => r.id)), [["r1", "r6"], ["r7"]]);
 });
 
 test("10BE groups live receipts by donor", () => {

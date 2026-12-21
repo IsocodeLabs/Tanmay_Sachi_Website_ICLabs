@@ -89,8 +89,12 @@ export const FORM_10BD_HEADER = [
 
 type Registration = Pick<ReceiptSettings, "reg_80g_number" | "reg_80g_valid_from">;
 
-/** The 80G registration printed on the receipt, so the forms agree with it; today's if the receipt has none. */
-export const registration = (r: Receipt, today: Registration): Registration => (r.issuer.reg_80g_number ? r.issuer : today);
+/** The 80G registration printed on the receipt, so the forms agree with it; today's fills in what the receipt lacks. */
+export function registration(r: Receipt, today: Registration): Registration {
+  const { reg_80g_number, reg_80g_valid_from } = r.issuer;
+  if (!reg_80g_number || (!reg_80g_valid_from && reg_80g_number === today.reg_80g_number)) return today;
+  return { reg_80g_number, reg_80g_valid_from };
+}
 
 /** One 10BD row per live receipt. */
 export function form10bdRow(srNo: number, r: Receipt, today: Registration): string[] {
@@ -120,7 +124,8 @@ export function byDonor(receipts: Receipt[], today: Registration): Receipt[][] {
   const groups = new Map<string, Receipt[]>();
   for (const r of receipts) {
     if (r.voided_at) continue;
-    const key = `${r.donor_name}|${r.donor_address ?? ""}|${registration(r, today).reg_80g_number ?? ""}`.toLowerCase().replace(/\s+/g, " ").trim();
+    const reg = registration(r, today);
+    const key = `${r.donor_name}|${r.donor_address ?? ""}|${reg.reg_80g_number ?? ""}|${reg.reg_80g_valid_from ?? ""}`.toLowerCase().replace(/\s+/g, " ").trim();
     groups.set(key, [...(groups.get(key) ?? []), r]);
   }
   return [...groups.values()];

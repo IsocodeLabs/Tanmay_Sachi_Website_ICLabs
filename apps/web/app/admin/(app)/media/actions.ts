@@ -220,14 +220,15 @@ export async function unpublishMedia(id: string) {
   const staff = await requireStaff();
   const db = await adminDb();
   const { data: m } = await db.from("media").select("public_path").eq("id", id).single();
+  // The same file uploaded twice shares one public folder: keep it while the other picture is published. Asked first, so a failure changes nothing.
+  const shared = await db.from("media").select("id", { count: "exact", head: true }).eq("public_path", m?.public_path ?? "").eq("is_published", true).neq("id", id);
+  if (shared.error) return fail(id, message(shared.error));
   const { error } = await db.from("media").update({ is_published: false, published_locales: [], updated_by: staff.id }).eq("id", id);
   if (error) return fail(id, message(error));
-  // The same file uploaded twice shares one public folder: keep it while the other picture is published.
-  const { count } = await db.from("media").select("id", { count: "exact", head: true }).eq("public_path", m?.public_path ?? "").eq("is_published", true);
-  if (!count) await purgePaths(await removePublicFiles(db, m?.public_path ?? null));
+  if (!shared.count) await purgePaths(await removePublicFiles(db, m?.public_path ?? null));
   await db.from("media").update({ public_path: null, variants: {} }).eq("id", id);
   revalidatePath("/", "layout");
-  back(id, "unpublished=1");
+  back(id, shared.count ? "unpublished_shared=1" : "unpublished=1");
 }
 
 export type WithdrawalReport =

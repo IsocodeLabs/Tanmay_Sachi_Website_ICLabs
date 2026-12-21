@@ -62,13 +62,13 @@ begin
   end if;
   select issuer into b from public.receipts where donor_name = 'Before';
   select issuer into a from public.receipts where donor_name = 'After';
-  if b ->> 'legal_name' <> 'Old name' or b ->> 'reg_80g_number' <> 'URN-OLD' or b ->> 'signatory_name' <> 'First Signatory' then
+  if b ->> 'legal_name' is distinct from 'Old name' or b ->> 'reg_80g_number' is distinct from 'URN-OLD' or b ->> 'signatory_name' is distinct from 'First Signatory' then
     raise exception 'issuer test failed: an issued receipt changed: %', b;
   end if;
   if b ->> 'signature_media_id' is distinct from '00000000-0000-4000-8000-0000000029e1' then
     raise exception 'issuer test failed: an earlier receipt lost its signature';
   end if;
-  if a ->> 'legal_name' <> 'New name' or a ->> 'reg_80g_number' <> 'URN-NEW' then
+  if a ->> 'legal_name' is distinct from 'New name' or a ->> 'reg_80g_number' is distinct from 'URN-NEW' then
     raise exception 'issuer test failed: a new receipt has old details: %', a;
   end if;
   if a ->> 'signature_media_id' is not null then
@@ -88,7 +88,7 @@ set local role anon;
 do $$
 declare r jsonb := public.receipt_by_token(repeat('1', 64));
 begin
-  if r ->> 'legal_name' <> 'Old name' or r ->> 'reg_80g_valid_to' <> '2027-03-31' or r ->> 'receipt_number' is null then
+  if r ->> 'legal_name' is distinct from 'Old name' or r ->> 'reg_80g_valid_to' is distinct from '2027-03-31' or r ->> 'receipt_number' is null then
     raise exception 'issuer test failed: donor copy %', r;
   end if;
   if r ? 'signature_media_id' then raise exception 'issuer test failed: donor copy names the signature file'; end if;
