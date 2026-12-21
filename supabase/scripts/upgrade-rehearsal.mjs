@@ -102,7 +102,8 @@ for (const [name, defaults] of [["old", OLD_DEFAULTS], ["new", NEW_DEFAULTS]]) {
   for (const [table, list] of before) {
     const columns = Object.keys(list[0]);
     const text = (row) => JSON.stringify(columns.map((c) => row[c]));
-    assert.deepEqual(after.get(table).map(text).sort(), list.map(text).sort(), `rows of ${table} were lost or altered`);
+    const kept = after.get(table).filter((row) => row.key !== "rank_tracking"); // the one row a migration adds (0044)
+    assert.deepEqual(kept.map(text).sort(), list.map(text).sort(), `rows of ${table} were lost or altered`);
   }
   const total = [...before.values()].reduce((n, list) => n + list.length, 0);
   console.log(`ok   ${total} rows in ${before.size} tables are as they were; ${check.length} checks PASS`);

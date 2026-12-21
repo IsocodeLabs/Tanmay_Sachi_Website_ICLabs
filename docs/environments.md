@@ -27,7 +27,7 @@ Rules (TDD v2.0 §12, §15.1):
 | `FORM_SECRET` | no | visitor forms are refused without it; its SHA-256 is stored in the database |
 | `UNSUBSCRIBE_SECRET` | no | makes the stop and preferences links; the same value on the worker. Alert sign-up is refused without it |
 | `POSTMARK_SERVER_TOKEN`, `MAIL_FROM` | no | all outgoing email; unset means nothing is sent |
-| `STAFF_NOTIFY_EMAIL` | no | who is told about a new enquiry |
+| `STAFF_NOTIFY_EMAIL` | no | who is told about a new enquiry when no active person is chosen for its type in **Settings**, or the email to them is refused |
 | `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` | no | online gifts; the same values on the worker, for its daily refund check. The webhook secret is in the database, not here |
 | `NEXT_PUBLIC_RAZORPAY_KEY_ID` | yes | the same key id, for Razorpay Checkout |
 | `RAZORPAY_PAGE_URL` | no | hosted payment page used when the three keys are unset |

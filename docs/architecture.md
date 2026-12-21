@@ -34,6 +34,9 @@ and inserts with the public key. The database accepts
 the insert only with the website's secret header, so posting straight to the database fails.
 Visitors can add rows and never read them back, and nobody can write through the public views (migration 0034). Staff get an email holding the enquiry's topic and an
 admin link, not the person's details. A callback is an enquiry (`leads`) with a preferred time.
+An administrator chooses who receives each enquiry type (`enquiry_routes`, migration 0043). A database trigger makes that person
+the new row's owner, and the website, with its secret header, asks the database for their address. With nobody active chosen
+the row has no owner and the email goes to `STAFF_NOTIFY_EMAIL`, as it does when that lookup fails or the email to the chosen person is refused. The enquiry is saved either way.
 
 **How the hourly limit knows a visitor** (`clientIp` in `apps/web/lib/forms/guard.ts`). Firebase Hosting writes the
 visitor's address into `X-Forwarded-For` and Cloud Run adds Hosting's own after it, so the code takes the second
@@ -99,7 +102,7 @@ refuses text telling a reader they are eligible.
   (`requireStaff`), and the database checks it again.
 - **The service-role key** bypasses row-level security. Only the worker uses it.
 - A few database functions run with raised rights for one narrow job each: confirming or ending a
-  subscription, the rate limit, the Razorpay and WhatsApp webhooks, a donation's status, opening a receipt by its link.
+  subscription, the rate limit, an enquiry's owner and notice address, the Razorpay and WhatsApp webhooks, a donation's status, opening a receipt by its link.
 - Admin pages carry a strict content security policy and are never cached or indexed.
 
 ## Environments

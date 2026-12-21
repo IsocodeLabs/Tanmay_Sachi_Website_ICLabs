@@ -1,10 +1,9 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
-import { sendMail } from "../mail.ts";
-import { enquiryNotifyMail } from "../mail-templates.ts";
 import { CALLBACK_TIMES, ENQUIRY_TYPES } from "./client.ts";
 import { CONTACT_CONSENT_NOTICE_VERSION, phoneNumber } from "./enquiry.ts";
 import { looksLikeSpam, overRateLimit } from "./guard.ts";
+import { notifyStaff } from "./notify.ts";
 
 /*
  * "Request a callback" (WP23). A callback is a row in `leads` with a preferred
@@ -58,7 +57,6 @@ export async function saveCallback(db: SupabaseClient | null, form: FormData, lo
     console.error("callback insert failed", error.code);
     return { status: "error", values };
   }
-  // Staff get the topic and an admin link only; the name and number stay in the database.
-  await sendMail({ to: process.env.STAFF_NOTIFY_EMAIL ?? "", ...enquiryNotifyMail(parsed.data.enquiry_type, true) });
+  await notifyStaff(db, parsed.data.enquiry_type, true);
   return { status: "sent" };
 }
