@@ -89,7 +89,7 @@ A rollback changes the code only, never the database. Migrations are forward-onl
 
 ## Apply database migrations
 
-Migrations are in `supabase/migrations`, `0001` to `0039`. There is no `0027` or `0035`. Rules: `supabase/README.md`.
+Migrations are in `supabase/migrations`, `0001` to `0041`. There is no `0027` or `0035`. Rules: `supabase/README.md`.
 
 1. Run `npm run db:test`: it applies every migration to a throwaway database and runs the SQL tests.
 2. Take a backup of the target project (Supabase dashboard, Database → Backups).
@@ -99,6 +99,9 @@ Migrations are in `supabase/migrations`, `0001` to `0039`. There is no `0027` or
 Either paste each new migration file, in number order, into the Supabase dashboard's SQL editor, or
 with the Supabase CLI: `supabase link --project-ref <ref>` then `supabase db push`. Use one way per project: the
 CLI does not know about files pasted by hand.
+
+`0041` changes no row: it adds what WhatsApp delivery reports and STOP replies need. Nothing uses it until
+[WhatsApp replies](#whatsapp-delivery-reports-and-stop-replies) are set up.
 
 `0039` copies the organisation record's receipt details onto every receipt issued so far, and from then on onto each new
 one. Check that record first. Apply it before the code that needs it, or the admin's receipt page fails.
@@ -129,7 +132,7 @@ Follow Supabase's documentation (https://supabase.com/docs/guides/platform/backu
 2. Take a fresh backup, then restore in the dashboard: Database → Backups. Everything entered after the chosen
    time is lost.
 3. Apply any migration newer than the backup.
-4. If `FORM_SECRET` or the Razorpay webhook secret changed since the backup, add the new row again
+4. If `FORM_SECRET`, the Razorpay webhook secret or the WhatsApp app secret changed since the backup, add the new row again
    ([Rotate a secret](#rotate-a-secret)).
 5. Delete again anyone who asked to be deleted after the backup was taken.
 6. Compare donations and receipts with Razorpay and the bank, and enter what is missing.
@@ -160,6 +163,8 @@ applies once its job exists; its secrets are in Secret Manager (`apps/worker/REA
 | `REVALIDATE_SECRET` | web and worker | Same new value on both, then run the worker once. Pages waiting to refresh are kept |
 | `POSTMARK_SERVER_TOKEN` | web and worker | New server token in Postmark, set on both, then revoke the old one |
 | `WHATSAPP_PROVIDER_TOKEN`, `SMS_PROVIDER_TOKEN` | web and worker | From the provider, set on both |
+| `WHATSAPP_WEBHOOK_VERIFY_TOKEN` | web | Set a new value, then type the same one into Meta's dashboard, which checks it at once |
+| WhatsApp app secret | the database and Meta, not a variable | See below |
 | `UNSUBSCRIBE_SECRET` | web and worker | **Only if it has leaked.** Every stop and preferences link already sent stops working, and alerts to people who signed up before are refused. Plan with the development team |
 
 **`FORM_SECRET`**, without a gap for visitors:
@@ -174,6 +179,13 @@ applies once its job exists; its secrets are in Secret Manager (`apps/worker/REA
 1. In the SQL editor: `insert into app.razorpay_webhook_secrets (secret) values ('<new secret>');`
 2. Change it in the Razorpay dashboard. The webhook address is `<site>/api/razorpay/webhook`.
 3. After the next event is accepted, delete the old row.
+
+**WhatsApp app secret** (the App Secret of the Foundation's Meta app, which signs every call to the website):
+
+1. Reset it in Meta's App Dashboard, under **App settings**, **Basic**.
+2. At once, in the SQL editor: `insert into app.whatsapp_webhook_secrets (secret) values ('<new secret>');` Calls refused
+   in between are sent again by Meta.
+3. After the next delivery report shows in `outbox`, delete the old row.
 
 There are no Google keys to rotate: deploys use Workload Identity Federation, and the services use their own
 short-lived tokens.
@@ -205,6 +217,28 @@ broke is not sent again, on purpose. Once the job exists, a re-run is `gcloud ru
 
 **Before turning `outbound_alerts` on:** real people receive these messages. Check the subscriber list, and that this is
 the environment you mean.
+
+## WhatsApp delivery reports and STOP replies
+
+**Not set up yet:** it needs the Foundation's verified WhatsApp Business account. Until then the address answers 404.
+Set it up before `outbound_alerts` is turned on with WhatsApp, or a STOP reply goes unread. On the environment that sends alerts:
+
+1. Apply migration `0041`.
+2. In the SQL editor: `insert into app.whatsapp_webhook_secrets (secret) values ('<App Secret>');` The App Secret is in Meta's
+   App Dashboard under **App settings**, **Basic**.
+3. Set `WHATSAPP_WEBHOOK_VERIFY_TOKEN` on the service to a long random string.
+4. In the App Dashboard, WhatsApp, Configuration: callback URL `<site>/api/whatsapp/webhook`, the same string as the verify
+   token, then subscribe to the **messages** field. Nothing else is read.
+5. Sign up with your own phone, confirm, and answer STOP. In the admin, **Subscribers** then shows **Confirmed: No**.
+
+**Messages that did not arrive** are in the `outbox` table, the same place as messages the provider refused. The admin has no
+screen for them. In the SQL editor:
+`select created_at, channel, last_error from public.outbox where status = 'failed' order by created_at desc limit 50;`
+`WhatsApp error 131026` is Meta's code; look it up in Meta's list of WhatsApp error codes. `accepted` means Meta took the
+message and has not said more. A failed message is not sent again.
+
+If the logs show `whatsapp webhook failed`, the database refused a call. Meta repeats it for up to seven days. An answer of
+401 means the App Secret in the database is not the app's.
 
 ## Google Analytics and Search Console figures
 

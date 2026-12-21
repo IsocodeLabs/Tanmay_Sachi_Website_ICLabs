@@ -135,11 +135,12 @@ called. After a crash or a timeout nobody can tell whether the message left, so 
 a person may miss one alert, but never gets it twice. A clear refusal is retried on later runs, three tries in all.
 When the provider takes none of a full batch of ten, the run stops and fails, so the other alerts keep their tries.
 An alert still waiting after 7 days is marked `skipped`.
-Results are in `outbox` (provider's message id or the reason) and `job_runs` (counts, no addresses).
+Results are in `outbox` (provider's message id or the reason) and `job_runs` (counts, no addresses). For WhatsApp the website
+later changes `accepted` to `delivered` or `failed` from Meta's reports (migration 0041), so the run's own counts do not include those.
 
 `src/messaging.ts` is a copy of `apps/web/lib/messaging.ts`; change both (a test compares them). WhatsApp uses Meta's
 Cloud API template message. The SMS request shape is a placeholder until a provider is chosen. Both send only a wording
-marked Approved in `/admin/message-templates`. No delivery reports or bounces are read yet.
+marked Approved in `/admin/message-templates`. Email bounces and SMS delivery reports are not read yet.
 
 ## Missed refunds (`refunds`, daily)
 

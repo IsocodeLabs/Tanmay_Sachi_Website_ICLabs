@@ -58,7 +58,7 @@ export async function sendPhone(channel: PhoneChannel, to: string, template: Tem
   const env = (name: string) => process.env[name] ?? "";
   const { text, params } = fill(template.body, values);
   if (channel === "whatsapp") {
-    // Meta WhatsApp Cloud API. shortcut: no delivery webhook and no "STOP" reply handling yet; both need the Foundation's account.
+    // Meta WhatsApp Cloud API. Delivery reports and STOP replies come back to /api/whatsapp/webhook (0041).
     return post(
       `https://graph.facebook.com/v24.0/${env("WHATSAPP_PROVIDER_PHONE_NUMBER_ID")}/messages`,
       { Authorization: `Bearer ${env("WHATSAPP_PROVIDER_TOKEN")}` },

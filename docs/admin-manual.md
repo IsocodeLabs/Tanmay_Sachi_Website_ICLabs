@@ -413,6 +413,8 @@ Addresses are partly hidden on screen and complete in **Export CSV**. Treat that
 
 **Scheme alerts** are different: the system is built to send them when a published women-only or women-priority scheme opens, changes, shuts or has 7 days or less left. Correcting a name, summary or source sends nothing. They need the alerts switch in **Settings** and the background worker, which is not running yet.
 
+Once WhatsApp is connected, a person can also stop by answering an alert with only **STOP**, **UNSUBSCRIBE** or **बंद करें**. Their alerts end on WhatsApp and SMS, and **Confirmed** changes to **No**. START does not bring them back: they sign up again on the website and confirm. **Nobody sees any other reply.** It is not stored or passed on, so do not invite questions in a WhatsApp wording.
+
 ## 12. Donations and receipts
 
 Administrators only.
