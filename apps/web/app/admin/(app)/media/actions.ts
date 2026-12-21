@@ -8,7 +8,7 @@ import type { FormState } from "@/components/admin/content-form";
 import { suggestAltText, type AltSuggestion } from "@/lib/admin/alt-text";
 import { dbErrorMessage } from "@/lib/admin/db-errors";
 import { makeVariants, processUpload, publicPathFor } from "@/lib/admin/images";
-import { purgePaths, type PurgeStatus } from "@/lib/admin/purge";
+import { purgePaths, removePublicFiles, type PurgeStatus } from "@/lib/admin/purge";
 import { adminDb, requireStaff } from "@/lib/supabase/admin";
 import { SLOTS } from "./slots";
 import type { Usage } from "./usage";
@@ -27,6 +27,7 @@ const text = (max: number) => z.string().trim().max(max);
 const bilingual = (en: string, hi: string) => (en ? { en, ...(hi ? { hi } : {}) } : null);
 const back = (id: string, params: string) => redirect(`/admin/media/${id}?${params}`);
 const fail = (id: string, message: string) => back(id, `error=${encodeURIComponent(message)}`);
+const FILES_LEFT = "The picture is not on the site, but its public files could not be deleted. Select Delete public files to try again.";
 
 const detailsSchema = z.object({
   en_alt: text(300).min(1, "en_alt"),
@@ -172,9 +173,9 @@ export async function publishMedia(id: string) {
 
   const uploaded: string[] = [];
   const undo = async (why: string) => {
-    if (uploaded.length) await db.storage.from(PUBLIC).remove(uploaded);
-    await db.from("media").update({ public_path: null, variants: {} }).eq("id", id);
-    fail(id, `${why} Nothing was published.`);
+    const left = uploaded.length > 0 && (await db.storage.from(PUBLIC).remove(uploaded)).error;
+    await db.from("media").update({ variants: {}, ...(left ? {} : { public_path: null }) }).eq("id", id);
+    fail(id, `${why} ${left ? FILES_LEFT : "Nothing was published."}`);
   };
 
   const original = await db.storage.from(PRIVATE).download(m.storage_path);
@@ -205,35 +206,33 @@ export async function publishMedia(id: string) {
   back(id, "published=1");
 }
 
-async function removePublicFiles(db: Awaited<ReturnType<typeof adminDb>>, publicPath: string | null) {
-  if (!publicPath) return [];
-  const { data } = await db.storage.from(PUBLIC).list(publicPath);
-  const paths = (data ?? []).map((f) => `${publicPath}/${f.name}`);
-  if (paths.length) {
-    const { error } = await db.storage.from(PUBLIC).remove(paths);
-    if (error) console.error("public file delete failed", error.name);
-  }
-  return paths;
-}
-
+/** Also the second try when an earlier one, or a withdrawal, could not delete the public files. */
 export async function unpublishMedia(id: string) {
   const staff = await requireStaff();
   const db = await adminDb();
-  const { data: m } = await db.from("media").select("public_path").eq("id", id).single();
+  const { data: m } = await db.from("media").select("public_path, consent_status").eq("id", id).single();
+  if (!m) return fail(id, "That image no longer exists.");
+  // The same file uploaded twice shares one public folder: keep it while the other picture is published. Asked first, so a failure changes nothing.
+  const shared = await db.from("media").select("id", { count: "exact", head: true }).eq("public_path", m.public_path ?? "").eq("is_published", true).neq("id", id);
+  if (shared.error) return fail(id, message(shared.error));
   const { error } = await db.from("media").update({ is_published: false, published_locales: [], updated_by: staff.id }).eq("id", id);
   if (error) return fail(id, message(error));
-  // The same file uploaded twice shares one public folder: keep it while the other picture is published.
-  const { count } = await db.from("media").select("id", { count: "exact", head: true }).eq("public_path", m?.public_path ?? "").eq("is_published", true);
-  if (!count) await purgePaths(await removePublicFiles(db, m?.public_path ?? null));
-  await db.from("media").update({ public_path: null, variants: {} }).eq("id", id);
   revalidatePath("/", "layout");
-  back(id, "unpublished=1");
+  const keep = Boolean(shared.count) && m.consent_status !== "withdrawn";
+  if (!keep) {
+    const paths = await removePublicFiles(db.storage.from(PUBLIC), m.public_path);
+    if (!paths) return fail(id, FILES_LEFT);
+    await purgePaths(paths);
+  }
+  await db.from("media").update({ public_path: null, variants: {} }).eq("id", id);
+  back(id, keep ? "unpublished_shared=1" : "unpublished=1");
 }
 
 export type WithdrawalReport =
   | { status: "idle" }
   | { status: "error"; message: string }
-  | { status: "done"; affected: Usage[]; purges: { path: string; status: PurgeStatus }[] };
+  /** `purges` is null when the public files could not be deleted. */
+  | { status: "done"; affected: Usage[]; purges: { path: string; status: PurgeStatus }[] | null };
 
 /** Consent withdrawal (TDD §9.3 step 5), administrators only; the database refuses anyone else: unpublish, delete the public files, purge, refresh pages, report. */
 export async function withdrawConsent(id: string, _prev: WithdrawalReport, form: FormData): Promise<WithdrawalReport> {
@@ -241,14 +240,15 @@ export async function withdrawConsent(id: string, _prev: WithdrawalReport, form:
   if (form.get("confirm") !== "on") return { status: "error", message: "Tick the box to confirm the person withdrew consent." };
   const db = await adminDb();
   const { data: m } = await db.from("media").select("public_path").eq("id", id).single();
+  if (!m) return { status: "error", message: "The picture could not be read. Try again." };
   const { data: affected, error } = await db.rpc("withdraw_media_consent", { p_media: id });
   if (error) {
     console.error("consent withdrawal failed", error.code);
     return { status: "error", message: message(error) };
   }
-  const paths = await removePublicFiles(db, m?.public_path ?? null);
-  const purges = await purgePaths(paths);
-  await db.from("media").update({ public_path: null, variants: {} }).eq("id", id);
+  const paths = await removePublicFiles(db.storage.from(PUBLIC), m.public_path);
+  const purges = paths && (await purgePaths(paths));
+  if (paths) await db.from("media").update({ public_path: null, variants: {} }).eq("id", id);
   // Every page that may show the image is rebuilt on its next visit.
   revalidatePath("/", "layout");
   return { status: "done", affected: (affected ?? []) as Usage[], purges };

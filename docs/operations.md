@@ -89,7 +89,7 @@ A rollback changes the code only, never the database. Migrations are forward-onl
 
 ## Apply database migrations
 
-Migrations are in `supabase/migrations`, `0001` to `0039`. There is no `0027` or `0035`. Rules: `supabase/README.md`.
+Migrations are in `supabase/migrations`, `0001` to `0040`. There is no `0027` or `0035`. Rules: `supabase/README.md`.
 
 1. Run `npm run db:test`: it applies every migration to a throwaway database and runs the SQL tests.
 2. Take a backup of the target project (Supabase dashboard, Database → Backups).
@@ -99,6 +99,10 @@ Migrations are in `supabase/migrations`, `0001` to `0039`. There is no `0027` or
 Either paste each new migration file, in number order, into the Supabase dashboard's SQL editor, or
 with the Supabase CLI: `supabase link --project-ref <ref>` then `supabase db push`. Use one way per project: the
 CLI does not know about files pasted by hand.
+
+`0040` changes no row. It stops with an error if a figure or a scheme attribution has a source link that does not start
+with `http://` or `https://`; correct that link and run it again. Apply it before the code that needs it, or deleting the
+details of a gift whose payment failed is refused.
 
 `0039` copies the organisation record's receipt details onto every receipt issued so far, and from then on onto each new
 one. Check that record first. Apply it before the code that needs it, or the admin's receipt page fails.

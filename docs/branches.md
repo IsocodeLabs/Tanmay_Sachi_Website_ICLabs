@@ -31,6 +31,8 @@ Rules:
 | Playwright × 3 engines | every page in both languages: no horizontal scroll at 360/375/414/1280 px, no serious accessibility violations, the language switch |
 | Secret scan (gitleaks) | committed keys or tokens |
 
+Once a week, outside the gate, `npm audit` looks for known vulnerabilities in the production dependencies, and Dependabot proposes updates into `dev` (`.github/dependabot.yml`).
+
 `npm run i18n:check -- --strict` (missing Hindi is an error) is enabled once the Foundation's Hindi copy has been loaded.
 
 ## Branch protection (applied 2026-11-03 as GitHub rulesets)

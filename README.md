@@ -60,6 +60,7 @@ npm run test:worker
 | Foundation staff | `docs/admin-manual.md`, `docs/training.md` |
 | How the system fits together | `docs/architecture.md` |
 | Deploy, roll back, restore, rotate keys, renewals | `docs/operations.md` |
+| Security review and launch checks | `docs/security-review.md` |
 | Variables and environments | `docs/environments.md` |
 | Branches and the merge gate | `docs/branches.md` |
 | Testing on real phones | `docs/device-check.md` |

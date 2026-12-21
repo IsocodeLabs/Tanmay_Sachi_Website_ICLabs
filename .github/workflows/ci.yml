@@ -12,7 +12,7 @@ on:
   push:
     branches: [dev, test, prod]
   schedule:
-    - cron: "0 3 * * 1" # weekly full-history secret scan
+    - cron: "0 3 * * 1" # weekly full-history secret scan and vulnerability check
 
 permissions:
   contents: read
@@ -86,6 +86,19 @@ jobs:
             apps/web/test-results
           if-no-files-found: ignore
           retention-days: 14
+
+  # Weekly only, so a new advisory never blocks a merge; a red run is the notice.
+  advisories:
+    name: Known vulnerabilities
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6.1.0
+      - uses: actions/setup-node@v6.5.0
+        with:
+          node-version: 22
+      - run: npm audit --omit=dev --audit-level=high
 
   secrets:
     name: Secret scan

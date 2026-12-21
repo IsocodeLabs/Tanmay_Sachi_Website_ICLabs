@@ -84,7 +84,7 @@ export function newsletterRow(email: string, locale: string, consentNoticeVersio
  */
 export async function requestNewsletter(db: SupabaseClient, email: string, locale: string, consentNoticeVersion: string, segment: string | null = null): Promise<boolean> {
   // Silent: that inbox already has this hour's links.
-  if (await overRateLimit(db, "newsletter_to", email, MAX_PER_ADDRESS)) return true;
+  if (await overRateLimit(db, "newsletter_to", email.trim().toLowerCase(), MAX_PER_ADDRESS)) return true;
   const { row, token } = newsletterRow(email, locale, consentNoticeVersion);
   const { data, error } = await db.rpc("request_newsletter", { p_row: { ...row, segment } });
   if (error) {
