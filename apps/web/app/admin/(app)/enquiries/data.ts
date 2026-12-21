@@ -6,6 +6,8 @@ export const STATUSES = [
   ["new", "New"],
   ["in_progress", "In progress"],
   ["closed", "Closed"],
+  // Keeps a volunteer's application from the data-keeping job (0042).
+  ["placed", "Placed as volunteer"],
 ] as const;
 
 /** A callback request is a lead with a preferred time (0029). */

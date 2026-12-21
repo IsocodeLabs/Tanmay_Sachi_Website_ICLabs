@@ -30,8 +30,8 @@ Words in **bold** are the exact labels on screen. To practise with made-up recor
 | Razorpay (online gifts) | The Give page saves what a visitor wanted to give but takes no money. Record gifts by hand |
 | Google Analytics and Search Console | **Analytics** shows a "Not connected" note instead of figures |
 | Vertex AI drafts | No drafted scheme summaries and no suggested alt text. Write them yourself |
-| Nightly scheme reading and alert sending | Run only by hand, by the development team |
-| Two switches in **Settings** | Search indexing and data retention say "Not connected yet". Changing them does nothing |
+| Nightly scheme reading, alert sending and the deletion of old details | Run only by hand, by the development team |
+| The **Search indexing** switch in **Settings** | It says "Not connected yet". Changing it does nothing |
 
 To see what is set up on the site you are using, an administrator opens **Settings** and reads **Integrations**.
 **Configured** means the details are present. It does not mean someone has tested the connection.
@@ -395,6 +395,7 @@ The Ask page does not write answers itself. Visitors see only what staff have wr
 1. Open **Enquiries**. Filter by **Status** or **About**, or choose **Callbacks** under **Show** for people who asked to be rung.
 2. Open one, choose an **Owner**, set **Status** to **In progress** and select **Save**.
 3. Reply from your own email or phone. The admin sends no replies. Then set it to **Closed**.
+4. If a volunteer joins you, set **Placed as volunteer** instead, and leave it there. It keeps their application when old ones are deleted ([Settings](#settings)).
 
 The list shows the newest 1,000. **Export CSV** downloads what you have filtered.
 
@@ -404,6 +405,7 @@ The list shows the newest 1,000. **Export CSV** downloads what you have filtered
 - **Newsletter or alerts:** open **Subscribers**, find the row, tick **They asked to be deleted** and select **Delete**.
 
 Check every place, including your own exports and emails. Deleting cannot be undone.
+Old details can also be deleted by themselves: see [How long details are kept](#how-long-details-are-kept-administrators).
 
 ### Subscribers (administrators)
 
@@ -502,9 +504,28 @@ Under **Feature switches**, type a one-line **Reason** and select **Turn on** or
 |---|---|
 | Alerts to subscribers | Lets scheme alerts go out. **Real people receive them**, so agree it first |
 | Nightly ingestion | Lets the worker read the switched-on scheme sources |
-| Search indexing, data retention | Not connected yet |
+| Deletion of old details | Lets the worker delete what is over its time every day. **It cannot be undone**, so read the next part first |
+| Search indexing | Not connected yet |
 
 **Integrations** shows what is set up. Keys are never shown. The development team sets them.
+
+### How long details are kept (administrators)
+
+While the deletion switch is on and the worker runs, it deletes every day:
+
+| What | When |
+|---|---|
+| Volunteer applications that are not **Placed as volunteer** | One year after they arrive, as the privacy policy says. A callback about volunteering counts as a callback |
+| Other enquiries, and callbacks | The days you set, counted from the last change after you set them to **Closed**. Open ones are kept, so close what is finished |
+| Give forms without a recorded gift | The days you set, counted from the day the form was sent |
+| Newsletter and alert sign-ups never confirmed | The days you set, counted from the day their last link ran out |
+| Answers to "Was this useful?" | The days you set |
+
+**An empty box means the details are kept.** The Foundation decides the numbers; type them under **Settings**, **How long details are kept**, from 7 to 3650 days. **Analytics** counts only what is kept.
+
+Gifts, receipts and the details of someone who paid are never deleted. A gift you typed in by hand is not linked to the donor's Give form. Issue its receipt before the form's days are over, or their name and address are gone.
+
+Addresses that confirmed and later stopped the newsletter or alerts are not covered. Delete them under **Subscribers** when asked.
 
 ## 14. Messages you may see anywhere
 

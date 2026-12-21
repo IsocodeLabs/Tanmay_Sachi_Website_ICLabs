@@ -33,8 +33,8 @@ KEY=$(gcloud secrets versions access latest --secret "supabase-service-role-$E")
 FLAGS=$(printf 'apikey: %s' "$KEY" | curl -fsS -H @- "$DB/rest/v1/feature_flags?select=key&enabled=is.true") ||
   { echo "STOPPED: 401 above means the key belongs to another database than $DB. Anything else: the key is not the problem, do not make a new one."; exit 1; }
 echo "The key works. Switched on in this database: $FLAGS"
-if [[ $E != prod && $FLAGS =~ live_ingestion|outbound_alerts ]]; then
-  echo "STOPPED: switch off live_ingestion and outbound_alerts in the admin settings first"; exit 1
+if [[ $E != prod && $FLAGS =~ live_ingestion|outbound_alerts|retention_job ]]; then
+  echo "STOPPED: switch off live_ingestion, outbound_alerts and retention_job in the admin settings first"; exit 1
 fi
 
 echo "== 2/5 Account and image store"
