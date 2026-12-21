@@ -62,6 +62,13 @@ export async function saveProject(id: string | null, _prev: FormState, form: For
   const v = (key: string) => data[key] ?? "";
   const db = await adminDb();
 
+  // Before migration 0045 there is no plan column: asked first, so a refusal leaves nothing half saved.
+  const { error: noPlan } = await db.from("project_translations").select("plan").limit(1);
+  if (noPlan && (noPlan.code !== "42703" || v("en_plan") || v("hi_plan"))) {
+    console.error("project plan unavailable", noPlan.code);
+    return { status: "error", message: noPlan.code === "42703" ? "\"What we will do\" cannot be saved yet, so nothing was saved. Empty that field to save the rest, and tell the development team." : dbErrorMessage(noPlan), values };
+  }
+
   const project = {
     slug: v("slug"),
     pillar_id: v("pillar_id") || null,
@@ -102,19 +109,11 @@ export async function saveProject(id: string | null, _prev: FormState, form: For
       title: v(`${l}_title`),
       summary: v(`${l}_summary`) || null,
       body: { text: v(`${l}_body`) },
+      ...(noPlan ? {} : { plan: v(`${l}_plan`) ? { text: v(`${l}_plan`) } : null }),
       unknowns: v(`${l}_unknowns`) ? { text: v(`${l}_unknowns`) } : null,
     })),
   );
   if (failed) return { status: "error", message: failed, values };
-  // Saved apart from the rest: before migration 0045 there is no plan column, and an empty field must not stop the save.
-  for (const l of ["en", "hi"] as const) {
-    const plan = v(`${l}_plan`) ? { text: v(`${l}_plan`) } : null;
-    const { error } = await db.from("project_translations").update({ plan }).eq("project_id", saved.data.id).eq("locale", l);
-    if (error && (plan || error.code !== "PGRST204")) {
-      console.error("project plan save failed", error.code);
-      return { status: "error", message: dbErrorMessage(error), values };
-    }
-  }
   revalidateProject(v("slug"));
   redirect(`/admin/projects/${saved.data.id}?saved=1`);
 }

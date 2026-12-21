@@ -96,7 +96,7 @@ export default async function OrganisationPage({ searchParams }: { searchParams:
       <section aria-labelledby="contacts" style={{ borderTop: "1px solid var(--rule)", paddingTop: "24px", marginTop: "40px" }}>
         <h2 id="contacts" className="h-sm">Contact points</h2>
         {contacts.length === 0 ? (
-          <p className="small" style={{ marginTop: "8px" }}>None yet. The Contact page keeps its placeholders until these are filled.</p>
+          <p className="small" style={{ marginTop: "8px" }}>None yet. The Contact page shows none until you add one.</p>
         ) : (
           <ul style={{ listStyle: "none", padding: 0, marginTop: "12px" }}>
             {contacts.map((c, i) => (

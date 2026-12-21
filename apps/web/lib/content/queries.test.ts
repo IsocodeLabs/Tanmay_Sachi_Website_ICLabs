@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { getArticleBySlug, getArticles, getCredentials, getMetrics, getOrganisation, getProjectBySlug, getRelatedSchemes, getSchemes, getSeo, getSlotImages, getTeam, getWomenSchemes, SEARCH_MAX, searchSite, toSearchQuery, type Db } from "./queries.ts";
+import { getArticleBySlug, getArticles, getCredentials, getMetrics, getProjectBySlug, getRelatedSchemes, getSchemes, getSeo, getSlotImages, getTeam, getWomenSchemes, SEARCH_MAX, searchSite, toSearchQuery, type Db } from "./queries.ts";
 
 type Row = Record<string, unknown>;
 
@@ -115,13 +115,6 @@ test("project facts from 0016 localise, and a row from before 0016 still reads",
   const p = await getProjectBySlug(db, "skills", "hi");
   assert.deepEqual(p?.measures, ["HI placement", "Income"]);
   assert.deepEqual([p?.community, p?.raised_paise, p?.fellBack, p?.plan], ["Weavers", 900000, true, "Train, then place."]);
-});
-
-test("the organisation record counts as filled in once it has a contact or an address", async () => {
-  const row = { legal_name: null, legal_form: null, registered_address: null, contacts: [], track_record: null, states_of_operation: [] };
-  const contact = { role: "Partnerships", name: "A", email: "a@example.org", phone: "" };
-  const filled = async (more: Row) => (await getOrganisation(stub({ organisation_record_public: [{ ...row, ...more }] }), "en"))?.filled;
-  assert.deepEqual([await filled({}), await filled({ contacts: [contact] }), await filled({ registered_address: { en: "Street" } })], [false, true, true]);
 });
 
 test("the public scheme list keeps only women-only and women-priority schemes", async () => {

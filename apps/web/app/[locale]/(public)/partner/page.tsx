@@ -83,7 +83,7 @@ export default async function PartnerPage({ params }: { params: Promise<{ locale
                   <dt className="small">
                     {t("trackRecord")}
                   </dt>
-                  {org?.filled || org?.track_record ? status(org.track_record) : <dd className="h-sm ph" lang="en">year — of 3</dd>}
+                  {org ? status(org.track_record) : <dd className="h-sm ph" lang="en">year — of 3</dd>}
                 </div>
               </dl>
             </div>

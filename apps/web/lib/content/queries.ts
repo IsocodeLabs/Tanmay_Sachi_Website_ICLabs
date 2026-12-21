@@ -81,9 +81,7 @@ export async function getOrganisation(db: Db, locale: Locale) {
   const [row] = await read(db, "organisation_record_public", Organisation);
   if (!row) return null;
   const { t, fellBack } = localise(locale);
-  // Once staff have filled it in, a page leaves out a missing part instead of showing the mockup's words.
-  const filled = Boolean(row.contacts.length || row.registered_address?.en);
-  return { ...row, filled, legal_name: t(row.legal_name), registered_address: t(row.registered_address), track_record: t(row.track_record), fellBack: fellBack() };
+  return { ...row, legal_name: t(row.legal_name), registered_address: t(row.registered_address), track_record: t(row.track_record), fellBack: fellBack() };
 }
 
 export const CREDENTIAL_KEYS = ["12ab", "80g", "csr1", "fcra", "cin", "pan", "section8", "ngo_darpan"] as const;
