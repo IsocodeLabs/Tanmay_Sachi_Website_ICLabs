@@ -1,5 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { ENQUIRY_TYPES } from "@/lib/forms/enquiry";
+import { ENQUIRY_TYPES } from "@/lib/forms/client";
 
 export const TYPE_LABEL: Record<string, string> = Object.fromEntries(ENQUIRY_TYPES);
 export const STATUSES = [

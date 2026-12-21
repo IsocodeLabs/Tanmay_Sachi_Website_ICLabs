@@ -1,5 +1,5 @@
-// Constants the browser-side form components need. No Node imports here:
-// guard.ts, donation.ts and feedback.ts use node:crypto and stay server-only.
+// Constants the browser-side form components need. No Node or zod imports here:
+// guard.ts, donation.ts and feedback.ts use node:crypto, and zod adds 27 KB to a page.
 
 /** A field people never see (spam check). */
 export const HONEYPOT_FIELD = "website";
@@ -12,6 +12,17 @@ export const MIN_FILL_MS = 1500;
  * submitted "pan" value. Turning this on also needs the encryption written.
  */
 export const PAN_COLLECTION_ENABLED = false;
+
+/** "I am getting in touch about", in the Approved Design's order, with the database value for each. */
+export const ENQUIRY_TYPES = [
+  ["csr_partnership", "A CSR partnership"],
+  ["institutional_partnership", "A government or institutional partnership"],
+  ["grant", "A grant or foundation enquiry"],
+  ["volunteering", "Volunteering or contributing skills"],
+  ["scheme_help", "Help with a scheme or application"],
+  ["media", "Media"],
+  ["other", "Something else"],
+] as const;
 
 /** "Where should it go?", in the Approved Design's order, with the database value for each. */
 export const DESIGNATIONS = [

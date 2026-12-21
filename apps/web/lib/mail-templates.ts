@@ -1,4 +1,4 @@
-import { ENQUIRY_TYPES } from "./forms/enquiry.ts";
+import { ENQUIRY_TYPES } from "./forms/client.ts";
 import { siteUrl } from "./seo.ts";
 
 /*

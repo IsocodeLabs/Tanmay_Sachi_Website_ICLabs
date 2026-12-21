@@ -2,8 +2,8 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import { sendMail } from "../mail.ts";
 import { enquiryNotifyMail } from "../mail-templates.ts";
-import { CALLBACK_TIMES } from "./client.ts";
-import { CONTACT_CONSENT_NOTICE_VERSION, ENQUIRY_TYPES, phoneNumber } from "./enquiry.ts";
+import { CALLBACK_TIMES, ENQUIRY_TYPES } from "./client.ts";
+import { CONTACT_CONSENT_NOTICE_VERSION, phoneNumber } from "./enquiry.ts";
 import { looksLikeSpam, overRateLimit } from "./guard.ts";
 
 /*

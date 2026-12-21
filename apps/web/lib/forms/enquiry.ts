@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { ENQUIRY_TYPES } from "./client.ts";
 
 /*
  * The Contact enquiry (TDD §10.2, leads table in supabase/migrations/0005).
@@ -7,17 +8,6 @@ import { z } from "zod";
 
 /** The privacy notice shown under the Contact and callback forms (messages Contact.notice). Bump when that text changes; it is stored with every lead. */
 export const CONTACT_CONSENT_NOTICE_VERSION = "contact-2026-10-23";
-
-/** "I am getting in touch about", in the Approved Design's order, with the database value for each. */
-export const ENQUIRY_TYPES = [
-  ["csr_partnership", "A CSR partnership"],
-  ["institutional_partnership", "A government or institutional partnership"],
-  ["grant", "A grant or foundation enquiry"],
-  ["volunteering", "Volunteering or contributing skills"],
-  ["scheme_help", "Help with a scheme or application"],
-  ["media", "Media"],
-  ["other", "Something else"],
-] as const;
 
 const optional = (max: number) =>
   z.string().trim().max(max).transform((v) => (v === "" ? null : v));

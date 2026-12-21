@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Button } from "@/components/ui/primitives";
-import { ENQUIRY_TYPES } from "@/lib/forms/enquiry";
+import { ENQUIRY_TYPES } from "@/lib/forms/client";
 import { adminDb, requireStaff } from "@/lib/supabase/admin";
 import { deleteSubscriber } from "./actions";
 
