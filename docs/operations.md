@@ -63,8 +63,23 @@ built. Today that is `NEXT_PUBLIC_GA4_MEASUREMENT_ID` (the analytics banner and 
    `gcloud run services logs read <svc> --region asia-south1 --project tanmaysaachi-web --limit 100`
 3. **Afterwards** write down the time, the cause and the fix, and tell the Foundation what visitors saw.
 
-Nothing watches the site yet, so a person has to notice. Who is called, and who answers out of hours, is for
-the Foundation and the development team to agree.
+Who is called, and who answers out of hours, is for the Foundation and the development team to agree.
+
+### Be told by email
+
+Project owner, Cloud Shell, once per environment, with the address that should get the emails:
+`bash apps/web/monitor.sh prod <email address>`. It ends with `MONITOR_DONE`. Google then sends an email when:
+
+- `/en`, `/hi`, `/en/schemes` or `/api/health` cannot be opened from at least two regions (looked at every 5 minutes).
+  `/api/health` answers 503 when the website cannot reach the database, which the pages do not show;
+- more than 5 answers in 10 minutes are errors (5xx);
+- one answer in 20 takes over 5 seconds, for 15 minutes;
+- a scheduled job (worker or nightly copy) fails.
+
+The limits are ours: change them in the console, Monitoring → Alerting. **Check that an email really arrives:** once
+the worker's job exists, run it with a source that does not, which reads nothing and must fail:
+`gcloud run jobs execute tanmaysaachi-worker-prod --region asia-south1 --args no-such-source --wait`.
+A job that never starts sends nothing; nor does a source that fails on its own (see **Scheme sources** in the admin).
 
 ## Roll back a bad deploy
 
@@ -151,7 +166,7 @@ deleted on request stays in the copies until those days have passed.
 **Take one now:** `gcloud run jobs execute tanmaysaachi-backup-prod --region asia-south1 --wait`
 
 **Check once a month** that last night's files are there: `gcloud storage ls -l gs://tanmaysaachi-web-backup-prod`.
-Nothing emails when a night fails. If the database password changes, add the new connection string as a new version
+A night that fails is emailed once [the alerts](#be-told-by-email) are set up. If the database password changes, add the new connection string as a new version
 of the secret `supabase-db-url-prod`, then take a copy.
 
 **Restore into a new, empty Supabase project** (for one that is lost; to undo a mistake on a working project use Supabase's own
@@ -278,7 +293,7 @@ HTTPS certificates for the domains are renewed by Firebase Hosting without any a
 ## Not set up yet
 
 - The worker's job and schedule (above), and the [nightly copy](#nightly-copy).
-- Uptime and error alerts: nothing in this repository configures them.
+- The [email alerts](#be-told-by-email): the script is ready, the project owner has to run it.
 - Mail, Razorpay, WhatsApp, SMS, Google figures and Vertex AI: whether each has its variables shows in the admin,
   **Settings**, **Integrations**.
 - Live still deploys from `main`, not `prod`. When it moves is for the Foundation and the development team to decide.

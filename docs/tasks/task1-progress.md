@@ -326,3 +326,11 @@ Left open:
 - Tried on a throwaway PostgreSQL 18 with every migration applied and a few made-up rows: the script's own copy commands, then a restore into an empty database. All 65 tables, rules, functions and rights came back. The rules for stored files do not; the restore steps in `docs/operations.md` bring them back with `0012` and `0020`.
 - Not tried: Google Cloud itself, and a restore into a real Supabase project. The script takes a first copy while someone watches and stops with an error if that fails.
 - Pictures and PDFs are not copied, and nobody is emailed when a night fails.
+
+## 2026-12-21 · Email alerts, a health address, and fonts stored as "not found"
+
+- The design document (15.2) asks for uptime checks and alerts; there were none. `apps/web/monitor.sh` sets up four checks (`/en`, `/hi`, `/en/schemes`, `/api/health`) and four email alerts (down, errors, slow, a scheduled job failed). **Not set up anywhere yet:** the project owner has to run it with the address that should get the emails.
+- New address `/api/health`: 200 when the website reaches its database, 503 when not. Tried with a stand-in database that answers, fails and hangs.
+- Not built from that list: separate alerts for no successful ingest in 36 hours, harvest rotation, alert and refresh backlogs, and AI spend. A failed run is emailed; the state of each source shows in the admin.
+- The script was run against a stand-in for Google's tool, not against Google Cloud. The limits (5 errors in 10 minutes, 5 seconds) are our choice.
+- **Found on dev:** the new "₹" font answered "not found" after the deployment. The rule that keeps fonts and the logo for a week also covered missing files, and our own check had asked for the font just before the new version was up. The rule now names the files that exist, so a missing one is not kept. The font has a new name, because dev's Hosting may keep the old answer for a week.

@@ -26,4 +26,14 @@ test("no shared cache may keep a page; share images and scripts may be kept", as
     expect(await cache(path), path).not.toContain("s-maxage");
   }
   expect(await cache("/en/opengraph-image")).toContain("max-age=3600");
+  expect(await cache("/fonts/inter-tight-rupee.woff2")).toContain("max-age=604800");
+  // Asked for during a deployment, a new font would otherwise stay "not found" for a week.
+  expect(await cache("/fonts/not-there.woff2")).toContain("no-store");
+});
+
+test("the health address says the database cannot be reached when there is none", async ({ request }) => {
+  const res = await request.get("/api/health");
+  expect([200, 503]).toContain(res.status());
+  expect(await res.text()).toBe(res.ok() ? "ok" : "database unreachable");
+  expect(res.headers()["cache-control"]).toBe("no-store");
 });
