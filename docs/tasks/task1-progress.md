@@ -334,3 +334,11 @@ Left open:
 - Not built from that list: separate alerts for no successful ingest in 36 hours, harvest rotation, alert and refresh backlogs, and AI spend. A failed run is emailed; the state of each source shows in the admin.
 - The script was run against a stand-in for Google's tool, not against Google Cloud. The limits (5 errors in 10 minutes, 5 seconds) are our choice.
 - **Found on dev:** the new "₹" font answered "not found" after the deployment. The rule that keeps fonts and the logo for a week also covered missing files, and our own check had asked for the font just before the new version was up. The rule now names the files that exist, so a missing one is not kept. The font has a new name, because dev's Hosting may keep the old answer for a week.
+
+## 2026-12-21 · WhatsApp replies, data-keeping job, security review, acceptance documents
+
+- **WhatsApp** (`0041`): delivery reports mark a message delivered or failed, and a reply that is only STOP, UNSUBSCRIBE or बंद करें ends that number's alerts. Off until the Foundation's account exists. No message text is stored. Never tried with Meta.
+- **Data-keeping job** (`0042`, worker command `retention`): volunteer applications not marked as placed go after a year, as the published privacy policy says. For everything else the policy gives no number, so nothing is deleted until the Foundation sets one in Settings. Gifts and receipts can no longer be deleted by anyone. The switch is off; the job then only counts.
+- **Security review** (`docs/security-review.md`, `0040`): consent records cannot be erased by deleting a picture, history entries carry the signed-in person, picture removal is reported only once confirmed, the staff cookie ends with the browser, exports are complete beyond 1,000 rows.
+- **Acceptance checklist and launch list** (`docs/acceptance-checklist.md`, `docs/launch.md`). They name agreed features that were still missing; those are being built.
+- Each piece was built by one reviewer and attacked by a second; what the second confirmed is fixed. Checks on the combined code: types, lint, 131 unit, 101 worker and all SQL tests pass. Not checked: the admin screens on a real Supabase, and `0040` to `0042` on any hosted database.
