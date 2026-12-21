@@ -37,6 +37,8 @@ In the commands below `<svc>` is one of the three service names.
      the service itself.
   3. `gcloud run deploy tanmaysaachi-web --source . --region asia-south1 --project tanmaysaachi-web`
   4. Delete `build.env`. Open `/en`, `/hi`, `/admin` and `/robots.txt`.
+  5. Once, on the live Supabase project: Authentication → Sign In / Providers → turn off **Allow new users to sign up**.
+     Staff are still invited from the dashboard. Off on non-production since 2026-12-21.
 - CI (`.github/workflows/ci.yml`) must be green before any merge.
 
 **Values fixed at build time.** Anything the browser itself reads must be in `build.env` when the image is
@@ -209,7 +211,7 @@ server. There is no key or OAuth client to create. **Not yet tried on a real ser
 4. Search Console: Settings → Users and permissions → Add user → that email, **Restricted**. Only an owner of the property sees this page.
 5. Set `GA4_PROPERTY_ID` (the number, not the `G-…` ID) and `SEARCH_CONSOLE_SITE` (`sc-domain:<domain>` for a
    domain property, or the exact `https://…/` address) on the service.
-   The Foundation's: `GA4_PROPERTY_ID=550914555` and `SEARCH_CONSOLE_SITE=sc-domain:tanmaysaachi.org`. All three
+   The Foundation's: `GA4_PROPERTY_ID=571135059` and `SEARCH_CONSOLE_SITE=sc-domain:tanmaysaachi.org`. All three
    services run as `728575488107-compute@developer.gserviceaccount.com`, which has Viewer and Restricted access
    (granted 2026-12-21), and the two APIs are on.
 
