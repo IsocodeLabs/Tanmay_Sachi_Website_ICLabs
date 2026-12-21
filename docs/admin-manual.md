@@ -506,7 +506,7 @@ Under **Feature switches**, type a one-line **Reason** and select **Turn on** or
 | Nightly ingestion | Lets the worker read the switched-on scheme sources |
 | Search indexing, data retention | Not connected yet |
 
-Under **Who receives enquiries**, choose a colleague for each of the seven kinds and select **Save receivers**. New enquiries and callbacks of that kind get that person as their owner, and the email goes to them only. Earlier ones keep the owner they have. If you leave **Nobody chosen**, or the person is no longer active, new ones have no owner and the email goes to the shared address. When someone leaves, choose another person here. If the section says it could not load, the site's database still needs an update: tell the development team.
+Under **Who receives enquiries**, choose a colleague for each of the seven kinds and select **Save receivers**. New enquiries and callbacks of that kind get that person as their owner, and the email goes to them only. If their mailbox is refused, it goes to the shared address. Earlier ones keep the owner they have. If you leave **Nobody chosen**, or the person is no longer active, new ones have no owner and the email goes to the shared address. When someone leaves, choose another person here. If the section says it could not load, open the page again. If it still does, the site's database may need an update: tell the development team.
 
 **Integrations** shows what is set up. Keys are never shown. The development team sets them.
 

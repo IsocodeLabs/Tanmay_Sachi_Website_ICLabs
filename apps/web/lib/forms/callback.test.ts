@@ -60,11 +60,12 @@ test("the notice goes to the person chosen for the type, else to the shared addr
   const saved = { ...process.env };
   const realFetch = globalThis.fetch;
   const sentTo: string[] = [];
-  let mailUp = true;
+  let refused = "";
   globalThis.fetch = (async (_url: string, init: RequestInit) => {
-    sentTo.push(JSON.parse(String(init.body)).To);
-    if (!mailUp) throw new Error("down");
-    return new Response("{}", { status: 200 });
+    const to = JSON.parse(String(init.body)).To;
+    sentTo.push(to);
+    if (refused === "all") throw new Error("down");
+    return new Response("{}", { status: to === refused ? 422 : 200 });
   }) as typeof fetch;
   try {
     Object.assign(process.env, { POSTMARK_SERVER_TOKEN: "test-token", MAIL_FROM: "from@example.invalid", STAFF_NOTIFY_EMAIL: "shared@example.invalid" });
@@ -73,11 +74,15 @@ test("the notice goes to the person chosen for the type, else to the shared addr
     for (const route of [chosen, { data: null, error: null }, { data: null, error: { code: "PGRST202" } }]) {
       assert.deepEqual(await saveCallback(fakeDb({ route }).db, form(good), "en", "x"), { status: "sent" });
     }
-    mailUp = false;
+    assert.deepEqual(sentTo.splice(0), ["chosen@example.invalid", "shared@example.invalid", "shared@example.invalid"]);
+    // Their address is refused: the shared one is told instead.
+    refused = "chosen@example.invalid";
+    assert.deepEqual(await saveCallback(fakeDb({ route: chosen }).db, form(good), "en", "x"), { status: "sent" });
+    assert.deepEqual(sentTo.splice(0), ["chosen@example.invalid", "shared@example.invalid"]);
+    refused = "all";
     const down = fakeDb({ route: chosen });
     assert.deepEqual(await saveCallback(down.db, form(good), "en", "x"), { status: "sent" });
     assert.equal(down.rows.length, 1);
-    assert.deepEqual(sentTo, ["chosen@example.invalid", "shared@example.invalid", "shared@example.invalid", "chosen@example.invalid"]);
   } finally {
     process.env = saved;
     globalThis.fetch = realFetch;

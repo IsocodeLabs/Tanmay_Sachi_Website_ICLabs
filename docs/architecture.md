@@ -34,7 +34,7 @@ Visitors can add rows and never read them back, and nobody can write through the
 admin link, not the person's details. A callback is an enquiry (`leads`) with a preferred time.
 An administrator chooses who receives each enquiry type (`enquiry_routes`, migration 0043). A database trigger makes that person
 the new row's owner, and the website, with its secret header, asks the database for their address. With nobody active chosen
-the row has no owner and the email goes to `STAFF_NOTIFY_EMAIL`, as it does when that lookup fails. The enquiry is saved either way.
+the row has no owner and the email goes to `STAFF_NOTIFY_EMAIL`, as it does when that lookup fails or the email to the chosen person is refused. The enquiry is saved either way.
 
 **How the hourly limit knows a visitor** (`clientIp` in `apps/web/lib/forms/guard.ts`). Firebase Hosting writes the
 visitor's address into `X-Forwarded-For` and Cloud Run adds Hosting's own after it, so the code takes the second

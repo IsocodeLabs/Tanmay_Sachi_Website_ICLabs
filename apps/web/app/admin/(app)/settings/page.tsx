@@ -73,7 +73,8 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
         <p className="small" style={{ margin: "4px 0 12px" }}>
           A new enquiry or callback gets this person as its owner, and the notice email goes to them. With nobody chosen, or someone no longer active, it has no owner and the notice goes to the shared address.
         </p>
-        {routesError ? (
+        {/* An empty staff list means it failed to load (the reader is on it); saving the form then would erase every choice. */}
+        {routesError || !staff.length ? (
           <p className="small" role="alert">Could not load this setting. If it keeps happening, tell the development team.</p>
         ) : (
           <form action={setEnquiryRoutes} style={{ maxWidth: "480px" }}>
