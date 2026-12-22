@@ -53,6 +53,13 @@ export function AnalyticsConsent() {
     if (open && opener.current) region.current?.focus();
   }, [open]);
 
+  // While the banner covers the bottom of the page, the focused control scrolls to above it; the last ones need room for that.
+  useEffect(() => {
+    const room = open ? `${region.current!.offsetHeight + 24}px` : "";
+    document.documentElement.style.scrollPaddingBottom = room;
+    document.body.style.paddingBottom = room;
+  }, [open]);
+
   function decide(next: "granted" | "denied") {
     try {
       window.localStorage.setItem(KEY, next);
@@ -60,7 +67,7 @@ export function AnalyticsConsent() {
       // not remembered; the banner returns on the next page load
     }
     setOpen(false);
-    opener.current?.focus();
+    (opener.current ?? document.getElementById("main"))?.focus({ preventScroll: true });
     opener.current = null;
     if (choice === "granted" && next === "denied") {
       // Withdrawn: drop GA's cookies and reload so the loaded script is gone.

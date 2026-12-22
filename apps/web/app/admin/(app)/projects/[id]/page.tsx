@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { ConfirmDelete } from "@/components/admin/confirm-delete";
 import { ContentForm } from "@/components/admin/content-form";
 import { PublishControls } from "@/components/admin/publish-controls";
 import { Button } from "@/components/ui/primitives";
@@ -24,7 +25,7 @@ import { pillarOptions } from "../pillars";
 export const metadata: Metadata = { title: "Edit project" };
 
 type Bilingual = { en?: string; hi?: string } | null;
-type Translation = { locale: string; title: string; summary: string | null; body: { text?: string } | null; unknowns: { text?: string } | null; status: string };
+type Translation = { locale: string; title: string; summary: string | null; body: { text?: string } | null; plan?: { text?: string } | null; unknowns: { text?: string } | null; status: string };
 type CostLine = { id: string; label: Bilingual; unit_cost_paise: number; quantity: number };
 type Tier = { id: string; cost_line_id: string; units: number; amount_override_paise: number | null; override_reason: string | null; overridden_at: string | null };
 type Objective = { id: string; body: Bilingual; locked_at: string | null };
@@ -47,7 +48,8 @@ export default async function EditProjectPage({
   const db = await adminDb();
   const { data: p } = await db
     .from("projects")
-    .select("*, project_translations(locale, title, summary, body, unknowns, status)")
+    // Every column: plan is absent until migration 0045 is applied, and naming it would fail the read.
+    .select("*, project_translations(*)")
     .eq("id", id)
     .maybeSingle();
   if (!p) notFound();
@@ -85,6 +87,7 @@ export default async function EditProjectPage({
     initial[`${l}_title`] = t?.title ?? "";
     initial[`${l}_summary`] = t?.summary ?? "";
     initial[`${l}_body`] = t?.body?.text ?? "";
+    initial[`${l}_plan`] = t?.plan?.text ?? "";
     initial[`${l}_unknowns`] = t?.unknowns?.text ?? "";
     for (const f of ["outcomes", "utilisation", "shortfall_note", "community"]) initial[`${l}_${f}`] = (p[f] as Bilingual)?.[l] ?? "";
     initial[`${l}_measures`] = ((p.measures ?? []) as Bilingual[]).map((m) => m?.[l] ?? "").join("\n");
@@ -138,9 +141,7 @@ export default async function EditProjectPage({
                 <td style={cell}>{l.quantity}</td>
                 <td style={cell}>{formatPaise(l.unit_cost_paise * l.quantity)}</td>
                 <td style={cell}>
-                  <form action={deleteCostLine.bind(null, p.id, l.id)}>
-                    <Button type="submit" ghost sm>Remove</Button>
-                  </form>
+                  <ConfirmDelete action={deleteCostLine.bind(null, p.id, l.id)} item={l.label?.en ?? "cost line"} label="Remove" />
                 </td>
               </tr>
             ))}
@@ -183,9 +184,7 @@ export default async function EditProjectPage({
                     </span>
                   )}
                 </span>
-                <form action={deleteTier.bind(null, p.id, t.id)}>
-                  <Button type="submit" ghost sm>Remove</Button>
-                </form>
+                <ConfirmDelete action={deleteTier.bind(null, p.id, t.id)} item={formatPaise(t.amount_override_paise ?? derived)} label="Remove" />
                 {staff.role === "administrator" &&
                   (t.amount_override_paise != null ? (
                     <form action={clearTierAdjustment.bind(null, p.id, t.id)}>
@@ -236,9 +235,7 @@ export default async function EditProjectPage({
               {o.locked_at ? (
                 <span className="small">(locked {date(o.locked_at)})</span>
               ) : (
-                <form action={deleteObjective.bind(null, p.id, o.id)} style={{ display: "inline" }}>
-                  <Button type="submit" ghost sm>Remove</Button>
-                </form>
+                <ConfirmDelete action={deleteObjective.bind(null, p.id, o.id)} item={o.body?.en ?? "objective"} label="Remove" />
               )}
             </li>
           ))}

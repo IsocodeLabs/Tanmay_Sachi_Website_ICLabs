@@ -38,7 +38,7 @@ const schema = z.object({
   en_title: t(200).min(1, "en_title"),
   hi_title: t(200),
   ...Object.fromEntries(
-    ["summary", "body", "unknowns", "outcomes", "utilisation", "shortfall_note", "community", "measures"].flatMap((f) => [
+    ["summary", "body", "plan", "unknowns", "outcomes", "utilisation", "shortfall_note", "community", "measures"].flatMap((f) => [
       [`en_${f}`, t(50_000)],
       [`hi_${f}`, t(50_000)],
     ]),
@@ -61,6 +61,13 @@ export async function saveProject(id: string | null, _prev: FormState, form: For
   const data = parsed.data as Record<string, string | undefined>;
   const v = (key: string) => data[key] ?? "";
   const db = await adminDb();
+
+  // Before migration 0045 there is no plan column: asked first, so a refusal leaves nothing half saved.
+  const { error: noPlan } = await db.from("project_translations").select("plan").limit(1);
+  if (noPlan && (noPlan.code !== "42703" || v("en_plan") || v("hi_plan"))) {
+    console.error("project plan unavailable", noPlan.code);
+    return { status: "error", message: noPlan.code === "42703" ? "\"What we will do\" cannot be saved yet, so nothing was saved. Empty that field to save the rest, and tell the development team." : dbErrorMessage(noPlan), values };
+  }
 
   const project = {
     slug: v("slug"),
@@ -102,6 +109,7 @@ export async function saveProject(id: string | null, _prev: FormState, form: For
       title: v(`${l}_title`),
       summary: v(`${l}_summary`) || null,
       body: { text: v(`${l}_body`) },
+      ...(noPlan ? {} : { plan: v(`${l}_plan`) ? { text: v(`${l}_plan`) } : null }),
       unknowns: v(`${l}_unknowns`) ? { text: v(`${l}_unknowns`) } : null,
     })),
   );

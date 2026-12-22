@@ -107,7 +107,7 @@ Legend: **static** = page copy that stays in code (design copy, not CMS content)
 | "Updated 14 August 2026" | `published_at` only; no updated date in the view (GAP 10) | |
 | Topic tag | GAP 10 | |
 | "Available in हिंदी" | a published hi row exists (`fellBack` false on /hi) | `getArticleBySlug` |
-| Download as PDF | GAP 10 | |
+| Download as PDF | Built 2026-12-21 (browser print) | |
 | Body sections | `articles_public.body` (`{text}`) | `getArticleBySlug` |
 | On this page | `articles_public.toc` (shape not settled, GAP 12) | |
 | Sources and further reading | `articles_public.sources` (shape not settled, GAP 12) | |

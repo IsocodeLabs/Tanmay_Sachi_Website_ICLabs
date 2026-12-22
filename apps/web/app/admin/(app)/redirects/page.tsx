@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ConfirmDelete } from "@/components/admin/confirm-delete";
 import { Button } from "@/components/ui/primitives";
 import { adminDb, requireStaff } from "@/lib/supabase/admin";
 import { deleteRedirect, setRedirectActive } from "./actions";
@@ -63,9 +64,7 @@ export default async function RedirectsPage({ searchParams }: { searchParams: Pr
                     <form action={setRedirectActive.bind(null, r.id, !r.is_active)}>
                       <Button type="submit" ghost sm>Switch {r.is_active ? "off" : "on"}<span className="sr-only"> {r.from_path}</span></Button>
                     </form>
-                    <form action={deleteRedirect.bind(null, r.id)}>
-                      <Button type="submit" ghost sm>Delete<span className="sr-only"> {r.from_path}</span></Button>
-                    </form>
+                    <ConfirmDelete action={deleteRedirect.bind(null, r.id)} item={r.from_path} />
                   </span>
                 </td>
               </tr>

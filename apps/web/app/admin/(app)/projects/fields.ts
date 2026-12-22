@@ -20,7 +20,8 @@ export function projectFields(pillars: Array<{ id: string; title: string }>): Fi
 export const PROJECT_TRANSLATED: Field[] = [
   { name: "title", label: "Title", required: true },
   { name: "summary", label: "Summary", type: "textarea", rows: 3 },
-  { name: "body", label: "Body", type: "textarea", rows: 10, hint: "Plain text. Leave a blank line between paragraphs." },
+  { name: "body", label: "The problem", type: "textarea", rows: 10, hint: "Plain text. Leave a blank line between paragraphs." },
+  { name: "plan", label: "What we will do", type: "textarea", rows: 6, hint: "The steps, in plain text. Leave a blank line between paragraphs." },
   { name: "unknowns", label: "What we do not know yet", type: "textarea", rows: 3 },
   { name: "community", label: "Community" },
   { name: "measures", label: "What we will measure", type: "textarea", rows: 4, hint: "One per line, in the same order in both languages." },

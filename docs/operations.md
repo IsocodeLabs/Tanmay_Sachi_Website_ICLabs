@@ -57,7 +57,7 @@ built. Today that is `NEXT_PUBLIC_GA4_MEASUREMENT_ID` (the analytics banner and 
    | Service address works, domain does not | DNS, the domain's registration or Firebase Hosting | Check the domain has not expired, then Firebase Hosting |
    | Both fail, right after a deploy | The new revision | [Roll back](#roll-back-a-bad-deploy) |
    | Both fail, no deploy | Google Cloud billing is off, or an outage | [Renewals](#renewals), then https://status.cloud.google.com |
-   | Pages open with placeholder text, admin sign-in fails | The database | Supabase dashboard: is the project paused or unhealthy? Then https://status.supabase.com |
+   | Pages show old content or "Something went wrong", admin sign-in fails | The database | Supabase dashboard: is the project paused or unhealthy? Then https://status.supabase.com |
    | Pages are fine, forms fail | `FORM_SECRET` does not match the database | [Rotate a secret](#rotate-a-secret) |
    | One page fails | That page's content or code | The logs, below |
 
@@ -73,7 +73,7 @@ Project owner, Cloud Shell, once per environment, with the address that should g
 `bash apps/web/monitor.sh prod <email address>`. It ends with `MONITOR_DONE`. Google then sends an email when:
 
 - `/en`, `/hi`, `/en/schemes` or `/api/health` cannot be opened from at least two regions (looked at every 5 minutes).
-  `/api/health` answers 503 when the website cannot reach the database, which the pages do not show;
+  `/api/health` answers 503 when the website cannot reach the database, which the pages may hide by showing their last good version;
 - more than 5 answers in 10 minutes are errors (5xx);
 - one answer in 20 takes over 5 seconds, for 15 minutes;
 - a scheduled job (worker or nightly copy) fails.
@@ -107,7 +107,7 @@ A version from before `0018` opens on a newer database, but its forms fail (see 
 
 ## Apply database migrations
 
-Migrations are in `supabase/migrations`, `0001` to `0044`. There is no `0027` or `0035`. Rules: `supabase/README.md`.
+Migrations are in `supabase/migrations`, `0001` to `0045`. There is no `0027` or `0035`. Rules: `supabase/README.md`.
 
 1. Run `npm run db:test`: it applies every migration to a throwaway database, runs the SQL tests, and rehearses the
    upgrade below on a database at `0007` that already holds made-up rows.
@@ -120,6 +120,9 @@ For more than one new migration use the [one-step upgrade](#bring-a-database-up-
 paste the file into the Supabase dashboard's SQL editor, or
 with the Supabase CLI: `supabase link --project-ref <ref>` then `supabase db push`. Use one way per project: the
 CLI does not know about files pasted by hand.
+
+`0045` changes no row: it adds the "What we will do" text of a project and the document kind for the organisation's profile.
+The site works before and after it; until it is applied the admin cannot save either of the two.
 
 `0044` changes no row: it adds the keyword ranks, their switch (off) and the rule on their monthly limit. Without it the admin's
 **Keyword ranks** page says that it is missing, and the `ranks` command asks for nothing.

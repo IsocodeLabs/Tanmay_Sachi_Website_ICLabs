@@ -3,6 +3,7 @@ import { FallbackNotice } from "@/components/shell/fallback-notice";
 import { AnalyticsConsent } from "@/components/shell/analytics-consent";
 import { Footer } from "@/components/shell/footer";
 import { MobileNav } from "@/components/shell/mobile-nav";
+import { RouteFocus } from "@/components/shell/route-focus";
 import { TabBar } from "@/components/shell/tab-bar";
 import { WebHeader } from "@/components/shell/web-header";
 import { HINDI_APPROVED, hasPublishedContent } from "@/lib/i18n/content";
@@ -25,22 +26,24 @@ export default async function PublicLayout({
   const lang = hasPublishedContent(locale as Locale) ? undefined : "en";
   return (
     <>
+      {/* First, so the keyboard reaches the question before the page it covers. */}
+      <div lang={lang}>
+        <AnalyticsConsent />
+      </div>
       <a className="skip" href="#main" lang={lang}>
         {t("skipToContent")}
       </a>
       <div id="app" lang={lang}>
         <WebHeader />
         <MobileNav />
-        <main id="main">
+        <main id="main" tabIndex={-1}>
+          <RouteFocus />
           {lang && <FallbackNotice />}
           {locale === "hi" && !lang && !HINDI_APPROVED && <div className="langnote" role="note"><div className="wrap">{t("hindiDraft")}</div></div>}
           {children}
         </main>
         <Footer />
         <TabBar />
-      </div>
-      <div lang={lang}>
-        <AnalyticsConsent />
       </div>
     </>
   );

@@ -154,6 +154,8 @@ You cannot put a link inside the text. Use **Related schemes** and **Sources and
 
 **Content check**, under the text, scores it out of 100 for search. Fill in **Target keyword** (the words people would type into Google, never shown on the site) and correct the lines marked **To fix**. You can publish with any score. **Suggested links** names related items; it reads the last saved text.
 
+Every article has a **Download as PDF** link. It opens the reader's own print window, where they choose to save as PDF or print. The copy carries the article's web address, dates and sources; you prepare nothing for it.
+
 ### How to publish a legal or About page
 
 1. Open **Site pages**. Missing legal pages are listed first. Select **Write it** beside one, or open an existing page.
@@ -169,14 +171,14 @@ The development team creates pillars. You change them.
 2. Change the **Status** (Active, In design, Planned), the **Order** or the text. Under **What we will measure**, write one item per line, in the same order in both languages.
 3. Select **Save**, then publish if it is not yet public.
 
-The **Hero image** shows on this pillar's page once the picture is published in [Media](#7-media-library); in Hindi it also needs Hindi alt text. Without one, the page shows the picture chosen in Media for pillar pages.
+The **Hero image** shows on this pillar's page once the picture is published in [Media](#7-media-library); in Hindi it also needs Hindi alt text. Without one, the page shows the picture chosen in Media for pillar pages, or no picture if none is chosen. Projects and related schemes appear on the page only when the pillar has some.
 
 ## 5. Projects
 
 ### How to publish a project
 
 1. Open **Projects** and select **New project**. Fill in **Web address**, **Pillar** and **Status**, the facts you know (**Location**, **State**, **District**, **Participants**, **Start date**, **Delivery partner**, **Progress (%)**) and the English text.
-2. Use **What we do not know yet** for exactly that. It shows on the site.
+2. In **The problem**, describe the need in this place. In **What we will do**, give the steps. Use **What we do not know yet** for exactly that. All three show on the site.
 3. Select **Save**. More sections now appear.
 4. **Budget (cost lines):** enter **Line**, **Cost per unit (₹)** and **Quantity**, then select **Add line**.
 5. **Giving tiers:** choose a **Cost line** and **Units**, then select **Add tier**. The amount is worked out from the cost line.
@@ -184,6 +186,8 @@ The **Hero image** shows on this pillar's page once the picture is published in 
 7. Select **Publish** beside English.
 
 Cost lines, objectives and additions are in English only.
+
+The project's page shows only what you filled in. A part you leave empty, such as the district, the budget or **What we will measure**, does not appear on it.
 
 Two ticks change what visitors see. **Featured** puts the project first on the Projects page and on the home page; if several are ticked, the newest shows. **Show the amount raised to visitors** is off unless you tick it. The Foundation chose not to show amounts raised, so agree it before you tick it.
 
@@ -359,7 +363,7 @@ If nothing is being looked up, the page says why.
 4. Choose the **Type**. Use 307 if you are not sure; browsers remember 308 and 301 even after you switch the redirect off.
 5. Select **Save redirect**. It works within about a minute.
 
-**Switch off** keeps it unused; **Delete** removes it. **Import** takes up to 500 rows with the columns **from**, **to** and **status code**. If one row is wrong, nothing is imported and every wrong row is listed.
+**Switch off** keeps it unused; to remove it, tick **Sure?** and select **Delete**. **Import** takes up to 500 rows with the columns **from**, **to** and **status code**. If one row is wrong, nothing is imported and every wrong row is listed.
 
 The site refuses: a second redirect from the same address, a redirect to itself, loops and chains, the home page, anything under `/admin`, `/api` or `/_next`, and old addresses with a dot, such as `/about.html`.
 
@@ -388,7 +392,9 @@ To add a contact, give a **Role** and an **Email** or **Phone**, then select **A
 ### How to publish a document
 
 1. Open **Documents** and select **New document**. Choose the **Kind**, write the **Period** (such as FY 2025-26) and **Title**, and choose the PDF (up to 10 MB).
-2. Tick **Show on the Accountability page** and save.
+2. Tick **Show on the site** and save. Reports, filings and policies are listed on the Accountability page.
+
+For the one-page profile that partners download, choose the kind **Organisation profile**. The Partner page links to it once it is published, and shows no link until then. To change it, open the same document and replace the PDF, so that only one profile is published.
 
 Saving with that tick makes it public. Check the PDF for personal details such as PAN, home addresses and bank numbers first. "A published document needs a PDF." means no file is attached.
 
@@ -419,7 +425,7 @@ These are the suggested questions on the Ask page.
 
 1. Under **Add a question**, write it in English (up to 300 characters) and select **Add as draft**.
 2. Write the **Short answer** (up to 1,000 characters). List the schemes and articles that answer it by web address, with commas. Select **Save**.
-3. Select **Publish**. Use ↑ and ↓ to change the order. **Delete** removes the question for good.
+3. Select **Publish**. Use ↑ and ↓ to change the order. To remove the question for good, tick **Sure?** and select **Delete**.
 
 The Ask page does not write answers itself. Visitors see only what staff have written and published.
 

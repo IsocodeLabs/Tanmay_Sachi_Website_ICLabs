@@ -20,6 +20,7 @@ export function PublishControls({
   const router = useRouter();
   const [pending, start] = useTransition();
   const [message, setMessage] = useState("");
+  const [done, setDone] = useState("");
 
   return (
     <div style={{ display: "flex", gap: "24px", flexWrap: "wrap", margin: "8px 0 24px" }}>
@@ -39,11 +40,12 @@ export function PublishControls({
                 start(async () => {
                   const res = await action(item.locale, !item.published);
                   setMessage(res.ok ? "" : res.message);
+                  setDone(res.ok ? `${item.label} ${item.published ? "withdrawn" : "published"}.` : "");
                   router.refresh();
                 })
               }
             >
-              {item.published ? "Withdraw" : "Publish"}
+              {item.published ? "Withdraw" : "Publish"}<span className="sr-only"> {item.label}</span>
             </Button>
             {reason && (
               <span className="small" id={`why-${item.locale}`}>
@@ -53,6 +55,7 @@ export function PublishControls({
           </div>
         );
       })}
+      <span className="sr-only" role="status">{done}</span>
       {items.some((item) => item.published) && (
         <p className="small" style={{ width: "100%" }}>
           A published language is live: saving changes its page at once.
