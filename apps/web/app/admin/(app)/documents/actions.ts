@@ -38,7 +38,7 @@ export async function saveDocument(id: string | null, _prev: FormState, form: Fo
   const staff = await requireStaff();
   const values = Object.fromEntries([...form.entries()].filter(([, v]) => typeof v === "string").map(([k, v]) => [k, String(v)]));
   const parsed = schema.safeParse(values);
-  if (!parsed.success) return { status: "error", message: parsed.error.issues[0]?.message === "en_title" ? "An English title is required." : "Check the form.", values };
+  if (!parsed.success) return { status: "error", message: parsed.error.issues[0]?.message === "en_title" ? "An English title is required." : "Check the form.", field: parsed.error.issues[0]?.path.join("."), values };
   const v = parsed.data;
   const publish = v.is_published === "on";
   const db = await adminDb();
@@ -47,9 +47,9 @@ export async function saveDocument(id: string | null, _prev: FormState, form: Fo
   const file = form.get("file");
   let file_path: string | undefined;
   if (file instanceof File && file.size > 0) {
-    if (file.size > MAX_PDF_BYTES) return { status: "error", message: "The PDF must be 10 MB or smaller.", values };
+    if (file.size > MAX_PDF_BYTES) return { status: "error", message: "The PDF must be 10 MB or smaller.", field: "file", values };
     const bytes = Buffer.from(await file.arrayBuffer());
-    if (bytes.subarray(0, 5).toString("latin1") !== "%PDF-") return { status: "error", message: "That file is not a PDF.", values };
+    if (bytes.subarray(0, 5).toString("latin1") !== "%PDF-") return { status: "error", message: "That file is not a PDF.", field: "file", values };
     file_path = `${randomUUID()}.pdf`;
     const up = await db.storage.from(BUCKET).upload(file_path, bytes, { contentType: "application/pdf" });
     if (up.error) {

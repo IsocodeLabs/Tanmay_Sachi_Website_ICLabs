@@ -32,7 +32,7 @@ export async function saveClaim(id: string | null, _prev: FormState, form: FormD
   const staff = await requireStaff();
   const values = Object.fromEntries([...form.entries()].map(([k, v]) => [k, String(v)]));
   const parsed = schema.safeParse(values);
-  if (!parsed.success) return { status: "error", message: MESSAGES[parsed.error.issues[0]?.message ?? ""] ?? "Check the form.", values };
+  if (!parsed.success) return { status: "error", message: MESSAGES[parsed.error.issues[0]?.message ?? ""] ?? "Check the form.", field: parsed.error.issues[0]?.path.join("."), values };
   const v = parsed.data;
   const publish = v.is_published === "on";
   const db = await adminDb();
@@ -50,7 +50,7 @@ export async function saveClaim(id: string | null, _prev: FormState, form: FormD
     : await db.from("unproven_claims").insert({ ...row, created_by: staff.id }).select("id").single();
   if (saved.error) {
     console.error("claim save failed", saved.error.code);
-    return { status: "error", message: dbErrorMessage(saved.error), values };
+    return { status: "error", message: dbErrorMessage(saved.error), field: saved.error.code === "22008" ? "expected_by" : undefined, values };
   }
   if (publish) await db.from("unproven_claims").update({ published_at: new Date().toISOString() }).eq("id", saved.data.id).is("published_at", null);
 

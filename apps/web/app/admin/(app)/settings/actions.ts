@@ -33,8 +33,9 @@ export async function saveRetention(_prev: FormState, form: FormData): Promise<F
   const staff = await requireStaff("administrator");
   const values = Object.fromEntries(RETENTION_FIELDS.map(({ name }) => [name, String(form.get(name) ?? "").trim()]));
   const set = Object.entries(values).filter(([, v]) => v);
-  if (set.some(([, v]) => !/^\d{1,4}$/.test(v) || Number(v) < 7 || Number(v) > 3650)) {
-    return { status: "error", message: "Give whole days from 7 to 3650, or leave the box empty to keep those details.", values };
+  const wrong = set.find(([, v]) => !/^\d{1,4}$/.test(v) || Number(v) < 7 || Number(v) > 3650);
+  if (wrong) {
+    return { status: "error", message: "Give whole days from 7 to 3650, or leave the box empty to keep those details.", field: wrong[0], values };
   }
   const { error } = await (await adminDb())
     .from("site_settings")

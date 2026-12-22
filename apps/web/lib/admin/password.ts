@@ -24,6 +24,20 @@ export function readEmailLink(hash: string): { token_hash: string; type: "invite
 
 export type PasswordProblem = { field: "password" | "code" | null; message: string };
 
+/** What a refused sign-in or code says: the visitor's mistake, or a check that never happened. */
+export function signInProblem(error: { status?: number }): PasswordProblem {
+  // Status 0: no answer. 429 and 5xx: Supabase answered, but did not look at the password.
+  if (!error.status || error.status === 429 || error.status >= 500) return { field: null, message: "Sign-in could not be checked. Check your internet connection, wait a minute and try again." };
+  // One message for every other refusal, so it never says whether an account exists.
+  return { field: "password", message: "That email and password do not match a staff account." };
+}
+
+/** The same for a code from the authenticator app. Null when the code itself was not refused. */
+export function codeProblem(error: { code?: string }): PasswordProblem | null {
+  // validation_failed: no code was typed. Anything else, such as a session another device ended, is not the code's fault.
+  return error.code === "mfa_verification_failed" || error.code === "validation_failed" ? { field: "code", message: "That code did not work. Codes change every 30 seconds; try the current one." } : null;
+}
+
 /** Saves a new password, after the authenticator code when the account has one. Null when saved, else what to fix. */
 export async function changePassword(
   auth: Pick<SupabaseClient["auth"], "updateUser" | "mfa">,
@@ -37,9 +51,7 @@ export async function changePassword(
   const notSaved: PasswordProblem = { field: null, message: "The password could not be saved. Try again. If it keeps happening, ask for a new link from the sign-in page." };
   if (factorId) {
     const { error } = await auth.mfa.challengeAndVerify({ factorId, code: code.replace(/\s/g, "") });
-    // validation_failed: no code was typed. Anything else, such as a session another device ended, is not the code's fault.
-    if (error?.code === "mfa_verification_failed" || error?.code === "validation_failed") return { field: "code", message: "That code did not work. Codes change every 30 seconds; try the current one." };
-    if (error) return notSaved;
+    if (error) return codeProblem(error) ?? notSaved;
   }
   const { error } = await auth.updateUser({ password });
   if (!error) return null;

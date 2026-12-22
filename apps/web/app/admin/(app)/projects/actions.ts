@@ -57,7 +57,7 @@ export async function saveProject(id: string | null, _prev: FormState, form: For
   const staff = await requireStaff();
   const values = Object.fromEntries([...form.entries()].map(([k, v]) => [k, String(v)]));
   const parsed = schema.safeParse(values);
-  if (!parsed.success) return { status: "error", message: MESSAGES[parsed.error.issues[0]?.message ?? ""] ?? "Check the form.", values };
+  if (!parsed.success) return { status: "error", message: MESSAGES[parsed.error.issues[0]?.message ?? ""] ?? "Check the form.", field: parsed.error.issues[0]?.path.join("."), values };
   const data = parsed.data as Record<string, string | undefined>;
   const v = (key: string) => data[key] ?? "";
   const db = await adminDb();
@@ -66,7 +66,7 @@ export async function saveProject(id: string | null, _prev: FormState, form: For
   const { error: noPlan } = await db.from("project_translations").select("plan").limit(1);
   if (noPlan && (noPlan.code !== "42703" || v("en_plan") || v("hi_plan"))) {
     console.error("project plan unavailable", noPlan.code);
-    return { status: "error", message: noPlan.code === "42703" ? "\"What we will do\" cannot be saved yet, so nothing was saved. Empty that field to save the rest, and tell the development team." : dbErrorMessage(noPlan), values };
+    return { status: "error", message: noPlan.code === "42703" ? "\"What we will do\" cannot be saved yet, so nothing was saved. Empty that field to save the rest, and tell the development team." : dbErrorMessage(noPlan), field: noPlan.code === "42703" ? (v("en_plan") ? "en_plan" : "hi_plan") : undefined, values };
   }
 
   const project = {
@@ -97,6 +97,7 @@ export async function saveProject(id: string | null, _prev: FormState, form: For
     return {
       status: "error",
       message: saved.error.code === "23514" ? "A published, completed project needs outcomes, utilisation and a shortfall note in English." : dbErrorMessage(saved.error),
+      field: saved.error.code === "23505" ? "slug" : saved.error.code === "22008" ? "start_date" : undefined,
       values,
     };
   }

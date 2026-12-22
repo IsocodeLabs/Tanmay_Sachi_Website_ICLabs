@@ -22,6 +22,12 @@ test.describe("locale routing", () => {
   });
 });
 
+test("an address with a dot where the language belongs is not found, at any depth", async ({ request }) => {
+  for (const path of ["/ads.txt", "/a.b/projects", "/a.b/projects/featured", "/a.b/work/womens-economic-independence", "/a.b/schemes/x", "/a.b/knowledge/writing-a-project-report-a-bank-will-accept"]) {
+    expect((await request.get(path)).status(), path).toBe(404);
+  }
+});
+
 test.describe("English pages", () => {
   test.use({ viewport: { width: 1280, height: 900 } });
 

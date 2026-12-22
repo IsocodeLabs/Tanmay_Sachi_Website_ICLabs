@@ -1,12 +1,14 @@
 import { Link } from "@/i18n/navigation";
+import { routing } from "@/i18n/routing";
 import type { Metadata } from "next";
+import { hasLocale } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { AlertSignup } from "@/components/alerts/alert-signup";
 import { NonEndorsement } from "@/components/schemes/non-endorsement";
 import { STATUS, bandText, sourceLine } from "@/components/schemes/scheme-meta";
 import { Badge, Sheet, Source, TextLink } from "@/components/ui/primitives";
-import { getSchemeBySlug, getSchemes, type Locale } from "@/lib/content";
+import { getSchemeBySlug, getSchemes } from "@/lib/content";
 import { formatDate } from "@/lib/format/date";
 import { stateName } from "@/lib/forms/client";
 import { JsonLd } from "@/components/json-ld";
@@ -29,9 +31,11 @@ export async function generateStaticParams() {
 
 async function load({ params }: Props) {
   const { locale, slug } = await params;
-  const scheme = await getSchemeBySlug(slug, locale as Locale);
+  // An address with a dot in it skips the middleware, so anything can stand in for the language.
+  if (!hasLocale(routing.locales, locale)) notFound();
+  const scheme = await getSchemeBySlug(slug, locale);
   if (!scheme) notFound();
-  return { locale: locale as Locale, scheme };
+  return { locale, scheme };
 }
 
 export async function generateMetadata(props: Props): Promise<Metadata> {
