@@ -9,8 +9,8 @@ name: CI
 on:
   pull_request:
     branches: [dev, test, prod]
-  push:
-    branches: [dev, test, prod]
+  push: # not dev: its pull request ran the same checks, and the move to test runs them again
+    branches: [test, prod]
   schedule:
     - cron: "0 3 * * 1" # weekly full-history secret scan and vulnerability check
 

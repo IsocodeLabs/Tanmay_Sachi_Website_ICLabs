@@ -355,13 +355,13 @@ footer li{padding:5px 0;font-size:15px}
 @media (min-width:1000px){
   :root body .mobonly{display:none}
 }
+:root body .mtile{display:flex;gap:13px;align-items:center;padding:14px;border:1px solid var(--rule);
+border-radius:12px;background:var(--paper);margin-bottom:10px}
+:root body .mtile .ic{width:40px;height:40px;border-radius:10px;background:var(--paper-alt);flex:none;
+display:flex;align-items:center;justify-content:center;color:var(--coral-ink);font-family:var(--serif);font-size:19px}
+:root body .mtile h2,:root body .mtile h3{font-size:15.5px;font-weight:600}
+:root body .mtile p{font-size:13.5px;color:var(--ink50);line-height:1.4}
 @media (max-width:999.98px){
-  :root body .mtile{display:flex;gap:13px;align-items:center;padding:14px;border:1px solid var(--rule);
-  border-radius:12px;background:var(--paper);margin-bottom:10px}
-  :root body .mtile .ic{width:40px;height:40px;border-radius:10px;background:var(--paper-alt);flex:none;
-  display:flex;align-items:center;justify-content:center;color:var(--coral-ink);font-family:var(--serif);font-size:19px}
-  :root body .mtile h2,:root body .mtile h3{font-size:15.5px;font-weight:600}
-  :root body .mtile p{font-size:13.5px;color:var(--ink50);line-height:1.4}
   :root body .stickycta{position:sticky;bottom:0;background:linear-gradient(to top,var(--paper) 66%,rgba(251,249,246,0));
   padding:14px 16px 12px;margin:0 -16px}
 }
