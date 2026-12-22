@@ -18,21 +18,28 @@ export default async function middleware(request: NextRequest) {
 
 // Active redirects (TDD §10.6), read through the anon-readable redirects_public
 // view and kept for a minute so a page view does not wait on the database.
-// A failed or unconfigured read means no redirects until the next refresh.
-let redirectCache: { at: number; byPath: Map<string, Redirect> } | undefined;
+// A failed read keeps the ones already known until the next refresh.
+let known = new Map<string, Redirect>();
+let refresh: { at: number; done: Promise<void> } | undefined;
 
-async function redirects(): Promise<Map<string, Redirect>> {
-  if (redirectCache && Date.now() - redirectCache.at < 60_000) return redirectCache.byPath;
+async function readRedirects(): Promise<void> {
   const db = publicDb();
   const rows: Redirect[] = [];
   // The database answers at most 1,000 rows at a time.
   for (let page = 0; db && rows.length === page * 1000; page++) {
-    const { data } = await db.from("redirects_public").select("from_path, to_path, status_code").order("from_path").range(page * 1000, page * 1000 + 999);
-    if (!data?.length) break;
+    const { data, error } = await db.from("redirects_public").select("from_path, to_path, status_code").order("from_path").range(page * 1000, page * 1000 + 999);
+    if (error) return;
+    if (!data.length) break;
     rows.push(...data);
   }
-  redirectCache = { at: Date.now(), byPath: new Map(rows.map((r) => [r.from_path, r])) };
-  return redirectCache.byPath;
+  known = new Map(rows.map((r) => [r.from_path, r]));
+}
+
+async function redirects(): Promise<Map<string, Redirect>> {
+  if (!refresh || Date.now() - refresh.at >= 60_000) refresh = { at: Date.now(), done: readRedirects() };
+  // shortcut: a visitor waits 1 second at most, the read itself goes on; on a server that has just started, a slower database means one moved address is "not found".
+  await Promise.race([refresh.done, new Promise((resolve) => setTimeout(resolve, 1_000))]);
+  return known;
 }
 
 // Admin area (TDD §9.2, §12): English only, never indexed or cached, a

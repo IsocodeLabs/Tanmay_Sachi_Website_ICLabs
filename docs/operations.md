@@ -36,6 +36,10 @@ In the commands below `<svc>` is one of the three service names.
      `NEXT_PUBLIC_GA4_MEASUREMENT_ID=G-H6X4MYKQBC` on its own line (the Foundation's web stream, made on
      2026-12-21; public, it is in every page). `ROBOTS_MODE=index` is set on the service itself, and
      `NEXT_PUBLIC_SITE_URL` there as well: the site map, `robots.txt` and the links in emails read it from the service.
+     **At the first launch** leave the analytics line out and set `ROBOTS_MODE=noindex` until [launch.md](launch.md) says otherwise.
+     Make the file in Cloud Shell or Git Bash, in an up-to-date copy of the live branch, not with `>` in PowerShell, whose
+     file the build cannot read (the pages then say `localhost`):
+     `printf '%s\n' NEXT_PUBLIC_SITE_URL=https://tanmaysaachi.org > build.env`
   3. `gcloud run deploy tanmaysaachi-web --source . --region asia-south1 --project tanmaysaachi-web`
   4. Delete `build.env`. Open `/en`, `/hi`, `/admin` and `/robots.txt`.
   5. Once, on the live Supabase project: Authentication → Sign In / Providers → turn off **Allow new users to sign up**.
@@ -70,7 +74,8 @@ Who is called, and who answers out of hours, is for the Foundation and the devel
 ### Be told by email
 
 Project owner, Cloud Shell, once per environment, with the address that should get the emails:
-`bash apps/web/monitor.sh prod <email address>`. It ends with `MONITOR_DONE`. Google then sends an email when:
+`rm -rf ~/site && git clone --depth 1 -b main https://github.com/acrosstekdevelopment/Tanmay_Sachi_Web_Platform.git ~/site && bash ~/site/apps/web/monitor.sh prod <email address>`.
+It ends with `MONITOR_DONE`. Google then sends an email when:
 
 - `/en`, `/hi`, `/en/schemes` or `/api/health` cannot be opened from at least two regions (looked at every 5 minutes).
   `/api/health` answers 503 when the website cannot reach the database, which the pages may hide by showing their last good version;
@@ -150,7 +155,8 @@ migration grants it. Apply it in the same go as the migrations before it, or sta
 refused on the newer tables until it runs. Before applying, note which defaults the project has: run
 `select defaclrole::regrole, defaclnamespace::regnamespace, defaclobjtype, defaclacl from pg_default_acl;` in the SQL
 editor and check whether the `postgres` rows for `public` still grant `authenticated` and `service_role` on tables (`r`)
-and functions (`f`).
+and functions (`f`). Old defaults: `arwdDxtm` at `r`, and a row `f`. New defaults: only `Dxtm` at `r`, and no row `f`. The upgrade works
+with both; the note is for finding a fault later.
 
 `0036` replaces the table `media_usages`, which nothing filled, and stops with an error if it holds anything.
 
@@ -167,9 +173,11 @@ Do it only on the Foundation's explicit go-ahead. Rehearsed on a throwaway datab
 
 **Before the day**
 
-1. Update your copy of the branch that will go live, run `npm ci`, then `npm run db:test`. Every line must say `ok`.
+1. Update your copy of the branch that will go live, run `npm ci`, then `npm run db:test`. Every line
+   under a `==` heading must say `ok`; `FAIL` or an error means stop.
 2. In the live project, check the dashboard says it is running, not paused, and that **Storage** opens.
-3. Decide who the first administrator is, and have the website's `FORM_SECRET` for live ready.
+3. Decide who the first administrator is, and make the website's `FORM_SECRET` for live: [Make a secret](#make-a-secret).
+4. On a free plan, make the backup files of step 2 below once as a trial: Supabase's tool needs Docker on your computer and the database password.
 
 **On the day, at a quiet hour.** From step 4 until the new website is deployed (step 9), the Contact form of the old
 website is refused, so keep that gap short.
@@ -179,7 +187,8 @@ website is refused, so keep that gap short.
 2. **Take a backup** and check it is there: Database → Backups on a paid plan. A free plan has none: make the roles,
    schema and data files as Supabase describes
    (https://supabase.com/docs/guides/platform/migrating-within-supabase/backup-restore) and open them to see that they
-   are not empty. They hold personal data: keep them where only the people who need them can reach them.
+   are not empty. They hold personal data: keep them outside the repository's folder (a deploy uploads what is in it), where only the people
+   who need them can reach them. The [nightly copy](#nightly-copy) cannot serve here: it fails on a database before `0008`.
 3. **Make the file:** `npm run db:upgrade-file -- 0007` writes `supabase/upgrade-from-0007.sql` and lists the
    migrations in it. The last one must be the newest in `supabase/migrations`. The file is not committed: make it
    again whenever a migration is added.
@@ -198,8 +207,9 @@ website is refused, so keep that gap short.
    | No answer, or a time-out | Run the file again. If it went in the first time, it stops with "not exactly at migration 0007" and changes nothing |
 
 6. **Run `supabase/seed.sql`.** It adds what is missing (NGO Darpan as "not held") and changes nothing that is there.
-7. **Let the website's forms in.** Put the SHA-256 of the live `FORM_SECRET` into `app.form_secrets`, as in
-   [Rotate a secret](#rotate-a-secret). Without it every form is refused.
+7. **Let the website's forms in.** Put the SHA-256 of the live `FORM_SECRET` into `app.form_secrets`: the last command of
+   [Make a secret](#make-a-secret) shows it, and `insert into app.form_secrets (secret_hash) values ('<hash>');` in the SQL editor saves it.
+   Without it, or with the hash of another value, every form is refused.
 8. **Add the first administrator.** Only the first needs SQL: the admin's Users page adds the rest. Make their account
    in Authentication → Users **with a password**, not by invitation: the invitation email needs the new website. Then run
    this with their address and name. It must report one row. They sign in after step 9 and change the password.
@@ -212,8 +222,8 @@ website is refused, so keep that gap short.
 
    Then load the Foundation's content with the content file, which is kept outside this repository. Its first lines
    say what it needs. Every row of its check must say **PASS**.
-9. **Deploy the website** ("How deploys happen", above). Load the content first: pages already built keep the old text
-   for a while.
+9. **Deploy the website:** first its settings, `FORM_SECRET` among them ([launch.md](launch.md#5-settings-and-secrets), part 5), then
+   "How deploys happen", above. Load the content before that: pages already built keep the old text for a while.
 10. **Look at the site:** `/en`, `/hi`, the policies, a test message from Contact, and the admin sign-in with two steps.
     Then add in the admin what SQL cannot: pictures with their consent, and the policy PDFs.
 11. **Look for rows that need a person.** The upgrade alters no row, but newer rules read some differently. This lists them:
@@ -273,7 +283,9 @@ A copy outside Supabase, in the Foundation's own Google Cloud storage: every nig
 deleted on request stays in the copies until those days have passed.
 
 **Set up** (project owner, Cloud Shell, once per environment; it asks for the connection string and takes the first copy):
-`bash apps/worker/backup.sh prod`. It ends with `BACKUP_DONE`; anything else means there is no copy.
+`rm -rf ~/site && git clone --depth 1 -b main https://github.com/acrosstekdevelopment/Tanmay_Sachi_Web_Platform.git ~/site && bash ~/site/apps/worker/backup.sh prod`.
+It ends with `BACKUP_DONE`; anything else means there is no copy. It asks for the connection string only once. If the password in it was wrong, the
+first copy fails: `gcloud secrets delete supabase-db-url-prod --project tanmaysaachi-web`, then run it again.
 
 **Take one now:** `gcloud run jobs execute tanmaysaachi-backup-prod --region asia-south1 --wait`
 
@@ -320,8 +332,9 @@ applies once its job exists; its secrets are in Secret Manager (`apps/worker/REA
 
 **`FORM_SECRET`**, without a gap for visitors:
 
-1. Make a long random value. Get its SHA-256 as hex in your terminal.
-2. In the SQL editor: `insert into app.form_secrets (secret_hash) values ('<new hash>');` Old and new both work now.
+1. Make a new value and get its SHA-256 as hex: [Make a secret](#make-a-secret) on live, `printf %s '<value>' | sha256sum` elsewhere. Not `echo`, which
+   adds a line break. The database takes small letters only.
+2. At once, in the SQL editor: `insert into app.form_secrets (secret_hash) values ('<new hash>');` Old and new both work now.
 3. Set `FORM_SECRET` on the service, and send a test message from the Contact page.
 4. `delete from app.form_secrets where secret_hash = '<old hash>';`
 
@@ -340,6 +353,28 @@ applies once its job exists; its secrets are in Secret Manager (`apps/worker/REA
 
 There are no Google keys to rotate: deploys use Workload Identity Federation, and the services use their own
 short-lived tokens.
+
+### Make a secret
+
+For `FORM_SECRET`, `REVALIDATE_SECRET` and `UNSUBSCRIBE_SECRET`. In Cloud Shell, as the project owner; here for `FORM_SECRET` on live
+(`NAME=revalidate-secret-prod` and `NAME=unsubscribe-secret-prod` for the other two, the names the worker looks for). The value is never shown, and has no
+line break at its end, which would make it a different secret:
+
+```sh
+P=tanmaysaachi-web; NAME=form-secret-prod
+openssl rand -hex 32 | tr -d '\n' | gcloud secrets create $NAME --data-file=- --project $P
+gcloud secrets add-iam-policy-binding $NAME --project $P --role roles/secretmanager.secretAccessor \
+  --member "serviceAccount:$(gcloud run services describe tanmaysaachi-web --region asia-south1 --project $P --format='value(spec.template.spec.serviceAccountName)')"
+gcloud secrets versions access latest --secret $NAME --project $P | sha256sum | cut -d' ' -f1
+```
+
+The last line prints the SHA-256, which only `FORM_SECRET` needs, in the database. Then point the service to the secret:
+`gcloud run services update tanmaysaachi-web --update-secrets FORM_SECRET=form-secret-prod:latest --region asia-south1 --project tanmaysaachi-web`.
+If Google answers that the name "has already been set with a different type", the service still holds a plain value: run it
+once with `--remove-env-vars FORM_SECRET` in place of the `--update-secrets` part, then again as it stands.
+
+To change a secret kept this way, replace `create` with `versions add` in the second line, and run the command that points the service to it again: a running
+service reads a secret only when it starts, so check that a new revision appeared.
 
 ## Background worker (`apps/worker`)
 
