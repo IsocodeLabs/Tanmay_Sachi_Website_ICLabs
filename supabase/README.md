@@ -6,7 +6,7 @@ commitments.
 
 | Path | What it is |
 |---|---|
-| `migrations/` | Applied in number order; each file's first comment says what it adds. There is no `0027` or `0035`. `0037` to `0044` are on non-production only; live has `0001` to `0007`. `0045` is applied nowhere yet |
+| `migrations/` | Applied in number order; each file's first comment says what it adds. There is no `0027` or `0035`. Non-production has `0001` to `0045`, live has `0001` to `0007` |
 | `seed.sql` | Drafts only: every credential as "not held", feature flags off. Safe to run again |
 | `scripts/upgrade-sql.mjs` | `npm run db:upgrade-file -- 0007` writes every migration after `0007` as one guarded SQL file, for the live database (`docs/operations.md`). The file is not committed |
 | `scripts/upgrade-rehearsal.mjs` | Tries that file on a throwaway database at `0007` holding the made-up rows of `scripts/upgrade-rows-0007.sql` |

@@ -34,13 +34,13 @@ In the commands below `<svc>` is one of the three service names.
   2. Write `build.env` in the repository root with `NEXT_PUBLIC_SITE_URL=https://tanmaysaachi.org`: the site
      address is fixed at build time, and without this file pages say `localhost`. Add
      `NEXT_PUBLIC_GA4_MEASUREMENT_ID=G-H6X4MYKQBC` on its own line (the Foundation's web stream, made on
-     2026-12-21; public, it is in every page). `ROBOTS_MODE=index` is set on
-     the service itself.
+     2026-12-21; public, it is in every page). `ROBOTS_MODE=index` is set on the service itself, and
+     `NEXT_PUBLIC_SITE_URL` there as well: the site map, `robots.txt` and the links in emails read it from the service.
   3. `gcloud run deploy tanmaysaachi-web --source . --region asia-south1 --project tanmaysaachi-web`
   4. Delete `build.env`. Open `/en`, `/hi`, `/admin` and `/robots.txt`.
   5. Once, on the live Supabase project: Authentication → Sign In / Providers → turn off **Allow new users to sign up**.
      Off on non-production since 2026-12-21. Staff accounts are made in the dashboard: by invitation once the
-     [emails](#invitation-and-password-emails) are set up, with a password until then. The first administrator needs one SQL statement ([launch.md](launch.md), part 7).
+     [emails](#invitation-and-password-emails) are set up, with a password until then.
 - CI (`.github/workflows/ci.yml`) must be green before any merge.
 
 **Values fixed at build time.** Anything the browser itself reads must be in `build.env` when the image is
@@ -111,8 +111,7 @@ Migrations are in `supabase/migrations`, `0001` to `0045`. There is no `0027` or
 
 1. Run `npm run db:test`: it applies every migration to a throwaway database, runs the SQL tests, and rehearses the
    upgrade below on a database at `0007` that already holds made-up rows.
-2. Take a backup of the target project: run the [nightly copy](#nightly-copy) once by hand, or Supabase dashboard,
-   Database → Backups on a paid plan.
+2. Take a backup of the target project: step 2 of the one-step upgrade below says how.
 3. Apply to the **non-production** project first, check dev and test.
 4. Apply to **live** only on explicit approval, and before the code that needs them is deployed.
 
@@ -201,9 +200,9 @@ website is refused, so keep that gap short.
 6. **Run `supabase/seed.sql`.** It adds what is missing (NGO Darpan as "not held") and changes nothing that is there.
 7. **Let the website's forms in.** Put the SHA-256 of the live `FORM_SECRET` into `app.form_secrets`, as in
    [Rotate a secret](#rotate-a-secret). Without it every form is refused.
-8. **Add the first administrator.** Only the first needs SQL: the admin's Users page adds the rest. Invite them in
-   Authentication → Users, then run this with their address and name. It must report one row. Ask them to leave the
-   invitation email alone until step 9 is done: the old website has no staff pages.
+8. **Add the first administrator.** Only the first needs SQL: the admin's Users page adds the rest. Make their account
+   in Authentication → Users **with a password**, not by invitation: the invitation email needs the new website. Then run
+   this with their address and name. It must report one row. They sign in after step 9 and change the password.
 
    ```sql
    insert into public.admin_users (id, email, display_name, role)
@@ -251,8 +250,8 @@ website is refused, so keep that gap short.
 
 Follow Supabase's documentation (https://supabase.com/docs/guides/platform/backups). On live, only with explicit approval.
 
-**Check now, not on the day:** daily backups exist only on Supabase's paid plans. On the free plan take your own with
-`supabase db dump`. Who pays for the live project's plan is for the Foundation to decide.
+**Check now, not on the day:** daily backups exist only on Supabase's paid plans. On the free plan there is only the
+[nightly copy](#nightly-copy), once it is set up, and what you save yourself. Who pays for the live project's plan is for the Foundation to decide.
 
 1. Tell staff to stop working in the admin. The site is without its database during the restore.
 2. Take a fresh backup, then restore in the dashboard: Database → Backups. Everything entered after the chosen
@@ -377,7 +376,7 @@ broke is not sent again, on purpose. Once the job exists, a re-run is `gcloud ru
    `select started_at, status, detail from job_runs where job = 'retention' order by started_at desc limit 1;`
 4. If the numbers look right, turn the switch on. Keep it off on dev and test.
 
-A failed run deletes nothing and sends no email: it shows in Cloud Run and in `job_runs`.
+A failed run deletes nothing. It shows in Cloud Run and in `job_runs`, and is emailed once [the alerts](#be-told-by-email) are set up.
 
 **Before turning `outbound_alerts` on:** real people receive these messages. Check the subscriber list, and that this is
 the environment you mean.
