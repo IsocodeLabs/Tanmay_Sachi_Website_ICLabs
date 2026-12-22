@@ -1,6 +1,6 @@
 # Tanmaysaachi admin: staff manual
 
-For Foundation editors and administrators. It describes the admin as built on 20 December 2026.
+For Foundation editors and administrators. It describes the admin as built on 22 December 2026.
 Words in **bold** are the exact labels on screen. To practise with made-up records, see `training.md`.
 
 **Find your task**
