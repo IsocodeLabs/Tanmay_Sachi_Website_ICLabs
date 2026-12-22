@@ -1,5 +1,7 @@
 import { Link } from "@/i18n/navigation";
+import { routing } from "@/i18n/routing";
 import type { Metadata } from "next";
+import { hasLocale } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { Badge, Button, Chip, type BadgeVariant } from "@/components/ui/primitives";
@@ -8,7 +10,7 @@ import { JsonLd } from "@/components/json-ld";
 import { breadcrumbLd } from "@/lib/json-ld";
 import { pageMetadata } from "@/lib/page-metadata";
 import { siteUrl } from "@/lib/seo";
-import { getPillarBySlug, getPillars, getProjects, getRelatedSchemes, getSlotImages, type Locale } from "@/lib/content";
+import { getPillarBySlug, getPillars, getProjects, getRelatedSchemes, getSlotImages } from "@/lib/content";
 import { textLang } from "@/lib/i18n/content";
 
 // Ported from the Approved Design, page #p-pillar. The pillar comes from
@@ -33,9 +35,11 @@ export async function generateStaticParams() {
 
 async function load({ params }: Props) {
   const { locale, slug } = await params;
-  const pillar = await getPillarBySlug(slug, locale as Locale);
+  // An address with a dot in it skips the middleware, so anything can stand in for the language.
+  if (!hasLocale(routing.locales, locale)) notFound();
+  const pillar = await getPillarBySlug(slug, locale);
   if (!pillar && slug !== SEEDED) notFound();
-  return { locale: locale as Locale, slug, pillar };
+  return { locale, slug, pillar };
 }
 
 export async function generateMetadata(props: Props): Promise<Metadata> {

@@ -1,9 +1,11 @@
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
+import { routing } from "@/i18n/routing";
 import type { Metadata } from "next";
+import { hasLocale } from "next-intl";
 import { notFound } from "next/navigation";
 import { Badge, Button, Progress, Sheet, type BadgeVariant } from "@/components/ui/primitives";
-import { getProjectBySlug, getProjects, type Locale } from "@/lib/content";
+import { getProjectBySlug, getProjects } from "@/lib/content";
 import { formatDate } from "@/lib/format/date";
 import { formatPaise } from "@/lib/format/money";
 import { JsonLd } from "@/components/json-ld";
@@ -31,9 +33,11 @@ export async function generateStaticParams() {
 
 async function load({ params }: Props) {
   const { locale, slug } = await params;
-  const project = await getProjectBySlug(slug, locale as Locale);
+  // An address with a dot in it skips the middleware, so anything can stand in for the language.
+  if (!hasLocale(routing.locales, locale)) notFound();
+  const project = await getProjectBySlug(slug, locale);
   if (!project && slug !== SEEDED) notFound();
-  return { locale: locale as Locale, project };
+  return { locale, project };
 }
 
 export async function generateMetadata(props: Props): Promise<Metadata> {

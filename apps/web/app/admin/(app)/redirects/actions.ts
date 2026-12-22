@@ -26,7 +26,7 @@ export async function saveRedirect(id: string | null, _prev: FormState, form: Fo
   const staff = await requireStaff("administrator");
   const values = Object.fromEntries([...form.entries()].map(([k, v]) => [k, String(v)]));
   const parsed = schema.safeParse(values);
-  if (!parsed.success) return { status: "error", message: "Check the form.", values };
+  if (!parsed.success) return { status: "error", message: "Check the form.", field: parsed.error.issues[0]?.path.join("."), values };
   const v = parsed.data;
   const row = { ...storedRedirect(v.from_path, v.to_path, siteUrl()), status_code: Number(v.status_code), is_external: v.is_external === "on" && !v.to_path.trim().startsWith("/") };
   const db = await adminDb();
@@ -64,11 +64,11 @@ export async function importRedirects(_prev: FormState, form: FormData): Promise
   const csv = String(form.get("csv") ?? "");
   const outside = form.get("is_external") === "on";
   const values: Record<string, string> = { csv, ...(outside ? { is_external: "on" } : {}) };
-  const fail = (message: string): FormState => ({ status: "error", message, values });
+  const fail = (message: string, field?: string): FormState => ({ status: "error", message, field, values });
 
   const list = fromCsv(csv);
-  if (!list.length || !list.some((r) => r.from && r.to)) return fail("The first row must hold the column names from, to, status code, with one redirect in each row below it.");
-  if (list.length > 500) return fail(`That is ${list.length} redirects. Import at most 500 at a time.`);
+  if (!list.length || !list.some((r) => r.from && r.to)) return fail("The first row must hold the column names from, to, status code, with one redirect in each row below it.", "csv");
+  if (list.length > 500) return fail(`That is ${list.length} redirects. Import at most 500 at a time.`, "csv");
   const rows = list.map((r) => {
     const code = r["status code"] ?? r.status_code ?? "308";
     const row = storedRedirect(r.from ?? "", r.to ?? "", siteUrl());
@@ -84,7 +84,7 @@ export async function importRedirects(_prev: FormState, form: FormData): Promise
   const problems = data as { row: number; reason: string }[];
   if (problems.length) {
     const lines = problems.map((p) => `Entry ${p.row} (${list[p.row - 1]?.from ?? "no old address"}): ${p.reason}`);
-    return fail([`${problems.length} of ${rows.length} entries need fixing. Nothing was imported.`, ...lines].join("\n"));
+    return fail([`${problems.length} of ${rows.length} entries need fixing. Nothing was imported.`, ...lines].join("\n"), "csv");
   }
   redirect(`/admin/redirects?done=imported&count=${rows.length}`);
 }

@@ -30,7 +30,7 @@ export async function savePage(id: string | null, _prev: FormState, form: FormDa
   const staff = await requireStaff();
   const values = Object.fromEntries([...form.entries()].map(([k, v]) => [k, String(v)]));
   const parsed = schema.safeParse(values);
-  if (!parsed.success) return { status: "error", message: MESSAGES[parsed.error.issues[0]?.message ?? ""] ?? "Check the form.", values };
+  if (!parsed.success) return { status: "error", message: MESSAGES[parsed.error.issues[0]?.message ?? ""] ?? "Check the form.", field: parsed.error.issues[0]?.path.join("."), values };
   const v = parsed.data;
   const db = await adminDb();
 
@@ -39,7 +39,7 @@ export async function savePage(id: string | null, _prev: FormState, form: FormDa
     : await db.from("pages").insert({ key: v.key, created_by: staff.id, updated_by: staff.id }).select("id").single();
   if (saved.error) {
     console.error("page save failed", saved.error.code);
-    return { status: "error", message: dbErrorMessage(saved.error), values };
+    return { status: "error", message: dbErrorMessage(saved.error), field: saved.error.code === "23505" ? "key" : undefined, values };
   }
   const failed = await saveTranslations(db, PAGES, saved.data.id, [
     { locale: "en", title: v.en_title, target_keyword: v.en_target_keyword || null, body: { text: v.en_body } },

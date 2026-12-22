@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { changePassword, readEmailLink } from "./password.ts";
+import { changePassword, codeProblem, readEmailLink, signInProblem } from "./password.ts";
 import { requestPasswordReset } from "./password-reset.ts";
 
 const GOOD = "correct horse battery";
@@ -42,6 +42,13 @@ test("only a refused or missing code is blamed on the code, not a session that a
     assert.equal((await changePassword(auth, GOOD, "factor-1", "123456"))?.field, null);
     assert.equal(calls.length, 1);
   }
+});
+
+test("a sign-in that never reached Supabase is not blamed on the password or the code", () => {
+  for (const status of [undefined, 0, 429, 500, 503]) assert.equal(signInProblem({ status }).field, null);
+  for (const status of [400, 422]) assert.equal(signInProblem({ status }).field, "password");
+  assert.equal(codeProblem({ code: "mfa_verification_failed" })?.field, "code");
+  assert.equal(codeProblem({}), null);
 });
 
 test("a new account without an authenticator only sets its password", async () => {

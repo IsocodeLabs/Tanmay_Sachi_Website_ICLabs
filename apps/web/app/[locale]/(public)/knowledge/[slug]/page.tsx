@@ -1,6 +1,8 @@
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
+import { routing } from "@/i18n/routing";
 import type { Metadata } from "next";
+import { hasLocale } from "next-intl";
 import { notFound } from "next/navigation";
 import { ArticleFeedback } from "@/components/knowledge/article-feedback";
 import { PrintButton } from "@/components/ui/print-button";
@@ -27,21 +29,24 @@ export async function generateStaticParams({ params }: { params: { locale: strin
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, slug } = await params;
-  const article = await getArticleBySlug(slug, locale as Locale);
+  // An address with a dot in it skips the middleware, so anything can stand in for the language.
+  if (!hasLocale(routing.locales, locale)) notFound();
+  const article = await getArticleBySlug(slug, locale);
   if (!article && slug !== FALLBACK_SLUG) notFound();
   const defaults = { title: article?.title ?? "Writing a project report a bank will accept", description: article?.summary };
-  return pageMetadata(`/knowledge/${slug}`, locale as Locale, defaults, { type: "article", ownImage: true });
+  return pageMetadata(`/knowledge/${slug}`, locale, defaults, { type: "article", ownImage: true });
 }
 
 export default async function ArticlePage({ params }: Props) {
   const { locale, slug } = await params;
-  const a = await getArticleBySlug(slug, locale as Locale);
+  if (!hasLocale(routing.locales, locale)) notFound();
+  const a = await getArticleBySlug(slug, locale);
   if (!a && slug !== FALLBACK_SLUG) notFound();
   const [t, tf] = await Promise.all([getTranslations({ locale, namespace: "ArticlePage" }), getTranslations({ locale, namespace: "Filters" })]);
   // The page's own labels stay in the page's language inside an article shown in English.
-  const ui = (!a || a.fellBack) && hasPublishedContent(locale as Locale) ? locale : undefined;
+  const ui = (!a || a.fellBack) && hasPublishedContent(locale) ? locale : undefined;
   const lang = (text: string | null | undefined) => textLang(locale, text);
-  const related = a ? await getRelatedSchemes(locale as Locale, "article", a.id) : [];
+  const related = a ? await getRelatedSchemes(locale, "article", a.id) : [];
   const blocks = articleBlocks(a?.body ?? "");
   const contents = blocks.filter((b) => b.heading);
   // content-gap: "Download as PDF" has no approved Hindi yet, so it is English on both sites; drop lang once hi.json has it.
@@ -85,9 +90,9 @@ export default async function ArticlePage({ params }: Props) {
               )}
               <div className="hitmeta" lang={ui} style={{ marginTop: "18px" }}>
                 {a.read_minutes !== null && <span className="small">{t("minRead", { n: a.read_minutes })}</span>}
-                {a.published_at && <span className="small">{t("published", { date: formatDate(a.published_at, locale as Locale, { month: "long" }) })}</span>}{" "}
+                {a.published_at && <span className="small">{t("published", { date: formatDate(a.published_at, locale, { month: "long" }) })}</span>}{" "}
                 {a.updated_at && a.published_at && a.updated_at.slice(0, 10) > a.published_at.slice(0, 10) && (
-                  <span className="small">{t("updated", { date: formatDate(a.updated_at, locale as Locale, { month: "long" }) })}</span>
+                  <span className="small">{t("updated", { date: formatDate(a.updated_at, locale, { month: "long" }) })}</span>
                 )}{" "}
                 {locale === "hi" && !a.fellBack && <span className="small">{t("inHindi")}</span>}
                 {pdf}
@@ -227,7 +232,7 @@ export default async function ArticlePage({ params }: Props) {
                   {a.sources.map((src) => (
                     <li key={src.url + src.title}>
                       <a href={src.url} rel="noopener noreferrer" target="_blank" lang={lang(src.title)}>{src.title}</a>
-                      {src.date && <> · {formatDate(src.date, locale as Locale, { month: "long" })}</>}
+                      {src.date && <> · {formatDate(src.date, locale, { month: "long" })}</>}
                     </li>
                   ))}
                 </ul>

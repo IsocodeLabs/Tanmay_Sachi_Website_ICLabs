@@ -48,16 +48,16 @@ export async function saveArticle(id: string | null, _prev: FormState, form: For
   const values = Object.fromEntries([...form.entries()].map(([k, v]) => [k, String(v)]));
   const parsed = articleSchema.safeParse(values);
   if (!parsed.success) {
-    return { status: "error", message: FIELD_MESSAGES[parsed.error.issues[0]?.message ?? ""] ?? "Check the form.", values };
+    return { status: "error", message: FIELD_MESSAGES[parsed.error.issues[0]?.message ?? ""] ?? "Check the form.", field: parsed.error.issues[0]?.path.join("."), values };
   }
   const v = parsed.data;
   const sources = parseSources(v.sources);
-  if ("error" in sources) return { status: "error", message: sources.error, values };
+  if ("error" in sources) return { status: "error", message: sources.error, field: "sources", values };
   const db = await adminDb();
   const slugs = [...new Set(v.related_schemes.split(",").map((s) => s.trim()).filter(Boolean))];
   const { data: schemes } = slugs.length ? await db.from("schemes").select("id, slug").in("slug", slugs) : { data: [] };
   const missing = slugs.filter((s) => !schemes?.some((x) => x.slug === s));
-  if (missing.length) return { status: "error", message: `No scheme has the web address ${missing.join(", ")}.`, values };
+  if (missing.length) return { status: "error", message: `No scheme has the web address ${missing.join(", ")}.`, field: "related_schemes", values };
 
   const article = { slug: v.slug, kind: v.kind, read_minutes: v.read_minutes ? Number(v.read_minutes) : null, sources: sources.sources, updated_by: staff.id };
   const saved = id
@@ -65,7 +65,7 @@ export async function saveArticle(id: string | null, _prev: FormState, form: For
     : await db.from("articles").insert({ ...article, created_by: staff.id }).select("id").single();
   if (saved.error) {
     console.error("article save failed", saved.error.code);
-    return { status: "error", message: dbErrorMessage(saved.error), values };
+    return { status: "error", message: dbErrorMessage(saved.error), field: saved.error.code === "23505" ? "slug" : undefined, values };
   }
 
   const failed = await saveTranslations(db, ARTICLES, saved.data.id, [
