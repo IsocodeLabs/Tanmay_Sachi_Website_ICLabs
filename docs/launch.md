@@ -44,7 +44,7 @@ It should not open without the legal pages, real content and step 8.7.
 | 1.2 **[OWNER]** Agree beforehand that the launcher may roll back the code at once if something breaks, and report afterwards | Owner | It is in the log | — |
 | 1.3 Approve the wordings and page designs listed as waiting: the texts above, and the scheme, 404, error, search and gallery pages | Owner | It is in the log | Change the text, deploy again |
 | 1.4 Read the privacy and refund policies against what the site does. The site asks for no PAN. Receipts have no cancellation link. The privacy text does not name Google Analytics or the email service. The privacy text promises that volunteer applications go after a year, which happens only once 11.8 is done. It prints the CIN and the NGO Darpan ID, while Accountability shows a dash until they are loaded (8.1) | Owner | A corrected text, or a written "keep it" | Publish another text |
-| 1.5 Decide the sample content that publishing does not remove (step 8.7) | Owner and launcher | It is in the log | — |
+| 1.5 Sample content that publishing does not remove (step 8.7). Decided on 22 December 2026: merge branch `feat/pre-samples` once the first real project, article, scheme and pillar are published | Owner and launcher | It is in the log | — |
 | 1.6 Confirm the four figures on the home page: women supported, people trained, districts, projects completed | Owner | It is in the log | — |
 
 ## 2. Accounts and bills
@@ -52,7 +52,7 @@ It should not open without the legal pages, real content and step 8.7.
 | Step | Who | How to check it | How to undo it |
 |---|---|---|---|
 | 2.1 **Turn the Google Cloud trial into a paid account. It ends about 20 January 2027.** After that all three sites stop | Owner | The billing page of the Google Cloud console no longer speaks of a trial | Close the billing account. That stops all three sites |
-| 2.2 Choose the plan of the live database. The free plan has no daily backups, and an unused project can be paused | Owner | The Supabase dashboard shows the plan | Change the plan |
+| 2.2 Plan of the live database. Decided on 22 December 2026: open on the free plan, move to the paid plan **before online gifts are switched on**. The free plan has no daily backups, and an unused project can be paused, so the nightly copy (6.3) must run before the site opens | Owner | The Supabase dashboard shows the plan; last night's copy exists | Change the plan |
 | 2.3 Check that the domain is paid for and renews by itself | Owner | The end date at the registrar | — |
 | 2.4 Put every account in the Foundation's name, with two people who can open each one | Owner | Each one signs in once | — |
 | 2.5 Decide who watches the site, and which address gets the alert emails (6.3) | Owner and launcher | A name and a phone number in the Foundation's own records | — |
@@ -174,7 +174,7 @@ Each line can be done before or after the opening. Each one starts with the owne
 |---|---|---|---|
 | 9.1 Email: add the provider's records for the sending domain at the domain's DNS. Then set `POSTMARK_SERVER_TOKEN`, `MAIL_FROM` and `STAFF_NOTIFY_EMAIL`. The provider needs two streams, named `outbound` and `broadcast` | Owner, then launcher | Send an enquiry and sign up for the newsletter with your own address: both emails arrive, not in spam. The confirm and stop links work | Unset the token. Nothing is sent, and the forms say so |
 | 9.2 Staff emails, after 9.1: set up the [invitation and password emails](operations.md#invitation-and-password-emails) in Supabase | Supabase project owner | **Forgotten your password?** on the sign-in page brings a link that works | Turn off custom SMTP, and give new staff a password by hand |
-| 9.3 Gifts, the agreed way: set `RAZORPAY_PAGE_URL` to the hosted payment page of the Foundation's own gateway. Record these gifts by hand | Owner, then launcher | **Continue to payment** opens that page | Unset it: "Online giving opens soon." |
+| 9.3 Paid database plan first (2.2). Gifts, the agreed way: set `RAZORPAY_PAGE_URL` to the hosted payment page of the Foundation's own gateway. Record these gifts by hand | Owner, then launcher | **Continue to payment** opens that page | Unset it: "Online giving opens soon." |
 | 9.4 Gifts on the site itself (more than the agreement asks): set `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` and `NEXT_PUBLIC_RAZORPAY_KEY_ID`. Insert a webhook secret into `app.razorpay_webhook_secrets`. In the gateway set the webhook address `https://tanmaysaachi.org/api/razorpay/webhook`, with the events `payment.captured`, `payment.failed`, `refund.processed`, `subscription.charged` and `subscription.cancelled` | Owner, then launcher | Try all of it on the test site with the gateway's test keys first. Then one real gift of ₹1: it appears in **Donations** by itself. Refund it in the gateway: the refund appears too | Unset the three names |
 | 9.5 In the gateway account, allow Indian payment methods only. The Foundation is not registered to take foreign money | Owner | The gateway's settings, confirmed in writing | — |
 | 9.6 The webhook secret sits in a database table. Migration `0022` asks to move it to Supabase Vault before launch. That is a change to the code, not a setting | Launcher | Done, or accepted in the log | — |
@@ -225,6 +225,7 @@ it on in Google Cloud".
 | First month | Try a restore from a backup on another project. No trial is recorded | Launcher |
 | Every month | Close enquiries that are finished, and mark placed volunteers. Check that last night's database copy exists | Administrator and launcher |
 | Every week | Go through the review queue and the schemes due for checking (75 days) | Administrator |
+| Once `dev` and `test` are not needed | Disconnect both addresses, and connect them again when there is work to do. Not before acceptance and the training sessions, which use the test site | Owner and launcher |
 | By the end of May each year | Form 10BD, with the accountant | Administrator |
 | At handover | Hold and record the three training sessions, move the repository, hand over the accounts, change every secret the team has seen, take away access that is no longer needed | Launcher and owner |
 
