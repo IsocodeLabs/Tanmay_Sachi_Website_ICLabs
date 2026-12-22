@@ -73,12 +73,12 @@ code. Until part 6 is done, the Contact form of the old live site answers with a
 
 | Step | Who | How to check it | How to undo it |
 |---|---|---|---|
-| 4.1 Do the list "Before the day" in [Bring a database up to date in one step](operations.md#bring-a-database-up-to-date-in-one-step). Steps 4.4 to 4.7 follow the list "On the day" there | Launcher | Every line of the test says ok, and the dashboard opens Storage | — |
+| 4.1 Do the list "Before the day" in [Bring a database up to date in one step](operations.md#bring-a-database-up-to-date-in-one-step). Steps 4.4 to 4.7 follow the list "On the day" there | Launcher | Every line of the test under a `==` heading says ok, and the dashboard opens Storage | — |
 | 4.2 On the live database project: Authentication, Sign In / Providers, turn off **Allow new users to sign up**. This can be done today | Launcher | The switch is off | Turn it on again |
 | 4.3 Note the present default rights: the query is in operations.md, [Apply database migrations](operations.md#apply-database-migrations), at `0037` | Launcher | The answer is saved with the launch notes | — |
 | 4.4 **[OWNER]** Its steps 1 to 5: check the project, take the backup, then apply everything after `0007` with one file. The file checks the database first and applies all of it or nothing | Launcher | Six rows, all **PASS** | Nothing to undo if it stops. Afterwards: a new migration, or the backup. Never edit an applied migration |
 | 4.5 Its step 6: run `supabase/seed.sql` again. It is safe to repeat | Launcher | Eight registrations, all "not held". Five switches, all off | — |
-| 4.6 Its step 7: make a **new** `FORM_SECRET` for live and put its SHA-256 in the table `app.form_secrets`. The secret itself goes on the service in 5.4 | Launcher | One row in the table | Delete the row |
+| 4.6 Its step 7: make a **new** `FORM_SECRET` for live ([Make a secret](operations.md#make-a-secret)) and put its SHA-256 in the table `app.form_secrets`. The secret itself goes on the service in 5.4 | Launcher | One row in the table, the same as the SHA-256 on your screen | Delete the row |
 | 4.7 Its step 8: the first administrator, then the Foundation's content file | Launcher | One row for the person. Every row of the file's own check says **PASS** | Set `is_active` to false. Correct the content's row |
 
 Notes on single files: `0037` must be in the same go, or staff may be refused on the new tables. `0039` copies the
@@ -94,8 +94,8 @@ name does is in [environments.md](environments.md).
 | 5.1 Note the revision that is live now, and the present value of every setting | Launcher | `gcloud run revisions list` (operations.md, "Roll back a bad deploy") | — |
 | 5.2 `ROBOTS_MODE=noindex` for now. It becomes `index` in part 10 | Launcher | After part 6, `/robots.txt` says `Disallow: /` | Set the old value |
 | 5.3 `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` point to the live database, not to the test one | Launcher | After part 7, a test enquiry shows in the live admin and not on test | Set the old value |
-| 5.4 `FORM_SECRET`: the value of 4.6. Keep it in Secret Manager, let the service's account read it there, and point the service to it. Migration `0018` asks for this before launch; no service does it yet | Launcher | The service page shows a reference and not a value. After part 6, the Contact form is accepted | Use a plain setting |
-| 5.5 `REVALIDATE_SECRET` and `UNSUBSCRIBE_SECRET`: new long random values. The worker gets the same two later. **Do not change `UNSUBSCRIBE_SECRET` after the first email has gone out:** every stop link already sent would break | Launcher | **Settings**, **Integrations**: "Unsubscribe links" is Configured. `REVALIDATE_SECRET` is not listed there; part 11 checks it | Before the first email: set another value |
+| 5.4 `FORM_SECRET`: the value of 4.6. Keep it in Secret Manager, let the service's account read it there, and point the service to it: the commands are in operations.md, [Make a secret](operations.md#make-a-secret). Migration `0018` asks for this before launch; no service does it yet | Launcher | The service page shows a reference and not a value. After part 6, the Contact form is accepted | Use a plain setting |
+| 5.5 `REVALIDATE_SECRET` and `UNSUBSCRIBE_SECRET`: new long random values, made and saved the same way. The worker gets the same two later. **Do not change `UNSUBSCRIBE_SECRET` after the first email has gone out:** every stop link already sent would break | Launcher | **Settings**, **Integrations**: "Unsubscribe links" is Configured. `REVALIDATE_SECRET` is not listed there; part 11 checks it | Before the first email: set another value |
 | 5.6 `NEXT_PUBLIC_SITE_URL=https://tanmaysaachi.org`, on the service as well as in `build.env` (6.1). The site map, `/robots.txt` and the links in emails read it from the service | Launcher | After part 6, `/robots.txt` names `https://tanmaysaachi.org/sitemap.xml`, not `localhost` | Set the old value |
 | 5.7 `GA4_PROPERTY_ID` and `SEARCH_CONSOLE_SITE` (values in operations.md) | Launcher | After part 7, **Analytics** shows figures and not "Not connected" | Remove both |
 | 5.8 Leave the mail, payment, WhatsApp, SMS and language model names unset until part 9 | Launcher | They read "Not configured" in **Settings** | — |
@@ -109,7 +109,7 @@ Not used by any code today: `NEXT_PUBLIC_ADMIN_URL`, `DATABASE_URL`, `DATABASE_U
 |---|---|---|---|
 | 6.1 **[OWNER]** Deploy by hand, as in operations.md, "How deploys happen". `build.env` needs `NEXT_PUBLIC_SITE_URL`. Add `NEXT_PUBLIC_GA4_MEASUREMENT_ID` only once 1.3 and 1.4 are settled, because it switches on the question to visitors. Delete `build.env` afterwards | Launcher | `/en`, `/hi`, `/admin` and `/robots.txt` open. The page source of `/en/about` names `https://tanmaysaachi.org`, not `localhost` | Part 13 |
 | 6.2 Send one made-up enquiry from the Contact page | Launcher | "Thank you. Your enquiry has reached us." | Delete it in the admin (8.8) |
-| 6.3 Set up the [nightly copy](operations.md#nightly-copy), then the [email alerts](operations.md#be-told-by-email). The alerts look at `/api/health`, which the old site does not have | Google Cloud project owner, in Cloud Shell | `BACKUP_DONE` and `MONITOR_DONE` | Delete the schedule and the job. Delete the alerts in Monitoring |
+| 6.3 Set up the [nightly copy](operations.md#nightly-copy) (it fails on a database that has not had part 4), then the [email alerts](operations.md#be-told-by-email). The alerts look at `/api/health`, which the old site does not have | Google Cloud project owner, in Cloud Shell | `BACKUP_DONE` and `MONITOR_DONE` | Delete the schedule and the job. Delete the alerts in Monitoring |
 | 6.4 Step 11 of the one-step list: look for rows that need a person | Launcher | No rows, or each one is dealt with | — |
 
 The address is public from this moment, with sample text until part 8 is finished. Keep the time between them short.
@@ -205,7 +205,7 @@ it on in Google Cloud".
 
 | Step | Who | How to check it | How to undo it |
 |---|---|---|---|
-| 11.1 **[OWNER]** Create a secret key in the live Supabase project. Save it in Secret Manager as `supabase-service-role-prod`, and nowhere else. Save `revalidate-secret-prod` and `unsubscribe-secret-prod` with the same values as the web service. With gifts on the site: also `razorpay-key-id-prod` and `razorpay-key-secret-prod` | Launcher | The names are in Secret Manager | Delete the key in Supabase. That makes it useless |
+| 11.1 **[OWNER]** Create a secret key in the live Supabase project. Save it in Secret Manager as `supabase-service-role-prod`, and nowhere else. `revalidate-secret-prod` and `unsubscribe-secret-prod` are there since 5.5; the worker needs the same values as the web service. With gifts on the site: also `razorpay-key-id-prod` and `razorpay-key-secret-prod` | Launcher | The names are in Secret Manager | Delete the key in Supabase. That makes it useless |
 | 11.2 Run `setup.sh prod` in Cloud Shell, from a fresh copy of the live branch. Run it again after every change to the worker: a merge does not update the job | Launcher | It ends with `WORKER_DONE prod` | Delete the job |
 | 11.3 Give the job `MAIL_FROM`, `SCHEME_REVIEWER_EMAIL` and the mail token before the schedules. Without them no warning reaches anybody | Launcher | A test run ends without an error | Remove them |
 | 11.4 Create the schedules of `apps/worker/README.md`, the deletion of old details included. Then try the [email alert](operations.md#be-told-by-email) for a failed job | Launcher | They are in Cloud Scheduler. The alert email arrives. Next morning the runs show in `job_runs` | Pause or delete the schedule |
