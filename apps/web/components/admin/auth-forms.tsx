@@ -1,9 +1,10 @@
 "use client";
 
-import { createBrowserClient } from "@supabase/ssr";
+import { createBrowserClient, parseCookieHeader, serializeCookieHeader } from "@supabase/ssr";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/primitives";
+import { endWithBrowser } from "@/lib/supabase/session-cookie";
 
 /*
  * Admin sign-in (TDD §9.2): email and password, then a time-based code from an
@@ -12,10 +13,19 @@ import { Button } from "@/components/ui/primitives";
  * decided by the database.
  */
 
-type Config = { url: string; key: string };
+export type Config = { url: string; key: string };
 
 // Same cookie options as SESSION_COOKIE in lib/supabase/public.ts: Firebase Hosting forwards only __session.
-const client = (config: Config) => createBrowserClient(config.url, config.key, { cookieOptions: { name: "__session", secure: process.env.NODE_ENV === "production" } });
+export const client = (config: Config) =>
+  createBrowserClient(config.url, config.key, {
+    cookieOptions: { name: "__session", secure: process.env.NODE_ENV === "production" },
+    cookies: {
+      getAll: () => parseCookieHeader(document.cookie),
+      setAll: (list) => {
+        for (const { name, value, options } of list) document.cookie = serializeCookieHeader(name, value, endWithBrowser(options));
+      },
+    },
+  });
 
 export function SignInForm({ config }: { config: Config }) {
   const router = useRouter();

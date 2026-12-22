@@ -20,8 +20,12 @@ import { adminDb, requireStaff } from "@/lib/supabase/admin";
 const back = (msg: string, to = "/admin/receipts"): never => redirect(`${to}?error=${encodeURIComponent(msg)}`);
 const text = (form: FormData, k: string) => String(form.get(k) ?? "").trim();
 
-export async function issueReceipt(donationId: string, form: FormData) {
+export type Issued = { id: string; number: string; link: string; mailed: boolean };
+
+/** Hands the donor's link back to the page instead of redirecting with it: anyone with the link can open the receipt. */
+export async function issueReceipt(_prev: Issued | null, form: FormData): Promise<Issued | null> {
   const staff = await requireStaff("administrator");
+  const donationId = text(form, "donation_id");
   const name = text(form, "donor_name");
   const address = text(form, "donor_address");
   const email = text(form, "donor_email");
@@ -48,16 +52,17 @@ export async function issueReceipt(donationId: string, form: FormData) {
       token_hash: hashToken(token),
       created_by: staff.id,
     })
-    .select("id")
+    .select("id, receipt_number")
     .single();
   if (error || !data) {
     console.error("receipt insert failed", error?.code);
     back(error?.code === "23505" ? "This donation already has a receipt. Void it first to reissue." : dbErrorMessage(error));
   }
   revalidatePath("/admin/receipts");
-  // The receipt stands even if the mail fails; the administrator then sends the link shown on the next page.
-  const mail = email ? await sendMail({ to: email, ...donationReceiptMail(name, `${siteUrl()}/en/receipt/${token}`) }) : null;
-  redirect(`/admin/receipts/${data!.id}?link=${token}&mailed=${mail && "sent" in mail && mail.sent ? "yes" : "no"}`);
+  const link = `${siteUrl()}/en/receipt/${token}`;
+  // The receipt stands even if the mail fails; the administrator then sends the link shown on the page.
+  const mail = email ? await sendMail({ to: email, ...donationReceiptMail(name, link) }) : null;
+  return { id: data!.id, number: data!.receipt_number, link, mailed: Boolean(mail && "sent" in mail && mail.sent) };
 }
 
 export async function voidReceipt(id: string, form: FormData) {

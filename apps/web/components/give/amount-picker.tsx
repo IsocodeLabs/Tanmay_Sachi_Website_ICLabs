@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { rupeesToPaise } from "@/lib/format/money";
+import { textLang } from "@/lib/i18n/content";
 
 /*
  * Give page amount tiers (`.amounts`) and the "Funds …" line (#what2).
@@ -40,6 +41,7 @@ export function AmountPicker({
   /** Called with the chosen amount as typed or labelled ("₹2,500", "1200"). */
   onAmount?: (amount: string) => void;
 }) {
+  const locale = useLocale();
   const t = useTranslations("Give");
   const tiers = [...(published ?? MOCKUP_TIERS), { label: t("other"), funds: t("otherFunds") }];
   const otherIndex = tiers.findIndex((tier) => rupeesToPaise(tier.label) === null);
@@ -80,7 +82,7 @@ export function AmountPicker({
       <p className="small" id="what2" style={{ marginTop: "12px" }} aria-live="polite">
         {t.rich("funds", {
           what: current?.funds ?? "",
-          b: (c) => <b className={published ? undefined : "ph"} lang={published || isOther ? undefined : "en"}>{c}</b>,
+          b: (c) => <b className={published ? undefined : "ph"} lang={textLang(locale, current?.funds)}>{c}</b>,
         })}
         {/* cms: from project.giving_tiers */}
       </p>

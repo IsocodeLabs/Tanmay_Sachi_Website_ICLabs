@@ -1,11 +1,13 @@
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { ALERT_STATES } from "@/lib/forms/client";
+import { textLang } from "@/lib/i18n/content";
 
 /*
  * Which schemes to hear about: states and categories as plain checkboxes, shared
  * by the sign-up form and the preferences page.
  */
 export function AlertChoices({ categories, chosen }: { categories: string[]; chosen: { states: string[]; categories: string[] } }) {
+  const locale = useLocale();
   const t = useTranslations("Alerts");
   const states = useTranslations("States");
   const boxes = (name: "states" | "categories", options: ReadonlyArray<readonly [string, string]>) => (
@@ -13,7 +15,7 @@ export function AlertChoices({ categories, chosen }: { categories: string[]; cho
       {options.map(([value, label]) => (
         <label key={value} className="small" style={{ display: "flex", gap: "9px", alignItems: "flex-start", padding: "6px 0" }}>
           <input type="checkbox" name={name} value={value} defaultChecked={chosen[name].includes(value)} style={{ width: "auto", marginTop: "4px" }} />
-          <span>{label}</span>
+          <span lang={textLang(locale, label)}>{label}</span>
         </label>
       ))}
     </div>

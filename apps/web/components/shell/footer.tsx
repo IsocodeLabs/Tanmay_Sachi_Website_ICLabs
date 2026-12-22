@@ -1,11 +1,12 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { getCredentials, getOrganisation, type CredentialKey, type Locale } from "@/lib/content";
+import { textLang } from "@/lib/i18n/content";
 import { AnalyticsSettings } from "./analytics-consent";
 
 // Footer, verbatim from the Approved Design. The legal block reads the
-// organisation and credentials records and keeps the design's placeholders for
-// anything not recorded: values are never invented (BUILD_GUIDE §7). Policy links go to the
+// organisation and credentials records and shows a dash for a number not recorded:
+// values are never invented (BUILD_GUIDE §7). Policy links go to the
 // legal pages (components/legal/legal-page.tsx), editable as site pages.
 export async function Footer() {
   const locale = (await getLocale()) as Locale;
@@ -13,7 +14,7 @@ export async function Footer() {
   const held = (label: string, key: CredentialKey) => {
     const c = creds[key];
     const text = c.is_granted ? c.value ?? t("granted") : c.public_note;
-    return <span className={text ? undefined : "ph"}>{label} {text || "——"}</span>;
+    return <span className={text ? undefined : "ph"}>{label} <span lang={textLang(locale, text)}>{text || "——"}</span></span>;
   };
   return (
     <footer>
@@ -21,8 +22,12 @@ export async function Footer() {
         <div className="f-top">
           <div className="legal">
             <b>Tanmaysaachi Mahila Empower Foundation</b>{" "}
-            <span className={org?.registered_address ? undefined : "ph"} lang={org?.registered_address ? undefined : "en"}>{org?.registered_address || "Registered office address"}</span>
-            <br />
+            {(!org || org.registered_address) && (
+              <>
+                <span className={org?.registered_address ? undefined : "ph"} lang={org?.registered_address ? textLang(locale, org.registered_address) : "en"}>{org?.registered_address || "Registered office address"}</span>
+                <br />
+              </>
+            )}
             {held("CIN", "cin")} · {held("PAN", "pan")}
             <br />
             {held("NGO Darpan", "ngo_darpan")}

@@ -4,7 +4,7 @@ import { getTranslations } from "next-intl/server";
 import { FallbackNotice } from "@/components/shell/fallback-notice";
 import { Button } from "@/components/ui/primitives";
 import { SEARCH_MAX, searchSite, type Locale } from "@/lib/content";
-import { hasPublishedContent } from "@/lib/i18n/content";
+import { hasPublishedContent, textLang } from "@/lib/i18n/content";
 
 // Reads the address bar, so it is never cached. Must be said: no page is built ahead (app/[locale]/layout.tsx), so Next cannot find out.
 export const dynamic = "force-dynamic";
@@ -63,13 +63,13 @@ export default async function SearchPage({
               </p>
               <div className="artlist" style={{ marginTop: "12px" }}>
                 {hits.map((h) => (
-                  <Link key={`${h.kind}:${h.id}`} className="art" href={h.href} lang={h.fellBack ? "en" : undefined}>
+                  <Link key={`${h.kind}:${h.id}`} className="art" href={h.href}>
                     <div>
                       <div className="kind">{t(`kind.${h.kind}`)}</div>
                     </div>
                     <div>
-                      <h3>{h.title}</h3>
-                      {h.summary && <p>{h.summary}</p>}
+                      <h2 lang={textLang(locale, h.title)}>{h.title}</h2>
+                      {h.summary && <p lang={textLang(locale, h.summary)}>{h.summary}</p>}
                     </div>
                     <div className="side" />
                   </Link>

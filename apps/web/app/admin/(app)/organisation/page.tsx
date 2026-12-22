@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ConfirmDelete } from "@/components/admin/confirm-delete";
 import { ContentForm, type Field } from "@/components/admin/content-form";
 import { Button } from "@/components/ui/primitives";
 import { adminDb, requireStaff } from "@/lib/supabase/admin";
@@ -96,7 +97,7 @@ export default async function OrganisationPage({ searchParams }: { searchParams:
       <section aria-labelledby="contacts" style={{ borderTop: "1px solid var(--rule)", paddingTop: "24px", marginTop: "40px" }}>
         <h2 id="contacts" className="h-sm">Contact points</h2>
         {contacts.length === 0 ? (
-          <p className="small" style={{ marginTop: "8px" }}>None yet. The Contact page keeps its placeholders until these are filled.</p>
+          <p className="small" style={{ marginTop: "8px" }}>None yet. The Contact page shows none until you add one.</p>
         ) : (
           <ul style={{ listStyle: "none", padding: 0, marginTop: "12px" }}>
             {contacts.map((c, i) => (
@@ -105,9 +106,7 @@ export default async function OrganisationPage({ searchParams }: { searchParams:
                   <strong>{c.role}</strong> · {c.name}{c.designation && `, ${c.designation}`} {c.email && <span className="small">· {c.email}</span>} {c.phone && <span className="small">· {c.phone}</span>}
                 </span>
                 {isAdmin && (
-                  <form action={removeContact.bind(null, i)}>
-                    <Button type="submit" ghost sm>Remove</Button>
-                  </form>
+                  <ConfirmDelete action={removeContact.bind(null, i)} item={`${c.role} ${c.name}`} label="Remove" />
                 )}
               </li>
             ))}

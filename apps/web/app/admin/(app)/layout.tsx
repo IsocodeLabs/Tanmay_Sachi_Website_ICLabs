@@ -12,6 +12,7 @@ export default async function AdminAppLayout({ children }: { children: React.Rea
   const config = supabaseConfig()!;
   return (
     <div className="adm">
+      <a className="skip" href="#main">Skip to content</a>
       <aside className="adm-side">
         <div className="adm-brand">
           <Link href="/admin">
@@ -26,10 +27,11 @@ export default async function AdminAppLayout({ children }: { children: React.Rea
           <span>
             {staff.displayName} · {ROLE_LABEL[staff.role]}
           </span>
+          <Link href="/admin/password">Change password</Link>
           <SignOutButton config={config} />
         </div>
       </aside>
-      <main className="adm-main">
+      <main id="main" tabIndex={-1} className="adm-main">
         <AdminBack />
         {children}
       </main>

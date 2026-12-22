@@ -19,7 +19,6 @@ Automated checks find only some of the problems a person may meet.
 
 ## Gaps we know about
 
-- The outlines of form fields are fainter than the 3 to 1 contrast the guidelines ask for.
 - Some pages hold sample text until the site is launched.
 - We have not yet tested the site with a real screen reader or on real phones.
 - Some PDF documents may lack tags for their sub-headings, which makes them harder to move around with a screen reader.`;

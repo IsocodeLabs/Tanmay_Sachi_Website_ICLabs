@@ -62,7 +62,7 @@ test("rows that fail validation are dropped, the rest kept", async () => {
   assert.deepEqual(rows.map((r) => r.title), ["ok"]);
 });
 
-test("no database, or a failed read, gives empty results", async () => {
+test("no database, or a view that does not exist yet, gives empty results", async () => {
   assert.deepEqual(await getArticles(null, "en"), []);
   assert.equal(await getProjectBySlug(null, "x", "en"), null);
   assert.deepEqual(await getSchemes(stub({ schemes_public: { error: { code: "42P01" } } }), "en"), []);
@@ -109,12 +109,12 @@ test("project facts from 0016 localise, and a row from before 0016 still reads",
     published_at: "2026-08-14T00:00:00Z", locale: "en", title: "Skills", summary: null, body: null, unknowns: null,
   };
   const old = await getProjectBySlug(stub({ projects_public: [base] }), "skills", "en");
-  assert.deepEqual([old?.measures, old?.raised_paise, old?.state], [[], null, null]);
+  assert.deepEqual([old?.measures, old?.raised_paise, old?.state, old?.plan], [[], null, null, null]); // plan: 0045
 
-  const db = stub({ projects_public: [{ ...base, measures: [{ en: "Placement", hi: "HI placement" }, { en: "Income" }], community: { en: "Weavers" }, raised_paise: 900000 }] });
+  const db = stub({ projects_public: [{ ...base, measures: [{ en: "Placement", hi: "HI placement" }, { en: "Income" }], community: { en: "Weavers" }, raised_paise: 900000, plan: { text: "Train, then place." } }] });
   const p = await getProjectBySlug(db, "skills", "hi");
   assert.deepEqual(p?.measures, ["HI placement", "Income"]);
-  assert.deepEqual([p?.community, p?.raised_paise, p?.fellBack], ["Weavers", 900000, true]);
+  assert.deepEqual([p?.community, p?.raised_paise, p?.fellBack, p?.plan], ["Weavers", 900000, true, "Train, then place."]);
 });
 
 test("the public scheme list keeps only women-only and women-priority schemes", async () => {
@@ -157,9 +157,8 @@ test("team portraits: published only, and on a Hindi page only with Hindi alt te
   const hi = await getTeam(stub(views), "hi");
   assert.deepEqual(hi.map((m) => m.photo?.alt), ["HI alt", undefined, undefined]);
   assert.deepEqual(hi.map((m) => m.fellBack), [false, false, false]); // no picture shown, so no English on the page
-  // The names still show when the pictures cannot be read.
-  const failed = await getTeam(stub({ ...views, media_public: { error: { code: "42501" } } }), "en");
-  assert.deepEqual(failed.map((m) => [m.name, m.photo]), [["both", undefined], ["english", undefined], ["none", undefined]]);
+  // An empty code is what a network failure gives.
+  for (const code of ["42501", "57014", ""]) await assert.rejects(getTeam(stub({ ...views, media_public: { error: { code } } }), "en"), /media_public read failed/);
 });
 
 test("related schemes keep the staff's order and drop a link to a scheme no longer public", async () => {

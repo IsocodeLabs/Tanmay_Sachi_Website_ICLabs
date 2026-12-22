@@ -27,11 +27,12 @@ entry is replaced by one with the current content. Two runs at the same time are
 | `SUPABASE_SERVICE_ROLE_KEY` | yes | Service-role key, from Secret Manager. Never commit it |
 | `WORKER_FIXTURES` | no | `1` reads `fixtures/` instead of the network |
 | `WORKER_CONTACT_URL` | no | Project contact link added to the user agent (no personal details) |
-| `SITE_URL` | for `links`, `alerts` and page refresh | The website's address, such as `https://tanmaysaachi.org` |
+| `SITE_URL` | for `links`, `alerts`, `ranks` and page refresh | The website's address, such as `https://tanmaysaachi.org` |
 | `REVALIDATE_SECRET` | for page refresh | Shared with the website, which needs the same value. Any long random string, from Secret Manager |
 | `POSTMARK_SERVER_TOKEN`, `MAIL_FROM` | for `alerts` | Alert, failure and day-75 emails. Any unset: `alerts` fails before it matches anything, the other commands send no mail |
 | `SCHEME_REVIEWER_EMAIL` | no | Who gets the source, failed alerts run, day-75 and missed-refund emails. Unset: nobody |
 | `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` | for `refunds` | The website's own two values, from Secret Manager. Either unset: `refunds` is skipped |
+| `DATAFORSEO_LOGIN`, `DATAFORSEO_PASSWORD` | for `ranks` | The API login and password of the Foundation's own DataForSEO account, from Secret Manager. Only here, never on the website. Either unset: `ranks` is skipped |
 | `VERTEX_PROJECT`, `VERTEX_LOCATION`, `VERTEX_MODEL` | no | AI drafting (§8.6). Any unset: drafting is off |
 | `DRAFT_CAP` | no | Drafts per run (default 20; not a number: none) |
 | `UNSUBSCRIBE_SECRET` | for `alerts` | The same secret as the web app, or every alert is refused |
@@ -47,7 +48,7 @@ entry is replaced by one with the current content. Two runs at the same time are
    (or `npm run worker:once -- pib` for one source).
 
 Other commands: `npm run worker:once -- stale` (staleness sweep), `-- links` (broken-link scan),
-`-- alerts` (scheme alerts) and `-- refunds` (missed Razorpay refunds), all described below. Every command
+`-- alerts` (scheme alerts), `-- refunds` (missed Razorpay refunds), `-- retention` (deletes old personal details) and `-- ranks` (keyword positions in Google), all described below. Every command
 ends by refreshing the pages that are waiting in `cache_refresh_queue`.
 
 ## Turning it on in Google Cloud
@@ -59,6 +60,7 @@ test before launch, after which the job, the account and the key are deleted aga
    Never paste it anywhere else. For page refresh and alerts, also save `revalidate-secret-prod` and
    `unsubscribe-secret-prod`: the website's own service needs the same two values. Once Razorpay is connected, also save
    the website's Razorpay key id and key secret as `razorpay-key-id-prod` and `razorpay-key-secret-prod`, then do step 2 again.
+   For keyword ranks, save DataForSEO's API login and password as `dataforseo-login-prod` and `dataforseo-password-prod` in the same way.
 2. In Cloud Shell, as the project owner, with a fresh copy of the branch live is deployed from (`main` today):
    `rm -rf ~/worker && git clone --depth 1 -b main https://github.com/acrosstekdevelopment/Tanmay_Sachi_Web_Platform.git ~/worker && bash ~/worker/apps/worker/setup.sh prod`.
    It checks the key against that environment's database, creates the account and the job, and runs `ingest` and `stale` once.
@@ -73,7 +75,7 @@ E=prod; P=tanmaysaachi-web; R=asia-south1; SA=worker-$E@$P.iam.gserviceaccount.c
 gcloud services enable cloudscheduler.googleapis.com --project $P
 gcloud run jobs add-iam-policy-binding tanmaysaachi-worker-$E --project $P --region $R \
   --member serviceAccount:$SA --role roles/run.jobsExecutorWithOverrides
-for job in "ingest|0 2 * * *|" "pib|15 * * * *|pib" "stale|0 6 * * *|stale" "links|0 4 * * 0|links" "alerts|30 8-20 * * *|alerts" "refunds|0 5 * * *|refunds"; do
+for job in "ingest|0 2 * * *|" "pib|15 * * * *|pib" "stale|0 6 * * *|stale" "links|0 4 * * 0|links" "alerts|30 8-20 * * *|alerts" "refunds|0 5 * * *|refunds" "retention|0 3 * * *|retention" "ranks|0 3 * * 1|ranks"; do
   IFS='|' read name cron args <<< "$job"
   gcloud scheduler jobs create http worker-$E-$name --project $P --location $R --schedule "$cron" \
     --time-zone Asia/Kolkata --http-method POST --oauth-service-account-email $SA \
@@ -135,11 +137,12 @@ called. After a crash or a timeout nobody can tell whether the message left, so 
 a person may miss one alert, but never gets it twice. A clear refusal is retried on later runs, three tries in all.
 When the provider takes none of a full batch of ten, the run stops and fails, so the other alerts keep their tries.
 An alert still waiting after 7 days is marked `skipped`.
-Results are in `outbox` (provider's message id or the reason) and `job_runs` (counts, no addresses).
+Results are in `outbox` (provider's message id or the reason) and `job_runs` (counts, no addresses). For WhatsApp the website
+later changes `accepted` to `delivered` or `failed` from Meta's reports (migration 0041), so the run's own counts do not include those.
 
 `src/messaging.ts` is a copy of `apps/web/lib/messaging.ts`; change both (a test compares them). WhatsApp uses Meta's
 Cloud API template message. The SMS request shape is a placeholder until a provider is chosen. Both send only a wording
-marked Approved in `/admin/message-templates`. No delivery reports or bounces are read yet.
+marked Approved in `/admin/message-templates`. Email bounces and SMS delivery reports are not read yet.
 
 ## Missed refunds (`refunds`, daily)
 
@@ -157,6 +160,56 @@ logs hold Razorpay ids, never donor details. Three kinds of refund are left alon
   unless the webhook had already delivered it: then lower the gift by hand from `razorpay_events`.
 - **Possibly typed in already.** Staff can type refunds in until Razorpay is connected. When a gift shows more refunded than
   its recorded refunds explain, a new one is listed under `detail.typed_in` for a person to compare with Razorpay. No email is sent for it.
+
+## Data keeping (`retention`, daily)
+
+`npm run worker:once -- retention` calls `run_retention` (migration 0042), which deletes personal details whose time is over, in
+one transaction. While the `retention_job` flag is off it deletes nothing and the run is marked `skipped`. Either way `job_runs`
+(`job = 'retention'`) gets a number per kind under `detail.deleted` or `detail.would_delete`, never a name or an address;
+`null` means no period is set, so that kind is kept. It sends no email.
+
+| Kind | Due |
+|---|---|
+| `volunteer_applications` | 1 year after arriving, unless the status is `placed`. Fixed: it is the one period the privacy policy gives |
+| `enquiries`, `callbacks` | days after the last change to a `closed` one |
+| `giving_details` | days after the Give form was sent, if no gift or successful payment is linked to it |
+| `newsletter_signups`, `alert_signups` | days after the last confirmation link ran out, if never confirmed. An alert sign-up's `outbox` rows go with it |
+| `article_feedback` | days after the answer |
+
+The days are the Foundation's, typed in the admin under **Settings** and kept in `site_settings` (`retention_days`). The database takes
+whole numbers from 7 to 3650: a payment or a confirmation can still be under way in the first week.
+
+Never deleted: gifts, receipts, Form 10BD filings and payment events (Razorpay's ids and amounts, no personal details; the refund
+check needs them). Triggers refuse it to everyone. The rate limit's hashes are not in the list because the rate limit
+removes its own after two days (0014). Rows go for good; copies stay in database backups until those expire.
+Before turning the flag on, follow `docs/operations.md`, "Background worker".
+
+## Keyword ranks (`ranks`, weekly)
+
+`npm run worker:once -- ranks`. Looks up every keyword followed under **Keyword ranks** in the admin and stores the first
+organic result on this site's own address (`SITE_URL`, with or without `www.`): position, page, date and cost, in `rank_lookups`.
+Adverts and other boxes are not counted. The search is Google in India, on a phone, in the keyword's language, first 30 results.
+
+The provider is DataForSEO, on the Foundation's own pay-as-you-go account. Everything specific to it is in `src/dataforseo.ts`.
+It uses the cheapest way on offer, the standard queue: a task is posted and charged, and its result is collected free of charge some
+minutes later. On 2026-12-21 the price list said US$0.0006 for ten results, so US$0.0018 for a keyword; 20 keywords a week come to about
+US$0.16 a month. The run waits up to 45 minutes. What has not arrived by then is collected, free of charge, by the next run.
+`resolve_poisoned_results` is sent as off: DataForSEO turns it on by default from 2026-12-21, and it costs one more page.
+
+**Money.** The database refuses the row that has to exist before each request (`0044`) when:
+
+- the `rank_tracking` switch is off, no monthly limit is set, or the request would go over the limit (Indian calendar month);
+- the keyword was already asked for this week (Monday to Sunday), so running the command again pays for nothing twice.
+
+A request that got no clear answer (a timeout, a server error) counts at the last known price, is not asked again that week, and stops
+the run: run the command again for the rest. A clear refusal costs nothing and is not counted. If DataForSEO raises its price, one
+request can go over the limit by the difference; from then on the new price is used. As a second limit, set a daily
+one in DataForSEO's own dashboard.
+
+Only one `ranks` run can be open at a time (a unique index on `job_runs`); a second one is refused. A run that was cut off blocks
+others for two hours, then the next one closes it. With the switch off or a variable missing, the run is `skipped`, nothing is
+requested, and the admin shows the reason. No email is sent; a failed run exits non-zero and shows in the admin.
+Never tried against a real DataForSEO account: the tests use the answers in its documentation.
 
 ## AI drafting (§8.6)
 

@@ -9,10 +9,11 @@ import { breadcrumbLd } from "@/lib/json-ld";
 import { pageMetadata } from "@/lib/page-metadata";
 import { siteUrl } from "@/lib/seo";
 import { getPillarBySlug, getPillars, getProjects, getRelatedSchemes, getSlotImages, type Locale } from "@/lib/content";
+import { textLang } from "@/lib/i18n/content";
 
 // Ported from the Approved Design, page #p-pillar. The pillar comes from
 // pillars_public; the mockup's copy below is the seeded slug's fallback while
-// nothing is published.
+// nothing is published. A published pillar shows only what staff filled in.
 
 type Props = { params: Promise<{ locale: string; slug: string }> };
 
@@ -52,7 +53,10 @@ export default async function PillarPage(props: Props) {
   ]);
   const title = pillar?.title ?? "Women's economic independence";
   const status = pillar?.status ?? "active";
+  // The pillar's own hero image (0036), else the one chosen for every pillar page.
+  const image = slots[`pillar.image:${slug}`] ?? slots["pillar.image"];
   const sample = pillar ? undefined : "en";
+  const lang = (text: string | null | undefined) => textLang(locale, text);
   return (
     <>
       {pillar && <JsonLd data={breadcrumbLd(siteUrl(), locale, [[t("work"), "/work"], [pillar.title, `/work/${slug}`]])} />}
@@ -69,13 +73,13 @@ export default async function PillarPage(props: Props) {
               {t("work")}
             </Link>
             {" "}
-            / {title}
+            / <span lang={lang(title)}>{title}</span>
           </div>
           <Badge variant={STATUS[status]}>{t(`status.${status}`)}</Badge>
-          <h1 className="h-xl" lang={sample} style={{ maxWidth: "16ch", marginTop: "12px" }}>
+          <h1 className="h-xl" lang={lang(title)} style={{ maxWidth: "16ch", marginTop: "12px" }}>
             {title}
           </h1>
-          <p className="lede" lang={sample} style={{ marginTop: "16px", maxWidth: "58ch" }}>
+          <p className="lede" lang={pillar ? lang(pillar.spine) : sample} style={{ marginTop: "16px", maxWidth: "58ch" }}>
             {pillar ? pillar.spine : "Skill → Income → Ownership → Independence. Four stages, and most programmes stop after the first."}
           </p>
         </div>
@@ -85,13 +89,13 @@ export default async function PillarPage(props: Props) {
           <div className="two lean">
             {pillar ? (
               <div className="artbody" style={{ maxWidth: "64ch" }}>
-                <p style={{ whiteSpace: "pre-line" }}>{pillar.body ?? pillar.summary}</p>
+                <p lang={lang(pillar.body ?? pillar.summary)} style={{ whiteSpace: "pre-line" }}>{pillar.body ?? pillar.summary}</p>
                 {pillar.measures.length > 0 && (
                   <>
-                    <h3>{t("measure")}</h3>
+                    <h2>{t("measure")}</h2>
                     <ul>
                       {pillar.measures.map((m) => (
-                        <li key={m}>{m}</li>
+                        <li key={m} lang={lang(m)}>{m}</li>
                       ))}
                     </ul>
                   </>
@@ -105,9 +109,9 @@ export default async function PillarPage(props: Props) {
               <p>
                 So we treat the whole chain as the programme, and we only count the end of it.
               </p>
-              <h3>
+              <h2>
                 What we actually do
-              </h3>
+              </h2>
               <ul>
                 <li>
                   Skills training in trades local employers and local markets are asking for
@@ -128,9 +132,9 @@ export default async function PillarPage(props: Props) {
                   Digital access, because a woman who cannot use a phone cannot use a scheme portal
                 </li>
               </ul>
-              <h3>
+              <h2>
                 What we measure
-              </h3>
+              </h2>
               <ul>
                 <li>
                   Enrolment, attendance and completion
@@ -148,72 +152,78 @@ export default async function PillarPage(props: Props) {
                   Drop-out, and the reason, recorded honestly
                 </li>
               </ul>
-              <h3>
+              <h2>
                 What we don&apos;t claim
-              </h3>
+              </h2>
               <p>
                 We do not claim to have changed household decision-making, or confidence, or status. Those things may well change. We have no instrument that measures them credibly at our scale, so we do not put them in a report.
               </p>
             </div>
             )}
-            <aside>
-              {/* The pillar's own hero image (0036), else the one chosen for every pillar page. */}
-              <SlotShot image={slots[`pillar.image:${slug}`] ?? slots["pillar.image"]} className="tall" style={{ minHeight: "300px" }}>
-                <p lang="en">
-                  Photograph — hands at work. A skill being performed. Faces optional.
-                  {/* cms: pillar.image */}
-                </p>
-              </SlotShot>
-              <div style={{ marginTop: "22px", border: "1px solid var(--rule)", padding: "20px" }}>
-                <h4 className="h-sm">
-                  {t("related")}
-                </h4>
-                <p className="small" style={{ marginTop: "6px" }}>
-                  {t("relatedText")}
-                </p>
-                <div style={{ display: "flex", flexWrap: "wrap", gap: "7px", marginTop: "12px" }}>
-                  {related.length ? related.map((s) => (
-                    <Chip key={s.id} href={`/schemes/${s.slug}`}>{s.title}</Chip>
-                  )) : (<>
-                  {/* The mockup's chips until staff link schemes to this pillar (pillar_schemes, 0017). */}
-                  <Chip href="/schemes">
-                    Mudra Yojana
-                  </Chip>
-                  <Chip href="/schemes">
-                    PMEGP
-                  </Chip>
-                  {" "}
-                  <Chip href="/schemes">
-                    CGTMSE
-                  </Chip>
-                  <Chip href="/schemes">
-                    PM Vishwakarma
-                  </Chip>
-                  </>)}
-                </div>
-              </div>
-              <div style={{ marginTop: "16px", border: "1px solid var(--rule)", padding: "20px" }}>
-                <h4 className="h-sm">
-                  {t("projects")}
-                </h4>
-                {projects.length ? (
-                  <ul className="small" style={{ marginTop: "6px" }}>
-                    {projects.map((p) => (
-                      <li key={p.id}>
-                        <Link href={`/projects/${p.slug}`}>{p.title}</Link>
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <p className="small ph" lang="en" style={{ marginTop: "6px" }}>
-                    Filled from the projects collection.
-                  </p>
+            {(!pillar || image || related.length > 0 || projects.length > 0) && (
+              <aside>
+                {(!pillar || image) && (
+                  <SlotShot image={image} className="tall" style={{ minHeight: "300px" }}>
+                    <p lang="en">
+                      Photograph — hands at work. A skill being performed. Faces optional.
+                      {/* cms: pillar.image */}
+                    </p>
+                  </SlotShot>
                 )}
-                <Button ghost sm style={{ marginTop: "12px" }} href="/projects">
-                  {t("seeProjects")}
-                </Button>
-              </div>
-            </aside>
+                {(!pillar || related.length > 0) && (
+                  <div style={{ marginTop: !pillar || image ? "22px" : "0", border: "1px solid var(--rule)", padding: "20px" }}>
+                    <h2 className="h-sm">
+                      {t("related")}
+                    </h2>
+                    <p className="small" style={{ marginTop: "6px" }}>
+                      {t("relatedText")}
+                    </p>
+                    <div style={{ display: "flex", flexWrap: "wrap", gap: "7px", marginTop: "12px" }}>
+                      {pillar ? related.map((s) => (
+                        <Chip key={s.id} href={`/schemes/${s.slug}`} lang={lang(s.title)}>{s.title}</Chip>
+                      )) : (<>
+                      <Chip href="/schemes" lang="en">
+                        Mudra Yojana
+                      </Chip>
+                      <Chip href="/schemes" lang="en">
+                        PMEGP
+                      </Chip>
+                      {" "}
+                      <Chip href="/schemes" lang="en">
+                        CGTMSE
+                      </Chip>
+                      <Chip href="/schemes" lang="en">
+                        PM Vishwakarma
+                      </Chip>
+                      </>)}
+                    </div>
+                  </div>
+                )}
+                {(!pillar || projects.length > 0) && (
+                  <div style={{ marginTop: "16px", border: "1px solid var(--rule)", padding: "20px" }}>
+                    <h2 className="h-sm">
+                      {t("projects")}
+                    </h2>
+                    {projects.length ? (
+                      <ul className="small" style={{ marginTop: "6px" }}>
+                        {projects.map((p) => (
+                          <li key={p.id}>
+                            <Link href={`/projects/${p.slug}`} lang={lang(p.title)}>{p.title}</Link>
+                          </li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <p className="small ph" lang="en" style={{ marginTop: "6px" }}>
+                        Filled from the projects collection.
+                      </p>
+                    )}
+                    <Button ghost sm style={{ marginTop: "12px" }} href="/projects">
+                      {t("seeProjects")}
+                    </Button>
+                  </div>
+                )}
+              </aside>
+            )}
           </div>
         </div>
       </section>

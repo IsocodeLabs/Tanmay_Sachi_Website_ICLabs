@@ -2,6 +2,7 @@
 
 import { startTransition, useActionState, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/primitives";
+import { useAnswerFocus } from "@/components/ui/use-answer-focus";
 import type { FormState } from "./content-form";
 
 type Props = {
@@ -18,6 +19,7 @@ const DESCRIPTION_MAX = 170;
 /** One page's search title, description, main version, share image and noindex, with a preview that follows the typing. */
 export function SeoForm({ action, page, initial, images }: Props) {
   const [state, run, pending] = useActionState(action, { status: "idle" });
+  const ref = useAnswerFocus(state);
   const [title, setTitle] = useState(initial.title);
   const [description, setDescription] = useState(initial.description);
   const [imageId, setImageId] = useState(images.some((i) => i.id === initial.og_media_id) ? initial.og_media_id : "");
@@ -31,7 +33,7 @@ export function SeoForm({ action, page, initial, images }: Props) {
   }
 
   return (
-    <form action={run} onSubmit={submit} className="adm-form">
+    <form ref={ref} action={run} onSubmit={submit} className="adm-form">
       <input type="hidden" name="path" value={page.path} />
       <input type="hidden" name="locale" value={page.locale} />
       <div className="field">

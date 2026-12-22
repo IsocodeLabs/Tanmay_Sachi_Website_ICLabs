@@ -55,6 +55,9 @@ export default async function EnquiryPage({ params, searchParams }: { params: Pr
         </div>
         <Button type="submit" sm>Save</Button>
       </form>
+      {l.enquiry_type === "volunteering" && !l.callback_time && (
+        <p className="small" style={{ marginTop: "8px" }}>If this person joins you, choose Placed as volunteer. Other volunteer applications are deleted a year after they arrive once an administrator turns that on.</p>
+      )}
 
       <section aria-labelledby="delete" style={{ borderTop: "1px solid var(--rule)", paddingTop: "20px", marginTop: "40px" }}>
         <h2 id="delete" className="h-sm">Delete on request</h2>

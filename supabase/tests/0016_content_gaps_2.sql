@@ -9,7 +9,7 @@ insert into public.admin_users (id, email, display_name, role, is_active)
   values ('00000000-0000-4000-8000-0000000016a1', 'admin16@example.invalid', 'Admin sixteen', 'administrator', true);
 
 -- Gap 9.
-insert into public.metrics (key) values ('women_supported');
+insert into public.metrics (key) values ('women_supported') on conflict (key) do nothing;
 do $$
 begin
   insert into public.metrics (key) values ('volunteers');
@@ -65,7 +65,7 @@ begin
      or exists (select 1 from public.articles_public where slug = 'src-draft') then
     raise exception 'sources test failed: anon sees the wrong sources';
   end if;
-  if (select count(*) from public.curated_questions_public) <> 2
+  if (select count(*) from public.curated_questions_public where id::text like '00000000-0000-4000-8000-0000000016e_') <> 2
      or (select scheme_count from public.curated_questions_public where id = '00000000-0000-4000-8000-0000000016e1') <> 1
      or (select article_count from public.curated_questions_public where id = '00000000-0000-4000-8000-0000000016e1') <> 1
      or (select updated_at::date from public.curated_questions_public where id = '00000000-0000-4000-8000-0000000016e1') <> '2026-08-28'

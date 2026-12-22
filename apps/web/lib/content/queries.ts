@@ -3,8 +3,9 @@ import { z } from "zod";
 
 /*
  * The public site's reads (TDD §7.2): only *_public views, every row checked
- * with Zod, and an empty result rather than an error when the database is not
- * configured or a read fails (the code is logged, never the data). Each
+ * with Zod, and an empty result when no database is configured. A failed read
+ * throws, so the cache keeps the last good answer instead of remembering an
+ * empty one, which would put the design's sample text on a published page. Each
  * function takes the client so the tests can hand in a stub; ./index.ts is
  * what pages import, with the cache tags.
  *
@@ -17,12 +18,16 @@ export type Locale = "en" | "hi";
 export type Db = Pick<SupabaseClient, "from"> | null;
 type Query = ReturnType<ReturnType<SupabaseClient["from"]>["select"]>;
 
+// No such view or column: the code is newer than the database, so there is nothing to show yet.
+const NOT_THERE_YET = ["42P01", "42703", "PGRST205"];
+
 async function read<S extends z.ZodType>(db: Db, view: string, schema: S, filter: (q: Query) => Query = (q) => q): Promise<z.output<S>[]> {
   if (!db) return [];
   const { data, error } = await filter(db.from(view).select("*"));
   if (error) {
     console.error(`${view} read failed`, error.code);
-    return [];
+    if (NOT_THERE_YET.includes(error.code)) return [];
+    throw new Error(`${view} read failed`);
   }
   return ((data ?? []) as unknown[]).flatMap((row) => {
     const parsed = schema.safeParse(row);
@@ -185,7 +190,7 @@ export async function getMetrics(db: Db, locale: Locale, keys: string[]) {
 
 const Document = z.object({
   id: z.string(),
-  kind: z.enum(["annual_report", "audited_accounts", "policy", "registration", "other", "utilisation_statement", "income_tax_filing"]),
+  kind: z.enum(["annual_report", "audited_accounts", "policy", "registration", "other", "utilisation_statement", "income_tax_filing", "organisation_profile"]),
   title: Bi,
   period: str,
   file_path: z.string(),
@@ -283,6 +288,8 @@ const Project = z.object({
   outcomes: Bi,
   utilisation: Bi,
   shortfall_note: Bi,
+  // Added in 0045: absent until that migration is applied.
+  plan: Text,
   // Total only, and null unless the project opted in (0016).
   raised_paise: laterNum,
 });

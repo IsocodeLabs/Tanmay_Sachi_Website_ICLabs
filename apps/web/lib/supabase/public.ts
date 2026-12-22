@@ -22,6 +22,9 @@ export function supabaseConfig(): { url: string; key: string } | null {
   return url && key ? { url, key } : null;
 }
 
+/** The public address of an uploaded PDF (admin Documents, 0020). */
+export const documentUrl = (path: string) => `${supabaseConfig()?.url}/storage/v1/object/public/documents-public/${path}`;
+
 /** The public database client, or null when this environment has no database configured. */
 export function publicDb(): SupabaseClient | null {
   if (client !== undefined) return client;

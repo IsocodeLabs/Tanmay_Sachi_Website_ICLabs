@@ -134,7 +134,7 @@ export default async function DonationsPage({ searchParams }: { searchParams: Pr
                       <input id={`r-${d.id}`} name="refund" placeholder="₹" inputMode="decimal" required style={{ width: "90px" }} />
                       <label className="sr-only" htmlFor={`n-${d.id}`}>Refund note</label>
                       <input id={`n-${d.id}`} name="refund_note" placeholder="Note" required style={{ width: "160px" }} />
-                      <Button type="submit" ghost sm>Refund</Button>
+                      <Button type="submit" ghost sm>Refund<span className="sr-only"> {formatPaise(d.amount_paise)}, {new Date(d.received_at).toLocaleDateString("en-IN")}</span></Button>
                       {d.project_id && <RaisedPreview raised={{ [d.project_id]: raised.get(d.project_id) ?? 0 }} amountField="refund" projectId={d.project_id} sign={-1} />}
                     </form>
                   ))}

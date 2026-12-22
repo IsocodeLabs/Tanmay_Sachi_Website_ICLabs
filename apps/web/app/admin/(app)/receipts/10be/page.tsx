@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { allRows } from "@/lib/all-rows";
 import { formatDate } from "@/lib/format/date";
 import { formatPaise } from "@/lib/format/money";
 import { byDonor, MODE_LABEL, registration, TYPE_LABEL, type Receipt } from "@/lib/receipts";
@@ -21,11 +22,12 @@ export default async function Form10bePage({ searchParams }: { searchParams: Pro
   const { fy = "" } = await searchParams;
   if (!/^\d{4}-\d{2}$/.test(fy)) notFound();
   const db = await adminDb();
-  const [{ data: filing }, { data: receipts }, s] = await Promise.all([
+  const [{ data: filing }, { data: receipts, error }, s] = await Promise.all([
     db.from("form_10bd_filings").select("acknowledgement_number, filed_on").eq("financial_year", fy).maybeSingle(),
-    db.from("receipts").select(RECEIPT_COLUMNS).eq("financial_year", fy).is("voided_at", null).order("serial").returns<Receipt[]>(),
+    allRows((from, to) => db.from("receipts").select(RECEIPT_COLUMNS).eq("financial_year", fy).is("voided_at", null).order("serial").range(from, to).returns<Receipt[]>()),
     loadSettings(db),
   ]);
+  if (error) throw new Error("Could not read every receipt."); // some certificates missing would go unnoticed
   if (!filing) {
     return (
       <>
@@ -34,7 +36,7 @@ export default async function Form10bePage({ searchParams }: { searchParams: Pro
       </>
     );
   }
-  const donors = byDonor(receipts ?? [], s).map((group) => ({ group, reg: registration(group[0]!, s) }));
+  const donors = byDonor(receipts, s).map((group) => ({ group, reg: registration(group[0]!, s) }));
 
   return (
     <>
@@ -86,10 +88,10 @@ export default async function Form10bePage({ searchParams }: { searchParams: Pro
                 </tr>
               </tbody>
             </table>
-            <footer style={{ marginTop: "32px" }}>
+            <div style={{ marginTop: "32px" }}>
               <p>{s.signatory_name ?? "—"}</p>
               <p className="small">{s.signatory_designation ?? "Authorised signatory"}</p>
-            </footer>
+            </div>
           </article>
         ))}
       </div>
