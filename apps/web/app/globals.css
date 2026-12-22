@@ -179,7 +179,7 @@ section.tight{padding:60px 0}
 .scheme .foot{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:auto;
   padding-top:12px;border-top:1px solid var(--rule);flex-wrap:wrap}
 .syncbar{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;padding:13px 16px;background:var(--ink);color:#EDE9E3;font-size:13.5px}
-.syncbar .dot{background:#5FCF74;box-shadow:0 0 0 3px rgba(95,207,116,.2)}
+.syncbar .dot{display:inline-block;vertical-align:middle;margin-right:8px;background:#5FCF74;box-shadow:0 0 0 3px rgba(95,207,116,.2)}
 
 /* ============ pillars / lists ============ */
 .rowlist{border-top:1px solid var(--rule)}
