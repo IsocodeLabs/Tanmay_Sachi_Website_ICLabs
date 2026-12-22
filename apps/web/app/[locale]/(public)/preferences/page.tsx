@@ -4,6 +4,7 @@ import type { Locale } from "@/i18n/routing";
 import { AlertChoices } from "@/components/alerts/alert-choices";
 import { SegmentSelect } from "@/components/newsletter/segment-select";
 import { Button } from "@/components/ui/primitives";
+import { Result } from "@/components/ui/result";
 import { getAlertCategories } from "@/lib/content";
 import { parsePreferences } from "@/lib/forms/alerts";
 import { hashToken, LINK_TOKEN, type List } from "@/lib/forms/newsletter";
@@ -61,7 +62,7 @@ export default async function PreferencesPage({ params, searchParams }: Props) {
         <h1 className="h-xl">{t("title")}</h1>
         <p className="lede" style={{ marginTop: "16px" }}>{t("intro")}</p>
         <p style={{ marginTop: "12px" }}>{t("records")}</p>
-        {saved && <p role={saved === "yes" ? "status" : "alert"} style={{ marginTop: "16px" }}>{t(saved === "yes" ? "saved" : "notSaved")}</p>}
+        {saved && <Result role={saved === "yes" ? "status" : "alert"} style={{ marginTop: "16px" }}>{t(saved === "yes" ? "saved" : "notSaved")}</Result>}
         {!prefs && <p style={{ marginTop: "16px" }}>{t(!valid ? "noToken" : error || !db ? "unavailable" : "none")}</p>}
         {prefs?.newsletter && (
           <div style={box}>

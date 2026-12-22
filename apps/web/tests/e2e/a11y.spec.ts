@@ -38,3 +38,24 @@ for (const vp of VIEWPORTS) {
     }
   });
 }
+
+test("no page skips a heading level", async ({ page }) => {
+  test.setTimeout(180_000);
+  const skipped: string[] = [];
+  for (const route of ROUTES) {
+    await page.goto(route);
+    const levels = await page.locator("main").locator("h1, h2, h3, h4").evaluateAll((all) => all.filter((h) => h.checkVisibility()).map((h) => Number(h.tagName[1])));
+    if (levels.some((level, i) => i > 0 && level > levels[i - 1]! + 1)) skipped.push(`${route} ${levels.join("")}`);
+  }
+  expect(skipped).toEqual([]);
+});
+
+test("the skip link and a link to another page move the keyboard to the page", async ({ page }) => {
+  await page.goto("/en/about");
+  await page.locator(".skip").focus();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("main")).toBeFocused();
+  await page.locator("footer").getByRole("link", { name: "Projects" }).press("Enter");
+  await expect(page).toHaveURL(/\/en\/projects$/);
+  await expect(page.locator("main")).toBeFocused();
+});

@@ -3,9 +3,10 @@ import { Link } from "@/i18n/navigation";
 import { staticMetadata } from "@/lib/page-metadata";
 import { ToggleGroup } from "@/components/ui/toggle-group";
 import { FilterLinks } from "@/components/ui/filter-links";
-import { Badge, type BadgeVariant } from "@/components/ui/primitives";
+import { Badge, Progress, type BadgeVariant } from "@/components/ui/primitives";
 import { getProjects, type Locale } from "@/lib/content";
 import { formatPaise } from "@/lib/format/money";
+import { textLang } from "@/lib/i18n/content";
 
 // Reads the address bar, so it is never cached. Must be said: no page is built ahead (app/[locale]/layout.tsx), so Next cannot find out.
 export const dynamic = "force-dynamic";
@@ -19,12 +20,14 @@ const STATUS: Record<"upcoming" | "active" | "completed", BadgeVariant> = { upco
 
 export default async function ProjectsPage({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<{ status?: string }> }) {
   const { locale } = await params;
-  const [all, { status }, t, tf] = await Promise.all([
+  const [all, { status }, t, tf, tp] = await Promise.all([
     getProjects(locale as Locale),
     searchParams,
     getTranslations({ locale, namespace: "ProjectsPage" }),
     getTranslations({ locale, namespace: "Filters" }),
+    getTranslations({ locale, namespace: "ProjectPage" }),
   ]);
+  const lang = (text: string | null | undefined) => textLang(locale, text);
   const projects = status ? all.filter((p) => p.status === status) : all;
   const statuses = (Object.keys(STATUS) as Array<keyof typeof STATUS>).filter((s) => all.some((p) => p.status === s));
   return (
@@ -57,16 +60,16 @@ export default async function ProjectsPage({ params, searchParams }: { params: P
             <div className="rowlist">
               {projects.map((p) => (
                 <Link key={p.id} className="row" href={`/projects/${p.slug}`}>
-                  <h3>
+                  <h2 lang={lang(p.title)}>
                     {p.title}
-                    {p.location && <div className="spine">{p.location}</div>}
-                  </h3>
+                    {p.location && <div className="spine" lang={lang(p.location)}>{p.location}</div>}
+                  </h2>
                   <div>
-                    <p>{p.summary}</p>
+                    <p lang={lang(p.summary)}>{p.summary}</p>
                     {p.status === "completed" ? (
                       p.outcomes || p.utilisation || p.shortfall_note ? (
                         [p.outcomes, p.utilisation, p.shortfall_note].filter(Boolean).map((text, i) => (
-                          <p key={i} className="small">{text}</p>
+                          <p key={i} className="small" lang={lang(text)}>{text}</p>
                         ))
                       ) : (
                         <p className="small">
@@ -75,11 +78,7 @@ export default async function ProjectsPage({ params, searchParams }: { params: P
                       )
                     ) : (
                       <>
-                        {p.progress_percent != null && (
-                          <div className="bar" style={{ maxWidth: "280px" }}>
-                            <i style={{ width: `${p.progress_percent}%` }} />
-                          </div>
-                        )}
+                        <Progress percent={p.progress_percent} label={tp("funding")} style={{ maxWidth: "280px" }} />
                         {/* The list read has no target, so only the raised figure is shown. */}
                         {p.raised_paise != null && <p className="small">{t("raised", { amount: formatPaise(p.raised_paise, locale as Locale) })}</p>}
                       </>
@@ -94,13 +93,13 @@ export default async function ProjectsPage({ params, searchParams }: { params: P
           ) : (
           <div className="rowlist" lang="en">
             <Link className="row" href="/projects/featured">
-              <h3 className="ph">
+              <h2 className="ph">
                 Project name
                 {/* cms: project.name */}
                 <div className="spine ph">
                   District, state
                 </div>
-              </h3>
+              </h2>
               <div>
                 <p className="ph">
                   One-line impact statement. What this project is for, in a sentence a donor can repeat.
@@ -120,12 +119,12 @@ export default async function ProjectsPage({ params, searchParams }: { params: P
             </Link>
             {" "}
             <Link className="row" href="/projects/featured">
-              <h3 className="ph">
+              <h2 className="ph">
                 Project name
                 <div className="spine ph">
                   District, state
                 </div>
-              </h3>
+              </h2>
               <div>
                 <p className="ph">
                   One-line impact statement.
@@ -145,12 +144,12 @@ export default async function ProjectsPage({ params, searchParams }: { params: P
             </Link>
             {" "}
             <Link className="row" href="/projects/featured">
-              <h3 className="ph">
+              <h2 className="ph">
                 Project name
                 <div className="spine ph">
                   District, state
                 </div>
-              </h3>
+              </h2>
               <div>
                 <p className="ph">
                   One-line impact statement.

@@ -7,7 +7,7 @@ import { PrintButton } from "@/components/ui/print-button";
 import { getArticleBySlug, getArticles, getRelatedSchemes, type Locale } from "@/lib/content";
 import { TextBlock } from "@/components/ui/text-block";
 import { articleBlocks } from "@/lib/content/article";
-import { hasPublishedContent } from "@/lib/i18n/content";
+import { hasPublishedContent, textLang } from "@/lib/i18n/content";
 import { formatDate } from "@/lib/format/date";
 import { JsonLd } from "@/components/json-ld";
 import { articleLd, breadcrumbLd } from "@/lib/json-ld";
@@ -40,6 +40,7 @@ export default async function ArticlePage({ params }: Props) {
   const [t, tf] = await Promise.all([getTranslations({ locale, namespace: "ArticlePage" }), getTranslations({ locale, namespace: "Filters" })]);
   // The page's own labels stay in the page's language inside an article shown in English.
   const ui = (!a || a.fellBack) && hasPublishedContent(locale as Locale) ? locale : undefined;
+  const lang = (text: string | null | undefined) => textLang(locale, text);
   const related = a ? await getRelatedSchemes(locale as Locale, "article", a.id) : [];
   const blocks = articleBlocks(a?.body ?? "");
   const contents = blocks.filter((b) => b.heading);
@@ -72,7 +73,7 @@ export default async function ArticlePage({ params }: Props) {
           {a ? (
             <div className="arthead">
               <div className="kind" lang={ui} style={{ fontSize: "13px", fontWeight: "500", color: "var(--coral-ink)" }}>
-                {[tf(`kind.${a.kind}`), a.topic].filter(Boolean).join(" · ")}
+                {tf(`kind.${a.kind}`)}{a.topic && <> · <span lang={lang(a.topic)}>{a.topic}</span></>}
               </div>
               <h1 className="h-xl" style={{ marginTop: "10px" }}>
                 {a.title}
@@ -112,7 +113,7 @@ export default async function ArticlePage({ params }: Props) {
                 </span>
                 {" "}
                 <span className="small">
-                  Available in हिंदी
+                  Available in <span lang="hi">हिंदी</span>
                 </span>
                 {pdf}
               </div>
@@ -126,7 +127,7 @@ export default async function ArticlePage({ params }: Props) {
             <div className="artbody" lang={a ? undefined : "en"}>
               {a ? (
                 // body is plain text ({text}); blank lines separate paragraphs, "## " starts a heading.
-                blocks.map((b, i) => (b.heading ? <h3 key={i} id={b.id}>{b.text}</h3> : <TextBlock key={i} block={b} />))
+                blocks.map((b, i) => (b.heading ? <h2 key={i} id={b.id}>{b.text}</h2> : <TextBlock key={i} block={b} />))
               ) : (
               <>
               <p>
@@ -135,15 +136,15 @@ export default async function ArticlePage({ params }: Props) {
               <p>
                 This guide assumes a first-time applicant, a business under ₹10 lakh, and no accountant. It takes about a day to do properly.
               </p>
-              <h3 id="s1">
+              <h2 id="s1">
                 1. Say what the business is in one sentence
-              </h3>
+              </h2>
               <p>
                 Not &quot;tailoring and related activities.&quot; Write &quot;a tailoring unit stitching school uniforms and blouses, operating from a rented room in the village market, run by me with one helper.&quot; A reader who cannot picture the business in ten seconds will not read the next page carefully.
               </p>
-              <h3 id="s2">
+              <h2 id="s2">
                 2. Show that you already know the trade
-              </h3>
+              </h2>
               <p>
                 This is the single most persuasive page in the file, and the one most applicants skip. Include whichever of these you have:
               </p>
@@ -164,42 +165,42 @@ export default async function ArticlePage({ params }: Props) {
               <p>
                 Existing informal income is not a weakness in the file. It is evidence. Say it plainly.
               </p>
-              <h3 id="s3">
+              <h2 id="s3">
                 3. Cost the machine, not the dream
-              </h3>
+              </h2>
               <p>
                 List every item you will buy with actual quoted prices, on the supplier&apos;s letterhead if you can get it. Two quotes for anything above ₹25,000. A cost sheet with round numbers reads as guesswork; a cost sheet with ₹8,340 in it reads as someone who has been to the shop.
               </p>
               <blockquote>
                 A cost sheet with round numbers reads as guesswork. A cost sheet with ₹8,340 in it reads as someone who has been to the shop.
               </blockquote>
-              <h3 id="s4">
+              <h2 id="s4">
                 4. Be honest about the working capital
-              </h3>
+              </h2>
               <p>
                 Most first businesses fail on working capital, not on equipment, and experienced lenders know this. Show three months of cloth, thread, electricity, rent and your own basic drawings. Asking for slightly more and justifying it is stronger than asking for too little and going back in month four.
               </p>
-              <h3 id="s5">
+              <h2 id="s5">
                 5. Make the income projection boring
-              </h3>
+              </h2>
               <p>
                 Pieces per day, days per month, price per piece, minus material cost. One table. Use a conservative number and say why it is conservative. Projections that show a business tripling in year two are read as fiction and they weaken the whole file.
               </p>
-              <h3 id="s6">
+              <h2 id="s6">
                 6. Name your buyers
-              </h3>
+              </h2>
               <p>
                 &quot;Local market&quot; is not a market. Two schools, one boutique and the weekly haat is a market. If you have spoken to them, say so and give the name of the person you spoke to.
               </p>
-              <h3 id="s7">
+              <h2 id="s7">
                 7. Attach the documents in the order the form lists them
-              </h3>
+              </h2>
               <p>
                 Aadhaar, PAN, address proof, Udyam registration, caste certificate if you are claiming a special category, quotations, photographs, bank statements. Number the pages. An organised file is read differently from a loose bundle, and that difference is not rational, but it is real.
               </p>
-              <h3 id="s8">
+              <h2 id="s8">
                 Before you go to the branch
-              </h3>
+              </h2>
               <ul>
                 <li>
                   Complete Udyam registration first. It is free and it takes twenty minutes.
@@ -219,13 +220,13 @@ export default async function ArticlePage({ params }: Props) {
               <div className="sources">
                 {a && a.sources.length > 0 && (
                 <>
-                <h4 className="h-sm" lang={ui}>
+                <h2 className="h-sm" lang={ui}>
                   {t("sources")}
-                </h4>
+                </h2>
                 <ul>
                   {a.sources.map((src) => (
                     <li key={src.url + src.title}>
-                      <a href={src.url} rel="noopener noreferrer" target="_blank">{src.title}</a>
+                      <a href={src.url} rel="noopener noreferrer" target="_blank" lang={lang(src.title)}>{src.title}</a>
                       {src.date && <> · {formatDate(src.date, locale as Locale, { month: "long" })}</>}
                     </li>
                   ))}
@@ -234,9 +235,9 @@ export default async function ArticlePage({ params }: Props) {
                 )}
                 {!a && (
                 <>
-                <h4 className="h-sm">
+                <h2 className="h-sm">
                   Sources and further reading
-                </h4>
+                </h2>
                 <ul>
                   <li>
                     Pradhan Mantri Mudra Yojana — official scheme documentation, mudra.org.in
@@ -263,8 +264,8 @@ export default async function ArticlePage({ params }: Props) {
               {a && (contents.length > 0 || related.length > 0) && (
                 <div className="toc">
                   {contents.length > 0 && (
-                    <nav aria-label={t("onThisPage")}>
-                      <h4 lang={ui}>{t("onThisPage")}</h4>
+                    <nav aria-labelledby="toc-title">
+                      <h2 id="toc-title" lang={ui}>{t("onThisPage")}</h2>
                       {contents.map((h) => (
                         <a key={h.id} href={`#${h.id}`}>{h.text}</a>
                       ))}
@@ -272,9 +273,9 @@ export default async function ArticlePage({ params }: Props) {
                   )}
                   {related.length > 0 && (
                     <div style={contents.length > 0 ? { marginTop: "22px", paddingTop: "18px", borderTop: "1px solid var(--rule)" } : undefined}>
-                      <h4 lang={ui}>{t("relatedSchemes")}</h4>
+                      <h2 lang={ui}>{t("relatedSchemes")}</h2>
                       {related.map((s) => (
-                        <Link key={s.id} href={`/schemes/${s.slug}`}>{s.title}</Link>
+                        <Link key={s.id} href={`/schemes/${s.slug}`} lang={lang(s.title)}>{s.title}</Link>
                       ))}
                     </div>
                   )}
@@ -282,9 +283,9 @@ export default async function ArticlePage({ params }: Props) {
               )}
               {!a && (
               <div className="toc" lang="en">
-                <h4>
+                <h2>
                   On this page
-                </h4>
+                </h2>
                 <a href="#s1">
                   Say what the business is
                 </a>
@@ -317,9 +318,9 @@ export default async function ArticlePage({ params }: Props) {
                   Before the branch
                 </a>
                 <div style={{ marginTop: "22px", paddingTop: "18px", borderTop: "1px solid var(--rule)" }}>
-                  <h4>
+                  <h2>
                     Related schemes
-                  </h4>
+                  </h2>
                   <Link href="/schemes">
                     Mudra Yojana
                   </Link>

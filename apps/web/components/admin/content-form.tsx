@@ -2,6 +2,7 @@
 
 import { startTransition, useActionState, type FormEvent, type ReactNode } from "react";
 import { Button } from "@/components/ui/primitives";
+import { useAnswerFocus } from "@/components/ui/use-answer-focus";
 
 /*
  * One form for every bilingual content type (articles, site pages, projects).
@@ -35,6 +36,7 @@ type Props = {
 
 export function ContentForm({ action, initial, fields, translated, submitLabel = "Save", children }: Props) {
   const [state, run, pending] = useActionState(action, { status: "idle" });
+  const ref = useAnswerFocus(state);
   const v = state.status === "error" ? state.values : initial;
 
   function submit(event: FormEvent<HTMLFormElement>) {
@@ -44,14 +46,14 @@ export function ContentForm({ action, initial, fields, translated, submitLabel =
   }
 
   return (
-    <form action={run} onSubmit={submit} noValidate className="adm-form">
+    <form ref={ref} action={run} onSubmit={submit} noValidate className="adm-form">
       <div className="adm-grid">
         {fields.map((f) => (
           <Input key={f.name} field={f} value={v[f.name]} />
         ))}
       </div>
       {translated.length > 0 && (["en", "hi"] as const).map((locale) => (
-        <fieldset key={locale} lang={locale} style={{ border: "1px solid var(--rule)", padding: "20px", margin: "24px 0" }}>
+        <fieldset key={locale} style={{ border: "1px solid var(--rule)", padding: "20px", margin: "24px 0" }}>
           <legend className="h-sm" style={{ padding: "0 8px" }}>
             {locale === "en" ? "English" : "Hindi (optional)"}
           </legend>
@@ -61,6 +63,7 @@ export function ContentForm({ action, initial, fields, translated, submitLabel =
               key={f.name}
               field={{ ...f, name: `${locale}_${f.name}`, required: locale === "en" && f.required }}
               value={v[`${locale}_${f.name}`]}
+              lang={locale}
             />
           ))}
           </div>
@@ -79,14 +82,15 @@ export function ContentForm({ action, initial, fields, translated, submitLabel =
   );
 }
 
-function Input({ field: f, value }: { field: Field; value?: string }) {
+/** `lang` is the language of what is typed; the labels are English. */
+function Input({ field: f, value, lang }: { field: Field; value?: string; lang?: "en" | "hi" }) {
   const hintId = f.hint ? `${f.name}-hint` : undefined;
   const hint = f.hint && (
     <div className="hint" id={hintId}>
       {f.hint}
     </div>
   );
-  const common = { id: f.name, name: f.name, defaultValue: value, required: f.required, "aria-describedby": hintId };
+  const common = { id: f.name, name: f.name, lang, defaultValue: value, required: f.required, "aria-describedby": hintId };
   if (f.type === "checkbox") {
     return (
       <div className="field wide">
@@ -100,7 +104,7 @@ function Input({ field: f, value }: { field: Field; value?: string }) {
   }
   return (
     <div className={f.type === "textarea" || f.type === "file" ? "field wide" : "field"}>
-      <label htmlFor={f.name}>{f.label}</label>
+      <label htmlFor={f.name}>{f.label}{f.required && " (required)"}</label>
       {f.type === "file" ? (
         // A browser never re-fills a file input, so it takes no value.
         <input type="file" id={f.name} name={f.name} accept={f.accept} required={f.required} aria-describedby={hintId} />

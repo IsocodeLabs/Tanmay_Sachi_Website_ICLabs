@@ -4,6 +4,7 @@ import { staticMetadata } from "@/lib/page-metadata";
 import { Badge, Led, type BadgeVariant } from "@/components/ui/primitives";
 import { SlotShot } from "@/components/ui/slot-shot";
 import { getPillars, getSlotImages, type Locale } from "@/lib/content";
+import { textLang } from "@/lib/i18n/content";
 
 // Ported from the Approved Design, page #p-work. Pillars come from pillars_public;
 // the mockup's copy below shows only while none is published.
@@ -70,6 +71,7 @@ export default async function WorkPage({ params }: { params: Promise<{ locale: s
         status: p.status,
       }))
     : FALLBACK;
+  const lang = (text: string | null | undefined) => textLang(locale, text);
   return (
     <>
       <div className="pagehead">
@@ -93,15 +95,15 @@ export default async function WorkPage({ params }: { params: Promise<{ locale: s
         <div className="wrap">
           <div className="rowlist">
             {rows.map((p) => (
-              <Link key={p.title} className="row" lang={pillars.length ? undefined : "en"} href={`/work/${p.slug}`}>
-                <h3>
+              <Link key={p.title} className="row" href={`/work/${p.slug}`}>
+                <h2 lang={lang(p.title)}>
                   {p.title}
-                  {p.spine && <div className="spine">{p.spine}</div>}
-                </h3>
+                  {p.spine && <div className="spine" lang={lang(p.spine)}>{p.spine}</div>}
+                </h2>
                 <div>
-                  <p>{p.summary}</p>
+                  <p lang={lang(p.summary)}>{p.summary}</p>
                   {p.measured && (
-                    <p className="small" style={{ marginTop: "8px" }}>
+                    <p className="small" lang={lang(p.measured)} style={{ marginTop: "8px" }}>
                       {p.measured}
                     </p>
                   )}
@@ -116,7 +118,7 @@ export default async function WorkPage({ params }: { params: Promise<{ locale: s
       </section>
       <section className="alt">
         <div className="wrap">
-          <Led>{t("layerTitle")}</Led>
+          <Led heading>{t("layerTitle")}</Led>
           <div className="two">
             <div>
               <p className="pull">
@@ -140,15 +142,15 @@ export default async function WorkPage({ params }: { params: Promise<{ locale: s
       </section>
       <section>
         <div className="wrap">
-          <Led>{t("howTitle")}</Led>
+          <Led heading>{t("howTitle")}</Led>
           <ol className="method">
             <li className="step">
               <div className="n">
                 1
               </div>
-              <h4>
+              <h3>
                 {t("step1")}
-              </h4>
+              </h3>
               <p>
                 {t("step1Text")}
               </p>
@@ -157,9 +159,9 @@ export default async function WorkPage({ params }: { params: Promise<{ locale: s
               <div className="n">
                 2
               </div>
-              <h4>
+              <h3>
                 {t("step2")}
-              </h4>
+              </h3>
               <p>
                 {t("step2Text")}
               </p>
@@ -168,9 +170,9 @@ export default async function WorkPage({ params }: { params: Promise<{ locale: s
               <div className="n">
                 3
               </div>
-              <h4>
+              <h3>
                 {t("step3")}
-              </h4>
+              </h3>
               <p>
                 {t("step3Text")}
               </p>
@@ -179,9 +181,9 @@ export default async function WorkPage({ params }: { params: Promise<{ locale: s
               <div className="n">
                 4
               </div>
-              <h4>
+              <h3>
                 {t("step4")}
-              </h4>
+              </h3>
               <p>
                 {t("step4Text")}
               </p>
@@ -190,9 +192,9 @@ export default async function WorkPage({ params }: { params: Promise<{ locale: s
               <div className="n">
                 5
               </div>
-              <h4>
+              <h3>
                 {t("step5")}
-              </h4>
+              </h3>
               <p>
                 {t("step5Text")}
               </p>

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { ConfirmDelete } from "@/components/admin/confirm-delete";
 import { ContentForm } from "@/components/admin/content-form";
 import { PublishControls } from "@/components/admin/publish-controls";
 import { Badge, Button } from "@/components/ui/primitives";
@@ -124,7 +125,7 @@ export default async function EditSchemePage({
               return (
                 <li key={t.id} style={{ display: "flex", gap: "16px", alignItems: "center", flexWrap: "wrap", padding: "8px 0", borderBottom: "1px solid var(--rule)" }}>
                   <span><strong>{label?.en}</strong>{label?.hi && <span lang="hi"> · {label.hi}</span>} · {range}</span>
-                  <form action={deleteTranche.bind(null, s.id, t.id)}><Button type="submit" ghost sm>Remove</Button></form>
+                  <ConfirmDelete action={deleteTranche.bind(null, s.id, t.id)} item={label?.en ?? "band"} label="Remove" />
                 </li>
               );
             })}

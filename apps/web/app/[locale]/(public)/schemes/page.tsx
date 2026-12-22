@@ -8,6 +8,7 @@ import { STATUS, bandText, sourceLine, syncFacts } from "@/components/schemes/sc
 import { Badge, Led, Source, TextLink } from "@/components/ui/primitives";
 import { getSyncStatus, getWomenSchemes, type Locale } from "@/lib/content";
 import { stateName } from "@/lib/forms/client";
+import { textLang } from "@/lib/i18n/content";
 
 // Reads the address bar, so it is never cached. Must be said: no page is built ahead (app/[locale]/layout.tsx), so Next cannot find out.
 export const dynamic = "force-dynamic";
@@ -43,6 +44,7 @@ export default async function SchemesPage({ params, searchParams }: { params: Pr
     ...distinct("category").map((v): [string, string, Filter] => [`category:${v}`, v, { ...active, category: v }]),
     ...distinct("state").map((v): [string, string, Filter] => [`state:${v}`, v === "central" ? t("central") : tState.has(v) ? tState(v) : stateName(v), { ...active, state: v }]),
   ];
+  const lang = (text: string | null | undefined) => textLang(locale, text);
   const isActive = (f: Filter) => FILTERS.every((k) => f[k] === active[k]);
   return (
     <>
@@ -92,7 +94,7 @@ export default async function SchemesPage({ params, searchParams }: { params: Pr
                 {t("all")}
               </Link>
               {chips.map(([key, label, f]) => (
-                <Link key={key} className="chip" href={href(f)} aria-current={isActive(f) ? "true" : undefined}>
+                <Link key={key} className="chip" href={href(f)} aria-current={isActive(f) ? "true" : undefined} lang={lang(label)}>
                   {label}
                 </Link>
               ))}
@@ -100,18 +102,22 @@ export default async function SchemesPage({ params, searchParams }: { params: Pr
           ) : (
             <ToggleGroup className="filters" label={t("filterLabel")} items={["All", "Business and credit", "Startup and innovation", "Skills and training", "Education", "Health and welfare", "Rural and SHG", "Open now", "Closing this month", "My state"]} />
           )}
-          {all.length && !schemes.length ? (
-            <p className="lede" style={{ marginTop: "18px" }}>
-              {t.rich("noMatch", { link: (c) => <Link href="/schemes">{c}</Link> })}
-            </p>
-          ) : schemes.length ? (
+          {/* Always there, so the text is read out when a filter leaves nothing. */}
+          <div role="status">
+            {all.length > 0 && !schemes.length && (
+              <p className="lede" style={{ marginTop: "18px" }}>
+                {t.rich("noMatch", { link: (c) => <Link href="/schemes">{c}</Link> })}
+              </p>
+            )}
+          </div>
+          {all.length > 0 && !schemes.length ? null : schemes.length ? (
             <>
               <div className="schemegrid" style={{ marginTop: "2px" }}>
                 {schemes.map((s) => (
-                  <article key={s.id} className="scheme" lang={s.fellBack ? "en" : undefined}>
+                  <article key={s.id} className="scheme">
                     <div className="top">
                       <h2>
-                        <Link href={`/schemes/${s.slug}`}>{s.title}</Link>
+                        <Link href={`/schemes/${s.slug}`} lang={lang(s.title)}>{s.title}</Link>
                       </h2>
                       <Badge variant={STATUS[s.status][1]}>{t(`status.${s.status}`)}</Badge>
                     </div>
@@ -120,32 +126,32 @@ export default async function SchemesPage({ params, searchParams }: { params: Pr
                         {t("stale")}
                       </p>
                     )}
-                    {s.summary && <p className="what">{s.summary}</p>}
+                    {s.summary && <p className="what" lang={lang(s.summary)}>{s.summary}</p>}
                     {s.tranches.length > 0 && (
                       <dl>
                         {s.tranches.map((b) => (
                           <div key={b.id}>
-                            <dt>{b.label}</dt>
-                            <dd>{bandText(b, locale, t)}</dd>
+                            <dt lang={lang(b.label)}>{b.label}</dt>
+                            <dd lang={lang(bandText(b, locale, t))}>{bandText(b, locale, t)}</dd>
                           </div>
                         ))}
                       </dl>
                     )}
-                    {s.body && <p className="small">{s.body}</p>}
+                    {s.body && <p className="small" lang={lang(s.body)}>{s.body}</p>}
                     <div className="foot">
                       <Source dot>{sourceLine(s, locale, t)}</Source>
-                      {s.source_url && <TextLink href={s.source_url}>{t("officialPage")}</TextLink>}
+                      {s.source_url && <TextLink href={s.source_url}>{t("officialPage")}<span className="sr-only" lang={lang(s.title)}> {s.title}</span></TextLink>}
                     </div>
                   </article>
                 ))}
               </div>
               <div className="mobonly" style={{ marginTop: "14px" }}>
                 {schemes.map((s) => (
-                  <a key={s.id} className="mtile" href={s.source_url ?? undefined} lang={s.fellBack ? "en" : undefined}>
-                    <span className="ic">₹</span>
+                  <a key={s.id} className="mtile" href={s.source_url ?? `/${locale}/schemes/${s.slug}`}>
+                    <span className="ic" aria-hidden="true">₹</span>
                     <div>
-                      <h2>{s.title}</h2>
-                      {s.category && <p>{s.category}</p>}
+                      <h2 lang={lang(s.title)}>{s.title}</h2>
+                      {s.category && <p lang={lang(s.category)}>{s.category}</p>}
                     </div>
                     <Badge variant={STATUS[s.status][1]}>{t(`status.${s.status}`)}</Badge>
                   </a>

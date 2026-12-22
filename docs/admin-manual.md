@@ -363,7 +363,7 @@ If nothing is being looked up, the page says why.
 4. Choose the **Type**. Use 307 if you are not sure; browsers remember 308 and 301 even after you switch the redirect off.
 5. Select **Save redirect**. It works within about a minute.
 
-**Switch off** keeps it unused; **Delete** removes it. **Import** takes up to 500 rows with the columns **from**, **to** and **status code**. If one row is wrong, nothing is imported and every wrong row is listed.
+**Switch off** keeps it unused; to remove it, tick **Sure?** and select **Delete**. **Import** takes up to 500 rows with the columns **from**, **to** and **status code**. If one row is wrong, nothing is imported and every wrong row is listed.
 
 The site refuses: a second redirect from the same address, a redirect to itself, loops and chains, the home page, anything under `/admin`, `/api` or `/_next`, and old addresses with a dot, such as `/about.html`.
 
@@ -425,7 +425,7 @@ These are the suggested questions on the Ask page.
 
 1. Under **Add a question**, write it in English (up to 300 characters) and select **Add as draft**.
 2. Write the **Short answer** (up to 1,000 characters). List the schemes and articles that answer it by web address, with commas. Select **Save**.
-3. Select **Publish**. Use ↑ and ↓ to change the order. **Delete** removes the question for good.
+3. Select **Publish**. Use ↑ and ↓ to change the order. To remove the question for good, tick **Sure?** and select **Delete**.
 
 The Ask page does not write answers itself. Visitors see only what staff have written and published.
 

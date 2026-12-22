@@ -11,6 +11,7 @@ import { formatPaise, rupeesToPaise } from "@/lib/format/money";
 import { DESIGNATIONS, FREQUENCIES, HONEYPOT_FIELD, PAN_COLLECTION_ENABLED } from "@/lib/forms/client";
 import { useAnswerFocus } from "@/components/ui/use-answer-focus";
 import { WaitedField } from "@/components/ui/waited-field";
+import { textLang } from "@/lib/i18n/content";
 
 type Checkout = Extract<DonationState, { status: "checkout" }>;
 
@@ -101,7 +102,7 @@ export function GiveForm({ tiers = [], project }: { tiers?: GivingTier[]; projec
       </h2>
       {project ? (
         <>
-          <p className="body" style={{ marginTop: "12px" }}>{t.rich("forProject", { title: project.title, b: (text) => <b>{text}</b> })}</p>
+          <p className="body" style={{ marginTop: "12px" }}>{t.rich("forProject", { title: project.title, b: (text) => <b lang={textLang(locale, project.title)}>{text}</b> })}</p>
           <p className="small" style={{ marginTop: "6px" }}><TextLink href="/give">{t("elsewhere")}</TextLink></p>
           <input type="hidden" name="designation" value="specific_project" />
           <input type="hidden" name="project" value={project.slug} />
@@ -167,7 +168,7 @@ export function GiveForm({ tiers = [], project }: { tiers?: GivingTier[]; projec
           <label htmlFor="da">
             {t("address")}
           </label>
-          <input id="da" name="address" defaultValue={values.address} autoComplete="street-address" placeholder={t("receiptHint")} required {...bad("address")} />
+          <input id="da" name="address" defaultValue={values.address} autoComplete="address-line1" placeholder={t("receiptHint")} required {...bad("address")} />
         </div>
         <label className="small" style={{ display: "flex", gap: "9px", alignItems: "flex-start", marginBottom: "16px" }}>
           <input type="checkbox" name="marketing" defaultChecked={values.marketing === "on"} style={{ width: "auto", marginTop: "4px" }} />

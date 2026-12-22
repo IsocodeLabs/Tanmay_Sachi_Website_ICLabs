@@ -43,7 +43,7 @@ export function AskPanel({ children }: { children: ReactNode }) {
   return (
     <div className="ask">
       <div className="ask-top">
-        <h3>{t("panelTitle")}</h3>
+        <h2>{t("panelTitle")}</h2>
         <span className="small">{t("panelLanguages")}</span>
       </div>
       <div className="askbox">

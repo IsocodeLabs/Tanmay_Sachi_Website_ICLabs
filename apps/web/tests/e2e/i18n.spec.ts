@@ -31,7 +31,7 @@ test.describe("English pages", () => {
     await expect(page.locator(".langnote")).toHaveCount(0);
     const pill = page.locator(".webhead a.lang");
     await expect(pill).toHaveText("हिंदी");
-    await expect(pill).toHaveAttribute("lang", "hi");
+    await expect(pill.locator("span")).toHaveAttribute("lang", "hi");
     await pill.click();
     await expect(page).toHaveURL(/\/hi\/work$/);
   });

@@ -1,6 +1,7 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { getCredentials, getOrganisation, type CredentialKey, type Locale } from "@/lib/content";
+import { textLang } from "@/lib/i18n/content";
 import { AnalyticsSettings } from "./analytics-consent";
 
 // Footer, verbatim from the Approved Design. The legal block reads the
@@ -13,7 +14,7 @@ export async function Footer() {
   const held = (label: string, key: CredentialKey) => {
     const c = creds[key];
     const text = c.is_granted ? c.value ?? t("granted") : c.public_note;
-    return <span className={text ? undefined : "ph"}>{label} {text || "——"}</span>;
+    return <span className={text ? undefined : "ph"}>{label} <span lang={textLang(locale, text)}>{text || "——"}</span></span>;
   };
   return (
     <footer>
@@ -23,7 +24,7 @@ export async function Footer() {
             <b>Tanmaysaachi Mahila Empower Foundation</b>{" "}
             {(!org || org.registered_address) && (
               <>
-                <span className={org?.registered_address ? undefined : "ph"} lang={org?.registered_address ? undefined : "en"}>{org?.registered_address || "Registered office address"}</span>
+                <span className={org?.registered_address ? undefined : "ph"} lang={org?.registered_address ? textLang(locale, org.registered_address) : "en"}>{org?.registered_address || "Registered office address"}</span>
                 <br />
               </>
             )}

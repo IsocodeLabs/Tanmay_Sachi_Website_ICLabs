@@ -7,6 +7,7 @@ import { AskJumpChips } from "@/components/ask/ask-jump-chips";
 import { Button } from "@/components/ui/primitives";
 import { getCuratedQuestions, type Locale } from "@/lib/content";
 import { formatDate } from "@/lib/format/date";
+import { textLang } from "@/lib/i18n/content";
 
 type T = Awaited<ReturnType<typeof getTranslations<"AskPage">>>;
 /** "3 schemes · 1 guide · Updated 28 August". */
@@ -42,7 +43,7 @@ export default async function AskPage({ params }: { params: Promise<{ locale: st
       <section className="tight">
         <div className="wrap">
           <form className="askbox" action={`/${locale}/search`} role="search">
-            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#5F656C" strokeWidth="1.7" strokeLinecap="round" style={{ flex: "none" }}>
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#5F656C" strokeWidth="1.7" strokeLinecap="round" style={{ flex: "none" }} aria-hidden="true">
               <circle cx="11" cy="11" r="7" />
               <path d="m20 20-3.6-3.6" />
             </svg>
@@ -55,20 +56,20 @@ export default async function AskPage({ params }: { params: Promise<{ locale: st
           </form>
           <AskJumpChips />
           <div style={{ marginTop: "26px" }}>
-            <h4 className="h-sm">
+            <h2 className="h-sm">
               {t("peopleAsking")}
-            </h4>
+            </h2>
             {questions.length ? (
               // The answer line counts the published schemes and articles staff linked (GAP 18).
               // content-gap: a question links to the scheme list or the library, not to its own answers page
               questions.map((q, i) => {
                 const line = answerLine(q, locale, t);
                 return (
-                  <Link key={q.id} className="mtile" style={i === 0 ? { marginTop: "12px" } : undefined} href={q.scheme_count ? "/schemes" : "/knowledge"} lang={q.fellBack ? "en" : undefined}>
-                    <span className="ic">?</span>
+                  <Link key={q.id} className="mtile" style={i === 0 ? { marginTop: "12px" } : undefined} href={q.scheme_count ? "/schemes" : "/knowledge"}>
+                    <span className="ic" aria-hidden="true">?</span>
                     <div>
-                      <h4>{q.question}</h4>
-                      {q.answer && <p>{q.answer}</p>}
+                      <h3 lang={textLang(locale, q.question)}>{q.question}</h3>
+                      {q.answer && <p lang={textLang(locale, q.answer)}>{q.answer}</p>}
                       {line && <p>{line}</p>}
                     </div>
                   </Link>
@@ -77,13 +78,13 @@ export default async function AskPage({ params }: { params: Promise<{ locale: st
             ) : (
             <>
             <Link className="mtile" style={{ marginTop: "12px" }} href="/schemes" lang="en">
-              <span className="ic">
+              <span className="ic" aria-hidden="true">
                 ?
               </span>
               <div>
-                <h4>
+                <h3>
                   Can I get a loan without any property?
-                </h4>
+                </h3>
                 <p>
                   3 schemes · 1 guide
                 </p>
@@ -91,13 +92,13 @@ export default async function AskPage({ params }: { params: Promise<{ locale: st
             </Link>
             {" "}
             <Link className="mtile" href="/knowledge" lang="en">
-              <span className="ic">
+              <span className="ic" aria-hidden="true">
                 ?
               </span>
               <div>
-                <h4>
+                <h3>
                   How do I do Udyam registration?
-                </h4>
+                </h3>
                 <p>
                   Step-by-step guide · 9 min
                 </p>
@@ -105,13 +106,13 @@ export default async function AskPage({ params }: { params: Promise<{ locale: st
             </Link>
             {" "}
             <Link className="mtile" href="/schemes" lang="en">
-              <span className="ic">
+              <span className="ic" aria-hidden="true">
                 ?
               </span>
               <div>
-                <h4>
+                <h3>
                   What has changed in Stand-Up India?
-                </h4>
+                </h3>
                 <p>
                   Updated 28 August
                 </p>
