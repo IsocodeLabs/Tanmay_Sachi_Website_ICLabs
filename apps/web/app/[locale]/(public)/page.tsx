@@ -930,7 +930,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                             <b>{formatPaise(g.amount_paise, locale)}</b>
                             <span>
                               {g.units} × <span lang={lang(g.label)}>{g.label}</span>
-                              {g.is_adjusted && ` · ${g.adjustment_reason ? t("adjustedReason", { reason: g.adjustment_reason }) : t("adjusted")}`}
+                              {g.is_adjusted && <> · {t("adjusted")}{g.adjustment_reason && <>: <span lang={lang(g.adjustment_reason)}>{g.adjustment_reason}</span></>}</>}
                             </span>
                           </li>
                         ))

@@ -24,7 +24,7 @@ const FALLBACK_SLUG = "writing-a-project-report-a-bank-will-accept";
 type Props = { params: Promise<{ locale: string; slug: string }> };
 
 export async function generateStaticParams({ params }: { params: { locale: string } }) {
-  return (await getArticles(params.locale as Locale)).map((a) => ({ slug: a.slug }));
+  return (await getArticles(params.locale as Locale).catch(() => [])).map((a) => ({ slug: a.slug }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {

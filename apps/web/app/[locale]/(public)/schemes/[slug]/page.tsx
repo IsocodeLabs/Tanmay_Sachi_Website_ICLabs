@@ -26,7 +26,7 @@ type Props = { params: Promise<{ locale: string; slug: string }> };
 // Published slugs prerender; any other slug renders on request and 404s unless found.
 export const dynamicParams = true;
 export async function generateStaticParams() {
-  return (await getSchemes("en")).map((s) => ({ slug: s.slug }));
+  return (await getSchemes("en").catch(() => [])).map((s) => ({ slug: s.slug }));
 }
 
 async function load({ params }: Props) {
