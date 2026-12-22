@@ -57,6 +57,11 @@ jobs:
     name: Playwright (${{ matrix.engine }}), layout, accessibility
     runs-on: ubuntu-latest
     timeout-minutes: 40
+    # The browsers come installed; installing WebKit on the runner took 12 to 29 minutes.
+    # Keep the version equal to @playwright/test in package-lock.json, or no browser is found.
+    container:
+      image: mcr.microsoft.com/playwright:v1.64.1-noble
+      options: --user 1001 --ipc=host
     strategy:
       fail-fast: false
       matrix:
@@ -70,9 +75,6 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci --no-audit --no-fund
-      - name: Install browser and system libraries
-        run: npx playwright install --with-deps ${{ matrix.engine }}
-        working-directory: apps/web
       - name: Run end-to-end, layout and accessibility specs
         run: npx playwright test --project=${{ matrix.engine }} --workers=2
         working-directory: apps/web
