@@ -68,7 +68,7 @@ test before launch, after which the job, the account and the key are deleted aga
 3. For mail, add `MAIL_FROM` and `SCHEME_REVIEWER_EMAIL` (variables) and `POSTMARK_SERVER_TOKEN` (secret) to the job before the
    schedules. Schemes that passed day 75 before that are only listed in `job_runs` (`detail.remind`), never emailed. A source already down by then sends no
    "stopped working" email either: look at **Scheme sources** in the admin once.
-4. Create the schedules (times are IST):
+4. Create the schedules (times are IST; run again, it only answers `ALREADY_EXISTS` for each one):
 
 ```sh
 E=prod; P=tanmaysaachi-web; R=asia-south1; SA=worker-$E@$P.iam.gserviceaccount.com
