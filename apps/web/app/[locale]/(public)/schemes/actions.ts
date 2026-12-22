@@ -12,5 +12,7 @@ import { publicDb } from "@/lib/supabase/public";
 export async function signUpForAlerts(_prev: AlertState, form: FormData): Promise<AlertState> {
   const locale = String(form.get("locale"));
   if (!hasLocale(routing.locales, locale)) return { status: "error" };
-  return saveAlertSignup(publicDb(), form, locale, clientIp((await headers()).get("x-forwarded-for")), await getAlertCategories());
+  // Without the list the form answers with its own error and keeps what was typed.
+  const categories = await getAlertCategories().catch(() => []);
+  return saveAlertSignup(publicDb(), form, locale, clientIp((await headers()).get("x-forwarded-for")), categories);
 }

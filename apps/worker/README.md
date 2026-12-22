@@ -68,7 +68,7 @@ test before launch, after which the job, the account and the key are deleted aga
 3. For mail, add `MAIL_FROM` and `SCHEME_REVIEWER_EMAIL` (variables) and `POSTMARK_SERVER_TOKEN` (secret) to the job before the
    schedules. Schemes that passed day 75 before that are only listed in `job_runs` (`detail.remind`), never emailed. A source already down by then sends no
    "stopped working" email either: look at **Scheme sources** in the admin once.
-4. Create the schedules (times are IST):
+4. Create the schedules (times are IST; run again, it only answers `ALREADY_EXISTS` for each one):
 
 ```sh
 E=prod; P=tanmaysaachi-web; R=asia-south1; SA=worker-$E@$P.iam.gserviceaccount.com
@@ -252,8 +252,7 @@ The other `fixtures/*` are invented records in our own shape, with `example.inva
 Each `new` / `changed` / `conflict` signal carries `detail.suggestions.women_relevance` =
 `{ score, likely, reasons }` (category 3, `Women`/`Girl Child` tag 2, each title/eligibility/description
 keyword 1; negated mentions such as "not for women" are listed but not counted). It sits beside
-`detail.proposed`, never in it, so approving a change never sets `schemes.women_relevance`; a person
-chooses that in the scheme editor. The Hindi words are in `HINDI_TERMS_FOR_FOUNDATION_REVIEW`
+`detail.proposed`, never in it: the reviewer chooses the relevance before approving, or in the scheme editor. The Hindi words are in `HINDI_TERMS_FOR_FOUNDATION_REVIEW`
 (`src/classify.ts`) for the Foundation to review.
 
 ## PIB targeted re-fetch (§8.1, §8.3)

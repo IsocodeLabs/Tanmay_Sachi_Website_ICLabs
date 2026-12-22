@@ -1,5 +1,7 @@
 import { Link } from "@/i18n/navigation";
+import { routing } from "@/i18n/routing";
 import type { Metadata } from "next";
+import { hasLocale } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { Badge, Button, Chip, type BadgeVariant } from "@/components/ui/primitives";
@@ -8,7 +10,7 @@ import { JsonLd } from "@/components/json-ld";
 import { breadcrumbLd } from "@/lib/json-ld";
 import { pageMetadata } from "@/lib/page-metadata";
 import { siteUrl } from "@/lib/seo";
-import { getPillarBySlug, getPillars, getProjects, getRelatedSchemes, getSlotImages, type Locale } from "@/lib/content";
+import { getPillarBySlug, getPillars, getProjects, getRelatedSchemes, getSlotImages } from "@/lib/content";
 import { textLang } from "@/lib/i18n/content";
 
 // Ported from the Approved Design, page #p-pillar. The pillar comes from
@@ -28,14 +30,16 @@ const STATUS: Record<"active" | "design" | "planned", BadgeVariant> = {
 // Published slugs prerender; any other slug renders on request and 404s unless found (or seeded).
 export const dynamicParams = true;
 export async function generateStaticParams() {
-  return (await getPillars("en")).map((p) => ({ slug: p.slug }));
+  return (await getPillars("en").catch(() => [])).map((p) => ({ slug: p.slug }));
 }
 
 async function load({ params }: Props) {
   const { locale, slug } = await params;
-  const pillar = await getPillarBySlug(slug, locale as Locale);
+  // An address with a dot in it skips the middleware, so anything can stand in for the language.
+  if (!hasLocale(routing.locales, locale)) notFound();
+  const pillar = await getPillarBySlug(slug, locale);
   if (!pillar && slug !== SEEDED) notFound();
-  return { locale: locale as Locale, slug, pillar };
+  return { locale, slug, pillar };
 }
 
 export async function generateMetadata(props: Props): Promise<Metadata> {
@@ -79,9 +83,11 @@ export default async function PillarPage(props: Props) {
           <h1 className="h-xl" lang={lang(title)} style={{ maxWidth: "16ch", marginTop: "12px" }}>
             {title}
           </h1>
-          <p className="lede" lang={pillar ? lang(pillar.spine) : sample} style={{ marginTop: "16px", maxWidth: "58ch" }}>
-            {pillar ? pillar.spine : "Skill → Income → Ownership → Independence. Four stages, and most programmes stop after the first."}
-          </p>
+          {(!pillar || pillar.spine) && (
+            <p className="lede" lang={pillar ? lang(pillar.spine) : sample} style={{ marginTop: "16px", maxWidth: "58ch" }}>
+              {pillar ? pillar.spine : "Skill → Income → Ownership → Independence. Four stages, and most programmes stop after the first."}
+            </p>
+          )}
         </div>
       </div>
       <section>
@@ -89,7 +95,7 @@ export default async function PillarPage(props: Props) {
           <div className="two lean">
             {pillar ? (
               <div className="artbody" style={{ maxWidth: "64ch" }}>
-                <p lang={lang(pillar.body ?? pillar.summary)} style={{ whiteSpace: "pre-line" }}>{pillar.body ?? pillar.summary}</p>
+                {(pillar.body ?? pillar.summary) && <p lang={lang(pillar.body ?? pillar.summary)} style={{ whiteSpace: "pre-line" }}>{pillar.body ?? pillar.summary}</p>}
                 {pillar.measures.length > 0 && (
                   <>
                     <h2>{t("measure")}</h2>

@@ -25,6 +25,27 @@ export function supabaseConfig(): { url: string; key: string } | null {
 /** The public address of an uploaded PDF (admin Documents, 0020). */
 export const documentUrl = (path: string) => `${supabaseConfig()?.url}/storage/v1/object/public/documents-public/${path}`;
 
+let silentAt = 0;
+
+/**
+ * Reads get one answer within 5 seconds or fail, so a visitor is not kept waiting while the database is away. Once one
+ * has run out of time, those that follow within 2 seconds fail at once: a page makes several, one after the other.
+ * Writes pass untouched: they are never sent twice, nor given up on when they may have gone through.
+ */
+const boundedFetch: typeof fetch = async (input, init) => {
+  if (init?.method !== "GET" && init?.method !== "HEAD") return fetch(input, init);
+  // A caller with its own limit (/api/health) is asking whether the database answers now.
+  if (!init.signal && Date.now() - silentAt < 2_000) throw new Error("the database did not answer a moment ago");
+  const limited = { ...init, signal: init.signal ?? AbortSignal.timeout(5_000) };
+  try {
+    // Once more at once: a connection kept open from before may have been closed. After the limit this fails immediately.
+    return await fetch(input, limited).catch(() => fetch(input, limited));
+  } catch (error) {
+    if (limited.signal.aborted) silentAt = Date.now();
+    throw error;
+  }
+};
+
 /** The public database client, or null when this environment has no database configured. */
 export function publicDb(): SupabaseClient | null {
   if (client !== undefined) return client;
@@ -34,7 +55,9 @@ export function publicDb(): SupabaseClient | null {
   client = config
     ? createClient(config.url, config.key, {
         auth: { persistSession: false, autoRefreshToken: false },
-        global: formSecret ? { headers: { "x-form-secret": formSecret } } : undefined,
+        // The library's own retries wait 1, 2 and 4 seconds for every read.
+        db: { retry: false },
+        global: { fetch: boundedFetch, headers: formSecret ? { "x-form-secret": formSecret } : undefined },
       })
     : null;
   return client;

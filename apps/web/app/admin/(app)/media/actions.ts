@@ -52,12 +52,12 @@ export async function uploadMedia(_prev: FormState, form: FormData): Promise<For
   // English alt text is required before the upload completes (constraint alt_en_required).
   const parsed = detailsSchema.safeParse(values);
   if (!parsed.success) {
-    return { status: "error", message: parsed.error.issues[0]?.message === "en_alt" ? "Write the English alt text first: what the image shows, for people who cannot see it." : "Check the form.", values };
+    return { status: "error", message: parsed.error.issues[0]?.message === "en_alt" ? "Write the English alt text first: what the image shows, for people who cannot see it." : "Check the form.", field: parsed.error.issues[0]?.path.join("."), values };
   }
   const file = form.get("file");
-  if (!(file instanceof File)) return { status: "error", message: "Choose an image to upload.", values };
+  if (!(file instanceof File)) return { status: "error", message: "Choose an image to upload.", field: "file", values };
   const image = await processUpload(Buffer.from(await file.arrayBuffer()));
-  if ("error" in image) return { status: "error", message: image.error, values };
+  if ("error" in image) return { status: "error", message: image.error, field: "file", values };
 
   const db = await adminDb();
   const path = `originals/${randomUUID()}.webp`;
@@ -96,7 +96,7 @@ export async function saveMedia(id: string, _prev: FormState, form: FormData): P
   const staff = await requireStaff();
   const values = textValues(form);
   const parsed = detailsSchema.safeParse(values);
-  if (!parsed.success) return { status: "error", message: "English alt text is required.", values };
+  if (!parsed.success) return { status: "error", message: "English alt text is required.", field: parsed.error.issues[0]?.path.join("."), values };
   const v = parsed.data;
   const notes = Object.fromEntries(SLOTS.map(([slot]) => [slot, (values[`art_${slot}`] ?? "").trim().slice(0, 500)]).filter(([, n]) => n));
   const { error } = await (await adminDb())

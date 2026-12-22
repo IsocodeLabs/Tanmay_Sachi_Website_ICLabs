@@ -23,9 +23,9 @@ const readerSchema = z.enum(ADAPTERS.map(([k]) => k), "Choose a reader.");
 export async function saveSource(id: string | null, _prev: FormState, form: FormData): Promise<FormState> {
   await requireStaff("administrator");
   const values = Object.fromEntries([...form.entries()].map(([k, v]) => [k, String(v)]));
-  const fail = (message: string): FormState => ({ status: "error", message, values });
+  const fail = (message: string, field?: string): FormState => ({ status: "error", message, field, values });
   const parsed = schema.safeParse({ ...values, base_url: values.base_url?.trim() });
-  if (!parsed.success) return fail(parsed.error.issues[0]?.message ?? "Check the form.");
+  if (!parsed.success) return fail(parsed.error.issues[0]?.message ?? "Check the form.", parsed.error.issues[0]?.path.join("."));
   const row = { ...parsed.data, crawl_policy: parsed.data.crawl_policy || null, is_enabled: values.is_enabled === "on" };
 
   const db = await adminDb();
@@ -35,12 +35,12 @@ export async function saveSource(id: string | null, _prev: FormState, form: Form
     error = e ?? (data.length ? null : { code: "42501" }); // row-level security hides the row instead of raising
   } else {
     const reader = readerSchema.safeParse(values.adapter_key);
-    if (!reader.success) return fail("Choose a reader.");
+    if (!reader.success) return fail("Choose a reader.", "adapter_key");
     ({ error } = await db.from("sources").insert({ ...row, adapter_key: reader.data }));
   }
   if (error) {
     console.error("source save failed", error.code);
-    return fail(error.code === "23505" ? "That reader already has a source. Change the existing one instead." : dbErrorMessage(error));
+    return fail(error.code === "23505" ? "That reader already has a source. Change the existing one instead." : dbErrorMessage(error), error.code === "23505" ? "adapter_key" : undefined);
   }
   revalidateTag("schemes"); // the home and schemes pages name the sources that have synced
   redirect("/admin/sources?saved=1");

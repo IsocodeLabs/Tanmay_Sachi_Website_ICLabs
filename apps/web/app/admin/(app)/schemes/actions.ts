@@ -62,16 +62,16 @@ export async function saveScheme(id: string | null, _prev: FormState, form: Form
   await requireStaff();
   const values = Object.fromEntries([...form.entries()].map(([k, v]) => [k, String(v)]));
   const parsed = schemeSchema.safeParse(values);
-  if (!parsed.success) return { status: "error", message: MESSAGES[parsed.error.issues[0]?.message ?? ""] ?? "Check the form.", values };
+  if (!parsed.success) return { status: "error", message: MESSAGES[parsed.error.issues[0]?.message ?? ""] ?? "Check the form.", field: parsed.error.issues[0]?.path.join("."), values };
   const v = parsed.data;
 
   let fields: unknown = {};
   try {
     fields = v.fields ? JSON.parse(v.fields) : {};
   } catch {
-    return { status: "error", message: MESSAGES.fields!, values };
+    return { status: "error", message: MESSAGES.fields!, field: "fields", values };
   }
-  if (typeof fields !== "object" || fields === null || Array.isArray(fields)) return { status: "error", message: MESSAGES.fields!, values };
+  if (typeof fields !== "object" || fields === null || Array.isArray(fields)) return { status: "error", message: MESSAGES.fields!, field: "fields", values };
 
   const db = await adminDb();
   const { data: savedId, error } = await db.rpc("save_scheme", {
@@ -94,7 +94,7 @@ export async function saveScheme(id: string | null, _prev: FormState, form: Form
   });
   if (error) {
     console.error("scheme save failed", error.code);
-    return { status: "error", message: message(error), values };
+    return { status: "error", message: message(error), field: error.code === "23505" ? "slug" : error.code === "22008" ? "fetched_at" : undefined, values };
   }
 
   if (v.hi_title) {
@@ -209,13 +209,13 @@ export async function importSchemes(_prev: FormState, form: FormData): Promise<F
     try {
       data = JSON.parse(raw);
     } catch {
-      return { status: "error", message: "That is not valid JSON.", values };
+      return { status: "error", message: "That is not valid JSON.", field: "json", values };
     }
   } else data = fromCsv(raw); // a CSV file's text, or cells pasted from a spreadsheet with a header row
   const parsed = z.array(importRow).min(1).max(200).safeParse(Array.isArray(data) ? data : [data]);
   if (!parsed.success) {
     const issue = parsed.error.issues[0];
-    return { status: "error", message: `Entry ${Number(issue?.path[0] ?? 0) + 1}: ${issue?.path.slice(1).join(".") || "entry"} is missing or not valid. Nothing was imported.`, values };
+    return { status: "error", message: `Entry ${Number(issue?.path[0] ?? 0) + 1}: ${issue?.path.slice(1).join(".") || "entry"} is missing or not valid. Nothing was imported.`, field: "json", values };
   }
   const db = await adminDb();
   for (const [i, row] of parsed.data.entries()) {
@@ -226,7 +226,7 @@ export async function importSchemes(_prev: FormState, form: FormData): Promise<F
         i === 0
           ? "Nothing was imported. Correct it in the box and import again."
           : `The ${i === 1 ? "entry" : `${i} entries`} before it ${i === 1 ? "is" : "are"} already saved as drafts, listed under Schemes. In the box on this page, delete ${i === 1 ? "that entry" : `those ${i} entries`} (keep the row of column names, if there is one), correct ${row.slug}, then import again.`;
-      return { status: "error", message: `Entry ${i + 1} (${row.slug}): ${message(error)} ${saved}`, values };
+      return { status: "error", message: `Entry ${i + 1} (${row.slug}): ${message(error)} ${saved}`, field: "json", values };
     }
   }
   revalidatePath("/admin/schemes");

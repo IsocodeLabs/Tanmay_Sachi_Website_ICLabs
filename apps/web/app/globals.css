@@ -201,6 +201,7 @@ section.tight{padding:60px 0}
 .step p{font-size:15px;color:var(--ink70);margin-top:6px;line-height:1.5}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:clamp(26px,4.6vw,72px);align-items:start}
 .two.lean{grid-template-columns:1.25fr .75fr}
+.two>:empty{display:none} /* a record with nothing for one side: the other side starts at the left */
 .three{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border-top:1px solid var(--ink)}
 .three>*{padding:26px 26px 26px 0;border-right:1px solid var(--rule)}
 .three>*:last-child{border-right:0;padding-right:0}
@@ -482,6 +483,9 @@ main:focus{outline:none}
   .adm-nav.open ~ .adm-user{display:flex;width:100%;margin-top:0}
   .adm-main{padding:20px 16px 48px}
 }
+/* A wide table scrolls under the header. Not display:block on the table, which hides it from some screen readers; relative keeps .sr-only text
+   inside; screen only, or a scroll box would ignore the page breaks of the 10BE certificates. */
+@media screen and (max-width:900px){.adm-main{position:relative;overflow-x:auto}}
 
 /* Receipts and Form 10BE (admin and the donor's link): only the document prints. The rule drops everything that is
    not the document, inside it or around it; without :has() (Chrome below 105, iOS below 15.4) the site prints too. */
@@ -508,7 +512,7 @@ button.tlink{background:none;border-width:0 0 1px;padding:0 0 2px;cursor:pointer
   body{background:none}
   .two.lean{display:block}
   .arthead,.artbody{max-width:none}
-  .h-xl,.artbody h3,.artbody h4{break-after:avoid}
+  .h-xl,.artbody h2{break-after:avoid}
   .artbody li,.artbody tr,.artbody blockquote{break-inside:avoid}
   .sources a::after{content:" (" attr(href) ")";overflow-wrap:anywhere}
 }

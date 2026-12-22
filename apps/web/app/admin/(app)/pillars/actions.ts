@@ -37,7 +37,7 @@ export async function savePillar(id: string, _prev: FormState, form: FormData): 
   const staff = await requireStaff();
   const values = Object.fromEntries([...form.entries()].map(([k, v]) => [k, String(v)]));
   const parsed = schema.safeParse(values);
-  if (!parsed.success) return { status: "error", message: MESSAGES[parsed.error.issues[0]?.message ?? ""] ?? "Check the form.", values };
+  if (!parsed.success) return { status: "error", message: MESSAGES[parsed.error.issues[0]?.message ?? ""] ?? "Check the form.", field: parsed.error.issues[0]?.path.join("."), values };
   const data = parsed.data as Record<string, string | undefined>;
   const v = (key: string) => data[key] ?? "";
   const db = await adminDb();
@@ -55,7 +55,7 @@ export async function savePillar(id: string, _prev: FormState, form: FormData): 
     .eq("id", id);
   if (error) {
     console.error("pillar save failed", error.code);
-    return { status: "error", message: dbErrorMessage(error), values };
+    return { status: "error", message: dbErrorMessage(error), field: error.code === "23505" ? "slug" : undefined, values };
   }
   const failed = await saveTranslations(
     db,

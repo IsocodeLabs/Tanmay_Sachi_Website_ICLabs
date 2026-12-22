@@ -8,7 +8,7 @@ type Props = Omit<ComponentProps<typeof Link>, "href">;
 
 function WithQuery(props: Props) {
   const pathname = usePathname();
-  const query = useSearchParams().toString();
+  const query = useSearchParams()!.toString(); // null only under pages/, which does not use this
   return <Link {...props} href={query ? `${pathname}?${query}` : pathname} />;
 }
 

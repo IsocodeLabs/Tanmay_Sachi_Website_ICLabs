@@ -3,7 +3,7 @@
 For the Foundation's testers. It follows the agreement, clause 3, one line for each thing that was promised.
 Words in **bold** are the exact words on screen. Longer steps are in [admin-manual.md](admin-manual.md).
 
-Checked against the code on 21 December 2026. The public pages were opened on the test site that day. The admin
+Checked against the code on 22 December 2026. The public pages were opened on the test site the day before. The admin
 screens were checked against the code and the development team's log, not by signing in. The test site was still on a
 slightly older version, so small differences are possible until it is updated.
 
@@ -82,7 +82,7 @@ Open each address after `https://test.tanmaysaachi.org`. Then change `/en` to `/
 | 1j | Project detail | Open P2 | The facts, the budget, the giving amounts, the locked objectives | Works on test. **What we will do** has its own box in the admin. A part that staff leave empty is not shown on a published project | | |
 | 1k | Partner | `/en/partner` | The three routes, and the registrations as the Foundation holds them | Works on test. The link to the profile PDF appears once staff publish one under **Documents**, with the kind **Organisation profile** | | |
 | 1l | Accountability | `/en/accountability` | Registrations, governance, reports, policies, what we haven't proven | Works on test. Four policies open. Names, reports, claims and registration numbers wait for the Foundation's text and numbers. The CIN and the NGO Darpan ID show a dash here, while the privacy notice already prints both | | |
-| 1m | About | `/en/about` | The Foundation's story, values and team | Works on test. The team still shows "Name" and "Role" until the Foundation's names are loaded, and the founding photograph is still a description of the picture | | |
+| 1m | About | `/en/about` | The Foundation's story, values and team | Works on test. The team still shows "Name" and "Role" until the Foundation's names are loaded. The founding photograph shows once it is published | | |
 | 1n | Give | `/en/give` | Amounts, how often, where it should go, the details form | Works on test. See 8a for payment | | |
 | 1o | Contact | `/en/contact` | Seven subjects, the form, the Foundation's contact details | Works on test. See 7a | | |
 | 1p | Gallery | `/en/gallery` | Published photographs only | Works on test | | |
@@ -102,7 +102,7 @@ Open each address after `https://test.tanmaysaachi.org`. Then change `/en` to `/
 | 1y | Refund and cancellation policy | `/en/refund-policy` and `/hi/refund-policy` | The Foundation's text | Works on test. The text says that a monthly gift can be stopped with "the cancellation link in any receipt". Receipts have no such link | | |
 | 1z | Grievance redressal | `/en/grievance` | The procedure and a named officer | Waits for the Foundation's text and the officer's name | | |
 | 1aa | Attributions | `/en/attributions`, after P3 is published | P3 with its source, page, licence and date | Works on test | | |
-| 1ab | Accessibility statement | `/en/accessibility` | What was checked, the known gaps, how to report a problem | Works on test. The wording is the development team's, and the Foundation has to approve it. After the next update of the test site its line about faint outlines of form fields is out of date (1a) and has to go | | |
+| 1ab | Accessibility statement | `/en/accessibility` | What was checked, the known gaps, how to report a problem | Works on test. The wording is the development team's, and the Foundation has to approve it. It leaves out the points that the audit (9a) lists as open | | |
 
 ### Phones and browsers
 
@@ -127,7 +127,7 @@ Open each address after `https://test.tanmaysaachi.org`. Then change `/en` to `/
 
 | No. | What was agreed | How to check it | What you should see | State today | Result | Notes |
 |---|---|---|---|---|---|---|
-| 3a | Sign-in | Open `/admin`. Enter **Email** and **Password**, **Sign in**. The first time: **Set up two-step sign-in**, scan the code, type the **Six-digit code**, **Continue** | The **Dashboard**. A wrong password or an old code is refused | Works on test. Setting a password from the invitation, and **Forgotten password**, wait for the email account | | |
+| 3a | Sign-in | Open `/admin`. Enter **Email** and **Password**, **Sign in**. The first time: **Set up two-step sign-in**, scan the code, type the **Six-digit code**, **Continue** | The **Dashboard**. A wrong password or an old code is refused | Works on test. Setting a password from the invitation, and **Forgotten your password?**, wait for the email account | | |
 | 3b | Two roles | Sign in as the editor. Look at the menu | No Subscribers, Donations, Receipts, Redirects, Users, Message templates or Settings | Works on test | | |
 | 3c | Access control in the database itself | As the editor, open `/admin/donations` by typing the address. For the database part, ask the team for the latest report of the database tests | "No access". The report shows every access test passed | Works on test. The tests run on every change | | |
 | 3d | Manage schemes | P3. Change the summary, **Save**, look at the site, then **Withdraw** | Each change shows. After **Withdraw** the scheme is gone from the site | Works on test | | |
@@ -208,11 +208,11 @@ they are not part of this list. The accountant must check them before they are u
 
 | No. | What was agreed | How to check it | What you should see | State today | Result | Notes |
 |---|---|---|---|---|---|---|
-| 9a | Work towards WCAG 2.1 AA, with one audit and its corrections | Read `/en/accessibility`. Use three pages with the Tab key only. Ask the team for the audit notes | Everything can be reached and the marked item is easy to see | The audit and its corrections are in the log (20 and 21 December 2026). No test with a real screen reader yet | | |
+| 9a | Work towards WCAG 2.1 AA, with one audit and its corrections | Read `/en/accessibility`. Use three pages with the Tab key only. The audit is [accessibility-audit.md](accessibility-audit.md) | Everything can be reached and the marked item is easy to see | Audited and corrected on 21 December 2026. Three points stay open until the Foundation decides about them. No test with a real screen reader yet | | |
 | 9b | Speed and page weight, against an agreed target | Ask the team for the latest measurements | Each page within the target | **The target itself waits for the Foundation's agreement.** The design document proposes 2.5 seconds, about 400 KB without photographs, and under 100 KB of scripts. Measured on 21 December 2026, in the log: 2.0 to 2.6 seconds on a simulated slow phone; 245 to 273 KB in English and 368 to 397 KB in Hindi, on the version that reaches the test site next; about 145 KB of scripts, which is over the proposal | | |
 | 9c | Tests on browsers and devices | Ask for the latest automatic test report. See 1ad for real phones | All tests passed | The automatic tests run on every change. Real phones: waiting (1ad) | | |
 | 9d | Security review | Ask the team to go through the results with you | Each point closed, or listed as open | Done on 20 December 2026. The results are in [security-review.md](security-review.md) | | |
-| 9e | Written documents | Open [architecture.md](architecture.md), [operations.md](operations.md) and [admin-manual.md](admin-manual.md) | How it is built, how it is run, how staff use it | Written. Some lines need an update before handover | | |
+| 9e | Written documents | Open [architecture.md](architecture.md), [operations.md](operations.md) and [admin-manual.md](admin-manual.md) | How it is built, how it is run, how staff use it | Written | | |
 | 9f | Three training sessions, recorded | [training.md](training.md) is the plan | Three sessions held, and three recordings | Waits for dates and people | | |
 | 9g | Help during acceptance testing | Send your questions and your written list to the development team | An answer to each point | This list is part of it | | |
 
@@ -226,7 +226,7 @@ they are not part of this list. The accountant must check them before they are u
 | SMS account and registration of sender and wordings (DLT) | The Foundation, from an SMS provider of its choice | 6b |
 | Written permission to read myScheme | The Digital India Corporation (MeitY), asked by the Foundation | 4b |
 | Written permission to read the women's platform | NITI Aayog, asked by the Foundation | 4b |
-| Search rank data account, only if wanted at launch | The Foundation | 5j |
+| Search rank data account (DataForSEO), only if wanted at launch | The Foundation | 5j |
 | Access to Google's language model | The Foundation's cloud account | 4f, 5k |
 | Terms, donation policy, grievance procedure and officer | The Foundation | 1w, 1x, 1z |
 | Team names, registration numbers, reports, projects, articles, pillars | The Foundation | 1b, 1e to 1m |

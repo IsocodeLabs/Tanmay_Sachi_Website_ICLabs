@@ -1,6 +1,6 @@
 # Tanmaysaachi admin: staff manual
 
-For Foundation editors and administrators. It describes the admin as built on 20 December 2026.
+For Foundation editors and administrators. It describes the admin as built on 22 December 2026.
 Words in **bold** are the exact labels on screen. To practise with made-up records, see `training.md`.
 
 **Find your task**
@@ -59,6 +59,7 @@ After that, go to `/admin`: every sign-in asks for your password and the current
 | "This link has expired or was already used. Ask for a new one below." | Select **Ask for a new link**. This also works for an invitation |
 | "This address is not complete. Open the link from the email again." | Select the link in the email itself; a copied address may be cut off |
 | "That code did not work. Codes change every 30 seconds; try the current one." | Wait for a new code. If it keeps failing, set your phone's clock to automatic |
+| "Sign-in could not be checked…" or "The code could not be checked…" | The site got no answer about your password or code. Check your internet connection and try again. If it keeps happening, tell the development team |
 | "Could not start two-step set-up. Try again." | Try again. If it keeps happening, tell the development team |
 | **No access** | Your account is switched off, or the page is for administrators. Ask an administrator |
 | "Sign-in is not available in this environment." | The site is not connected to its database. Tell the development team |

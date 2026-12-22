@@ -1,9 +1,11 @@
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
+import { routing } from "@/i18n/routing";
 import type { Metadata } from "next";
+import { hasLocale } from "next-intl";
 import { notFound } from "next/navigation";
 import { Badge, Button, Progress, Sheet, type BadgeVariant } from "@/components/ui/primitives";
-import { getProjectBySlug, getProjects, type Locale } from "@/lib/content";
+import { getProjectBySlug, getProjects } from "@/lib/content";
 import { formatDate } from "@/lib/format/date";
 import { formatPaise } from "@/lib/format/money";
 import { JsonLd } from "@/components/json-ld";
@@ -26,14 +28,16 @@ const STATUS: Record<"upcoming" | "active" | "completed", BadgeVariant> = { upco
 // Published slugs prerender; any other slug renders on request and 404s unless found (or seeded).
 export const dynamicParams = true;
 export async function generateStaticParams() {
-  return (await getProjects("en")).map((p) => ({ slug: p.slug }));
+  return (await getProjects("en").catch(() => [])).map((p) => ({ slug: p.slug }));
 }
 
 async function load({ params }: Props) {
   const { locale, slug } = await params;
-  const project = await getProjectBySlug(slug, locale as Locale);
+  // An address with a dot in it skips the middleware, so anything can stand in for the language.
+  if (!hasLocale(routing.locales, locale)) notFound();
+  const project = await getProjectBySlug(slug, locale);
   if (!project && slug !== SEEDED) notFound();
-  return { locale: locale as Locale, project };
+  return { locale, project };
 }
 
 export async function generateMetadata(props: Props): Promise<Metadata> {
@@ -213,9 +217,11 @@ export default async function ProjectPage(props: Props) {
                       {t("funding")}
                     </h2>
                     {p ? <Progress percent={p.progress_percent} label={t("funding")} /> : <div className="bar"><i /></div>}
-                    <p className="small">
-                      {funding}
-                    </p>
+                    {funding && (
+                      <p className="small">
+                        {funding}
+                      </p>
+                    )}
                   </>
                 )}
                 {(!p || lines.length > 0) && (
