@@ -18,7 +18,7 @@ const GROUPS: ReadonlyArray<readonly [string, ReadonlyArray<Item>]> = [
 const isCurrent = (path: string, href: string) => (href === "/admin" ? path === href : path === href || path.startsWith(`${href}/`));
 
 export function AdminNav({ isAdmin }: { isAdmin: boolean }) {
-  const path = usePathname();
+  const path = usePathname()!; // null only under pages/, which has no admin
   const [open, setOpen] = useState(false);
   return (
     <>
@@ -47,7 +47,7 @@ export function AdminNav({ isAdmin }: { isAdmin: boolean }) {
 
 /** "← Projects" above every page below a section (edit, new, review), so there is always a way back. */
 export function AdminBack() {
-  const path = usePathname();
+  const path = usePathname()!; // null only under pages/, which has no admin
   const parts = path.split("/").filter(Boolean); // ["admin", section, ...]
   if (parts.length < 3) return null;
   const href = `/admin/${parts[1]}`;

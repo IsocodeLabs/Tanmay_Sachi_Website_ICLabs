@@ -2,7 +2,7 @@ import { publicDb } from "@/lib/supabase/public";
 
 /*
  * For the uptime check (TDD §15.2): 200 when the database answers this service, else 503.
- * The pages alone cannot tell: they open with placeholder text while the database is down.
+ * The pages alone cannot tell: they show their last good version while the database is down.
  */
 export const dynamic = "force-dynamic";
 

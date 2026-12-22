@@ -473,7 +473,6 @@
     "raised": "{amount} raised",
     "contributionFunds": "What your contribution funds",
     "adjusted": "adjusted",
-    "adjustedReason": "adjusted: {reason}",
     "openProject": "Open the project",
     "knowledge": "Knowledge base",
     "knowledgeTitle": "Guides that get someone through a door, and research that explains why the door was shut.",
@@ -823,7 +822,7 @@
     "granted": "Granted",
     "grantedOn": "{value} · granted {date}",
     "fcraNone": "Not registered. We do not accept foreign contributions.",
-    "declaredInterests": "Declared interests: {interests}",
+    "declaredInterests": "Declared interests: <text>{interests}</text>",
     "expectedBy": "expected by {date}"
   },
   "PartnerPage": {

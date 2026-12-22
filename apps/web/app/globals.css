@@ -201,6 +201,7 @@ section.tight{padding:60px 0}
 .step p{font-size:15px;color:var(--ink70);margin-top:6px;line-height:1.5}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:clamp(26px,4.6vw,72px);align-items:start}
 .two.lean{grid-template-columns:1.25fr .75fr}
+.two>:empty{display:none} /* a record with nothing for one side: the other side starts at the left */
 .three{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border-top:1px solid var(--ink)}
 .three>*{padding:26px 26px 26px 0;border-right:1px solid var(--rule)}
 .three>*:last-child{border-right:0;padding-right:0}
@@ -508,7 +509,7 @@ button.tlink{background:none;border-width:0 0 1px;padding:0 0 2px;cursor:pointer
   body{background:none}
   .two.lean{display:block}
   .arthead,.artbody{max-width:none}
-  .h-xl,.artbody h3,.artbody h4{break-after:avoid}
+  .h-xl,.artbody h2{break-after:avoid}
   .artbody li,.artbody tr,.artbody blockquote{break-inside:avoid}
   .sources a::after{content:" (" attr(href) ")";overflow-wrap:anywhere}
 }

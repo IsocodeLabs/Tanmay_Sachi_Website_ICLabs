@@ -135,7 +135,7 @@ export default async function AccountabilityPage({ params }: { params: Promise<{
                 <td>
                   FCRA
                 </td>
-                <td>
+                <td lang={lang(held(creds.fcra))}>
                   {held(creds.fcra) || t("fcraNone")}
                 </td>
               </tr>
@@ -171,7 +171,7 @@ export default async function AccountabilityPage({ params }: { params: Promise<{
                   </p>
                   {m.declared_interests && (
                     <p className="small" style={{ marginTop: "6px" }}>
-                      {t("declaredInterests", { interests: m.declared_interests })}
+                      {t.rich("declaredInterests", { interests: m.declared_interests, text: (c) => <span lang={lang(m.declared_interests)}>{c}</span> })}
                     </p>
                   )}
                 </div>

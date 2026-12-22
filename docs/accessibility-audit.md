@@ -54,7 +54,7 @@
 | 2.4.1 Bypass blocks | A | Met after a fix | The skip link now moves the keyboard in Firefox too; the admin has one |
 | 2.4.2 Page titled | A | Met | Every address has its own title in its language |
 | 2.4.3 Focus order | A | Met after a fix | The phone menu keeps the focus in WebKit; a link to another page starts at that page; forms, email links and the analytics question no longer drop the focus |
-| 2.4.4 Link purpose (in context) | A | Met after a fix | "Details" and "Official page" now name their scheme for screen readers. Two links that go nowhere are listed under "What is open" |
+| 2.4.4 Link purpose (in context) | A | Met after a fix | "Details" and "Official page" now name their scheme for screen readers. Links that go nowhere are listed under "What is open" |
 | 2.4.5 Multiple ways | AA | Met | Menu, footer, search and sitemap |
 | 2.4.6 Headings and labels | AA | Met | Headings and labels describe their section or field |
 | 2.4.7 Focus visible | AA | Met | A 2 px ring on every control. The analytics question no longer covers the focused control in Chromium and Firefox; in WebKit it can cover the lower edge of a field until it is answered |
@@ -94,7 +94,7 @@ These change what visitors see or need words that the Foundation approves:
 2. **Phone tab bar** (1.4.1): mark the current tab with more than colour, such as a line or heavier text.
 3. **Links that look like the text around them** (1.4.1), and the faint underline of the coral links: underline them clearly.
 4. **Contact and other public forms** (3.3.2): say which fields are required, and that the contact form needs an email or a phone number.
-5. **Links that go nowhere:** the organisational profile PDF on the Partner page, and "Download as PDF" and "Official page" in the sample texts. They need a file, or should go.
+5. **Links that go nowhere:** "Official page" in the sample scheme texts. They need an address, or should go.
 6. **The number of results after filtering** projects and articles is not announced. It needs approved wording. Those filters never leave an empty list.
 7. **The public accessibility statement** still says that field outlines are too faint, which is no longer true, and gives 20 December as the date of the last check. It leaves out the open points above. The Foundation approves that text.
 8. **Admin:** error messages are not linked to their own field, and the sign-in form drops the focus after a wrong password.
