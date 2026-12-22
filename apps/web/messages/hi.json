@@ -473,7 +473,6 @@
     "raised": "{amount} जुटे",
     "contributionFunds": "आपके पैसे से क्या होता है",
     "adjusted": "बदला गया",
-    "adjustedReason": "बदला गया: {reason}",
     "openProject": "प्रोजेक्ट देखें",
     "knowledge": "जानकारी केंद्र",
     "knowledgeTitle": "गाइड, जो बंद दरवाज़े के पार पहुँचने में मदद करें। रिसर्च, जो बताए कि दरवाज़ा बंद क्यों था।",
@@ -822,7 +821,7 @@
     "granted": "मिल चुका है",
     "grantedOn": "{value} · {date} को मिला",
     "fcraNone": "रजिस्ट्रेशन नहीं है। हम विदेशी योगदान नहीं लेते।",
-    "declaredInterests": "घोषित हित: {interests}",
+    "declaredInterests": "घोषित हित: <text>{interests}</text>",
     "expectedBy": "{date} तक मिलने की उम्मीद"
   },
   "PartnerPage": {

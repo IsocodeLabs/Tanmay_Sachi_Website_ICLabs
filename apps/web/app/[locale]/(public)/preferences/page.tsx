@@ -37,7 +37,7 @@ export default async function PreferencesPage({ params, searchParams }: Props) {
   const db = publicDb();
   const valid = token && LINK_TOKEN.test(token) ? token : null;
   const [{ data, error }, categories] = db && valid
-    ? await Promise.all([db.rpc("subscription_preferences", { p_token_hash: hashToken(valid) }), getAlertCategories()])
+    ? await Promise.all([db.rpc("subscription_preferences", { p_token_hash: hashToken(valid) }), getAlertCategories().catch(() => [])])
     : [{ data: null, error: null }, []];
   if (error) console.error("preferences read failed", error.code);
   const prefs = parsePreferences(data);

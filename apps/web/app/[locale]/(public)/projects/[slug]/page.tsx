@@ -28,7 +28,7 @@ const STATUS: Record<"upcoming" | "active" | "completed", BadgeVariant> = { upco
 // Published slugs prerender; any other slug renders on request and 404s unless found (or seeded).
 export const dynamicParams = true;
 export async function generateStaticParams() {
-  return (await getProjects("en")).map((p) => ({ slug: p.slug }));
+  return (await getProjects("en").catch(() => [])).map((p) => ({ slug: p.slug }));
 }
 
 async function load({ params }: Props) {
@@ -217,9 +217,11 @@ export default async function ProjectPage(props: Props) {
                       {t("funding")}
                     </h2>
                     {p ? <Progress percent={p.progress_percent} label={t("funding")} /> : <div className="bar"><i /></div>}
-                    <p className="small">
-                      {funding}
-                    </p>
+                    {funding && (
+                      <p className="small">
+                        {funding}
+                      </p>
+                    )}
                   </>
                 )}
                 {(!p || lines.length > 0) && (

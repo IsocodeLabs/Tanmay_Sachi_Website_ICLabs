@@ -115,6 +115,7 @@ test.describe("page interactions", () => {
     await page.emulateMedia({ media: "print" });
     await expect(page.locator(".print-only")).toContainText(path);
     await expect(page.locator(".sources")).toBeVisible();
+    await expect(page.locator("#s1")).toHaveCSS("break-after", "avoid"); // a heading never ends a sheet
     for (const part of ["header", "footer", ".tabbar", ".toc", ".artbody form", ".arthead button"]) {
       for (const el of await page.locator(part).all()) await expect(el).toBeHidden();
     }

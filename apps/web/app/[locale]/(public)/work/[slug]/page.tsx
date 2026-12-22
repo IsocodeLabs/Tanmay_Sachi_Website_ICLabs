@@ -30,7 +30,7 @@ const STATUS: Record<"active" | "design" | "planned", BadgeVariant> = {
 // Published slugs prerender; any other slug renders on request and 404s unless found (or seeded).
 export const dynamicParams = true;
 export async function generateStaticParams() {
-  return (await getPillars("en")).map((p) => ({ slug: p.slug }));
+  return (await getPillars("en").catch(() => [])).map((p) => ({ slug: p.slug }));
 }
 
 async function load({ params }: Props) {
@@ -83,9 +83,11 @@ export default async function PillarPage(props: Props) {
           <h1 className="h-xl" lang={lang(title)} style={{ maxWidth: "16ch", marginTop: "12px" }}>
             {title}
           </h1>
-          <p className="lede" lang={pillar ? lang(pillar.spine) : sample} style={{ marginTop: "16px", maxWidth: "58ch" }}>
-            {pillar ? pillar.spine : "Skill → Income → Ownership → Independence. Four stages, and most programmes stop after the first."}
-          </p>
+          {(!pillar || pillar.spine) && (
+            <p className="lede" lang={pillar ? lang(pillar.spine) : sample} style={{ marginTop: "16px", maxWidth: "58ch" }}>
+              {pillar ? pillar.spine : "Skill → Income → Ownership → Independence. Four stages, and most programmes stop after the first."}
+            </p>
+          )}
         </div>
       </div>
       <section>
@@ -93,7 +95,7 @@ export default async function PillarPage(props: Props) {
           <div className="two lean">
             {pillar ? (
               <div className="artbody" style={{ maxWidth: "64ch" }}>
-                <p lang={lang(pillar.body ?? pillar.summary)} style={{ whiteSpace: "pre-line" }}>{pillar.body ?? pillar.summary}</p>
+                {(pillar.body ?? pillar.summary) && <p lang={lang(pillar.body ?? pillar.summary)} style={{ whiteSpace: "pre-line" }}>{pillar.body ?? pillar.summary}</p>}
                 {pillar.measures.length > 0 && (
                   <>
                     <h2>{t("measure")}</h2>
