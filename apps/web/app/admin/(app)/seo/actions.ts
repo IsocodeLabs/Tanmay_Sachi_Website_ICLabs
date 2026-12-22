@@ -25,18 +25,18 @@ const schema = z.object({
 export async function saveSeo(_prev: FormState, form: FormData): Promise<FormState> {
   const staff = await requireStaff();
   const values = Object.fromEntries([...form.entries()].map(([k, v]) => [k, String(v)]));
-  const fail = (message: string): FormState => ({ status: "error", message, values });
+  const fail = (message: string, field?: string): FormState => ({ status: "error", message, field, values });
   const parsed = schema.safeParse(values);
-  if (!parsed.success) return fail(parsed.error.issues[0]?.code === "too_big" ? parsed.error.issues[0].message : "Check the form.");
+  if (!parsed.success) return fail(parsed.error.issues[0]?.code === "too_big" ? parsed.error.issues[0].message : "Check the form.", parsed.error.issues[0]?.path.join("."));
   const { path, locale, title, description, og_media_id } = parsed.data;
   if (!(await seoPages(locale)).some((p) => p.path === path)) return fail("That page is not published.");
 
   let canonical: string | null = null;
   if (parsed.data.canonical) {
     canonical = ownPath(parsed.data.canonical, siteUrl());
-    if (!canonical) return fail(`The main version must be a page of this site, such as /${locale}/schemes.`);
+    if (!canonical) return fail(`The main version must be a page of this site, such as /${locale}/schemes.`, "canonical");
     const target = { locale: canonical.startsWith("/hi") ? ("hi" as const) : ("en" as const), path: canonical.slice(3) || "/" };
-    if (!(await seoPages(target.locale)).some((p) => p.path === target.path)) return fail(`No published page has the address ${canonical}.`);
+    if (!(await seoPages(target.locale)).some((p) => p.path === target.path)) return fail(`No published page has the address ${canonical}.`, "canonical");
     // A page is already its own main version.
     if (target.locale === locale && target.path === path) canonical = null;
   }
@@ -45,7 +45,7 @@ export async function saveSeo(_prev: FormState, form: FormData): Promise<FormSta
   if (og_media_id) {
     // The gallery view holds only published images with consent on file.
     const { data } = await db.from("media_gallery_public").select("id").eq("id", og_media_id).contains("published_locales", [locale]).maybeSingle();
-    if (!data) return fail("That image is no longer published in this language. Choose another.");
+    if (!data) return fail("That image is no longer published in this language. Choose another.", "og_media_id");
   }
   const row = { title: title || null, description: description || null, canonical_path: canonical, og_media_id: og_media_id || null, noindex: parsed.data.noindex === "on" };
   const { error } = Object.values(row).some(Boolean)

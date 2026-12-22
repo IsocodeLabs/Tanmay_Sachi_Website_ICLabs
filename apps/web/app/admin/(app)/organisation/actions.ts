@@ -20,12 +20,14 @@ export async function saveOrganisation(_prev: FormState, form: FormData): Promis
   const staff = await requireStaff("administrator");
   const values = Object.fromEntries([...form.entries()].map(([k, v]) => [k, String(v).trim()]));
   const get = (k: string) => values[k] ?? "";
-  if (get("en_legal_name").length > 300 || get("en_registered_address").length > 1000 || get("en_track_record").length > 300 || get("states_of_operation").length > 1000) {
-    return { status: "error", message: "That is longer than allowed.", values };
+  const tooLong = Object.entries({ en_legal_name: 300, en_registered_address: 1000, en_track_record: 300, states_of_operation: 1000 }).find(([k, max]) => get(k).length > max);
+  if (tooLong) {
+    return { status: "error", message: "That is longer than allowed.", field: tooLong[0], values };
   }
   const date = (k: string) => get(k) || null;
-  if (["reg_80g_valid_from", "reg_80g_valid_to"].some((k) => get(k) && !/^\d{4}-\d{2}-\d{2}$/.test(get(k)))) {
-    return { status: "error", message: "Enter 80G validity dates as YYYY-MM-DD.", values };
+  const wrongDate = ["reg_80g_valid_from", "reg_80g_valid_to"].find((k) => get(k) && !/^\d{4}-\d{2}-\d{2}$/.test(get(k)));
+  if (wrongDate) {
+    return { status: "error", message: "Enter 80G validity dates as YYYY-MM-DD.", field: wrongDate, values };
   }
   const { error } = await (await adminDb()).from("organisation_record").upsert({
     id: true,

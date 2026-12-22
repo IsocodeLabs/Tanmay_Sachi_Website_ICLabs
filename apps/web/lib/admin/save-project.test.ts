@@ -43,7 +43,7 @@ function fakeDb(hasPlan: boolean) {
   return { db: { from }, writes };
 }
 
-async function save(hasPlan: boolean, plan: string) {
+async function save(hasPlan: boolean, plan: string, more: Record<string, string> = {}) {
   const { saveProject } = await import("../../app/admin/(app)/projects/actions.ts");
   const { db, writes } = fakeDb(hasPlan);
   Object.assign(globalThis, { testDb: db });
@@ -54,6 +54,7 @@ async function save(hasPlan: boolean, plan: string) {
   form.set("status", "active");
   form.set("en_title", "Skills");
   form.set("en_plan", plan);
+  for (const [k, v] of Object.entries(more)) form.set(k, v);
   const result = await saveProject(null, { status: "idle" }, form).catch((e: Error) => e.message);
   return { result, writes };
 }
@@ -68,9 +69,18 @@ test("a new project's plan is saved in the same write as the rest of its text", 
 test("before migration 0045 a plan is refused with nothing half saved, and a project without one still saves", async () => {
   const refused = await save(false, "Train, then place.");
   assert.equal((refused.result as { status: string }).status, "error");
+  assert.equal((refused.result as { field?: string }).field, "en_plan");
   assert.deepEqual(refused.writes, []);
 
   const plain = await save(false, "");
   assert.equal(plain.result, "redirect /admin/projects/p1?saved=1");
   assert.equal("plan" in ((plain.writes[1]?.rows as object[])[0] ?? {}), false);
+});
+
+test("a refused save names the field to correct, and saves nothing", async () => {
+  for (const [field, value] of [["slug", "Not a slug"], ["progress_percent", "101"], ["en_title", ""]] as const) {
+    const { result, writes } = await save(true, "", { [field]: value });
+    assert.equal((result as { field?: string }).field, field);
+    assert.deepEqual(writes, []);
+  }
 });

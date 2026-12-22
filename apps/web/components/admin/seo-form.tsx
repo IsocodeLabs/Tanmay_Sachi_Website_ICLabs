@@ -20,6 +20,10 @@ const DESCRIPTION_MAX = 170;
 export function SeoForm({ action, page, initial, images }: Props) {
   const [state, run, pending] = useActionState(action, { status: "idle" });
   const ref = useAnswerFocus(state);
+  const wrong = (name: string, hint: string) => {
+    const invalid = state.status === "error" && state.field === name;
+    return { "aria-invalid": invalid || undefined, "aria-describedby": invalid ? `${hint} form-error` : hint };
+  };
   const [title, setTitle] = useState(initial.title);
   const [description, setDescription] = useState(initial.description);
   const [imageId, setImageId] = useState(images.some((i) => i.id === initial.og_media_id) ? initial.og_media_id : "");
@@ -38,21 +42,21 @@ export function SeoForm({ action, page, initial, images }: Props) {
       <input type="hidden" name="locale" value={page.locale} />
       <div className="field">
         <label htmlFor="title">Title</label>
-        <input id="title" name="title" lang={page.locale} value={title} maxLength={TITLE_MAX} placeholder={page.defaultTitle} aria-describedby="title-hint" onChange={(e) => setTitle(e.target.value)} />
+        <input id="title" name="title" lang={page.locale} value={title} maxLength={TITLE_MAX} placeholder={page.defaultTitle} {...wrong("title", "title-hint")} onChange={(e) => setTitle(e.target.value)} />
         <div className="hint" id="title-hint">
           {title.length} of {TITLE_MAX} characters. Search engines usually cut a title at about 60. Leave empty for the default.
         </div>
       </div>
       <div className="field">
         <label htmlFor="description">Description</label>
-        <textarea id="description" name="description" lang={page.locale} rows={3} value={description} maxLength={DESCRIPTION_MAX} placeholder={page.defaultDescription} aria-describedby="description-hint" onChange={(e) => setDescription(e.target.value)} />
+        <textarea id="description" name="description" lang={page.locale} rows={3} value={description} maxLength={DESCRIPTION_MAX} placeholder={page.defaultDescription} {...wrong("description", "description-hint")} onChange={(e) => setDescription(e.target.value)} />
         <div className="hint" id="description-hint">
           {description.length} of {DESCRIPTION_MAX} characters. Leave empty for the default.
         </div>
       </div>
       <div className="field">
         <label htmlFor="og_media_id">Share image</label>
-        <select id="og_media_id" name="og_media_id" value={imageId} aria-describedby="image-hint" onChange={(e) => setImageId(e.target.value)}>
+        <select id="og_media_id" name="og_media_id" value={imageId} {...wrong("og_media_id", "image-hint")} onChange={(e) => setImageId(e.target.value)}>
           <option value="">Default</option>
           {images.map((i) => (
             <option key={i.id} value={i.id}>{i.alt}</option>
@@ -69,7 +73,7 @@ export function SeoForm({ action, page, initial, images }: Props) {
       </div>
       <div className="field">
         <label htmlFor="canonical">Main version of this page (canonical)</label>
-        <input id="canonical" name="canonical" defaultValue={initial.canonical} aria-describedby="canonical-hint" />
+        <input id="canonical" name="canonical" defaultValue={initial.canonical} {...wrong("canonical", "canonical-hint")} />
         <div className="hint" id="canonical-hint">
           Only when this page repeats another page of this site: that page&apos;s address, such as /{page.locale}/schemes. This page then leaves the sitemap. Leave empty otherwise.
         </div>
@@ -96,7 +100,7 @@ export function SeoForm({ action, page, initial, images }: Props) {
       </section>
 
       {state.status === "error" && (
-        <p className="small" role="alert" style={{ marginBottom: "16px", color: "var(--coral-ink)" }}>
+        <p className="small" role="alert" id="form-error" style={{ marginBottom: "16px", color: "var(--coral-ink)" }}>
           {state.message}
         </p>
       )}

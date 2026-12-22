@@ -38,7 +38,7 @@ Never machine-translate or invent Hindi copy.
 
 ## Commands
 
-Run from the repository root (Node 20.9+; developed on Node 24):
+Run from the repository root (Node 22.18+, which the worker and the tests need; developed on Node 24):
 
 ```bash
 npm install

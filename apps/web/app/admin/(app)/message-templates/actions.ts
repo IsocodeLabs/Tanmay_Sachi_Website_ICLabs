@@ -30,7 +30,7 @@ export async function saveTemplate(id: string | null, _prev: FormState, form: Fo
   const staff = await requireStaff("administrator");
   const values = Object.fromEntries([...form.entries()].map(([k, v]) => [k, String(v)]));
   const parsed = schema.safeParse(values);
-  if (!parsed.success) return { status: "error", message: "Fill in the provider's name or ID and the wording (up to 1,000 characters).", values };
+  if (!parsed.success) return { status: "error", message: "Fill in the provider's name or ID and the wording (up to 1,000 characters).", field: parsed.error.issues[0]?.path.join("."), values };
   const row = { ...parsed.data, updated_by: staff.id };
   const table = (await adminDb()).from("message_templates");
   const { data, error } = id ? await table.update(row).eq("id", id).select("id") : await table.insert(row).select("id");
@@ -40,7 +40,7 @@ export async function saveTemplate(id: string | null, _prev: FormState, form: Fo
       error?.code === "23505" ? "There is already a message for that channel and language. Edit that one."
       : error?.code === "23514" ? "Check the variables: only the four listed are allowed, and the required link must be there."
       : dbErrorMessage(error);
-    return { status: "error", message, values };
+    return { status: "error", message, field: error?.code === "23514" ? "body" : undefined, values };
   }
   refresh();
   redirect("/admin/message-templates?saved=1");

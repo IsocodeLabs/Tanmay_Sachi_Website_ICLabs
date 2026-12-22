@@ -14,13 +14,13 @@ Rules (TDD v2.0 §12, §15.1):
 - Production has its own Supabase project and secrets; `dev` and `test` share one non-production project (migrations land there first).
 - The privileged (service-role) key exists only in production and only in the background service, never in the web application.
 - Production data is never copied down un-anonymised.
-- In every non-production environment: `ROBOTS_MODE=noindex`, and the feature flags `outbound_alerts`, `live_ingestion`, `search_indexing` and `retention_job` stay off.
+- In every non-production environment: `ROBOTS_MODE=noindex`, and the feature flags `outbound_alerts`, `live_ingestion`, `search_indexing`, `retention_job` and `rank_tracking` stay off.
 
 ## Variables the web application reads
 
 | Name | Public to the browser | Purpose |
 |---|---|---|
-| `NEXT_PUBLIC_SITE_URL` | yes | canonical URL and metadata base |
+| `NEXT_PUBLIC_SITE_URL` | yes | the site's address. Needed twice, with the same value: in `build.env` for the address in each page, and on the service for the site map, `robots.txt` and links in emails (`operations.md`) |
 | `ROBOTS_MODE` | no | `index` only on production |
 | `NEXT_PUBLIC_SUPABASE_URL` | yes | Supabase project URL |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | yes | the publishable key; safe in a browser because the database refuses everything except the published views and the visitor forms |

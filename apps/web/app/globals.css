@@ -482,6 +482,9 @@ main:focus{outline:none}
   .adm-nav.open ~ .adm-user{display:flex;width:100%;margin-top:0}
   .adm-main{padding:20px 16px 48px}
 }
+/* A wide table scrolls under the header. Not display:block on the table, which hides it from some screen readers; relative keeps .sr-only text
+   inside; screen only, or a scroll box would ignore the page breaks of the 10BE certificates. */
+@media screen and (max-width:900px){.adm-main{position:relative;overflow-x:auto}}
 
 /* Receipts and Form 10BE (admin and the donor's link): only the document prints. The rule drops everything that is
    not the document, inside it or around it; without :has() (Chrome below 105, iOS below 15.4) the site prints too. */

@@ -23,17 +23,19 @@ Rules:
 
 | Check | Catches |
 |---|---|
-| `npm run typecheck` | type errors |
+| `npm run typecheck`, `npm run typecheck:worker` | type errors |
 | `npm run lint` | syntax or APIs newer than the Android 7 / iOS 14 floor (`structuredClone`, `.at()`, `Object.hasOwn`, `replaceAll`), images without `alt` |
 | `npm run i18n:check` | Hindi keys that English no longer has |
+| `npm run test:unit`, `npm run test:worker` | broken rules in the website's and the worker's own functions |
 | `npm run db:test` | broken migrations, a table without row-level security, the public key reading a base table, any of the seven commitments breaking, an upgrade that fails on or loses existing rows |
-| `npm run licences:check` | non-permissive production dependencies |
+| `npm run licences:check --workspace @tanmaysaachi/web` | non-permissive production dependencies |
+| `npm run build` | a build that fails, or a script that the oldest supported browsers cannot read |
 | Playwright × 3 engines | every page in both languages: no horizontal scroll at 360/375/414/1280 px, no serious accessibility violations, the language switch |
 | Secret scan (gitleaks) | committed keys or tokens |
 
 Once a week, outside the gate, `npm audit` looks for known vulnerabilities in the production dependencies, and Dependabot proposes updates into `dev` (`.github/dependabot.yml`).
 
-`npm run i18n:check -- --strict` (missing Hindi is an error) passes since 21 December 2026. The workflow still runs the plain check above.
+`npm run i18n:check -- --strict` makes missing Hindi an error. It fails today: "Download as PDF" on articles has no approved Hindi yet. The workflow runs the plain check above.
 
 ## Branch protection (applied 2026-11-03 as GitHub rulesets)
 

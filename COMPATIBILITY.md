@@ -36,7 +36,7 @@ with an updated Android System WebView / Chrome run far newer engines; validatio
 
 None added by us. Next.js 15 ships its own client polyfills (`next/dist/build/polyfills/polyfill-module.js`):
 `Array.prototype.at`, `flat`, `flatMap`, `Object.hasOwn`, `Object.fromEntries`,
-`Promise.prototype.finally`, `String.prototype.trimStart/trimEnd`, `URL.canParse`. The ESLint
+`Promise.prototype.finally`, `String.prototype.trimStart/trimEnd`, `Symbol.prototype.description`, `URL.canParse`. The ESLint
 rules above are stricter than these on purpose; `structuredClone` and `replaceAll` are not polyfilled.
 
 Two things are handled without a polyfill:
