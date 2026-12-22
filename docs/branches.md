@@ -33,6 +33,8 @@ Rules:
 | Playwright × 3 engines | every page in both languages: no horizontal scroll at 360/375/414/1280 px, no serious accessibility violations, the language switch |
 | Secret scan (gitleaks) | committed keys or tokens |
 
+The gate runs on every pull request, and again after a merge into `test` or `prod`. It does not run again after a merge into `dev`, so an administrator's direct push to `dev` is deployed there unchecked; the pull request to `test` checks it.
+
 Once a week, outside the gate, `npm audit` looks for known vulnerabilities in the production dependencies, and Dependabot proposes updates into `dev` (`.github/dependabot.yml`).
 
 `npm run i18n:check -- --strict` makes missing Hindi an error. It fails today: "Download as PDF" on articles has no approved Hindi yet. The workflow runs the plain check above.
