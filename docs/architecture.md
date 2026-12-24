@@ -73,8 +73,8 @@ who paid, whoever asks. With the `retention_job` switch off the command only cou
 
 ## Scheme engine
 
-1. The worker runs each enabled source through its adapter: `myscheme`, `pib` (an RSS feed) or
-   `nitiwep`. It obeys `robots.txt`, spaces its requests and has a request budget per run.
+1. The worker runs each enabled source through its adapter: `pib` (an RSS feed), `ncw`,
+   `wcd`, `nbcfdc` and `mudra` (web pages); `myscheme` and `nitiwep` wait for permission. It obeys `robots.txt`, spaces its requests and has a request budget per run.
 2. Each record is put into one common shape and compared with the stored scheme. Differences become
    `change_signals`: new, changed, conflict or disappeared. A record seen before with the same content
    raises nothing.
@@ -143,7 +143,7 @@ No Google key is stored.
 
 - The worker has no Cloud Run job or schedule, so ingestion, alerts, page refresh, link scans, keyword ranks and the deletion of old details run only by hand.
 - Keyword ranks are written but have no DataForSEO account.
-- PIB has been read live by hand. myScheme and NITI WEP wait for written permission.
+- PIB, NCW, WCD, NBCFDC and MUDRA have been read live by hand. myScheme and NITI WEP wait for written permission.
 - WhatsApp and SMS alerts are written but have no provider account, so no WhatsApp delivery report or STOP reply arrives yet.
   SMS has neither: that needs a provider first.
 - The `search_indexing` switch can be changed in Settings but no code acts on it. Indexing is controlled by `ROBOTS_MODE`.
