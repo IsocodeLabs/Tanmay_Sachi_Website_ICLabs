@@ -203,6 +203,14 @@ test("SEO fields: the largest share image, its alt text in the page's language, 
   assert.equal(await getSeo(stub({ seo_fields_public: [row] }), "/work", "hi"), null);
 });
 
+test("search: the best match comes first, and a word in the title counts double", async () => {
+  const row = (id: string, title: string, summary: string) => ({ kind: "scheme", id, slug: id, locale: "en", title, summary });
+  const rows = [row("a", "Micro finance", "Loans, also for a widow."), row("b", "Old age support", "A pension."), row("c", "Widow Pension (Goa)", "Monthly help."), row("d", "Pensions", "Monthly help.")];
+  const b = { select: () => b, in: () => b, order: () => b, limit: () => b, textSearch: () => b, then: (ok: (v: unknown) => unknown) => Promise.resolve({ data: rows, error: null }).then(ok) };
+  const db = { from: () => b } as unknown as Db;
+  assert.deepEqual((await searchSite(db, "hi", "विधवा पेंशन")).map((h) => h.id), ["c", "d", "a", "b"]);
+});
+
 test("search: a sentence that matches nothing word for word falls back to its longer words", async () => {
   const asked: string[] = [];
   const row = { kind: "scheme", id: "s1", slug: "pmegp", locale: "en", title: "Business loan", summary: null };
