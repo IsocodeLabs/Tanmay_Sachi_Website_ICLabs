@@ -392,4 +392,5 @@ The admin was used from start to finish on the test site (an article, a project,
 - **Hindi home page** no longer says that it is not available in Hindi when only a card on it is in English.
 - **Windows contrast themes:** the field in use has a visible outline.
 - **Search descriptions:** ten pages shared one description. Each now uses its own approved introduction, in both languages, until staff write another under Search and sharing.
+- **Firefox and WebKit:** 272 page checks, nothing broken. The figures on the home page showed stray lines on phones and uneven text on computers, because a rule in the approved design also reached the inner boxes. Corrected.
 - **Known:** with more than one server running, a withdrawn record can still show for up to five minutes on another one. The admin manual says so.

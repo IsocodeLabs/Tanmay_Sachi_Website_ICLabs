@@ -190,7 +190,7 @@ section.tight{padding:60px 0}
 .spine{margin-top:10px;font-size:13.5px;color:var(--ink50)}
 .row p{font-size:16px;color:var(--ink70)}
 .nums{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;background:var(--rule)}
-.nums div{background:var(--paper);padding:26px 20px 22px}
+.nums>div{background:var(--paper);padding:26px 20px 22px}
 .nums .fig{font-family:var(--serif);font-size:clamp(42px,5.4vw,68px);line-height:.95;color:var(--rule-strong);letter-spacing:-.03em}
 .nums .lab{font-size:15px;font-weight:500;margin-top:12px}
 .method{display:grid;grid-template-columns:repeat(5,1fr)}
@@ -317,7 +317,7 @@ footer li{padding:5px 0;font-size:15px}
   :root body .three,:root body .method,:root body .schemegrid,:root body .nums,:root body .four{grid-template-columns:1fr;gap:0;background:none;border-top:0}
   :root body .three>*{border-right:0;border-bottom:1px solid var(--rule);padding:20px 0}
   :root body .four>*{border-bottom:1px solid var(--rule);padding:18px 0}
-  :root body .nums div{border-bottom:1px solid var(--rule);padding:18px 0;display:flex;
+  :root body .nums>div{border-bottom:1px solid var(--rule);padding:18px 0;display:flex;
   align-items:baseline;gap:14px}
   :root body .nums .fig{font-size:40px}
   :root body .nums .lab{margin-top:0}
@@ -533,7 +533,7 @@ button.tlink{background:none;border-width:0 0 1px;padding:0 0 2px;cursor:pointer
 @supports not (inset:0){
   .led,.btn,.chip,.src,.hbar,.brand,.webnav,.cta,.ask-top,.askbox,.askrow,.hitmeta,.escalate,.scheme,.scheme .top,.scheme dl,
   .scheme .foot,.syncbar,.meta,.tiers li,.filters,.amounts,.f-bot,.langnote .wrap,.consent-actions,.adm-side,.adm-brand,
-  .adm-nav,.adm-user,:root body .nums div,:root body .carousel,:root body .card,:root body .mtile{gap:0}
+  .adm-nav,.adm-user,:root body .nums>div,:root body .carousel,:root body .card,:root body .mtile{gap:0}
   [style*="display:flex"],[style*="display: flex"]{gap:0!important}
   .src>.dot{margin-right:6px}
   .askrow>*,.filters>*,.amounts>*{margin:0 8px 8px 0}
@@ -546,7 +546,7 @@ button.tlink{background:none;border-width:0 0 1px;padding:0 0 2px;cursor:pointer
   .scheme>*,.card>*{margin-bottom:9px}
   .adm-nav,.adm-nav>*+*,.adm-user>*+*{margin-top:14px}
   [style*="display:flex"]>*,[style*="display: flex"]>*{margin-right:12px;margin-bottom:6px}
-  @media (max-width:999.98px){.nums div>*+*{margin-left:14px}}
+  @media (max-width:999.98px){.nums>div>*+*{margin-left:14px}}
 }
 /* No clamp() before Chrome 79: the desktop sizes, which the phone rules above still replace below 1000px. */
 @supports not (width:clamp(1px,2px,3px)){
