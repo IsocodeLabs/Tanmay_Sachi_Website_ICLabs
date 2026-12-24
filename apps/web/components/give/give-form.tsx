@@ -49,7 +49,7 @@ export function GiveForm({ tiers = [], project }: { tiers?: GivingTier[]; projec
   const [state, action, pending] = useActionState<DonationState, FormData>(submitDonationIntent, { status: "idle" });
   const answer = useAnswerFocus(state);
   const [amount, setAmount] = useState("");
-  const monthly = rupeesToPaise(amount);
+  const paise = rupeesToPaise(amount);
   useEffect(() => {
     if (state.status === "checkout") openCheckout(state, locale);
   }, [state, locale]);
@@ -61,10 +61,14 @@ export function GiveForm({ tiers = [], project }: { tiers?: GivingTier[]; projec
     startTransition(() => action(data));
   }
   const invalid = state.status === "invalid" ? state.fields : [];
-  const bad = (field: (typeof invalid)[number]) => (invalid.includes(field) ? { "aria-invalid": true, "aria-describedby": "give-error" } : {});
+  const bad = (field: (typeof invalid)[number]) => (invalid.includes(field) ? { "aria-invalid": true, "aria-describedby": `give-${field}-error` } : {});
+  const errorText = (field: (typeof invalid)[number]) =>
+    invalid.includes(field) && <p className="small" id={`give-${field}-error`} style={{ marginTop: "6px", color: "var(--coral-ink)" }}>{t(`invalid.${field}`)}</p>;
   const values = state.status === "invalid" || state.status === "error" || state.status === "limited" ? (state.values ?? {}) : {};
   const pressed = (options: readonly (readonly [string, string])[], value: string | undefined) =>
     Math.max(0, options.findIndex(([v]) => v === value));
+  const [frequency, setFrequency] = useState(pressed(FREQUENCIES, values.frequency));
+  const monthly = FREQUENCIES[frequency]?.[0] === "monthly" && paise;
 
   if (state.status === "checkout") {
     return (
@@ -122,6 +126,7 @@ export function GiveForm({ tiers = [], project }: { tiers?: GivingTier[]; projec
         {t("howMuch")}
       </h2>
       <AmountPicker {...(tiers.length || project ? { tiers, defaultIndex: 0 } : {})} defaultAmount={values.amount} invalid={invalid.includes("amount")} onAmount={setAmount} />
+      {errorText("amount")}
       <h2 className="h-sm" style={{ marginTop: "26px" }}>
         {t("howOften")}
       </h2>
@@ -133,6 +138,7 @@ export function GiveForm({ tiers = [], project }: { tiers?: GivingTier[]; projec
         name="frequency"
         values={FREQUENCIES.map(([value]) => value)}
         defaultPressed={pressed(FREQUENCIES, values.frequency)}
+        onPress={setFrequency}
       />
       <p className="small" style={{ marginTop: "10px" }}>
         {monthly ? `${t("yearly", { month: formatPaise(monthly), year: formatPaise(monthly * 12) })} ` : ""}{t("autopay")}
@@ -146,12 +152,14 @@ export function GiveForm({ tiers = [], project }: { tiers?: GivingTier[]; projec
             {t("name")}
           </label>
           <input id="dn" name="name" defaultValue={values.name} autoComplete="name" placeholder={t("nameHint")} required {...bad("name")} />
+          {errorText("name")}
         </div>
         <div className="field">
           <label htmlFor="de">
             {t("email")}
           </label>
           <input id="de" name="email" defaultValue={values.email} type="email" autoComplete="email" placeholder={t("receiptHint")} required {...bad("email")} />
+          {errorText("email")}
         </div>
         {PAN_COLLECTION_ENABLED && (
           <div className="field">
@@ -169,6 +177,7 @@ export function GiveForm({ tiers = [], project }: { tiers?: GivingTier[]; projec
             {t("address")}
           </label>
           <input id="da" name="address" defaultValue={values.address} autoComplete="address-line1" placeholder={t("receiptHint")} required {...bad("address")} />
+          {errorText("address")}
         </div>
         <label className="small" style={{ display: "flex", gap: "9px", alignItems: "flex-start", marginBottom: "16px" }}>
           <input type="checkbox" name="marketing" defaultChecked={values.marketing === "on"} style={{ width: "auto", marginTop: "4px" }} />
@@ -177,9 +186,9 @@ export function GiveForm({ tiers = [], project }: { tiers?: GivingTier[]; projec
             {t("marketing")}
           </span>
         </label>
-        {(state.status === "invalid" || state.status === "error" || state.status === "limited") && (
-          <p className="small" role="alert" id="give-error" style={{ marginBottom: "16px", color: "var(--coral-ink)" }}>
-            {state.status === "invalid" ? invalid.map((f) => t(`invalid.${f}`)).join(" ") : t(state.status)}
+        {(invalid.includes("project") || state.status === "error" || state.status === "limited") && (
+          <p className="small" role="alert" style={{ marginBottom: "16px", color: "var(--coral-ink)" }}>
+            {t(state.status === "error" || state.status === "limited" ? state.status : "invalid.project")}
           </p>
         )}
         {" "}

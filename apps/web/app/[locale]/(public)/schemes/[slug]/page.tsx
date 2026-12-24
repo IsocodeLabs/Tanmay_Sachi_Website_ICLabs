@@ -15,7 +15,8 @@ import { JsonLd } from "@/components/json-ld";
 import { breadcrumbLd, schemeLd } from "@/lib/json-ld";
 import { pageMetadata } from "@/lib/page-metadata";
 import { siteUrl } from "@/lib/seo";
-import { textLang } from "@/lib/i18n/content";
+import { FallbackNotice } from "@/components/shell/fallback-notice";
+import { hasPublishedContent, textLang } from "@/lib/i18n/content";
 
 // Scheme detail (content-map GAP 8). Not in the Approved Design, so it is composed
 // from the schemes index card and existing classes. Regulated content: only what
@@ -63,6 +64,7 @@ export default async function SchemePage(props: Props) {
   const lang = (text: string | null | undefined) => textLang(locale, text);
   return (
     <>
+      {s.fellBack && hasPublishedContent(locale) && <FallbackNotice />}
       <JsonLd data={schemeLd(`${siteUrl()}/${locale}/schemes/${s.slug}`, s)} />
       <JsonLd data={breadcrumbLd(siteUrl(), locale, [[tList("crumb"), "/schemes"], [s.title, `/schemes/${s.slug}`]])} />
       <div className="pagehead">

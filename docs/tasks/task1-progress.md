@@ -366,3 +366,16 @@ Left open:
 - **Sample schemes and the Ask fix on the test site, 22 December 2026:** six schemes named SAMPLE were imported, marked checked and published through the admin; their source line says the text is not yet checked. Filters, links, search, Home and the Hindi list work with them, and editing, withdrawing and publishing one changed the public page at once. The Ask question cards fix (#108) is live on test. The green dot in the black bar on Schemes sat under the text; corrected in `globals.css`.
 - **Faster browser checks, 22 December 2026:** installing WebKit on the GitHub runner took 12 to 29 minutes of each round, while its tests take 7. The browser jobs now run in the Playwright image of the same version (1.64.1), with the browsers installed. No test was removed. When `@playwright/test` is updated, change the image version in `ci.yml` too.
 - **Four scheme sources until myScheme allows access, 24 December 2026:** the engine now also reads the National Commission for Women's list (77 schemes), three missions of the Ministry of Women and Child Development, two NBCFDC loan schemes and MUDRA. All were read live twice through the engine: 83 entries for review on the first run, nothing new on the second. Their wording is shown to the reviewer only and never proposed for publication; a changed page shows just the sentences that differ. No database change. The switch to myScheme is described in `apps/worker/README.md`. The Agreement names myScheme, PIB and NITI Aayog, so the Foundation should agree to these in writing.
+
+## 2026-12-25: faults found by testing the test site in Chrome
+
+Every public page was opened in Chrome in both languages, and the forms and filters were used by hand. Every internal link was followed (3,730 addresses, all open) and 74 addresses were measured at 360 pixels. Fixed on `fix/chrome-test-findings`, waiting for the next large merge:
+
+- **Attributions on a phone:** the "Fetched" column was cut off. The table now scrolls sideways, and its columns no longer touch. The page hides anything past the screen edge, so a check of the page width alone misses this.
+- **Give:** "over a year" shows only for a monthly gift. A completed project no longer asks for funds.
+- **Give and Contact:** each message now stands under its own field, as on Callback.
+- **Hindi address of a scheme, project or article without Hindi:** it now shows the "not in Hindi yet" notice.
+- **Search:** a sentence that matches nothing word for word falls back to its longer words.
+- **Filters** keep the place on the page. Words in the privacy table no longer split. The attributions link on scheme pages looks like a link.
+
+152 unit tests, types and lint pass. The give and contact forms were tried on a local copy. The notices, search and filters still need a look on the test site after the merge. Hindi names for scheme categories and topics are still missing: they need the Foundation.
