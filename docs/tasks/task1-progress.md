@@ -393,4 +393,5 @@ The admin was used from start to finish on the test site (an article, a project,
 - **Windows contrast themes:** the field in use has a visible outline.
 - **Search descriptions:** ten pages shared one description. Each now uses its own approved introduction, in both languages, until staff write another under Search and sharing.
 - **Firefox and WebKit:** 272 page checks, nothing broken. The figures on the home page showed stray lines on phones and uneven text on computers, because a rule in the approved design also reached the inner boxes. Corrected.
+- **Question box on the home page:** it showed one fixed sample answer to every question. It now opens the search results for what was typed, and so do the examples here and on the Ask page (the CSR example opens Partner with us). Search also understands common Hindi words such as सिलाई and लोन, because schemes are still in English. Written AI answers stay Phase 2.
 - **Known:** with more than one server running, a withdrawn record can still show for up to five minutes on another one. The admin manual says so.
