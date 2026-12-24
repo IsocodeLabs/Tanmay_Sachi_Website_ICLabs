@@ -14,7 +14,7 @@ export const dynamic = "force-dynamic";
 // Ported from the Approved Design, page #p-knowledge. Cards read articles_public;
 // the mockup cards stay as the fallback while the table is empty.
 
-export const generateMetadata = staticMetadata("/knowledge");
+export const generateMetadata = staticMetadata("/knowledge", "KnowledgePage");
 
 export default async function KnowledgePage({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<{ topic?: string }> }) {
   const locale = (await params).locale as Locale;

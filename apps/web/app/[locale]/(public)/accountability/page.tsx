@@ -13,7 +13,7 @@ import { documentUrl } from "@/lib/supabase/public";
 // Ported verbatim from the Approved Design, page #p-accountability.
 // Published content replaces the mockup copy; the mockup copy stays wherever nothing is published.
 
-export const generateMetadata = staticMetadata("/accountability");
+export const generateMetadata = staticMetadata("/accountability", "AccountabilityPage");
 
 const rowStyle = { padding: "11px 0", borderBottom: "1px solid var(--rule)" };
 

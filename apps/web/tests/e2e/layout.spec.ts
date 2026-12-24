@@ -86,13 +86,15 @@ test.describe("mobile interactions", () => {
 });
 
 test.describe("page interactions", () => {
-  test("home ask chip fills the box and shows the illustrative answer", async ({ page }) => {
+  test("home ask box and its examples open the search results, never a sample answer", async ({ page }) => {
     await page.goto("/en");
-    await expect(page.locator("#answer")).toBeHidden();
-    await page.getByRole("button", { name: "CSR programmes in skilling" }).click();
-    await expect(page.locator("#askq")).toHaveValue("CSR programmes in skilling");
-    await expect(page.locator("#answer")).toBeVisible();
-    await expect(page.locator(".ansnote")).toHaveText(/Illustrative response/);
+    await expect(page.getByText("Illustrative response")).toHaveCount(0);
+    await page.locator("#askq").fill("loan");
+    await page.locator("#askq").press("Enter");
+    await expect(page).toHaveURL(/\/en\/search\?q=loan$/);
+    await page.goto("/en");
+    await page.getByRole("link", { name: "Digital skills training near me" }).click();
+    await expect(page).toHaveURL(/\/en\/search\?q=Digital/);
   });
 
   test("give amount updates the Funds line", async ({ page }) => {

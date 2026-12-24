@@ -563,6 +563,23 @@ export function toSearchQuery(raw: string): string {
 const Hit = z.object({ kind: z.enum(["scheme", "article", "project"]), id: z.string(), slug: z.string(), locale: z.string(), title: z.string(), summary: str });
 const HIT_BASE = { scheme: "/schemes", article: "/knowledge", project: "/projects" } as const;
 
+// Schemes are written in English until their Hindi is, so a Hindi question also looks for these English words.
+// Keys are the start of a word, without the dot below (ज for ज़). shortcut: common needs only, drop it once schemes have Hindi.
+const HINDI_NEEDS: Record<string, string> = {
+  "सिलाई": "tailoring sewing", "बिजनेस": "business", "व्यवसाय": "business", "कारोबार": "business", "उद्यम": "business", "शुरू": "business",
+  "लोन": "loan", "ऋण": "loan", "कर्ज": "loan", "गारंटी": "collateral", "बैंक": "bank", "ट्रेनिंग": "training", "प्रशिक्षण": "training", "हुनर": "skill", "कौशल": "skill",
+  "नौकरी": "job employment", "रोजगार": "job employment", "समूह": "group", "किसान": "farmer", "खेती": "farmer", "पेंशन": "pension", "विधवा": "widow",
+  "गर्भवती": "pregnant", "प्रसव": "pregnant", "स्वास्थ्य": "health", "इलाज": "health", "बेटी": "girl daughter", "बेटियों": "girl daughter", "लडकी": "girl", "लडकियों": "girl", "कन्या": "girl",
+  "शादी": "marriage", "विवाह": "marriage", "पढाई": "school college", "शिक्षा": "school college", "छात्रवृत्ति": "scholarship", "छात्रावास": "hostel", "हॉस्टल": "hostel", "हिंसा": "violence",
+};
+
+/** "मुझे लोन चाहिए" to ["loan:*"]. */
+export function hindiNeeds(raw: string): string[] {
+  const words = raw.slice(0, SEARCH_MAX).normalize("NFC").replace(/\u093c/g, "").match(/[\p{L}\p{M}]+/gu) ?? [];
+  const found = Object.keys(HINDI_NEEDS).filter((key) => words.some((w) => w.startsWith(key)));
+  return [...new Set(found.flatMap((key) => (HINDI_NEEDS[key] ?? "").split(" ")))].map((w) => `${w}:*`);
+}
+
 /** Published women's schemes, articles and projects matching every word, or else any longer word; a Hindi page gets English per item where Hindi is not published. */
 export async function searchSite(db: Db, locale: Locale, raw: string) {
   const query = toSearchQuery(raw);
@@ -572,8 +589,8 @@ export async function searchSite(db: Db, locale: Locale, raw: string) {
     q.in("locale", locales(locale)).textSearch("search_vector", words, { config: "simple" }).order("kind").order("title").limit(50));
   let rows = await find(query);
   // A whole sentence rarely matches word for word: then any of its longer words will do.
-  const longer = query.split(" & ").filter((w) => w.length > 6);
-  if (!rows.length && longer.length && query.includes(" & ")) rows = await find(longer.join(" | "));
+  const any = [...(query.includes(" & ") ? query.split(" & ").filter((w) => w.length > 6) : []), ...hindiNeeds(raw)];
+  if (!rows.length && any.length) rows = await find(any.join(" | "));
   return byLocale(rows, (r) => `${r.kind}:${r.id}`, locale).map((r) => ({ ...r, href: `${HIT_BASE[r.kind]}/${r.slug}` }));
 }
 

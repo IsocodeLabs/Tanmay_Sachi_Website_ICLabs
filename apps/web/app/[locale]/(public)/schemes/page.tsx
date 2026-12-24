@@ -17,7 +17,7 @@ export const dynamic = "force-dynamic";
 // (regulated: only what the reviewed record says, with its source and verified
 // date); the mockup entries stay as the fallback while the table is empty.
 
-export const generateMetadata = staticMetadata("/schemes");
+export const generateMetadata = staticMetadata("/schemes", "SchemesPage");
 
 const FILTERS = ["status", "category", "state"] as const;
 type Filter = Partial<Record<(typeof FILTERS)[number], string>>;
@@ -111,53 +111,39 @@ export default async function SchemesPage({ params, searchParams }: { params: Pr
             )}
           </div>
           {all.length > 0 && !schemes.length ? null : schemes.length ? (
-            <>
-              <div className="schemegrid" style={{ marginTop: "2px" }}>
-                {schemes.map((s) => (
-                  <article key={s.id} className="scheme">
-                    <div className="top">
-                      <h2>
-                        <Link href={`/schemes/${s.slug}`} lang={lang(s.title)}>{s.title}</Link>
-                      </h2>
-                      <Badge variant={STATUS[s.status][1]}>{t(`status.${s.status}`)}</Badge>
-                    </div>
-                    {s.is_stale && (
-                      <p className="small" style={{ background: "var(--coral-wash)", borderLeft: "2px solid var(--coral)", padding: "10px 12px" }}>
-                        {t("stale")}
-                      </p>
-                    )}
-                    {s.summary && <p className="what" lang={lang(s.summary)}>{s.summary}</p>}
-                    {s.tranches.length > 0 && (
-                      <dl>
-                        {s.tranches.map((b) => (
-                          <div key={b.id}>
-                            <dt lang={lang(b.label)}>{b.label}</dt>
-                            <dd lang={lang(bandText(b, locale, t))}>{bandText(b, locale, t)}</dd>
-                          </div>
-                        ))}
-                      </dl>
-                    )}
-                    {s.body && <p className="small" lang={lang(s.body)}>{s.body}</p>}
-                    <div className="foot">
-                      <Source dot>{sourceLine(s, locale, t)}</Source>
-                      {s.source_url && <TextLink href={s.source_url}>{t("officialPage")}<span className="sr-only" lang={lang(s.title)}> {s.title}</span></TextLink>}
-                    </div>
-                  </article>
-                ))}
-              </div>
-              <div className="mobonly" style={{ marginTop: "14px" }}>
-                {schemes.map((s) => (
-                  <a key={s.id} className="mtile" href={s.source_url ?? `/${locale}/schemes/${s.slug}`}>
-                    <span className="ic" aria-hidden="true">₹</span>
-                    <div>
-                      <h2 lang={lang(s.title)}>{s.title}</h2>
-                      {s.category && <p lang={lang(s.category)}>{s.category}</p>}
-                    </div>
+            <div className="schemegrid" style={{ marginTop: "2px" }}>
+              {schemes.map((s) => (
+                <article key={s.id} className="scheme">
+                  <div className="top">
+                    <h2>
+                      <Link href={`/schemes/${s.slug}`} lang={lang(s.title)}>{s.title}</Link>
+                    </h2>
                     <Badge variant={STATUS[s.status][1]}>{t(`status.${s.status}`)}</Badge>
-                  </a>
-                ))}
-              </div>
-            </>
+                  </div>
+                  {s.is_stale && (
+                    <p className="small" style={{ background: "var(--coral-wash)", borderLeft: "2px solid var(--coral)", padding: "10px 12px" }}>
+                      {t("stale")}
+                    </p>
+                  )}
+                  {s.summary && <p className="what" lang={lang(s.summary)}>{s.summary}</p>}
+                  {s.tranches.length > 0 && (
+                    <dl>
+                      {s.tranches.map((b) => (
+                        <div key={b.id}>
+                          <dt lang={lang(b.label)}>{b.label}</dt>
+                          <dd lang={lang(bandText(b, locale, t))}>{bandText(b, locale, t)}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                  )}
+                  {s.body && <p className="small" lang={lang(s.body)}>{s.body}</p>}
+                  <div className="foot">
+                    <Source dot>{sourceLine(s, locale, t)}</Source>
+                    {s.source_url && <TextLink href={s.source_url}>{t("officialPage")}<span className="sr-only" lang={lang(s.title)}> {s.title}</span></TextLink>}
+                  </div>
+                </article>
+              ))}
+            </div>
           ) : (
           <>
           <div className="schemegrid" lang="en" style={{ marginTop: "2px" }}>
