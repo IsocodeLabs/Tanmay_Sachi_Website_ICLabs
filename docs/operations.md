@@ -40,7 +40,7 @@ In the commands below `<svc>` is one of the three service names.
      Make the file in Cloud Shell or Git Bash, in an up-to-date copy of the live branch, not with `>` in PowerShell, whose
      file the build cannot read (the pages then say `localhost`):
      `printf '%s\n' NEXT_PUBLIC_SITE_URL=https://tanmaysaachi.org > build.env`
-  3. `gcloud run deploy tanmaysaachi-web --source . --region asia-south1 --project tanmaysaachi-web`
+  3. `gcloud run deploy tanmaysaachi-web --source . --cpu-boost --region asia-south1 --project tanmaysaachi-web`
   4. Delete `build.env`. Open `/en`, `/hi`, `/admin` and `/robots.txt`.
   5. Once, on the live Supabase project: Authentication → Sign In / Providers → turn off **Allow new users to sign up**.
      Off on non-production since 2026-12-21. Staff accounts are made in the dashboard: by invitation once the

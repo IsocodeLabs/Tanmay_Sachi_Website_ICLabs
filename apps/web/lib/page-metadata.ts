@@ -29,14 +29,15 @@ export async function pageMetadata(
   return mergeSeo(fields, defaults, { indexable: isIndexable(process.env.ROBOTS_MODE), siteName, type, image });
 }
 
-/** generateMetadata for a page whose title is fixed in PAGE_DEFAULTS. */
+/** generateMetadata for a page whose title is fixed in PAGE_DEFAULTS. `intro`: the messages whose `lede` also describes the page to search engines. */
 export const staticMetadata =
-  (path: StaticPath) =>
+  (path: StaticPath, intro?: string) =>
   async ({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> =>
 {
     const locale = (await params).locale as Locale;
     const t = await getTranslations({ locale, namespace: "Titles" });
     const key = path.slice(1);
     const text = (suffix: string) => (t.has(`${key}${suffix}`) ? t(`${key}${suffix}`) : undefined);
-    return pageMetadata(path, locale, { ...PAGE_DEFAULTS[path], ...(key && text("") && { title: text("") }), ...(key && text("-description") && { description: text("-description") }) });
+    const lede = intro && (await getTranslations({ locale, namespace: intro }))("lede");
+    return pageMetadata(path, locale, { ...PAGE_DEFAULTS[path], ...(lede && { description: lede }), ...(key && text("") && { title: text("") }), ...(key && text("-description") && { description: text("-description") }) });
   };

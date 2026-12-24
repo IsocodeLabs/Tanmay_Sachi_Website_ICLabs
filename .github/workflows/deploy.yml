@@ -36,7 +36,7 @@ jobs:
         run: |
           echo "NEXT_PUBLIC_SITE_URL=https://${GITHUB_REF_NAME}.tanmaysaachi.org" > build.env
           gcloud run deploy "tanmaysaachi-web-${GITHUB_REF_NAME}" \
-            --project tanmaysaachi-web --region asia-south1 --source . --quiet
+            --project tanmaysaachi-web --region asia-south1 --source . --cpu-boost --quiet
       - name: Smoke test
         run: |
           url=$(gcloud run services describe "tanmaysaachi-web-${GITHUB_REF_NAME}" \

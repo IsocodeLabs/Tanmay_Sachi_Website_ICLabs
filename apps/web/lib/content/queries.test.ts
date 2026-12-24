@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { getArticleBySlug, getArticles, getCredentials, getMetrics, getProjectBySlug, getRelatedSchemes, getSchemes, getSeo, getSlotImages, getTeam, getWomenSchemes, SEARCH_MAX, searchSite, toSearchQuery, type Db } from "./queries.ts";
+import { getArticleBySlug, getArticles, getCredentials, getMetrics, getProjectBySlug, getRelatedSchemes, getSchemes, getSeo, getSlotImages, getTeam, getWomenSchemes, hindiNeeds, SEARCH_MAX, searchSite, toSearchQuery, type Db } from "./queries.ts";
 
 type Row = Record<string, unknown>;
 
@@ -219,4 +219,11 @@ test("search: a sentence that matches nothing word for word falls back to its lo
   asked.length = 0;
   assert.equal((await searchSite(db, "en", "zebra")).length, 0);
   assert.equal(asked.length, 1);
+  // Schemes are in English: a Hindi question asks for the English words too. ज़ may be typed as one letter or two.
+  asked.length = 0;
+  assert.equal((await searchSite(db, "hi", "मुझे सिलाई का काम शुरू करना है")).length, 1);
+  assert.match(asked[1] ?? "", /tailoring:\* \| sewing:\* \| business:\*$/);
+  assert.deepEqual(hindiNeeds("बिज़नेस"), ["business:*"]);
+  assert.deepEqual(hindiNeeds("बि\u095Bनेस लोन"), ["business:*", "loan:*"]);
+  assert.deepEqual(hindiNeeds("loan"), []);
 });

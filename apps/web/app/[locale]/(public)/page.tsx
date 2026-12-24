@@ -4,14 +4,13 @@ import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import { AskPanel } from "@/components/ask/ask-panel";
-import { FallbackNotice } from "@/components/shell/fallback-notice";
 import { Badge, Button, Led, Plane, Progress, Sheet, Source, TextLink, type BadgeVariant } from "@/components/ui/primitives";
 import { getArticles, getCredentials, getGivingTiers, getMetrics, getOrganisation, METRICS, getPillars, getProjects, getSlotImages, getSyncStatus, getWomenSchemes, type Locale } from "@/lib/content";
 import type { Credential } from "@/lib/content/queries";
 import { SlotShot } from "@/components/ui/slot-shot";
 import { formatDate } from "@/lib/format/date";
 import { formatPaise } from "@/lib/format/money";
-import { hasPublishedContent, textLang } from "@/lib/i18n/content";
+import { textLang } from "@/lib/i18n/content";
 import { JsonLd } from "@/components/json-ld";
 import { organisationLd } from "@/lib/json-ld";
 import { staticMetadata } from "@/lib/page-metadata";
@@ -67,15 +66,9 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   const held = (c: Credential) => (c.is_granted ? c.value ?? t("granted") : c.public_note);
   const ab = held(creds["12ab"]);
   const g80 = held(creds["80g"]);
-  const fellBack =
-    Boolean(org?.fellBack) ||
-    [...metrics, ...schemes, ...pillars, ...articles, ...tiers].some((r) => r.fellBack) ||
-    Boolean(featured?.fellBack);
   return (
     <>
       <JsonLd data={organisationLd(siteUrl(), org)} />
-      {/* The layout shows the notice while the whole locale is unpublished; this covers single records. */}
-      {fellBack && hasPublishedContent(locale) && <FallbackNotice />}
       <section style={{ padding: "44px 0 0" }}>
         <div className="wrap">
           <Plane>
@@ -114,122 +107,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       {/* ===== AI SEARCH ===== */}
       <section className="tight">
         <div className="wrap">
-          <AskPanel>
-              <span className="ansnote">
-                {t("illustrative")}
-              </span>
-              <div className="hit" lang="en">
-                <h3>
-                  Pradhan Mantri Mudra Yojana — Kishor
-                </h3>
-                <p>
-                  A collateral-free loan between ₹50,000 and ₹5 lakh for a non-farm micro enterprise. A tailoring unit qualifies. You apply at any bank branch or through the JanSamarth portal, with a simple project report and Udyam registration.
-                </p>
-                <div className="hitmeta">
-                  <Badge variant="open">
-                    Open
-                  </Badge>
-                  {" "}
-                  <Source dot>
-                    Source
-                    {" "}
-                    <b>
-                      mudra.org.in
-                    </b>
-                    {" "}
-                    via myScheme
-                  </Source>
-                  {" "}
-                  <Source>
-                    Verified 28 Aug 2026
-                  </Source>
-                  {" "}
-                  <TextLink href="/schemes">
-                    Open scheme
-                  </TextLink>
-                </div>
-              </div>
-              <div className="hit" lang="en">
-                <h3>
-                  Credit Guarantee Fund Trust (CGTMSE)
-                </h3>
-                <p>
-                  This is the mechanism that removes the collateral requirement on small business loans. You do not apply to it directly. Your bank applies on your behalf, so the thing to ask your branch is whether they are covering your loan under CGTMSE.
-                </p>
-                <div className="hitmeta">
-                  <Badge variant="open">
-                    Open
-                  </Badge>
-                  {" "}
-                  <Source dot>
-                    Source
-                    {" "}
-                    <b>
-                      cgtmse.in
-                    </b>
-                  </Source>
-                  {" "}
-                  <Source>
-                    Verified 28 Aug 2026
-                  </Source>
-                  {" "}
-                  <TextLink href="/schemes">
-                    Open scheme
-                  </TextLink>
-                </div>
-              </div>
-              <div className="hit" lang="en">
-                <h3>
-                  Guide — Writing a project report a bank will accept
-                </h3>
-                <p>
-                  Most first applications are not rejected because the applicant is ineligible. They are rejected because the project report is thin. This guide walks through the seven things a branch manager looks for.
-                </p>
-                <div className="hitmeta">
-                  <Badge variant="chg">
-                    Knowledge base
-                  </Badge>
-                  {" "}
-                  <Source>
-                    12 min read · Hindi and English
-                  </Source>
-                  {" "}
-                  <TextLink href="/knowledge/writing-a-project-report-a-bank-will-accept">
-                    Read the guide
-                  </TextLink>
-                </div>
-              </div>
-              <div className="hit" lang="en">
-                <h3>
-                  Our programme — Skills to livelihood
-                </h3>
-                <p className="ph">
-                  Nearest cohort, dates and how to enrol. Filled from the projects collection once locations are published.
-                  {/* cms: match: project.pillar = skills, filter by district */}
-                </p>
-                <div className="hitmeta">
-                  <Badge variant="des">
-                    Tanmaysaachi programme
-                  </Badge>
-                  <TextLink href="/work/womens-economic-independence">
-                    See the programme
-                  </TextLink>
-                </div>
-              </div>
-              <div className="escalate" lang="en">
-                <div style={{ flex: "1", minWidth: "230px" }}>
-                  <strong style={{ fontSize: "15.5px" }}>
-                    Not sure this fits your situation?
-                  </strong>
-                  <p className="small" style={{ marginTop: "3px" }}>
-                    We never tell you that you are eligible. Only the department can. But someone here will read your case and tell you what to ask for.
-                  </p>
-                </div>
-                <Button sm href="/contact">
-                  Talk to someone
-                </Button>
-              </div>
-          </AskPanel>
+          <AskPanel locale={locale} />
           <p className="small" style={{ marginTop: "12px" }}>
             {t("askNote")}
           </p>

@@ -10,7 +10,7 @@ import { textLang } from "@/lib/i18n/content";
 // The enquiry form writes to the leads table (TDD §10.2). Direct contacts come from the
 // organisation record; the mockup's placeholders stay until there is one.
 
-export const generateMetadata = staticMetadata("/contact");
+export const generateMetadata = staticMetadata("/contact", "Contact");
 
 export default async function ContactPage({ params }: { params: Promise<{ locale: string }> }) {
   const locale = (await params).locale as Locale;

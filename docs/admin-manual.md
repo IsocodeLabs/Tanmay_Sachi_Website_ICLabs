@@ -110,7 +110,7 @@ Articles, site pages, pillars, projects and schemes all work this way.
 Good to know:
 
 - **Saving a published record changes the site.** There is no separate draft of a published text, and no preview. Write long changes elsewhere, then paste them in.
-- **Withdraw** takes a language off the site and keeps your text.
+- **Withdraw** takes a language off the site and keeps your text. At busy times an old copy can show for up to five minutes.
 - **Most records cannot be deleted**, only withdrawn. This covers articles, site pages, pillars, projects, schemes, images, documents, metrics and unproven claims.
 - Hindi is saved only when it has a title. Emptying the Hindi title does not remove saved Hindi: use **Withdraw**.
 - If a save is refused, your text stays in the form. A chosen file does not: choose it again.

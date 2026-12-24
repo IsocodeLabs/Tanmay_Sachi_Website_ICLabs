@@ -11,7 +11,7 @@ import { textLang } from "@/lib/i18n/content";
 // published scheme: its own source fields plus any attribution rows. Values show
 // exactly what the record holds; an empty field says so instead of being filled in.
 
-export const generateMetadata = staticMetadata("/attributions");
+export const generateMetadata = staticMetadata("/attributions", "AttributionsPage");
 
 export default async function AttributionsPage({ params }: { params: Promise<{ locale: string }> }) {
   const locale = (await params).locale as Locale;
