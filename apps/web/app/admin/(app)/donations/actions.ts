@@ -25,7 +25,9 @@ export async function recordDonation(form: FormData) {
   const paymentId = String(form.get("razorpay_payment_id") ?? "").trim();
   const offline = !paymentId;
   if (!paise) back("Enter the amount received, above zero.");
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(receivedOn)) back("Enter the date the money was received.");
+  // The date decides the tax year on the receipt.
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(new Date());
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(receivedOn) || receivedOn > today) back("Enter the date the money was received, today or earlier.");
   if (offline && !note) back("An offline gift needs an audit note (for example the cheque number).");
 
   const { error } = await (await adminDb()).from("donations").insert({

@@ -4,14 +4,13 @@ import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import { AskPanel } from "@/components/ask/ask-panel";
-import { FallbackNotice } from "@/components/shell/fallback-notice";
 import { Badge, Button, Led, Plane, Progress, Sheet, Source, TextLink, type BadgeVariant } from "@/components/ui/primitives";
 import { getArticles, getCredentials, getGivingTiers, getMetrics, getOrganisation, METRICS, getPillars, getProjects, getSlotImages, getSyncStatus, getWomenSchemes, type Locale } from "@/lib/content";
 import type { Credential } from "@/lib/content/queries";
 import { SlotShot } from "@/components/ui/slot-shot";
 import { formatDate } from "@/lib/format/date";
 import { formatPaise } from "@/lib/format/money";
-import { hasPublishedContent, textLang } from "@/lib/i18n/content";
+import { textLang } from "@/lib/i18n/content";
 import { JsonLd } from "@/components/json-ld";
 import { organisationLd } from "@/lib/json-ld";
 import { staticMetadata } from "@/lib/page-metadata";
@@ -67,15 +66,9 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   const held = (c: Credential) => (c.is_granted ? c.value ?? t("granted") : c.public_note);
   const ab = held(creds["12ab"]);
   const g80 = held(creds["80g"]);
-  const fellBack =
-    Boolean(org?.fellBack) ||
-    [...metrics, ...schemes, ...pillars, ...articles, ...tiers].some((r) => r.fellBack) ||
-    Boolean(featured?.fellBack);
   return (
     <>
       <JsonLd data={organisationLd(siteUrl(), org)} />
-      {/* The layout shows the notice while the whole locale is unpublished; this covers single records. */}
-      {fellBack && hasPublishedContent(locale) && <FallbackNotice />}
       <section style={{ padding: "44px 0 0" }}>
         <div className="wrap">
           <Plane>

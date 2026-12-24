@@ -381,3 +381,14 @@ Each kind of public page was opened in Chrome in both languages (26 pages each),
 - **Filters** keep the place on the page. Words in the privacy table no longer split. The attributions link on scheme pages looks like a link.
 
 152 unit tests, types and lint pass. The give and contact forms were tried on a local copy. The notices, search and filters still need a look on the test site after the merge. Hindi names for scheme categories and topics are still missing: they need the Foundation.
+
+## 2026-12-25: second round of testing, and loading time
+
+The admin was used from start to finish on the test site (an article, a project, a scheme, a question and a redirect: made or changed, published, looked at, withdrawn), and the public pages were checked for accessibility.
+
+- **Loading time, measured:** a server that has gone to sleep takes about 6 seconds for its first visitor; awake, a page starts to arrive in 0.35 to 0.8 seconds, of which about 0.25 is the way through Firebase Hosting (0.1 seconds when the server is asked directly). The checks of `apps/web/monitor.sh` open the site every five minutes, which also keeps the server awake. New servers now start with extra processor time (`--cpu-boost`).
+- **Schemes on a phone:** every scheme was listed twice, as a card and again as a tile that skipped our own page. The tiles are gone.
+- **Donations:** a gift could be recorded with a date in the future, which would put its receipt in the wrong tax year. It is refused now.
+- **Hindi home page** no longer says that it is not available in Hindi when only a card on it is in English.
+- **Windows contrast themes:** the field in use has a visible outline.
+- **Known:** with more than one server running, a withdrawn record can still show for up to five minutes on another one. The admin manual says so.
