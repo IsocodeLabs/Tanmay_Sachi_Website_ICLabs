@@ -391,4 +391,5 @@ The admin was used from start to finish on the test site (an article, a project,
 - **Donations:** a gift could be recorded with a date in the future, which would put its receipt in the wrong tax year. It is refused now.
 - **Hindi home page** no longer says that it is not available in Hindi when only a card on it is in English.
 - **Windows contrast themes:** the field in use has a visible outline.
+- **Search descriptions:** ten pages shared one description. Each now uses its own approved introduction, in both languages, until staff write another under Search and sharing.
 - **Known:** with more than one server running, a withdrawn record can still show for up to five minutes on another one. The admin manual says so.

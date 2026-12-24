@@ -14,7 +14,7 @@ export const dynamic = "force-dynamic";
 // Ported from the Approved Design, page #p-projects. Rows come from
 // projects_public; the mockup's placeholder rows show while none is published.
 
-export const generateMetadata = staticMetadata("/projects");
+export const generateMetadata = staticMetadata("/projects", "ProjectsPage");
 
 const STATUS: Record<"upcoming" | "active" | "completed", BadgeVariant> = { upcoming: "soon", active: "on", completed: "shut" };
 

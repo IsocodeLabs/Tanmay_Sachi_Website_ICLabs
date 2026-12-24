@@ -11,7 +11,7 @@ import { documentUrl } from "@/lib/supabase/public";
 // Ported verbatim from the Approved Design, page #p-partner.
 // Published content replaces the mockup copy; the mockup copy stays wherever nothing is published.
 
-export const generateMetadata = staticMetadata("/partner");
+export const generateMetadata = staticMetadata("/partner", "PartnerPage");
 
 export default async function PartnerPage({ params }: { params: Promise<{ locale: string }> }) {
   const locale = (await params).locale as Locale;

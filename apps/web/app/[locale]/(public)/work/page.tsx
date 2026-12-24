@@ -9,7 +9,7 @@ import { textLang } from "@/lib/i18n/content";
 // Ported from the Approved Design, page #p-work. Pillars come from pillars_public;
 // the mockup's copy below shows only while none is published.
 
-export const generateMetadata = staticMetadata("/work");
+export const generateMetadata = staticMetadata("/work", "WorkPage");
 
 type Status = "active" | "design" | "planned";
 const STATUS: Record<Status, BadgeVariant> = {

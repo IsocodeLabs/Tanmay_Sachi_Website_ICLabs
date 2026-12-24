@@ -17,7 +17,7 @@ export const dynamic = "force-dynamic";
 // (regulated: only what the reviewed record says, with its source and verified
 // date); the mockup entries stay as the fallback while the table is empty.
 
-export const generateMetadata = staticMetadata("/schemes");
+export const generateMetadata = staticMetadata("/schemes", "SchemesPage");
 
 const FILTERS = ["status", "category", "state"] as const;
 type Filter = Partial<Record<(typeof FILTERS)[number], string>>;

@@ -7,7 +7,7 @@ import { staticMetadata } from "@/lib/page-metadata";
 // "Request a callback" (WP23), linked from the footer and the Ask page.
 // Design approval pending: house classes only, laid out like Contact.
 
-export const generateMetadata = staticMetadata("/callback");
+export const generateMetadata = staticMetadata("/callback", "Callback");
 
 export default async function CallbackPage({ params }: { params: Promise<{ locale: string }> }) {
   setRequestLocale((await params).locale as Locale);

@@ -4,7 +4,7 @@ import { Link } from "@/i18n/navigation";
 import { NewsletterForm } from "@/components/newsletter/newsletter-form";
 import { staticMetadata } from "@/lib/page-metadata";
 
-export const generateMetadata = staticMetadata("/newsletter");
+export const generateMetadata = staticMetadata("/newsletter", "Newsletter");
 
 export default async function NewsletterPage({ params }: { params: Promise<{ locale: string }> }) {
   setRequestLocale((await params).locale as Locale);
