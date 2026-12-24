@@ -50,30 +50,32 @@ export default async function AttributionsPage({ params }: { params: Promise<{ l
           <Sheet>
             <NonEndorsement withLink={false} />
             {rows.length ? (
-              <table className="ledger" style={{ marginTop: "24px" }}>
-                <thead>
-                  <tr>
-                    <th>{t("scheme")}</th>
-                    <th>{t("source")}</th>
-                    <th>{t("licence")}</th>
-                    <th>{t("fetched")}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {rows.map((r) => (
-                    <tr key={r.key}>
-                      <td lang={textLang(locale, r.s.title)}>
-                        <Link href={`/schemes/${r.s.slug}`}>{r.s.title}</Link>
-                      </td>
-                      <td lang={textLang(locale, r.source_name)}>
-                        {r.source_url ? <TextLink href={r.source_url}>{r.source_name ?? r.source_url}</TextLink> : (r.source_name ?? t("notRecorded"))}
-                      </td>
-                      <td lang={textLang(locale, r.licence)}>{r.licence ?? t("notRecorded")}</td>
-                      <td>{r.fetched_at ? formatDate(r.fetched_at, locale) : t("notRecorded")}</td>
+              <div style={{ marginTop: "24px", overflowX: "auto" }}>
+                <table className="ledger">
+                  <thead>
+                    <tr>
+                      <th>{t("scheme")}</th>
+                      <th>{t("source")}</th>
+                      <th>{t("licence")}</th>
+                      <th>{t("fetched")}</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody>
+                    {rows.map((r) => (
+                      <tr key={r.key}>
+                        <td lang={textLang(locale, r.s.title)}>
+                          <Link href={`/schemes/${r.s.slug}`}>{r.s.title}</Link>
+                        </td>
+                        <td lang={textLang(locale, r.source_name)}>
+                          {r.source_url ? <TextLink href={r.source_url}>{r.source_name ?? r.source_url}</TextLink> : (r.source_name ?? t("notRecorded"))}
+                        </td>
+                        <td lang={textLang(locale, r.licence)}>{r.licence ?? t("notRecorded")}</td>
+                        <td>{r.fetched_at ? formatDate(r.fetched_at, locale) : t("notRecorded")}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             ) : (
               <p className="body" style={{ marginTop: "24px" }}>
                 {t("empty")}

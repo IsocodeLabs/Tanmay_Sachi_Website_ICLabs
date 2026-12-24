@@ -90,11 +90,11 @@ export default async function SchemesPage({ params, searchParams }: { params: Pr
           </div>
           {all.length ? (
             <nav className="filters" aria-label={t("filterLabel")}>
-              <Link className="chip" href="/schemes" aria-current={isActive({}) ? "true" : undefined}>
+              <Link className="chip" href="/schemes" scroll={false} aria-current={isActive({}) ? "true" : undefined}>
                 {t("all")}
               </Link>
               {chips.map(([key, label, f]) => (
-                <Link key={key} className="chip" href={href(f)} aria-current={isActive(f) ? "true" : undefined} lang={lang(label)}>
+                <Link key={key} className="chip" href={href(f)} scroll={false} aria-current={isActive(f) ? "true" : undefined} lang={lang(label)}>
                   {label}
                 </Link>
               ))}

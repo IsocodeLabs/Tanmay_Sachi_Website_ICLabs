@@ -8,9 +8,9 @@ export function FilterLinks({ label, path, param, options, active }: { label: st
   const locale = useLocale();
   return (
     <nav className="filters" aria-label={label}>
-      <Link className="chip" href={path} aria-current={active ? undefined : "true"}>{t("all")}</Link>
+      <Link className="chip" href={path} scroll={false} aria-current={active ? undefined : "true"}>{t("all")}</Link>
       {options.map(([value, text]) => (
-        <Link key={value} className="chip" href={`${path}?${new URLSearchParams({ [param]: value })}`} aria-current={active === value ? "true" : undefined} lang={textLang(locale, text)}>
+        <Link key={value} className="chip" href={`${path}?${new URLSearchParams({ [param]: value })}`} scroll={false} aria-current={active === value ? "true" : undefined} lang={textLang(locale, text)}>
           {text}
         </Link>
       ))}

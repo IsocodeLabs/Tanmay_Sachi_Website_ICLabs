@@ -13,7 +13,7 @@ export const metadata: Metadata = { title: "Edit scheme" };
 
 type Bilingual = { en?: string; hi?: string } | null;
 
-const date = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "—");
+const date = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", year: "numeric" }) : "—");
 
 export default async function EditSchemePage({
   params,
@@ -167,7 +167,7 @@ export default async function EditSchemePage({
             <tbody>
               {(revisions ?? []).map((r) => (
                 <tr key={r.id} style={{ borderBottom: "1px solid var(--rule)" }}>
-                  <td style={{ padding: "6px 8px 6px 0" }}>{new Date(r.created_at).toLocaleString("en-IN")}</td>
+                  <td style={{ padding: "6px 8px 6px 0" }}>{new Date(r.created_at).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })}</td>
                   <td style={{ padding: "6px 8px" }}>{(r.changed_fields as string[]).join(", ") || "—"}{r.decision === "rejected" && (r.next as { reason?: string })?.reason ? ` (reason: ${(r.next as { reason: string }).reason})` : ""}</td>
                   <td style={{ padding: "6px 8px" }}>{r.source_of_change === "editor" ? "Staff edit" : "Source change"}</td>
                   <td style={{ padding: "6px 8px" }}>{r.decision}</td>

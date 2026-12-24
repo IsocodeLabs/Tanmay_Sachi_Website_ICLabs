@@ -19,7 +19,7 @@ export default async function EnquiryPage({ params, searchParams }: { params: Pr
     <>
       <h1 className="h-xl">{l.name}</h1>
       <p className="small" style={{ margin: "6px 0 20px" }}>
-        {about(l)} · received {new Date(l.created_at).toLocaleString("en-IN")} from {l.source_page} · notice version {l.consent_notice_version}
+        {about(l)} · received {new Date(l.created_at).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })} from {l.source_page} · notice version {l.consent_notice_version}
       </p>
       {saved && <p className="small" role="status">Saved.</p>}
       {error && <p className="small" role="alert" style={{ color: "var(--coral-ink)" }}>{error}</p>}

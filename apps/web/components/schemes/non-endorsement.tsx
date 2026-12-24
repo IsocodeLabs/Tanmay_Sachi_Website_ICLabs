@@ -10,7 +10,7 @@ export async function NonEndorsement({ withLink = true }: { withLink?: boolean }
       {withLink && (
         <>
           {" "}
-          <Link href="/attributions">{t("Shell.footer.attributions")}</Link>
+          <Link href="/attributions" style={{ textDecoration: "underline" }}>{t("Shell.footer.attributions")}</Link>
         </>
       )}
     </p>

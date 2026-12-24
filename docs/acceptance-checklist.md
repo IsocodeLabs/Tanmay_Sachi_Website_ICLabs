@@ -27,7 +27,7 @@ You can work through this list on the test site now, before the formal ten days 
 
 - Website: **https://test.tanmaysaachi.org**. Admin: **https://test.tanmaysaachi.org/admin**. Never test on the live site.
 - You need one administrator account and one editor account. Ask the development team for both. Each person sets their
-  own password from the invitation email, once the email account is connected.
+  own password from the invitation email, once the email account is connected to staff sign-in.
 - You need a phone with an authenticator app for two-step sign-in.
 - Use made-up people only. Start every name with `TRAINING` and every web address with `training-`. Use email
   addresses that end in `.example`, unless a line asks you to receive an email.
@@ -94,8 +94,8 @@ Open each address after `https://test.tanmaysaachi.org`. Then change `/en` to `/
 | 1q | Page not found (404) | Open `/en/any-wrong-address` | "We couldn't find that page.", with links onward | Works on test. Its look needs the Foundation's approval | | |
 | 1r | Server error | Ask the development team to show it on a shared screen. It cannot be caused by hand | A calm message and a way back | Built. Its look needs the Foundation's approval | | |
 | 1s | Search results | `/en/search`. Search for a word that is in P1 | P1 in the results. A nonsense word gives "Nothing published matches" | Works on test | | |
-| 1t | Unsubscribe | Open the stop link in a newsletter or alert email. Without an email, open `/en/unsubscribe` | With a link: the person is taken off the list. Without one: "We could not find that subscription" | The page works on test. The full path waits for the email account (7d) | | |
-| 1u | Email preference centre | Open the preferences link in an email. Without an email, open `/en/preferences` | With a link: the person's choices, which they can change. Without one: a note that says to use the link in an email | The page works on test. The full path waits for the email account (7d) | | |
+| 1t | Unsubscribe | Open the stop link in a newsletter or alert email. Without an email, open `/en/unsubscribe` | With a link: the person is taken off the list. Without one: "We could not find that subscription" | The page works on test. The link from a real email has not been tried yet | | |
+| 1u | Email preference centre | Open the preferences link in an email. Without an email, open `/en/preferences` | With a link: the person's choices, which they can change. Without one: a note that says to use the link in an email | The page works on test. The link from a real email has not been tried yet | | |
 | 1v | Privacy notice | `/en/privacy` and `/hi/privacy` | The Foundation's text | Works on test. The Foundation should read it again against what the site really does: the text says that donors give their PAN, but the site asks for none, and it does not name Google Analytics or the email service | | |
 | 1w | Terms of use | `/en/terms` | The Foundation's text | Waits for the Foundation's text. Shows "This page is awaiting the Foundation's text." | | |
 | 1x | Donation policy | `/en/donation-policy` | The Foundation's text | Waits for the Foundation's text | | |
@@ -154,7 +154,7 @@ Checking schemes against the official page is the Foundation's own work (clause 
 | 4e | Suggests which schemes matter for women, and a person confirms | On the review screen of 4c. Also try to publish a scheme with Women's relevance "Not confirmed" and look at `/en/schemes` | A "Women-relevance suggestion" with its reasons. Different spellings of a tag, such as Woman and Women, count as the same tag. An unconfirmed scheme is not in the public list | Built. See it as in 4c. The Hindi words the check uses still need the Foundation's review | | |
 | 4f | Drafted summaries and Hindi, for a person to correct | On the review screen, once the Google language model is connected | Drafts marked as drafted by AI. They are never published by themselves | Waits for access to Google's language model on the Foundation's cloud account. It has not been tried with the real service | | |
 | 4g | A notice on the page when nobody has checked a scheme for 90 days | Ask the team to show it on a local copy. A date in the past cannot be typed in the admin | "Not checked by a person in over 90 days. Confirm every detail on the official page before you act on it." | Built | | |
-| 4h | Health of each source, with alerts when one fails | **Dashboard** and **Scheme sources** | Healthy, Degraded, Failing or Switched off for each source. One email when a source stops, one when it works again | The screens work on test. The emails wait for the email account and the nightly job | | |
+| 4h | Health of each source, with alerts when one fails | **Dashboard** and **Scheme sources** | Healthy, Degraded, Failing or Switched off for each source. One email when a source stops, one when it works again | The screens work on test. The emails wait for the nightly job on live | | |
 | 4i | Where each entry came from, shown on a public page | Fill in the source, address, date and licence on P3. Open `/en/attributions` | All four details | Works on test | | |
 
 ## 3.5 Search engines
@@ -181,8 +181,8 @@ To look at the hidden details of a page, right-click it, choose **View page sour
 |---|---|---|---|---|---|---|
 | 6a | WhatsApp Business through an approved provider, with message templates | As administrator, **Message templates**. After the account is connected: ask for alerts by WhatsApp on `/en/schemes` | A list of messages, with channel, language and status. Later: a message on your phone | The template screen works on test. Sending waits for the Foundation's verified WhatsApp Business account, its sender number, and wordings approved by the provider | | |
 | 6b | SMS through the Foundation's own account | After the account is connected: ask for alerts by SMS | A message on your phone | Waits for the Foundation's SMS account and its registration for SMS in India (DLT). No provider is chosen, so the connection has to be fitted to the provider's rules | | |
-| 6c | Alerts about deadlines and changes, by state and category | On `/en/schemes` go to **Scheme alerts**. Look at the choices | A choice of states, and of categories once schemes with a category are published | The form is on test. Sending waits for the email account and the hourly job on live | | |
-| 6d | Sign-up by phone or email, without an account | Fill in an email address you can read and select **Send me alerts** | "Check your email.", and an email with a link to confirm | Waits for the email account. Until then the form answers "We could not set up alerts just now." Phone numbers can be used once 6a or 6b is ready | | |
+| 6c | Alerts about deadlines and changes, by state and category | On `/en/schemes` go to **Scheme alerts**. Look at the choices | A choice of states, and of categories once schemes with a category are published | The form works on test. Sending waits for the hourly job on live | | |
+| 6d | Sign-up by phone or email, without an account | Fill in an email address you can read and select **Send me alerts** | "Check your email.", and an email with a link to confirm | The form works on test. The confirmation email has not been seen in a real inbox yet. Phone numbers can be used once 6a or 6b is ready | | |
 
 ## 3.7 Forms and email
 
@@ -190,8 +190,8 @@ To look at the hidden details of a page, right-click it, choose **View page sour
 |---|---|---|---|---|---|---|
 | 7a | Contact form, with routing across seven subjects | Send made-up enquiries from `/en/contact` for different subjects, not more than five in an hour. Then open **Enquiries** and filter by **About** | "Thank you. Your enquiry has reached us." Each enquiry has its subject, and the **Owner** chosen for that subject in **Settings**, **Who receives enquiries** | Works on test. The Foundation chooses one person for each subject. The notice emails wait for the email account | | |
 | 7b | The version of the consent notice is kept | Open one of these enquiries | "notice version", with a code | Works on test | | |
-| 7c | Newsletter with confirmation by email, and groups of interest | `/en/newsletter`: your email, one interest, **Sign up**. Open the link in the email. Then **Subscribers** in the admin | "Check your email." After the link, the person counts as confirmed, with the interest | Waits for the email account. Until then the form answers "We could not sign you up just now." The site collects addresses. Nobody has decided yet how newsletters are written and sent | | |
-| 7d | Email set-up and templates | After the email account is connected: repeat 7a, 7c and 6d with your own address | A notice to staff, a confirmation, an alert sign-up | Waits for the Foundation's email account and the records that let it send from its own domain. No real email has been sent yet. The emails are written in English only | | |
+| 7c | Newsletter with confirmation by email, and groups of interest | `/en/newsletter`: your email, one interest, **Sign up**. Open the link in the email. Then **Subscribers** in the admin | "Check your email." After the link, the person counts as confirmed, with the interest | Works on test: on 25 December 2026 a real address got the email within seconds and was confirmed. The site collects addresses. Nobody has decided yet how newsletters are written and sent | | |
+| 7d | Email set-up and templates | Repeat 7a, 7c and 6d with your own address | A notice to staff, a confirmation, an alert sign-up | Works on test for the newsletter confirmation, sent from noreply@tanmaysaachi.org. The notice to staff and the alert sign-up have not been seen in a real inbox. Live still needs its own settings. The emails are written in English only | | |
 | 7e | Callback form | `/en/callback`: fill it in, **Request a callback**. Then **Enquiries**, **Show: Callbacks** | "Thank you. We have your number." The request is in the list | Works on test | | |
 
 ## 3.8 Donations
@@ -221,7 +221,7 @@ they are not part of this list. The accountant must check them before they are u
 | Missing | From whom | Lines |
 |---|---|---|
 | Payment gateway account, activated | The Foundation, from its gateway | 8a |
-| Email account, and the domain records that go with it | The Foundation, from the email provider | 1t, 1u, 4h, 6c, 6d, 7c, 7d |
+| Email settings on the live site (they work on test) | The development team, at launch | 4h, 6c, 6d, 7c, 7d |
 | WhatsApp Business account, sender number, approved wordings | The Foundation, from the WhatsApp provider | 6a |
 | SMS account and registration of sender and wordings (DLT) | The Foundation, from an SMS provider of its choice | 6b |
 | Written permission to read myScheme | The Digital India Corporation (MeitY), asked by the Foundation | 4b |

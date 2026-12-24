@@ -129,7 +129,7 @@ export default async function MediaDetailPage({ params, searchParams }: { params
                   <td style={{ padding: "6px 8px 6px 0" }}>{c.consented_on}</td>
                   <td style={{ padding: "6px 8px 6px 0" }}>{c.scope}</td>
                   <td style={{ padding: "6px 8px 6px 0" }}>{c.reference}</td>
-                  <td style={{ padding: "6px 8px 6px 0" }}>{c.withdrawn_at ? `Withdrawn ${new Date(c.withdrawn_at).toLocaleDateString("en-IN")}` : "Valid"}</td>
+                  <td style={{ padding: "6px 8px 6px 0" }}>{c.withdrawn_at ? `Withdrawn ${new Date(c.withdrawn_at).toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata" })}` : "Valid"}</td>
                 </tr>
               ))}
             </tbody>

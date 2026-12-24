@@ -9,6 +9,7 @@ import { PrintButton } from "@/components/ui/print-button";
 import { getArticleBySlug, getArticles, getRelatedSchemes, type Locale } from "@/lib/content";
 import { TextBlock } from "@/components/ui/text-block";
 import { articleBlocks } from "@/lib/content/article";
+import { FallbackNotice } from "@/components/shell/fallback-notice";
 import { hasPublishedContent, textLang } from "@/lib/i18n/content";
 import { formatDate } from "@/lib/format/date";
 import { JsonLd } from "@/components/json-ld";
@@ -53,6 +54,7 @@ export default async function ArticlePage({ params }: Props) {
   const pdf = <PrintButton lang="en">{t("downloadPdf")}</PrintButton>;
   return (
     <>
+      {a?.fellBack && hasPublishedContent(locale) && <FallbackNotice />}
       {a && <JsonLd data={articleLd(siteUrl(), `${siteUrl()}/${locale}/knowledge/${slug}`, a)} />}
       {a && <JsonLd data={breadcrumbLd(siteUrl(), locale, [[t("knowledge"), "/knowledge"], [a.title, `/knowledge/${slug}`]])} />}
       <div className="pagehead" lang={a?.fellBack ? "en" : undefined}>

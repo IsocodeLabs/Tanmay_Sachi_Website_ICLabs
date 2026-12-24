@@ -31,7 +31,12 @@ export function ContactForm() {
     startTransition(() => action(data));
   }
   const invalid = state.status === "invalid" ? state.fields : [];
-  const bad = (...problems: typeof invalid) => (problems.some((p) => invalid.includes(p)) ? { "aria-invalid": true, "aria-describedby": "contact-error" } : {});
+  const problem = (fields: typeof invalid) => fields.find((f) => invalid.includes(f));
+  const bad = (...fields: typeof invalid) => (problem(fields) ? { "aria-invalid": true, "aria-describedby": `contact-${problem(fields)}-error` } : {});
+  const errorText = (...fields: typeof invalid) => {
+    const p = problem(fields);
+    return p && <p className="small" id={`contact-${p}-error`} style={{ marginTop: "6px", color: "var(--coral-ink)" }}>{t(`invalid.${p}`)}</p>;
+  };
   const values = state.status === "invalid" || state.status === "error" || state.status === "limited" ? (state.values ?? {}) : {};
 
   if (state.status === "sent") {
@@ -68,6 +73,7 @@ export function ContactForm() {
           {t("name")}
         </label>
         <input id="cn" name="name" maxLength={200} defaultValue={values.name} autoComplete="name" required {...bad("name")} />
+        {errorText("name")}
       </div>
       <div className="field">
         <label htmlFor="co">
@@ -87,6 +93,7 @@ export function ContactForm() {
           autoComplete="email"
           {...bad("email", "contact")}
         />
+        {errorText("email", "contact")}
       </div>
       <div className="field">
         <label htmlFor="cp">
@@ -99,13 +106,14 @@ export function ContactForm() {
           {t("message")}
         </label>
         <textarea id="cm" name="message" maxLength={5000} defaultValue={values.message} rows={5} required {...bad("message")} />
+        {errorText("message")}
       </div>
       <p className="small" style={{ marginBottom: "16px" }}>
         {t("notice")}
       </p>
-      {(state.status === "invalid" || state.status === "error" || state.status === "limited") && (
-        <p className="small" role="alert" id="contact-error" style={{ marginBottom: "16px", color: "var(--coral-ink)" }}>
-          {state.status === "invalid" ? invalid.map((f) => t(`invalid.${f}`)).join(" ") : t(state.status)}
+      {(state.status === "error" || state.status === "limited") && (
+        <p className="small" role="alert" style={{ marginBottom: "16px", color: "var(--coral-ink)" }}>
+          {t(state.status)}
         </p>
       )}
       <Button type="submit" disabled={pending}>

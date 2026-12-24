@@ -35,7 +35,7 @@ export default async function ReviewQueuePage({ searchParams }: { searchParams: 
               <li key={sig.id} style={{ display: "flex", gap: "16px", flexWrap: "wrap", padding: "10px 0", borderBottom: "1px solid var(--rule)" }}>
                 <Link href={`/admin/schemes/review/${sig.id}`} style={{ flex: "1 1 300px" }}>{title}</Link>
                 <span className="small">{KIND[sig.kind as keyof typeof KIND]}</span>
-                <span className="small">{new Date(sig.detected_at).toLocaleDateString("en-IN")}</span>
+                <span className="small">{new Date(sig.detected_at).toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata" })}</span>
               </li>
             );
           })}

@@ -23,6 +23,7 @@ type Props = {
   /** In a form: the field name, and the value sent for each item (a hidden input carries the pressed one). */
   name?: string;
   values?: readonly string[];
+  onPress?: (index: number) => void;
 };
 
 export function ToggleGroup({
@@ -34,6 +35,7 @@ export function ToggleGroup({
   label,
   name,
   values,
+  onPress,
 }: Props) {
   const [pressed, setPressed] = useState(defaultPressed);
   return (
@@ -48,7 +50,7 @@ export function ToggleGroup({
             className={buttonClassName || undefined}
             lang={lang}
             aria-pressed={pressed === i}
-            onClick={() => setPressed(i)}
+            onClick={() => { setPressed(i); onPress?.(i); }}
           >
             {content}
           </button>

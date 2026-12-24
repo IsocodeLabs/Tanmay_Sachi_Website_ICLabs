@@ -45,7 +45,7 @@ export default async function ReviewSignalPage({ params, searchParams }: { param
     <>
       <h1 className="h-xl">{show(proposed.title ?? current.title)}</h1>
       <p className="small" style={{ margin: "8px 0 20px" }}>
-        {sig.kind === "new" ? "A new scheme found at the source." : "The source differs from what the site shows."} Detected {new Date(sig.detected_at).toLocaleString("en-IN")}.
+        {sig.kind === "new" ? "A new scheme found at the source." : "The source differs from what the site shows."} Detected {new Date(sig.detected_at).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })}.
         {!open && ` Already ${sig.status}.`}
       </p>
       {error && <p className="small" role="alert" style={{ color: "var(--coral-ink)" }}>{error}</p>}
