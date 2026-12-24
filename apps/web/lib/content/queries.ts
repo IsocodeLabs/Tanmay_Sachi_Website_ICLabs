@@ -584,14 +584,23 @@ export function hindiNeeds(raw: string): string[] {
 export async function searchSite(db: Db, locale: Locale, raw: string) {
   const query = toSearchQuery(raw);
   if (!query) return [];
-  // shortcut: first 50 matches by type and title, not by rank (a view cannot order by ts_rank through PostgREST); add an rpc with ts_rank if results get long.
+  // shortcut: ranks at most 200 matches here (a view cannot order by ts_rank through PostgREST); add an rpc with ts_rank if the site outgrows that.
   const find = (words: string) => read(db, "search_public", Hit, (q) =>
-    q.in("locale", locales(locale)).textSearch("search_vector", words, { config: "simple" }).order("kind").order("title").limit(50));
+    q.in("locale", locales(locale)).textSearch("search_vector", words, { config: "simple" }).order("kind").order("title").limit(200));
   let rows = await find(query);
   // A whole sentence rarely matches word for word: then any of its longer words will do.
   const any = [...(query.includes(" & ") ? query.split(" & ").filter((w) => w.length > 6) : []), ...hindiNeeds(raw)];
   if (!rows.length && any.length) rows = await find(any.join(" | "));
-  return byLocale(rows, (r) => `${r.kind}:${r.id}`, locale).map((r) => ({ ...r, href: `${HIT_BASE[r.kind]}/${r.slug}` }));
+  // Best match first: a searched word counts double in the title.
+  const terms = (any.length ? any : query.split(" & ")).map((w) => w.slice(0, -2));
+  const count = (text: string | null) => {
+    const words = (text ?? "").toLowerCase().match(/[\p{L}\p{M}\p{N}]+/gu) ?? [];
+    return terms.filter((term) => words.some((w) => w.startsWith(term))).length;
+  };
+  return byLocale(rows, (r) => `${r.kind}:${r.id}`, locale)
+    .map((r) => ({ ...r, href: `${HIT_BASE[r.kind]}/${r.slug}`, score: 2 * count(r.title) + count(r.summary) }))
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 50);
 }
 
 const GalleryRow = ImageRow.extend({ id: z.string(), caption: Bi });

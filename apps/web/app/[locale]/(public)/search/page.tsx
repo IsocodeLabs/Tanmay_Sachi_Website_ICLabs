@@ -1,10 +1,9 @@
 import { Link } from "@/i18n/navigation";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import { FallbackNotice } from "@/components/shell/fallback-notice";
 import { Button } from "@/components/ui/primitives";
 import { SEARCH_MAX, searchSite, type Locale } from "@/lib/content";
-import { hasPublishedContent, textLang } from "@/lib/i18n/content";
+import { textLang } from "@/lib/i18n/content";
 
 // Reads the address bar, so it is never cached. Must be said: no page is built ahead (app/[locale]/layout.tsx), so Next cannot find out.
 export const dynamic = "force-dynamic";
@@ -33,7 +32,6 @@ export default async function SearchPage({
   const hits = q ? await searchSite(locale, q) : [];
   return (
     <>
-      {hits.some((h) => h.fellBack) && hasPublishedContent(locale) && <FallbackNotice />}
       <div className="pagehead">
         <div className="wrap">
           <div className="crumb">
