@@ -27,7 +27,7 @@ You can work through this list on the test site now, before the formal ten days 
 
 - Website: **https://test.tanmaysaachi.org**. Admin: **https://test.tanmaysaachi.org/admin**. Never test on the live site.
 - You need one administrator account and one editor account. Ask the development team for both. Each person sets their
-  own password from the invitation email, which the site can send now on test.
+  own password from the invitation email, once the email account is connected to staff sign-in.
 - You need a phone with an authenticator app for two-step sign-in.
 - Use made-up people only. Start every name with `TRAINING` and every web address with `training-`. Use email
   addresses that end in `.example`, unless a line asks you to receive an email.
