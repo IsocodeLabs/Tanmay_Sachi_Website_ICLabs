@@ -377,6 +377,7 @@ Each kind of public page was opened in Chrome in both languages (26 pages each),
 - **Hindi address of a scheme, project or article without Hindi:** it now shows the "not in Hindi yet" notice.
 - **Search:** a sentence that matches nothing word for word falls back to its longer words.
 - **Admin dates:** nine screens showed the server time, so anything from before 5:30 in the morning carried the day before. They now show Indian time.
+- **Buttons behind email links** (confirm, change, stop): pressed before the page had finished loading, they showed "Something went wrong on our side". They now work without scripts too; `mail-links.spec.ts` checks it.
 - **Filters** keep the place on the page. Words in the privacy table no longer split. The attributions link on scheme pages looks like a link.
 
 152 unit tests, types and lint pass. The give and contact forms were tried on a local copy. The notices, search and filters still need a look on the test site after the merge. Hindi names for scheme categories and topics are still missing: they need the Foundation.
