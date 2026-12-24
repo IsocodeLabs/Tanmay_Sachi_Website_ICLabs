@@ -369,13 +369,14 @@ Left open:
 
 ## 2026-12-25: faults found by testing the test site in Chrome
 
-Every public page was opened in Chrome in both languages, and the forms and filters were used by hand. Every internal link was followed (3,730 addresses, all open) and 74 addresses were measured at 360 pixels. Fixed on `fix/chrome-test-findings`, waiting for the next large merge:
+Each kind of public page was opened in Chrome in both languages (26 pages each), the forms and filters were used by hand, and every admin screen was opened. Used for the first time: keyword ranks, scheme source details, subscriber and enquiry lists with their exports. Every internal link was followed (3,730 addresses, all open) and 74 addresses were measured at 360 pixels. Fixed on `fix/chrome-test-findings`, waiting for the next large merge:
 
 - **Attributions on a phone:** the "Fetched" column was cut off. The table now scrolls sideways, and its columns no longer touch. The page hides anything past the screen edge, so a check of the page width alone misses this.
 - **Give:** "over a year" shows only for a monthly gift. A completed project no longer asks for funds.
 - **Give and Contact:** each message now stands under its own field, as on Callback.
 - **Hindi address of a scheme, project or article without Hindi:** it now shows the "not in Hindi yet" notice.
 - **Search:** a sentence that matches nothing word for word falls back to its longer words.
+- **Admin dates:** nine screens showed the server time, so anything from before 5:30 in the morning carried the day before. They now show Indian time.
 - **Filters** keep the place on the page. Words in the privacy table no longer split. The attributions link on scheme pages looks like a link.
 
 152 unit tests, types and lint pass. The give and contact forms were tried on a local copy. The notices, search and filters still need a look on the test site after the merge. Hindi names for scheme categories and topics are still missing: they need the Foundation.

@@ -70,7 +70,7 @@ export default async function EnquiriesPage({ searchParams }: { searchParams: Pr
           <tbody>
             {leads.map((l) => (
               <tr key={l.id}>
-                <td style={cell}>{new Date(l.created_at).toLocaleDateString("en-IN")}</td>
+                <td style={cell}>{new Date(l.created_at).toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata" })}</td>
                 <td style={cell}>
                   <Link href={`/admin/enquiries/${l.id}`}>{l.name}</Link>
                   {l.organisation && <span className="small"> · {l.organisation}</span>}

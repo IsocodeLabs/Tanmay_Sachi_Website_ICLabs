@@ -77,7 +77,7 @@ export default async function SubscribersPage({ searchParams }: { searchParams: 
                   <tr key={r.id}>
                     <td style={cell}>{mask(r.address)}</td>
                     <td style={cell}>{r.detail}</td>
-                    <td style={cell}>{new Date(r.created_at).toLocaleDateString("en-IN")}</td>
+                    <td style={cell}>{new Date(r.created_at).toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata" })}</td>
                     {kind !== "gifts" && <td style={cell}>{r.confirmed ? "Yes" : "No"}</td>}
                     <td style={cell}>
                       <form action={deleteSubscriber.bind(null, kind, r.id)} style={{ display: "flex", gap: "8px", alignItems: "center" }}>

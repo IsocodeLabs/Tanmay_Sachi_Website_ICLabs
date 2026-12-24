@@ -31,7 +31,7 @@ type Tier = { id: string; cost_line_id: string; units: number; amount_override_p
 type Objective = { id: string; body: Bilingual; locked_at: string | null };
 type Addition = { id: string; body: Bilingual; added_at: string };
 
-const date = (iso: string) => new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+const date = (iso: string) => new Date(iso).toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", year: "numeric" });
 const section = { borderTop: "1px solid var(--rule)", paddingTop: "24px", marginTop: "40px" } as const;
 const cell = { padding: "8px 8px 8px 0", borderBottom: "1px solid var(--rule)", verticalAlign: "top" } as const;
 
