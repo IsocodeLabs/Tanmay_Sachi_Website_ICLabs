@@ -202,3 +202,21 @@ test("SEO fields: the largest share image, its alt text in the page's language, 
   assert.deepEqual([seo?.image, seo?.image_alt, seo?.canonical_path], ["a/1600.webp", "Alt", "/en"]);
   assert.equal(await getSeo(stub({ seo_fields_public: [row] }), "/work", "hi"), null);
 });
+
+test("search: a sentence that matches nothing word for word falls back to its longer words", async () => {
+  const asked: string[] = [];
+  const row = { kind: "scheme", id: "s1", slug: "pmegp", locale: "en", title: "Business loan", summary: null };
+  const db = {
+    from: () => {
+      let words = "";
+      const b = { select: () => b, in: () => b, order: () => b, limit: () => b, textSearch: (_: string, w: string) => (asked.push((words = w)), b),
+        then: (ok: (v: unknown) => unknown) => Promise.resolve({ data: words.includes("|") ? [row] : [], error: null }).then(ok) };
+      return b;
+    },
+  } as unknown as Db;
+  assert.equal((await searchSite(db, "en", "I want to start a tailoring business")).length, 1);
+  assert.deepEqual(asked, ["i:* & want:* & to:* & start:* & a:* & tailoring:* & business:*", "start:* | tailoring:* | business:*"]);
+  asked.length = 0;
+  assert.equal((await searchSite(db, "en", "zebra")).length, 0);
+  assert.equal(asked.length, 1);
+});

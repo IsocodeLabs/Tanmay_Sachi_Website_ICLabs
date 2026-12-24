@@ -73,7 +73,7 @@ export function AmountPicker({
             value={other}
             onChange={(e) => setOther(e.target.value)}
             aria-invalid={invalid || undefined}
-            aria-describedby={invalid ? "give-error" : undefined}
+            aria-describedby={invalid ? "give-amount-error" : undefined}
           />
         </div>
       ) : (

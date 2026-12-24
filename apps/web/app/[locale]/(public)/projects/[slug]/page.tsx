@@ -12,7 +12,8 @@ import { JsonLd } from "@/components/json-ld";
 import { breadcrumbLd } from "@/lib/json-ld";
 import { pageMetadata } from "@/lib/page-metadata";
 import { siteUrl } from "@/lib/seo";
-import { textLang } from "@/lib/i18n/content";
+import { FallbackNotice } from "@/components/shell/fallback-notice";
+import { hasPublishedContent, textLang } from "@/lib/i18n/content";
 
 // Ported from the Approved Design, page #p-project. The project, its objectives,
 // cost lines and giving tiers come from the *_public views; the mockup's
@@ -69,6 +70,7 @@ export default async function ProjectPage(props: Props) {
   ].filter(Boolean).join(" · ");
   return (
     <>
+      {p?.fellBack && hasPublishedContent(locale) && <FallbackNotice />}
       {p && <JsonLd data={breadcrumbLd(siteUrl(), locale, [[t("projects"), "/projects"], [p.title, `/projects/${p.slug}`]])} />}
       <div className="pagehead">
         <div className="wrap">
@@ -358,9 +360,11 @@ export default async function ProjectPage(props: Props) {
                   </>
                 )}
                 <div className="cta">
-                  <Button href={p ? `/give?project=${p.slug}` : "/give"}>
-                    {t("fund")}
-                  </Button>
+                  {status !== "completed" && (
+                    <Button href={p ? `/give?project=${p.slug}` : "/give"}>
+                      {t("fund")}
+                    </Button>
+                  )}
                   <Button ghost href="/partner">
                     {t("csr")}
                   </Button>

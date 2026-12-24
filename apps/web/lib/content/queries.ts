@@ -563,13 +563,17 @@ export function toSearchQuery(raw: string): string {
 const Hit = z.object({ kind: z.enum(["scheme", "article", "project"]), id: z.string(), slug: z.string(), locale: z.string(), title: z.string(), summary: str });
 const HIT_BASE = { scheme: "/schemes", article: "/knowledge", project: "/projects" } as const;
 
-/** Published women's schemes, articles and projects matching every word; a Hindi page gets English per item where Hindi is not published. */
+/** Published women's schemes, articles and projects matching every word, or else any longer word; a Hindi page gets English per item where Hindi is not published. */
 export async function searchSite(db: Db, locale: Locale, raw: string) {
   const query = toSearchQuery(raw);
   if (!query) return [];
   // shortcut: first 50 matches by type and title, not by rank (a view cannot order by ts_rank through PostgREST); add an rpc with ts_rank if results get long.
-  const rows = await read(db, "search_public", Hit, (q) =>
-    q.in("locale", locales(locale)).textSearch("search_vector", query, { config: "simple" }).order("kind").order("title").limit(50));
+  const find = (words: string) => read(db, "search_public", Hit, (q) =>
+    q.in("locale", locales(locale)).textSearch("search_vector", words, { config: "simple" }).order("kind").order("title").limit(50));
+  let rows = await find(query);
+  // A whole sentence rarely matches word for word: then any of its longer words will do.
+  const longer = query.split(" & ").filter((w) => w.length > 6);
+  if (!rows.length && longer.length && query.includes(" & ")) rows = await find(longer.join(" | "));
   return byLocale(rows, (r) => `${r.kind}:${r.id}`, locale).map((r) => ({ ...r, href: `${HIT_BASE[r.kind]}/${r.slug}` }));
 }
 

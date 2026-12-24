@@ -24,7 +24,8 @@ type Props = { params: Promise<{ locale: string }>; searchParams: Promise<{ toke
 
 export async function generateMetadata({ params }: Pick<Props, "params">): Promise<Metadata> {
   const t = await getTranslations({ locale: (await params).locale as Locale, namespace: "Preferences" });
-  return { title: t("metaTitle"), robots: { index: false }, referrer: "no-referrer" };
+  // Never the private link in the address; "no-referrer" would hide our own site too, and a press before the scripts load would be refused.
+  return { title: t("metaTitle"), robots: { index: false }, referrer: "strict-origin" };
 }
 
 const box = { borderTop: "1px solid var(--rule)", paddingTop: "24px", marginTop: "28px" } as const;
