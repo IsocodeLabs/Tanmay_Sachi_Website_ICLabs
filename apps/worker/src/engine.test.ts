@@ -49,6 +49,24 @@ test("a run stores records and queues them for review; it writes no scheme, and 
   assert.deepEqual(t.schemes, []);
 });
 
+test("the source's wording reaches the reviewer but is never proposed, and hand-picked pages skip the women-relevance bar", async () => {
+  for (const key of ["ncw", "wcd", "nbcfdc", "mudra"]) {
+    const t = tables({ sources: [source(key)] });
+    const r = await run(t, [key]);
+    assert.equal(r.status, "succeeded", JSON.stringify(r.detail));
+    const raised = signals(t).map((s) => s.detail as { source_text: string; proposed: Row });
+    assert.ok(raised.length > 0, key);
+    if (key !== "ncw") assert.equal(raised.length, t.source_records!.length, key);
+    for (const d of raised) {
+      assert.ok(d.source_text, key);
+      assert.deepEqual(Object.keys(d.proposed.fields as Row), ["ministry"]);
+      assert.ok(!JSON.stringify(d.proposed).includes(d.source_text));
+    }
+    await run(t, [key]);
+    assert.equal(t.change_signals!.length, raised.length, `${key}: a second run adds nothing`);
+  }
+});
+
 test("two runs at the same moment both succeed and queue each change once", async () => {
   const t = tables();
   let results: { status: string }[] = [];

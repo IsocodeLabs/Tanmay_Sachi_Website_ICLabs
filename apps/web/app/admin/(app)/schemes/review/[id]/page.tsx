@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Button } from "@/components/ui/primitives";
+import { textChanges } from "@/lib/admin/text-changes";
 import { suggestedRelevance } from "@/lib/admin/women-relevance";
 import { adminDb, requireStaff } from "@/lib/supabase/admin";
 import { approveSignal, dismissSignal } from "../../actions";
@@ -26,6 +27,10 @@ export default async function ReviewSignalPage({ params, searchParams }: { param
   const extra = sig.detail as { draft?: { summary_en?: string; summary_hi?: string; hi_rejected?: string; rejected?: string }; suggestions?: { women_relevance?: { score: number; likely: boolean; reasons: string[] } } } | null;
   const draft = extra?.draft?.summary_en;
   const women = extra?.suggestions?.women_relevance;
+  // Kept for the reviewer only: some sources require permission before their wording is reproduced.
+  const { source_text: sourceText, fields: differs } = (sig.detail ?? {}) as { source_text?: string; fields?: { source_text?: { previous_source?: string } } };
+  const before = differs?.source_text?.previous_source;
+  const changes = sourceText && before ? textChanges(before, sourceText) : null;
   const current = (s ?? {}) as Record<string, unknown>;
   const hi = (s?.scheme_translations as { locale: string; title: string; summary: string | null }[] | undefined)?.find((t) => t.locale === "hi");
   const fields = (proposed.fields ?? current.fields ?? {}) as Record<string, unknown>;
@@ -75,9 +80,28 @@ export default async function ReviewSignalPage({ params, searchParams }: { param
         </tbody>
       </table>
 
+      {sourceText && (
+        <div style={{ border: "1px solid var(--rule)", padding: "16px", marginBottom: "32px", maxWidth: "760px", overflowWrap: "anywhere" }}>
+          <h2 className="h-sm">What the source says</h2>
+          <p className="small" style={{ margin: "4px 0 12px" }}>For you to read, never published. Write the summary in your own words.</p>
+          {changes && (
+            <>
+              <h3 className="small"><strong>Now on the page, not there before</strong></h3>
+              <ul style={{ margin: "4px 0 12px", paddingLeft: "20px" }}>{changes.added.map((p, i) => <li key={i}>{p}</li>)}</ul>
+              <h3 className="small"><strong>No longer on the page</strong></h3>
+              <ul style={{ margin: "4px 0 12px", paddingLeft: "20px" }}>{changes.removed.map((p, i) => <li key={i}>{p}</li>)}</ul>
+            </>
+          )}
+          <details>
+            <summary>Read the full text</summary>
+            <p style={{ marginTop: "8px", whiteSpace: "pre-line" }}>{sourceText}</p>
+          </details>
+        </div>
+      )}
+
       {women && (
         <div style={{ border: "1px solid var(--rule)", padding: "16px", marginBottom: "32px", maxWidth: "760px" }}>
-          <p><strong>Women-relevance suggestion:</strong> {women.likely ? "likely relevant" : "probably not relevant"} (score {women.score})</p>
+          <p><strong>Women-relevance suggestion:</strong> {women.likely ? "likely relevant" : "not clear from the words alone"} (score {women.score})</p>
           {women.reasons.length > 0 && <p className="small" style={{ marginTop: "4px" }}>{women.reasons.join("; ")}</p>}
           <p className="small" style={{ marginTop: "4px" }}>A suggestion only. It preselects the choice below; check it against the official page.</p>
         </div>

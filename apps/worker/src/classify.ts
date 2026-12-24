@@ -65,7 +65,7 @@ if (Number.isNaN(WOMEN_SIGNAL_MIN)) throw new Error("WOMEN_SIGNAL_MIN must be a 
 export const raisesSignal = (kind: string, score: number, min = WOMEN_SIGNAL_MIN) => kind !== "new" || score >= min;
 
 /** Score: category 3 (strong), normalised tag 2 (medium), each distinct text keyword 1 (weak). */
-export function classifyWomenRelevance(rec: Pick<NormalisedScheme, "title" | "category" | "fields">): WomenRelevance {
+export function classifyWomenRelevance(rec: Pick<NormalisedScheme, "title" | "category" | "fields" | "source_text">): WomenRelevance {
   const reasons: string[] = [];
   let score = 0;
   if (rec.category && CATEGORY.test(rec.category)) {
@@ -78,7 +78,7 @@ export function classifyWomenRelevance(rec: Pick<NormalisedScheme, "title" | "ca
     reasons.push(`tag: ${tags.join(", ")}`);
   }
   const f = rec.fields ?? {};
-  const text = [rec.title, f.eligibility, f.description].filter((v) => typeof v === "string").join(" \n ");
+  const text = [rec.title, f.eligibility, f.description, rec.source_text].filter((v) => typeof v === "string").join(" \n ");
   const { hits, negated } = keywords(text);
   score += hits.length;
   if (hits.length) reasons.push(`text: ${hits.join(", ")}`);

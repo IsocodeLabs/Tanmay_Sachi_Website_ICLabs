@@ -170,6 +170,7 @@ const draftBudget = { remaining: Number(process.env.DRAFT_CAP ?? 20) };
 
 async function compareCatalogue(db: Db, source: SourceRow, runId: string, records: NormalisedScheme[], counts: Counts) {
   const { byRecord, bySlug } = await loadSchemes(db);
+  const { handPicked } = ADAPTERS[source.adapter_key] as CatalogueAdapter;
   for (const rec of records) {
     const hash = hashOf(rec);
     const { id, prevHash } = await upsertRecord(db, source, rec.external_id);
@@ -193,7 +194,7 @@ async function compareCatalogue(db: Db, source: SourceRow, runId: string, record
     const stored = byRecord.get(id) ?? bySlug.get(rec.slug) ?? null;
     const diff = diffScheme(rec, stored, previous);
     const women = classifyWomenRelevance(rec);
-    if (diff && !raisesSignal(diff.kind, women.score)) {
+    if (diff && !handPicked && !raisesSignal(diff.kind, women.score)) {
       // Women-first catalogue: keep the record (and its hash) but queue nothing; a later content change re-checks it.
       counts.below_threshold++;
     } else if (diff) {
@@ -203,7 +204,7 @@ async function compareCatalogue(db: Db, source: SourceRow, runId: string, record
         scheme_id: stored?.id ?? null,
         source_record_id: id,
         // Beside `proposed`, never in it: the reviewer picks women_relevance (§8.5) and no unedited AI draft is published (§8.6).
-        detail: { hash, proposed: diff.proposed, fields: diff.fields, source: source.adapter_key, run_id: runId, suggestions: { women_relevance: women }, ...(draft && !("rejected" in draft && draft.rejected === "drafting not configured") ? { draft } : {}) },
+        detail: { hash, proposed: diff.proposed, fields: diff.fields, source: source.adapter_key, run_id: runId, suggestions: { women_relevance: women }, ...(rec.source_text ? { source_text: rec.source_text } : {}), ...(draft && !("rejected" in draft && draft.rejected === "drafting not configured") ? { draft } : {}) },
       });
       if (raised) counts[diff.kind]++;
     } else counts.unchanged++;
