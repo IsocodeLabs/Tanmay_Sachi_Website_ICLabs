@@ -266,6 +266,13 @@ If an entry is missing something, the message names it and nothing is imported. 
 
 Administrators can add or change a source. Nothing is read while nightly ingestion is off in **Settings**. NITI Aayog WEP and myScheme need their written permission first, so use **Import** for those.
 
+Until myScheme says yes, four official sources are read instead: the National Commission for Women, the Ministry of Women and Child Development, NBCFDC and MUDRA. What they find waits in the **Review queue**. The box **What the source says** is for you to read and is never published. Before you approve one:
+
+1. Find the scheme's own official page and check that the scheme still runs. The Commission's list is old in places.
+2. Write the summary in your own words.
+3. Choose **Women only** or **Women given priority**. A scheme marked **General** does not appear in the public list.
+4. After approving, open the scheme and change its official page link if you found a better one.
+
 ### Refusals
 
 | You see | Do this |

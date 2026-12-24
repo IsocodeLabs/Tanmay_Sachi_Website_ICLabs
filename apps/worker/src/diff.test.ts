@@ -41,6 +41,15 @@ test("a source change proposes only the changed fields", () => {
   assert.equal(d.fields.title?.current, "Example scheme");
 });
 
+test("the source's own wording is compared but never proposed for publication", () => {
+  const was = { ...rec, source_text: "Loans up to 1 lakh." };
+  assert.ok(!("source_text" in diffScheme(was, null, null)!.proposed));
+  assert.equal(diffScheme(was, stored, was), null);
+  const d = diffScheme({ ...was, source_text: "Loans up to 2 lakh." }, stored, was)!;
+  assert.deepEqual([d.kind, Object.keys(d.proposed)], ["changed", ["fetched_at"]]);
+  assert.deepEqual(d.fields.source_text, { previous_source: "Loans up to 1 lakh.", current: null, proposed: "Loans up to 2 lakh." });
+});
+
 test("a staff edit the source did not touch is left alone", () => {
   const edited = { ...stored, category: "Business" };
   assert.equal(diffScheme(rec, edited, rec), null);

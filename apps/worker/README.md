@@ -13,7 +13,7 @@ failure; failing after a failure with no success in 36 hours).
 
 A source is skipped (noted in the `job_runs` row) when the `live_ingestion` flag is off, its
 `is_enabled` is false, its `access_method` is `manual`, its `crawl_policy` says "disallow", or no
-adapter matches its `adapter_key` (`myscheme`, `pib`, `nitiwep`). Asking for a key that has no adapter, or (with the
+adapter matches its `adapter_key` (`myscheme`, `pib`, `nitiwep`, `ncw`, `wcd`, `nbcfdc`, `mudra`). Asking for a key that has no adapter, or (with the
 flag on) no source, fails the run. So does a listing or feed in which nothing can be read.
 
 A change waits in the queue once per record: when the source changes again before anyone reviewed it, the waiting
@@ -245,6 +245,30 @@ Tests: `npm run test:worker`. Typecheck: `npm run typecheck:worker`.
 - **myScheme: not automated.** Its terms do not allow automated access without written permission. Staff import until
   the Foundation has formal access (Digital India Corporation / MeitY).
 
+  **When permission arrives:** write `fetch` in `src/adapters/myscheme.ts` for the route, limits and credit line they
+  give, change `parse` to their real record, and replace the fixture with a trimmed real answer. Then add the source in
+  the admin and switch it on. Everything after the reader (comparison, review, publishing) stays the same, and the other
+  sources can stay on or be switched off one by one. A scheme already on the site is matched by its slug only; under
+  another name it arrives as new, and the reviewer rejects the duplicate. Published schemes are never removed by the switch.
+
+### The four sources used until then (checked 2026-12-24)
+
+Add each in the admin with access method "Web page". Their wording goes to the reviewer as `source_text` and is never
+proposed for publication: staff write the summary in their own words.
+
+| Reader | Address to read | robots.txt | Reuse terms to record |
+|---|---|---|---|
+| `ncw` | `https://www.ncw.gov.in/publications/women-centric-schemes-by-different-ministries-of-government-of-india-goi/` | allows all | Free after permission ([policy](https://www.ncw.gov.in/website-policies/copyright-policy/)) |
+| `wcd` | `https://wcd.gov.in/` | allows all | Free after permission by email ([policy](https://wcd.gov.in/pages/privacy)) |
+| `nbcfdc` | `https://nbcfdc.gov.in/` | none published | Free, no permission needed ([policy](https://nbcfdc.gov.in/nbcfdc/web/en/website-policies)) |
+| `mudra` | `https://www.mudra.org.in/` | none published | None found |
+
+The pages `wcd`, `nbcfdc` and `mudra` read are listed in `src/adapters/official-pages.ts`; the address in the admin is
+only for show. `ncw` reads the address in the admin. The Commission last changed its list in May 2025 and it has
+mistakes, so check each scheme on its own official page before approving.
+
+`fixtures/ncw.html` and the `official-*` files for WCD and MUDRA keep the real pages' layout with invented wording, since
+those sites require permission or state no terms; the two NBCFDC files are real excerpts, which its policy allows.
 The other `fixtures/*` are invented records in our own shape, with `example.invalid` links.
 
 ## Women-relevance suggestion (§8.5)

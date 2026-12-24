@@ -3,9 +3,13 @@ import type { Field } from "@/components/admin/content-form";
 export const HEALTH: Record<string, string> = { unknown: "Not run yet", healthy: "Healthy", degraded: "Degraded", failing: "Failing" };
 export const RUN_STATUS: Record<string, string> = { running: "Running", succeeded: "Succeeded", failed: "Failed" };
 
-/* The readers that exist in apps/worker/src/adapters. Only PIB reads a live address today. */
+/* The readers that exist in apps/worker/src/adapters. */
 export const ADAPTERS = [
   ["pib", "PIB press releases"],
+  ["ncw", "National Commission for Women: list of women's schemes"],
+  ["wcd", "Ministry of Women and Child Development: three missions"],
+  ["nbcfdc", "NBCFDC: loans for backward classes"],
+  ["mudra", "MUDRA: small business loans"],
   ["nitiwep", "NITI Aayog WEP (not live: no permission for automated reading)"],
   ["myscheme", "myScheme (not live: needs written permission)"],
 ] as const;

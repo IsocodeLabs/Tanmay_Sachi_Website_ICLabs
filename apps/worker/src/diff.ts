@@ -39,7 +39,7 @@ export interface Diff {
  */
 export function diffScheme(next: NormalisedScheme, stored: StoredScheme | null, previous: NormalisedScheme | null): Diff | null {
   if (!stored) {
-    const { external_id: _e, ...proposed } = next;
+    const { external_id: _e, source_text: _t, ...proposed } = next;
     return { kind: "new", proposed, fields: {} };
   }
   const fields: Diff["fields"] = {};
@@ -52,7 +52,11 @@ export function diffScheme(next: NormalisedScheme, stored: StoredScheme | null, 
     fields[k] = { previous_source: previous ? previous[k] : null, current: stored[k] ?? null, proposed: next[k] };
   }
   const keys = Object.keys(fields);
-  if (keys.length === 0) return null;
+  // Nothing to apply, but a person should read what the source now says.
+  if (previous?.source_text && next.source_text && previous.source_text !== next.source_text) {
+    fields.source_text = { previous_source: previous.source_text, current: null, proposed: next.source_text };
+  }
+  if (Object.keys(fields).length === 0) return null;
   const proposed: Record<string, unknown> = { fetched_at: next.fetched_at };
   for (const k of keys) proposed[k] = next[k as Compared];
   return { kind: conflict ? "conflict" : "changed", proposed, fields };

@@ -27,6 +27,8 @@ export interface NormalisedScheme {
   source_url: string;
   licence: string;
   fetched_at: string;
+  /** The source's own wording, for the reviewer only: compared for changes, never proposed for publication. */
+  source_text?: string;
 }
 
 /** A PIB-style item: raises review priority, never creates a scheme (TDD §8.3). */
@@ -62,6 +64,8 @@ interface AdapterBase {
 }
 export interface CatalogueAdapter extends AdapterBase {
   kind: "catalogue";
+  /** A few pages chosen by hand: every one goes to review, whatever its women-relevance score. */
+  handPicked?: true;
   parse(body: string, meta: RecordMeta): Parsed<NormalisedScheme>;
 }
 export interface SignalAdapter extends AdapterBase {
